@@ -6,6 +6,7 @@ Diseño que todavía se está pensando. Nada de aquí es norma: el uso real y lo
 | --- | --- |
 | [cadencias.md](cadencias.md) | `CADENCIAS.md`: su ciclo de vida, qué emite una cadencia y su trigger |
 | [flujo-informacion.md](flujo-informacion.md) | Del dictado a los comandos, las entidades subordinadas y la ambigüedad |
+| [reenfoque-grafo.md](reenfoque-grafo.md) | El vault como grafo: nodos gratis, `AHORA.md` con vistas IA, ventanas coherentes con el ámbito |
 
 ## Decisiones abiertas
 
@@ -19,3 +20,9 @@ Es la única lista de lo que el diseño no decide todavía.
   - **Las preguntas de una ambigüedad:** quién las plantea y si va en la misma respuesta o más tarde.
 - **Archivar una nota.** `tuku note archive TÍTULO` solo avisa que no está implementado, y [notas.md](../VAULT/spec-anterior/notas.md) no dice adónde va la nota ni qué pasa con sus links. Propuesta: `status: deprecated` de OKF ([`../devel/okf-v2.md`](../okf-v2.md)) en el frontmatter; la nota queda en `notas/`, ningún link se rompe y `tuku context` deja de ofrecerla. Lo decide el epic 006.
 - **Cómo se suman las magnitudes de la capacidad.** Dónde vive está decidido ([ambitos.md](../VAULT/spec-anterior/ambitos.md)); falta qué queda de un día al restarle `casi todo el día` y `un rato`, y cómo se combinan dos costos el mismo día. Lo decide el epic 006 con casos reales.
+- **Reenfoque como grafo** ([reenfoque-grafo.md](reenfoque-grafo.md)):
+  - **Bitácoras semanales o anuales.** Hoy son semanales (`bitacora-20261019-20261025.md`); la idea nueva es `bitacoras/2026.md#11-16`. Con una ventana de 7 días móviles las semanas completas dejan de existir, lo que favorece archivos anuales o mensuales.
+  - **El Foco.** Hoy lo escribe solo el autor; con Plan y Compromisos generados por IA, decidir si desaparece o queda como el único párrafo del autor arriba.
+  - **Qué dispara la rotación** si el autor escribe directo en el editor: cualquier comando `tuku`, un hook de commit o un proceso periódico.
+  - **Otros nodos que cambian de archivo** (registro destilado a nota, pendiente cerrado): seguir la misma regla que el día.
+  - **Cómo escribir los objetivos** más allá de la prosa libre.
