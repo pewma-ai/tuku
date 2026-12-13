@@ -28,7 +28,7 @@ class State:
     """What a planner reads from the vault, read once and before planning.
 
     `logbook` is `AHORA.md` and `todo` is `PENDIENTES.md`; a use case that does not
-    read one leaves it empty. `horizons` are the author's steps (`reglas/pendientes.user.md`)
+    read one leaves it empty. `horizons` are the steps of `horizons` in the book's values
     and `default_scope` is the config's `scope_default`. `history` are the logbooks of
     `bitacoras/` by path, and `weeks` the config's `archive_weeks`: with them a record
     dated before the window goes to the logbook of its week (`archive.stamp`).

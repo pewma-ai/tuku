@@ -1,28 +1,29 @@
-"""Lectura centralizada de configuración, libro de estilo y reglas de un vault.
+"""Lectura centralizada de la configuración de un vault: el libro de estilo.
 
-Reúne en un solo lugar todas las lecturas de los archivos normativos del vault
-(`reglas/config.tuku.md`, los archivos del autor en `reglas/` y
-`reglas/plantilla/AHORA.md`).
-Permite testear el comportamiento en memoria y desacopla la ubicación física
-de los archivos del resto de los comandos de TUKU.
+El libro es autocontenido. Sus clasificaciones salen de sus ejemplos, y los
+valores que usan `tuku` y el agente, del bloque YAML de su capítulo `Valores`.
+Un valor que falta, o un libro sin ese bloque, toma el de fábrica: `tuku doctor`
+es quien avisa de un bloque que no se puede leer.
 """
 
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping
 from dataclasses import dataclass, field
-from datetime import date, datetime
+from datetime import date
 from pathlib import Path
-from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+from typing import Any
 
-from tuku import archivo, capitulos, vocab
-from tuku.init import MESES, resolver_home
+import yaml
 
-#: Fila de la tabla de configuración: `| `Campo` | `Valor` |`.
-_FILA_CONFIG = re.compile(r"^\|\s*`([^`]+)`\s*\|\s*`?([^`|]*?)`?\s*\|")
-#: Lo que el autor no ha declarado en la fila `Nombre` de `reglas/autor.user.md`.
-_SIN_DECLARAR = ("pedir al autor", "no especificado", "por declarar")
+from tuku import archivo
+from tuku.init import MESES
+
+#: The style book, the one normative file of a vault.
+LIBRO = "LIBRO-DE-ESTILO.md"
+
+#: The chapter of the book that holds the values, and its YAML block.
+_VALORES = re.compile(r"^## Valores\s*$.*?^```ya?ml\s*$\n(?P<yaml>.*?)^```", re.M | re.S)
 
 
 class VaultInvalido(Exception):
@@ -60,28 +61,18 @@ def exigir_vault(vault: Path) -> None:
 
 @dataclass(frozen=True)
 class Configuracion:
-    """Configuración consolidada de un vault."""
+    """What the book declares: its classifications and the ladder of horizons."""
 
     vault: Path
-    # De reglas/config.tuku.md
-    zona_horaria: str
-    datos: dict[str, str]
-    # De los archivos del autor en reglas/
-    autor: str | None
-    vocabularios: dict[str, list[str]]
     clasificaciones: list[str]
     horizontes: list[str]
-    tipos_nota: list[str]
-    tipos_enlazables: list[str]
-    # De reglas/plantilla/
-    plantilla_ahora: str
 
     def vocabularios_abiertos(self) -> list[str]:
-        """Términos declarados en todas las tablas del libro de estilo."""
-        return [t for terminos in self.vocabularios.values() for t in terminos]
+        """The open vocabulary of the book: its classifications."""
+        return list(self.clasificaciones)
 
 
-#: Cómo se escribe una fecha corta si `config.tuku.md` no declara `date_format`.
+#: Cómo se escribe una fecha corta si el libro no declara `date_format`.
 FORMATO_FECHA = "MMM/DD"
 
 _MESES_CORTOS = tuple(m[:3].capitalize() for m in MESES)
@@ -103,59 +94,151 @@ def fecha_corta(fecha: date, formato: str = FORMATO_FECHA) -> str:
     )
 
 
-#: Cuántas notas por tipo trae `tuku context note` si la config no dice otra cosa.
+#: Cuántas notas por tipo trae `tuku context note`.
 LIMITE_DE_NOTAS = 25
 
-#: Cuántos días hacia adelante mira `AHORA.md` si la config no dice `window_days`.
+#: Cuántos días hacia adelante mira `AHORA.md` si el libro no dice `window_days`.
 VENTANA_POR_DEFECTO = 7
 
 #: Cuántas semanas completas (desde el lunes) conserva `AHORA.md` sin `archive_weeks`.
 SEMANAS_POR_DEFECTO = 2
 
+#: Cuántos días atrás lee `tuku context` sin `context_since_days` ni `--since`.
+DESDE_POR_DEFECTO = 2
+
+#: La escalera de horizontes sin `horizons`.
+HORIZONTES_POR_DEFECTO = ("esta semana", "próxima semana", "fin de mes")
+
+#: Cuándo sugerir un ámbito sin `scope_suggestion`: menciones y días.
+SUGERENCIA_POR_DEFECTO = (2, 7)
+
+
+class ValoresInvalidos(ValueError):
+    """The `Valores` block of the book is not YAML, or not a mapping."""
+
+
+def valores_del_libro(libro: str) -> dict[str, Any]:
+    """The mapping of the YAML block of the `Valores` chapter, or `{}` without one.
+
+    Raises `ValoresInvalidos` if the block is there and is not a YAML mapping.
+    """
+    m = _VALORES.search(libro)
+    if m is None:
+        return {}
+    try:
+        datos = yaml.safe_load(m.group("yaml"))
+    except yaml.YAMLError as e:
+        raise ValoresInvalidos(
+            f"el bloque YAML de `## Valores` no se puede leer: {e}"
+        ) from None
+    if datos is None:
+        return {}
+    if not isinstance(datos, dict):
+        raise ValoresInvalidos("el bloque YAML de `## Valores` debe ser `clave: valor`.")
+    return datos
+
 
 @dataclass(frozen=True)
 class Preferencias:
-    """What `reglas/config.tuku.md` decides, each field with its default.
+    """What the `Valores` of the book decide, each field with its default.
 
-    The one reader of that table: every command that needs a preference asks
-    here, so a default is written once. An empty `zona_horaria` means the
-    system's own.
+    The one reader of that block: every command that needs a value asks here,
+    so a default is written once.
     """
 
-    zona_horaria: str = ""
     ambito_por_defecto: str | None = None
     formato_fecha: str = FORMATO_FECHA
     limite_de_notas: int = LIMITE_DE_NOTAS
     window_days: int = VENTANA_POR_DEFECTO
     archive_weeks: int = SEMANAS_POR_DEFECTO
-    datos: dict[str, str] = field(default_factory=dict)
+    context_since_days: int = DESDE_POR_DEFECTO
+    horizontes: tuple[str, ...] = HORIZONTES_POR_DEFECTO
+    sugerencia: tuple[int, int] = SUGERENCIA_POR_DEFECTO
+    datos: dict[str, Any] = field(default_factory=dict)
 
 
-def _limpio(datos: dict[str, str], campo: str) -> str:
-    return datos.get(campo, "").strip("`").strip()
+def _entero(valor: object, defecto: int) -> int:
+    return (
+        valor
+        if isinstance(valor, int) and not isinstance(valor, bool) and valor > 0
+        else defecto
+    )
+
+
+#: The keys the `Valores` block may hold. Any other is a typo that would be ignored.
+CLAVES_DE_VALORES = (
+    "scope_default",
+    "context_since_days",
+    "window_days",
+    "archive_weeks",
+    "date_format",
+    "horizons",
+    "scope_suggestion",
+)
+
+
+def problemas_de_valores(datos: dict[str, Any]) -> list[str]:
+    """What is wrong in the values, one sentence each, with how it is right."""
+    problemas = [
+        f"`{clave}` no es un valor que `tuku` conozca: "
+        f"usa uno de {', '.join(f'`{c}`' for c in CLAVES_DE_VALORES)}."
+        for clave in datos
+        if clave not in CLAVES_DE_VALORES
+    ]
+    for clave in ("context_since_days", "window_days", "archive_weeks"):
+        if clave in datos and _entero(datos[clave], 0) == 0:
+            problemas.append(f"`{clave}` debe ser un entero positivo, como `{clave}: 7`.")
+    for clave in ("scope_default", "date_format"):
+        if clave in datos and not (isinstance(datos[clave], str) and datos[clave].strip()):
+            problemas.append(f"`{clave}` debe ser un texto, como `scope_default: personal`.")
+    horizontes = datos.get("horizons", ["esta semana"])
+    if not (
+        isinstance(horizontes, list)
+        and horizontes
+        and all(isinstance(h, str) and h.strip() for h in horizontes)
+    ):
+        problemas.append(
+            "`horizons` debe ser una lista, como `horizons: [esta semana, fin de mes]`."
+        )
+    sugerencia = datos.get("scope_suggestion", {})
+    if not (
+        isinstance(sugerencia, dict)
+        and set(sugerencia) <= {"mentions", "days"}
+        and all(_entero(sugerencia.get(k, 1), 0) for k in ("mentions", "days"))
+    ):
+        problemas.append(
+            "`scope_suggestion` debe ser `{mentions: 2, days: 7}`, con enteros positivos."
+        )
+    return problemas
 
 
 def leer_preferencias(vault: Path | None = None, *, texto: str | None = None) -> Preferencias:
-    """The preferences of `vault`, or the defaults if its config is missing or incomplete.
+    """The values of `vault`'s book, or the defaults where they are missing or wrong.
 
-    `texto` replaces the file, for callers that already hold it.
+    `texto` replaces the book, for callers that already hold it.
     """
     if texto is None:
-        ruta = Path(vault) / "reglas" / "config.tuku.md" if vault is not None else None
+        ruta = Path(vault) / LIBRO if vault is not None else None
         texto = archivo.leer(ruta) if ruta is not None and ruta.is_file() else ""
-    datos = parsear_config_md(texto)
-    limite = _limpio(datos, "context_note_limit")
-    ventana = _limpio(datos, "window_days")
-    semanas = _limpio(datos, "archive_weeks")
+    try:
+        datos = valores_del_libro(texto)
+    except ValoresInvalidos:
+        datos = {}
+    if problemas_de_valores(datos):
+        datos = {k: v for k, v in datos.items() if not problemas_de_valores({k: v})}
+    horizontes = datos.get("horizons")
+    sugerencia = datos.get("scope_suggestion") or {}
     return Preferencias(
-        zona_horaria=_limpio(datos, "TZ"),
-        ambito_por_defecto=_limpio(datos, "scope_default") or None,
-        formato_fecha=_limpio(datos, "date_format") or FORMATO_FECHA,
-        limite_de_notas=int(limite)
-        if limite.isdigit() and int(limite) > 0
-        else LIMITE_DE_NOTAS,
-        window_days=int(ventana) if ventana_valida(ventana) else VENTANA_POR_DEFECTO,
-        archive_weeks=int(semanas) if ventana_valida(semanas) else SEMANAS_POR_DEFECTO,
+        ambito_por_defecto=(datos.get("scope_default") or "").strip() or None,
+        formato_fecha=(datos.get("date_format") or "").strip() or FORMATO_FECHA,
+        window_days=_entero(datos.get("window_days"), VENTANA_POR_DEFECTO),
+        archive_weeks=_entero(datos.get("archive_weeks"), SEMANAS_POR_DEFECTO),
+        context_since_days=_entero(datos.get("context_since_days"), DESDE_POR_DEFECTO),
+        horizontes=tuple(horizontes) if horizontes else HORIZONTES_POR_DEFECTO,
+        sugerencia=(
+            _entero(sugerencia.get("mentions"), SUGERENCIA_POR_DEFECTO[0]),
+            _entero(sugerencia.get("days"), SUGERENCIA_POR_DEFECTO[1]),
+        ),
         datos=datos,
     )
 
@@ -166,33 +249,24 @@ def ventana_valida(valor: str) -> bool:
 
 
 def ventana_de_dias(vault: Path) -> int:
-    """El `window_days` de `reglas/config.tuku.md`, o 7 si falta o no es un entero positivo."""
+    """El `window_days` del libro, o 7 si falta o no es un entero positivo."""
     return leer_preferencias(vault).window_days
 
 
 def semanas_de_archivo(vault: Path) -> int:
-    """El `archive_weeks` de `reglas/config.tuku.md`, o 2 si falta o no es positivo."""
+    """El `archive_weeks` del libro, o 2 si falta o no es positivo."""
     return leer_preferencias(vault).archive_weeks
 
 
 def escalera(vault: Path) -> tuple[str, ...]:
-    """La escalera de horizontes del autor (`reglas/pendientes.user.md`), con `con fecha`.
-
-    Sin un `reglas/pendientes.user.md` legible es la del template.
-    """
+    """La escalera de horizontes de `horizons` en el libro, con `con fecha`."""
     from tuku import todo_core
 
-    try:
-        horizontes = vocab.terminos(
-            vocab.leer_opcional(Path(vault), "reglas/pendientes.user.md"), "horizontes"
-        )
-    except vocab.VocabularioIncompleto:
-        horizontes = []
-    return todo_core.escalera_de(horizontes)
+    return todo_core.escalera_de(list(leer_preferencias(vault).horizontes))
 
 
 def formato_fecha(vault: Path) -> str:
-    """El `date_format` de `reglas/config.tuku.md`, o el de por defecto."""
+    """El `date_format` del libro, o el de por defecto."""
     return leer_preferencias(vault).formato_fecha
 
 
@@ -201,7 +275,7 @@ AMBITO_INICIAL = "personal"
 
 
 def ambito_por_defecto(vault: Path) -> str | None:
-    """El ámbito de lo que no nombra otro: el `scope_default` de `reglas/config.tuku.md`.
+    """El ámbito de lo que no nombra otro: el `scope_default` del libro.
 
     Sin él, `personal` si el vault lo tiene: es el ámbito con que todo vault parte.
     """
@@ -212,123 +286,23 @@ def ambito_por_defecto(vault: Path) -> str | None:
 
 
 def limite_de_notas(vault: Path) -> int:
-    """El `context_note_limit` de `reglas/config.tuku.md`, o 25 si falta o no es un entero."""
+    """Cuántas notas de cada tipo trae `tuku context note`."""
     return leer_preferencias(vault).limite_de_notas
 
 
-def zona_valida(zona: str) -> bool:
-    """Whether `zona` is an IANA name this machine knows (`America/Santiago`)."""
-    try:
-        ZoneInfo(zona)
-    except ZoneInfoNotFoundError, ValueError, OSError:
-        return False
-    return True
+def leer_config(vault: Path, *, libro: str | None = None) -> Configuracion:
+    """Las clasificaciones y los horizontes que declara el libro de `vault`.
 
-
-def hora_local(zona: str) -> datetime:
-    """The wall-clock now in `zona`, naive like every datetime in `tuku`.
-
-    An empty or unknown zone gives the system's clock: `doctor config` and
-    `main` are who tell the author that the zone is wrong.
+    `libro` reemplaza el archivo, para quien ya lo tiene en memoria.
     """
-    if zona and zona_valida(zona):
-        return datetime.now(ZoneInfo(zona)).replace(tzinfo=None)
-    return datetime.now()
+    from tuku.lint import clasificaciones_del_libro
 
-
-def parsear_config_md(texto: str) -> dict[str, str]:
-    """Los campos de la tabla de `config.tuku.md`.
-
-    Se leen solo las filas cuyo primer campo va entre backticks, así el
-    encabezado y los callouts quedan fuera sin tener que reconocerlos.
-    """
-    pares: dict[str, str] = {}
-    for linea in texto.splitlines():
-        if m := _FILA_CONFIG.match(linea.strip()):
-            pares[m.group(1).strip()] = m.group(2).strip()
-    return pares
-
-
-def parsear_autor(texto_autor: str) -> str | None:
-    """El nombre del autor: la fila `Nombre` de `reglas/autor.user.md`, si se declaró."""
-    tabla = capitulos.primera_tabla(texto_autor)
-    for fila in tabla[1:] if tabla else []:
-        if len(fila) > 1 and fila[0].lower() == "nombre":
-            valor = fila[1].strip()
-            if valor and not valor.lower().startswith(_SIN_DECLARAR):
-                return valor
-    return None
-
-
-def resolver_plantilla_ahora(vault: Path) -> str:
-    """Busca la plantilla de AHORA.md en el vault o en el fallback de TUKU."""
-    local = vault / "reglas" / "plantilla" / "AHORA.md"
-    if local.is_file():
-        return archivo.leer(local)
-    fallback = resolver_home() / "template" / "vanilla" / "reglas" / "plantilla" / "AHORA.md"
-    if fallback.is_file():
-        return archivo.leer(fallback)
-    raise FileNotFoundError(
-        f"no se encontró la plantilla de AHORA.md en {local} ni en {fallback}"
-    )
-
-
-def leer_config(
-    vault: Path,
-    *,
-    texto_config: str | None = None,
-    textos_reglas: Mapping[str, str] | None = None,
-    texto_plantilla_ahora: str | None = None,
-) -> Configuracion:
-    """Lee y consolida configuración, archivos del autor y plantillas de un vault.
-
-    `textos_reglas` reemplaza archivos de `reglas/` por su ruta (`reglas/autor.user.md`),
-    para quien ya los tiene en memoria.
-    """
     vault = Path(vault)
-
-    # 1. reglas/config.tuku.md
-    if texto_config is None:
-        ruta_config = vault / "reglas" / "config.tuku.md"
-        texto_config = archivo.leer(ruta_config) if ruta_config.is_file() else ""
-    prefs = leer_preferencias(texto=texto_config)
-
-    # 2. Los archivos del autor en reglas/. Un vault sin `reglas/` usa los valores
-    # por defecto: sin autor declarado y sin vocabularios propios.
-    con_reglas = textos_reglas is not None or (vault / "reglas").is_dir()
-
-    def regla(ruta: str) -> str:
-        if textos_reglas is not None and ruta in textos_reglas:
-            return textos_reglas[ruta]
-        if not con_reglas:
-            return ""
-        return archivo.leer(archivo_vault(vault, ruta))
-
-    autor = parsear_autor(regla("reglas/autor.user.md"))
-    vocabs = (
-        vocab.leer({ruta: regla(ruta) for ruta in vocab.ARCHIVOS})
-        if con_reglas
-        else {nombre: [] for nombre in vocab.FUENTES}
-    )
-
-    # 3. Plantilla AHORA.md
-    if texto_plantilla_ahora is None:
-        try:
-            plantilla_ahora = resolver_plantilla_ahora(vault)
-        except FileNotFoundError:
-            plantilla_ahora = ""
-    else:
-        plantilla_ahora = texto_plantilla_ahora
-
+    if libro is None:
+        ruta = vault / LIBRO
+        libro = archivo.leer(ruta) if ruta.is_file() else ""
     return Configuracion(
         vault=vault,
-        zona_horaria=prefs.zona_horaria,
-        datos=prefs.datos,
-        autor=autor,
-        vocabularios=vocabs,
-        clasificaciones=vocabs.get("clasificaciones", []),
-        horizontes=vocabs.get("horizontes", []),
-        tipos_nota=vocabs.get("tipos-de-nota", []),
-        tipos_enlazables=vocab.enlazables(regla("reglas/notas.user.md")),
-        plantilla_ahora=plantilla_ahora,
+        clasificaciones=clasificaciones_del_libro(libro),
+        horizontes=list(leer_preferencias(texto=libro).horizontes),
     )

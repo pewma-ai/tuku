@@ -64,7 +64,7 @@ DIAS_SEGUNDO_ESCALON = 14
 
 
 #: La escalera del template vanilla, y solo el punto de partida: los escalones
-#: son del autor y salen de la tabla de `reglas/pendientes.user.md`
+#: son del autor y salen de `horizons` en los Valores del libro de estilo
 #: (`spec/pendientes.md`). Quien opera sobre un vault pasa la del autor con
 #: `escalera_de`; esta queda como el valor por defecto de las funciones puras,
 #: que no leen disco.

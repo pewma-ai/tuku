@@ -1,22 +1,21 @@
 """tuku context: lo que el agente necesita para decidir, sin abrir archivos.
 
-Solo lee. Cada tema es el nombre de la cosa (`spec/cli.md`) y sin tema van
-todos, en este orden:
+Solo lee. Sin tema van `style`, `entry`, `scope` y `todo`, en ese orden:
 
 | Tema | Qué trae | De dónde |
 | --- | --- | --- |
+| `style` | Sin tema, `El autor`; con el tema, el libro o un `--chapter` | libro |
 | `entry` | Los registros desde `--since`, bajo su día | `AHORA.md` y las bitácoras que cruza |
 | `scope` | Cada ámbito con su ruta y sus keywords | `ambitos/` |
 | `todo` | Los pendientes abiertos, atrasados marcados (`--late`: solo esos) | `PENDIENTES.md` |
-| `style` | El libro con las `reglas/` expandidas (sin tema, solo la tabla del autor) | libro |
-| `note` | Por cada tipo enlazable, sus últimas notas con nombres y aliases | `notas/` |
+| `note` | Nada todavía: las notas no están en el libro (solo con el tema) | — |
 | `cadence` | Las cadencias de todo el árbol y su origen (solo con el tema) | `ambitos/` |
 
-`--since` es un número de días o una fecha (`AAAA-MM-DD`), y vale 2 días.
-`--chapter` deja un solo capítulo del libro.
+`--since` es un número de días o una fecha (`AAAA-MM-DD`); sin él, los
+`context_since_days` de los Valores del libro (2 por defecto).
 
-**A mano:** leer los últimos días de `AHORA.md`, las `keywords` de cada página
-de `ambitos/`, la tabla de `PENDIENTES.md` y las tablas del libro de estilo.
+**A mano:** leer `El autor` del libro, los últimos días de `AHORA.md`, las
+`keywords` de cada página de `ambitos/` y la tabla de `PENDIENTES.md`.
 """
 
 from __future__ import annotations
@@ -30,10 +29,10 @@ from tuku.resultado import Resultado
 
 TEMAS = ("entry", "scope", "todo", "style", "note", "cadence")
 
-#: Los temas que entran cuando no se pide uno. `cadence` espera a que se lo pidan.
-EN_TODOS = ("entry", "scope", "todo", "style", "note")
+#: Los temas que entran cuando no se pide uno. `note` y `cadence` esperan a que se los pidan.
+EN_TODOS = ("style", "entry", "scope", "todo")
 
-#: Días hacia atrás que lee `entry` y `note` sin `--since`.
+#: Días hacia atrás que lee `entry` sin `--since` ni `context_since_days` en el libro.
 DESDE_POR_DEFECTO = 2
 
 
@@ -134,25 +133,21 @@ def _todo(vault: Path, hoy: date, late: bool = False) -> str:
 
 
 def _style(vault: Path) -> str:
-    """Sin tema: la tabla del autor. El vocabulario llega con el capítulo que lo usa."""
-    from tuku import vocab
+    """Sin tema: el capítulo `El autor` del libro, quién es y cuánto quiere al agente."""
+    from tuku.config import LIBRO
 
-    texto = vocab.leer_opcional(vault, "reglas/autor.user.md")
-    tabla = capitulos.sin_frontmatter(texto).strip() if texto is not None else ""
-    return tabla or "sin autor declarado."
+    ruta = vault / LIBRO
+    libro = capitulos.sin_frontmatter(archivo.leer(ruta)) if ruta.is_file() else ""
+    autor = capitulos.capitulo(libro, "El autor")
+    cuerpo = "\n".join(autor.cuerpo).strip() if autor is not None else ""
+    return cuerpo or "el libro no tiene el capítulo «El autor»."
 
 
 def _libro(vault: Path, capitulo: str | None) -> Resultado:
-    """El libro de estilo con las `reglas/` transcluidas, o uno solo de sus capítulos.
+    """El libro de estilo tal cual, o uno solo de sus capítulos."""
+    from tuku.config import LIBRO, archivo_vault
 
-    Antes de armarlo se leen los vocabularios, así que un archivo del autor al que le
-    falta su capítulo de contrato rechaza ruidoso en vez de entregar un libro a medias.
-    """
-    from tuku import vocab
-    from tuku.config import archivo_vault
-
-    vocab.leer_del_vault(vault)
-    libro = capitulos.sin_frontmatter(archivo.leer(archivo_vault(vault, "LIBRO-DE-ESTILO.md")))
+    libro = capitulos.sin_frontmatter(archivo.leer(archivo_vault(vault, LIBRO)))
     if capitulo is not None:
         encontrado = capitulos.capitulo(libro, capitulo)
         if encontrado is None:
@@ -161,9 +156,7 @@ def _libro(vault: Path, capitulo: str | None) -> Resultado:
                 f"el libro de estilo no tiene el capítulo «{capitulo}». Los que tiene: {hay}."
             )
         libro = "\n".join([f"## {encontrado.nombre}", *encontrado.cuerpo])
-    return Resultado.hecho(
-        capitulos.expandir(libro, lambda ruta: vocab.leer_opcional(vault, ruta)).strip("\n")
-    )
+    return Resultado.hecho(libro.strip("\n"))
 
 
 def _cadence(vault: Path) -> str:
@@ -191,41 +184,8 @@ def _cadence(vault: Path) -> str:
 
 
 def _note(vault: Path) -> str:
-    """Por cada tipo enlazable, sus últimas notas, de la modificada más recientemente.
-
-    "Modificada" es el `updated` del frontmatter (o `created` si falta), no la fecha
-    del archivo: un clon de git reinicia esas. Con el mismo día, por nombre.
-
-    Enlazable es la columna del libro de estilo (`spec/notas.md`): las personas,
-    no las ideas. Cada nota trae su título y sus `aliases`, que son los nombres con
-    que el autor la menciona, para que el agente decida qué enlazar. El tope por
-    tipo es `context_note_limit` de la config, para que el listado no crezca con el vault.
-    """
-    from tuku import note
-    from tuku.config import leer_config, limite_de_notas
-
-    tipos = leer_config(vault).tipos_enlazables
-    if not tipos:
-        return "sin tipos enlazables en la tabla de `reglas/notas.user.md`."
-    limite = limite_de_notas(vault)
-    dir_notas = vault / "notas"
-    rutas = sorted(dir_notas.glob("*.md")) if dir_notas.is_dir() else []
-    por_tipo: dict[str, list[tuple[str, Path, str]]] = {t: [] for t in tipos}
-    for ruta in rutas:
-        texto = archivo.leer(ruta)
-        if (tipo := note.subtype(texto)) in por_tipo:
-            por_tipo[tipo].append((note.modificada(texto), ruta, texto))
-    bloques = []
-    for tipo in tipos:
-        ultimas = sorted(por_tipo[tipo], key=lambda n: n[1].name)
-        ultimas = sorted(ultimas, key=lambda n: n[0], reverse=True)[:limite]
-        lineas = []
-        for _, ruta, texto in ultimas:
-            otros = note.aliases(texto)
-            alias = f"; aliases: {', '.join(otros)}" if otros else ""
-            lineas.append(f"- notas/{ruta.name}: {note.titulo(texto, ruta)}{alias}")
-        bloques.append(f"## {tipo}\n\n" + ("\n".join(lineas) or "sin notas."))
-    return "\n\n".join(bloques)
+    """Las notas todavía no están en el libro: no hay tipos de nota que listar."""
+    return "sin tipos de nota: las notas todavía no están en el libro de estilo."
 
 
 def del_vault(
@@ -242,8 +202,10 @@ def del_vault(
     `chapter`, solo con `style`, deja un capítulo del libro de estilo.
     """
     hoy = now.date()
+    from tuku.config import leer_preferencias
+
     try:
-        inicio = desde(since, hoy)
+        inicio = desde(since, hoy, leer_preferencias(vault).context_since_days)
     except ValueError as e:
         return Resultado.rechazo(str(e))
     secciones: dict[str, tuple[str, Callable[[], str]]] = {

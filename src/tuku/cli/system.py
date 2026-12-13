@@ -8,7 +8,6 @@ from collections.abc import Callable
 from pathlib import Path
 
 from tuku import context
-from tuku.cli import manual
 from tuku.cli.helpers import (
     ENTORNO,
     EXITO,
@@ -113,9 +112,7 @@ def _cmd_regenerate(args: argparse.Namespace) -> int:
 
     nombre = f"tuku regenerate {args.tema}" if args.tema else "tuku regenerate"
     return traducir(
-        regenerate.regenerar(
-            args.vault, tema=args.tema, comandos=manual.del_cli(), hoy=args.now.date()
-        ),
+        regenerate.regenerar(args.vault, tema=args.tema, hoy=args.now.date()),
         nombre,
     )
 
@@ -165,9 +162,10 @@ def registrar(
         "doctor",
         help="corre todos los lint y revisa las tablas de contrato",
         description=(
-            "Corre todos los lint y revisa el vault entero: archivos requeridos, "
-            "`reglas/config.tuku.md`, los comandos que nombra cada `AGENTS.md`, la tabla "
-            "de `reglas/types.user.md`, los links y la versión con que se sembró. Con un TEMA, "
+            "Corre todos los lint y revisa el vault entero contra el libro de estilo: "
+            "el bloque `Valores` del libro, los archivos requeridos, el frontmatter, los "
+            "comandos que nombra `AGENTS.md`, los links, `AHORA.md`, `PENDIENTES.md` y "
+            "los ámbitos. Con un TEMA, "
             f"el nombre de una revisión ({', '.join(TEMAS_DOCTOR)}), informa solo esa "
             "parte. No escribe nada: cada hallazgo dice cómo corregirlo."
         ),
@@ -202,13 +200,12 @@ def registrar(
             "Solo lee. `entry`: los registros desde `--since`, de `AHORA.md` y de las "
             "bitácoras de `bitacoras/` que cruza. `scope`: cada ámbito de `ambitos/` con "
             "su ruta y sus keywords. `todo`: los pendientes de `PENDIENTES.md`, con los "
-            "atrasados marcados (con `--late`, solo esos). `style`: el libro de estilo con "
-            "las `reglas/` del autor transcluidas, o un capítulo con `--chapter`; sin tema "
-            "trae solo la tabla del autor. `note`: por cada "
-            "tipo de nota enlazable, sus últimas notas de `notas/` con título y aliases "
-            "(cuántas, `context_note_limit` de la config). `cadence`: las cadencias de "
-            "todo `ambitos/`, cada una con su `CADENCIAS.md`. Sin TEMA, todos menos "
-            "`cadence`."
+            "atrasados marcados (con `--late`, solo esos). `style`: `LIBRO-DE-ESTILO.md` "
+            "tal cual, o un capítulo con `--chapter`; sin tema, solo su capítulo `El autor`. "
+            "`note`: nada todavía, las notas no están en el libro. `cadence`: las cadencias "
+            "de todo `ambitos/`, cada una con su `CADENCIAS.md`. Sin TEMA: `El autor`, "
+            "`entry`, `scope` y `todo`. Sin `--since`, los `context_since_days` del bloque "
+            "`Valores` del libro."
         ),
     )
     context_p.add_argument(
@@ -223,7 +220,8 @@ def registrar(
         default=None,
         help=(
             f"desde cuándo leer los registros: un número de días o AAAA-MM-DD; "
-            f"por defecto, {context.DESDE_POR_DEFECTO} días"
+            "por defecto, `context_since_days` de los Valores del libro "
+            f"({context.DESDE_POR_DEFECTO} si no lo dice)"
         ),
     )
     context_p.add_argument(
@@ -262,11 +260,8 @@ def registrar(
             "`ambitos/PENDIENTES-AMBITOS.md`, un callout por ámbito con sus filas de "
             "`PENDIENTES.md`. Tema `scope`: la actividad de cada página de ámbito, "
             "tomada de los registros de `AHORA.md`, y el callout `En X:` de cada "
-            "ámbito con las carpetas de sus ámbitos hijos, rehecho entero. Tema `comandos`: "
-            "`reglas/comandos.tuku.md`, desde esta ayuda. Tema `libro`: `LIBRO-DE-ESTILO.md` "
-            "copiado del template del `tuku` instalado; "
-            "nunca toca un archivo del autor (`reglas/*.user.md`) ni "
-            "`reglas/config.tuku.md`. Sin tema, los cuatro. Solo "
+            "ámbito con las carpetas de sus ámbitos hijos, rehecho entero. Sin tema, los dos; "
+            "el libro de estilo es del autor y nunca se toca. Solo "
             "escribe lo que cambió; sobre un vault al día no toca nada."
         ),
     )

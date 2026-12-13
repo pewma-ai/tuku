@@ -5,9 +5,15 @@ description: "Cómo se escribe en el vault, con ejemplos."
 
 # Libro de estilo
 
-> Una guía básica: con los ejemplos se ven las reglas. El formato lo pone `tuku`, que escribe el vault; si algo no calza, `tuku doctor` lo corrige. Lo que falta decidir está al final.
+> Una guía básica: con los ejemplos se ven las reglas. El formato lo pone `tuku`, que escribe el vault; si algo no calza, `tuku doctor` lo corrige. Arriba, quién es el autor; al final, lo que falta decidir y los valores que usan `tuku` y el agente.
 
-## Registro diario
+## El autor
+
+Quién eres, a qué te dedicas, cómo hablas y tu ritmo, y cuánto quieres que intervenga el agente y en qué temas. Lo escribes tú; el agente te propone lo que aprende de ti y lo agrega con tu sí.
+
+Andrea Bustos tiene una pyme de distribución de material educacional: Insumos Kelluwün.
+
+## Registro
 
 Lo que pasa, día a día, en `AHORA.md`. Un hecho por línea, en pasado y primera persona, con su ámbito y, si fue en un momento preciso, su hora. Lo escribe `tuku entry create`.
 
@@ -44,5 +50,18 @@ Un frente con identidad propia: una carpeta de `ambitos/` con su página, como `
 - Cadencias.
 - Si un pendiente con fecha se copia además bajo su día en `AHORA.md`.
 - Notas y personas.
-- Los nombres de los campos del umbral de repetición.
 - Quién mantiene `index.md` y `log.md` (el formato es el de OKF 0.3) y con qué comando.
+
+## Valores
+
+Lo que `tuku` y el agente usan por defecto. Cámbialos si quieres otro ritmo; `tuku doctor` revisa que se puedan leer.
+
+```yaml
+scope_default: personal          # dónde cae lo que no nombra otro ámbito
+context_since_days: 2            # cuántos días atrás lee `tuku context`
+window_days: 7                   # cuántos días adelante muestra AHORA.md
+archive_weeks: 2                 # semanas que conserva AHORA.md antes de archivar
+date_format: MMM/DD              # cómo se ven las fechas en las vistas
+horizons: [esta semana, próxima semana, fin de mes]
+scope_suggestion: {mentions: 2, days: 7}   # cuándo sugerir un ámbito nuevo
+```

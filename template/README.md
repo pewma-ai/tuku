@@ -21,7 +21,7 @@ Lo que trae `vanilla/` y nada más: el vault de simulación `tuku-pyme` recién 
 | Archivo | Qué trae |
 | --- | --- |
 | `AGENTS.md` | El rol del agente, cómo conversa, la tabla de qué comando `tuku` escribe cada cosa, la revisión al iniciar y las reglas de registro y de pendientes |
-| `LIBRO-DE-ESTILO.md` | Cómo se ve cada cosa en el vault, con ejemplos: registro, pendientes y ámbito. El formato lo pone `tuku` y `tuku doctor` señala lo que no calza |
+| `LIBRO-DE-ESTILO.md` | Autocontenido: arriba, `El autor`; en medio, cómo se ve cada cosa con ejemplos (registro, pendientes, ámbito); al final, lo que falta decidir y los `Valores`, un bloque YAML que leen `tuku` y el agente. El formato lo pone `tuku` y `tuku doctor` señala lo que no calza |
 | `index.md`, `log.md` | El índice y el registro de cambios de OKF 0.3, sin `type` |
 | `AHORA.md` | El encabezado, sin días: `tuku init` escribe el primer registro, «Instalé Tuku» |
 | `PENDIENTES.md` | La tabla de pendientes, vacía |
@@ -29,7 +29,7 @@ Lo que trae `vanilla/` y nada más: el vault de simulación `tuku-pyme` recién 
 | `ambitos/PENDIENTES-AMBITOS.md` | La vista de pendientes por ámbito, que cada página de ámbito transcluye |
 | `ambitos/personal/personal.md` | El único ámbito inicial, donde cae todo hasta que haya otros |
 
-No hay `reglas/`: sin ella `tuku` usa sus valores por defecto, y `personal` es el ámbito por defecto. Notas, cadencias y capacidad vuelven al template cuando el uso las pida.
+No hay `reglas/`: lo configurable vive en los `Valores` del libro, y lo que falta ahí toma el valor de fábrica. Notas, cadencias y capacidad vuelven al template cuando el uso las pida.
 
 ## Instalar a mano
 

@@ -28,7 +28,7 @@ from datetime import date, datetime
 from pathlib import Path
 
 from tuku import archive, archivo, link
-from tuku.config import SEMANAS_POR_DEFECTO, leer_config, semanas_de_archivo
+from tuku.config import SEMANAS_POR_DEFECTO, semanas_de_archivo
 from tuku.plan import Change, apply
 from tuku.resultado import Resultado
 from tuku.scope_tree import Tree, read_tree, resolve_scope
@@ -387,7 +387,7 @@ def crear_con_constancia(
         notes=frozenset(p.name for p in dir_notas.glob("*.md"))
         if dir_notas.is_dir()
         else frozenset(),
-        note_types=tuple(leer_config(vault).tipos_nota) if subtype is not None else (),
+        note_types=(),
         history=archive.read_history(vault),
         weeks=semanas_de_archivo(vault),
     )

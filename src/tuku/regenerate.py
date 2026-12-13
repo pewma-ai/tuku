@@ -7,11 +7,10 @@ desde el conjunto canónico devuelve lo mismo byte a byte. Por tema:
   desde `PENDIENTES.md` y el árbol de `ambitos/`.
 - `scope`: la actividad de cada página de ámbito, desde `AHORA.md`, y su lista
   de hijos, desde las carpetas de `ambitos/`.
-- `comandos`: `reglas/comandos.tuku.md`, desde la ayuda del `tuku` instalado.
-- Sin tema: los tres.
+- Sin tema: los dos.
 
-`todo` y `scope` validan el canónico antes de escribir: con `PENDIENTES.md` o
-`ambitos/` rotos rechazan sin tocar nada. `comandos` no depende del canónico.
+Validan el canónico antes de escribir: con `PENDIENTES.md` o `ambitos/` rotos
+rechazan sin tocar nada. El libro de estilo es del autor y no se regenera.
 
 Cada mutador termina en `rehacer`, que mira `DEPENDENCIAS` y rehace solo los
 temas que dependen de lo que tocó.
@@ -73,36 +72,11 @@ from tuku.config import (
     formato_fecha,
     ventana_de_dias,
 )
-from tuku.init import TukuHomeInvalido
 from tuku.resultado import Resultado
 from tuku.todo_core import SinTabla
 
 #: Los temas que se regeneran por separado.
-TEMAS = ("todo", "scope", "comandos", "libro")
-
-COMANDOS = Path("reglas") / "comandos.tuku.md"
-
-#: La prosa que es de TUKU y viene del template del `tuku` instalado: el libro de estilo.
-#: No incluye `reglas/config.tuku.md`, que lleva los valores del autor, ni
-#: `reglas/comandos.tuku.md`, que se deriva de la ayuda del CLI.
-PROSA_DE_TUKU = ("LIBRO-DE-ESTILO.md",)
-NO_ES_PROSA = ("reglas/config.tuku.md", COMANDOS.as_posix())
-
-
-def prosa_de_tuku(vault: Path) -> dict[str, str]:
-    """The TUKU-owned prose of the installed template, by path inside the vault.
-
-    Raises `TukuHomeInvalido` if there is no installed template to read.
-    """
-    from tuku.config import leer_preferencias
-    from tuku.init import resolver_home
-
-    variante = leer_preferencias(vault).datos.get("tuku_template") or "vanilla"
-    plantilla = resolver_home() / "template" / variante
-    rutas = sorted(
-        {p.relative_to(plantilla).as_posix() for g in PROSA_DE_TUKU for p in plantilla.glob(g)}
-    )
-    return {ruta: archivo.leer(plantilla / ruta) for ruta in rutas if ruta not in NO_ES_PROSA}
+TEMAS = ("todo", "scope")
 
 
 def _rechazo_del_canonico(vault: Path) -> Resultado | None:
@@ -139,14 +113,11 @@ def regenerar(
     vault: Path,
     *,
     tema: str | None = None,
-    comandos: str | None = None,
     hoy: date | None = None,
 ) -> Resultado:
     """Regenera lo derivado del `tema`, o todo si no hay tema.
 
-    `comandos`, si se pasa, es `reglas/comandos.tuku.md` tal como lo escribe el
-    `tuku` instalado: se deriva de él y no del canónico, y regenerarlo es la
-    forma de ponerlo al día tras actualizar TUKU. Solo escribe lo que cambió.
+    Solo escribe lo que cambió.
 
     `hoy` es el día del reloj de `cli.main`: con él se archiva primero lo que quedó
     fuera de la ventana de `AHORA.md`, y se rehace además el bloque de pendientes de
@@ -154,35 +125,15 @@ def regenerar(
     """
     cambiados: list[str] = []
 
-    if tema not in ("comandos", "libro"):
-        if (rechazo := _rechazo_del_canonico(vault)) is not None:
-            return rechazo
-        if hoy is not None:
-            archive.archivar_en_vault(vault, hoy)
-        derivados = _rehacer(vault, vistas=tema != "scope", paginas=tema != "todo", hoy=hoy)
-        cambiados += [p.relative_to(vault).as_posix() for p in derivados]
-        if tema != "todo":
-            for p in (*scope.regenerar_hijos(vault), *scope.regenerar_parent(vault)):
-                cambiados.append(p.relative_to(vault).as_posix())
-
-    if tema in (None, "comandos") and comandos is not None and (vault / "reglas").is_dir():
-        ruta = vault / COMANDOS
-        if not ruta.is_file() or archivo.leer(ruta) != comandos:
-            archivo.escribir(ruta, comandos)
-            cambiados.append(COMANDOS.as_posix())
-
-    if tema in (None, "libro"):
-        try:
-            prosa = prosa_de_tuku(vault)
-        except TukuHomeInvalido as e:
-            if tema == "libro":
-                return Resultado.rechazo(f"libro: no hay un template de TUKU instalado ({e}).")
-            prosa = {}
-        for relativa, texto in prosa.items():
-            destino = vault / relativa
-            if not destino.is_file() or archivo.leer(destino) != texto:
-                archivo.escribir(destino, texto)
-                cambiados.append(relativa)
+    if (rechazo := _rechazo_del_canonico(vault)) is not None:
+        return rechazo
+    if hoy is not None:
+        archive.archivar_en_vault(vault, hoy)
+    derivados = _rehacer(vault, vistas=tema != "scope", paginas=tema != "todo", hoy=hoy)
+    cambiados += [p.relative_to(vault).as_posix() for p in derivados]
+    if tema != "todo":
+        for p in (*scope.regenerar_hijos(vault), *scope.regenerar_parent(vault)):
+            cambiados.append(p.relative_to(vault).as_posix())
 
     if not cambiados:
         return Resultado.hecho("regenerate: todo estaba al día.")
@@ -190,8 +141,7 @@ def regenerar(
 
 
 #: Qué tema derivado depende de qué canónico. Un nombre que termina en `/` es una
-#: carpeta entera. `comandos` depende de la ayuda del CLI y solo lo rehace
-#: `tuku regenerate`.
+#: carpeta entera.
 DEPENDENCIAS: dict[str, tuple[str, ...]] = {
     "todo": ("PENDIENTES.md", "AHORA.md", "ambitos/"),
     "scope": ("AHORA.md", "bitacoras/", "ambitos/"),
@@ -278,10 +228,10 @@ def region_del_dia(
 
 
 def primer_escalon(vault: Path) -> str:
-    """The first rung of the author's ladder (the table of `reglas/pendientes.user.md`).
+    """The first rung of the ladder: the first of `horizons` in the book's values.
 
     It is the rung that has no date yet (`esta semana`, `este turno`, whatever the
-    author calls it). Without a readable `reglas/pendientes.user.md` it is the template's.
+    author calls it).
     """
     return escalera(vault)[0]
 

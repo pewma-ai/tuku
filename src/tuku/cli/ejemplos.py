@@ -1,4 +1,4 @@
-"""Los ejemplos de cada comando: el `epilog` de su ayuda y de `reglas/comandos.tuku.md`.
+"""Los ejemplos de cada comando: el `epilog` de su ayuda.
 
 Viven juntos y no junto a cada parser para que se lean de corrido y con los
 mismos nombres (la pyme de Andrea). `tests/unitarios/test_ejemplos.py` parsea

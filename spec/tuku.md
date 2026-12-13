@@ -72,7 +72,7 @@ flowchart LR
         PE["PENDIENTES.md"]
         AM["ambitos/"]
         NO["notas/"]
-        LI["LIBRO-DE-ESTILO.md y reglas/"]
+        LI["LIBRO-DE-ESTILO.md"]
         DER["Lo derivado"]
     end
 
@@ -162,7 +162,7 @@ Una rutina con nombre. Sin nombre lista las que el autor escribe en `procesos/` 
 tuku context [TEMA] [--since] [--late] [--chapter]
 ```
 
-Lo que el agente necesita para decidir, sin abrir archivos. Solo lee. `context style` devuelve el libro con las transclusiones expandidas, entero o un capítulo.
+Lo que el agente necesita para decidir, sin abrir archivos. Solo lee. Sin tema trae el capítulo `El autor` del libro, los registros desde `context_since_days`, los ámbitos y los pendientes. `context style` devuelve el libro tal cual, entero o un capítulo.
 
 ## Mantención
 

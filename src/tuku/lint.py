@@ -10,7 +10,7 @@ Las dos ontologías de
   se reporta como pregunta para formalizarlo después, nunca como error. Un lint
   que rechaza vocabulario nuevo impide que la organización emerja.
 
-**Qué lee y escribe:** lee `AHORA.md` y los vocabularios de `reglas/`. **No escribe.**
+**Qué lee y escribe:** lee `AHORA.md` y las clasificaciones del libro de estilo. **No escribe.**
 Verificar y corregir son operaciones distintas (`spec/cli.md`).
 **A mano:** leer los registros comparando las marcas contra el libro
 de estilo.

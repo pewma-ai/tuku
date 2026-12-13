@@ -48,11 +48,11 @@ Antes de cambiar un artefacto del vault, esta tabla dice qué más se toca. La p
 | `PENDIENTES.md` | Pendiente | [`todo.py`](src/tuku/todo.py) | `tuku todo open`, `tuku todo close` |
 | `ambitos/PENDIENTES-AMBITOS.md` | Pendiente, Ámbito | [`regenerate.py`](src/tuku/regenerate.py) | `tuku regenerate` (tema `todo`) |
 | `ambitos/<nombre>/<nombre>.md` | Ámbito | [`scope.py`](src/tuku/scope.py), [`link.py`](src/tuku/link.py) | `tuku scope create`, `tuku scope rename`; la actividad, `tuku regenerate` (tema `scope`) |
-| `LIBRO-DE-ESTILO.md` | todos, con ejemplos | [`lint.py`](src/tuku/lint.py) (sus clasificaciones) | el autor; `tuku doctor` revisa el vault contra él |
+| `LIBRO-DE-ESTILO.md` | todos, con ejemplos; `El autor` arriba y `Valores` al final | [`config.py`](src/tuku/config.py) (los `Valores`), [`lint.py`](src/tuku/lint.py) (sus clasificaciones) | el autor; `tuku doctor` revisa el vault contra él y que `Valores` sea YAML válido |
 | `AGENTS.md`, `ambitos/AGENTS.md` | — | [`doctor.py`](src/tuku/doctor.py) | el autor; `tuku doctor` revisa que los comandos que nombra existan |
 | `index.md`, `log.md` | — | [`init.py`](src/tuku/init.py) | `tuku init` siembra el primer registro y la inicialización |
 
-El template es el vault de simulación `tuku-pyme` recién instalado ([`template/README.md`](template/README.md#el-estado-cero)). Un vault sin `reglas/` usa los valores por defecto de [`config.py`](src/tuku/config.py); `reglas/`, las notas, las cadencias y la capacidad siguen en el código de un vault anterior, sin template.
+El template es el vault de simulación `tuku-pyme` recién instalado ([`template/README.md`](template/README.md#el-estado-cero)). El libro es autocontenido: no hay `reglas/`, y [`config.py`](src/tuku/config.py) lee los `Valores` del libro, con los de fábrica para lo que falte. Las notas, las cadencias y la capacidad siguen en el código, sin template.
 
 ## El ciclo de desarrollo e iteraciones
 
@@ -67,7 +67,7 @@ El template es el vault de simulación `tuku-pyme` recién instalado ([`template
 - **Contrato de CLI ([`spec/tuku.md`](spec/tuku.md)):** Los códigos de salida son contrato y viven en su tabla. Toda salida de error o rechazo debe nombrar explícitamente el defecto y la acción correctiva sugerida. Una sola salida en prosa humana (sin flags como `--json`).
 - **Tres capas, y `tuku/cli/` es solo la de arriba.** El núcleo son funciones puras de texto a texto, sin disco, y es donde vive la lógica: `entry.add`, `todo.abrir`, `note.lint`. Encima, un caso de uso por comando en el módulo de su noun (`entry.add_al_vault`, `todo.cerrar_en_vault`, `note.crear_con_constancia`), que lee el vault, llama a su planner (`todo.plan_open`, `entry.plan_add`, `note.plan_create`) y entrega lo que decidió al ejecutor único [`plan.apply`](src/tuku/plan.py), que escribe solo lo que difiere, regenera lo derivado y devuelve un [`Resultado`](src/tuku/resultado.py). El planner es una función pura: recibe lo leído (`State`) y el instante (`now`), y devuelve un `Change` (los textos nuevos por ruta, el mensaje y los avisos) o el rechazo, así que sus reglas se prueban sobre texto, sin vault. Arriba del todo, [`tuku/cli/`](src/tuku/cli), un módulo por noun: argparse y la traducción de ese `Resultado` a texto y código de salida, nada más. Una regla del sistema que termine dentro de un `_cmd_*` está en la capa equivocada, y la señal es que solo se puede probar con un escenario E2E. El núcleo puro de cada noun puede vivir en su propio módulo (`todo_core`, `scope_tree`), que el módulo del noun reexporta. El reloj se lee una sola vez, en [`cli.main`](src/tuku/cli/__init__.py), y baja como `now` hasta el caso de uso: ningún otro módulo llama a `date.today()` ni a `datetime.now()`.
 - **Código en inglés:** identificadores, docstrings y comentarios del código nuevo van en inglés, sin mezclar castellano. Los mensajes que ve quien invoca `tuku` y los `.md` siguen en español. Lo existente no se renombra salvo que cambie por otra razón.
-- **Centralización de lecturas:** Ningún comando lee archivos de configuración o reglas por su cuenta. Toda lectura de `config.tuku.md`, `LIBRO-DE-ESTILO.md`, plantillas u otros elementos de configuración se delega a [`src/tuku/config.py`](src/tuku/config.py).
+- **Centralización de lecturas:** Ningún comando lee archivos de configuración o reglas por su cuenta. Toda lectura de los `Valores` y las clasificaciones de `LIBRO-DE-ESTILO.md` se delega a [`src/tuku/config.py`](src/tuku/config.py).
 - **Markdown:** Todo lo que se escribe en el vault sigue el capítulo Uso de Markdown del [libro de estilo](template/vanilla/LIBRO-DE-ESTILO.md): el dialecto admitido, los datos de máquina en estructura visible y nunca comentarios HTML.
 
 ## Verificación y pruebas (`tests/`)
@@ -80,7 +80,7 @@ Las reglas de los tests, el lenguaje de los escenarios y cómo se corre la suite
 - **Linters y tipado estricto:** Todo cambio debe mantener limpios:
   ```bash
   uv run ruff check .
-  uv run mypy src tests
+  uv run python tests/tipos.py   # mypy de src/ y de los tests habilitados
   ```
 - **Hook de pre-commit:** Ejecuta `ruff`, `mypy` y los tests unitarios (`uv run pytest --unittests`) antes de cada commit. Se activa con:
   ```bash

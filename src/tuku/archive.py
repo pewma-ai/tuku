@@ -19,7 +19,7 @@ drops them.
 `stamp` is the other half: a record dated before the window goes straight to the
 logbook of its week, created if missing, instead of `AHORA.md`.
 
-**Qué lee y escribe:** lee `AHORA.md`, `bitacoras/` y `reglas/config.tuku.md`;
+**Qué lee y escribe:** lee `AHORA.md`, `bitacoras/` y los Valores del libro de estilo;
 escribe `AHORA.md` y las bitácoras semanales que reciben días.
 **A mano:** mover cada `## <día>` anterior a la ventana a la bitácora de su semana
 (`bitacoras/bitacora-AAAAMMDD-AAAAMMDD.md`, con `type: Logbook`, `status: stable`,

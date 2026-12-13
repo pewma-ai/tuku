@@ -1,4 +1,4 @@
-"""Chapters of the style book and of `reglas/`: `##` headings with at most one table.
+"""Chapters of the style book: `##` headings with at most one table.
 
 `spec/vault.md` ("El libro de estilo") fixes the contract the commands read: a
 chapter is a `##` section, and it holds at most one table, so a command asks for
@@ -102,8 +102,8 @@ def tabla_unica(texto: str, nombre: str) -> Tabla | None:
 def primera_tabla(texto: str) -> Tabla | None:
     """The first table of `texto` without its frontmatter, or `None` if it has none.
 
-    The author's files in `reglas/` hold a single table and no headings, so a
-    command reads that table without looking for a chapter by name.
+    A file that holds a single table and no headings is read this way, without
+    looking for a chapter by name.
     """
     todas = tablas(sin_frontmatter(texto).splitlines())
     return todas[0] if todas else None

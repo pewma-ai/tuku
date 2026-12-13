@@ -5,19 +5,14 @@ y sin tema corre todas. Junta los lint de cada archivo y agrega lo que ninguno
 cubre: que las tablas de contrato existan y estén bien formadas. Es el comando de
 quien vuelve al vault después de un mes y no se acuerda de qué revisar.
 
-Los `type` de TUKU, en el capítulo «Formato OKF» del libro de estilo, son
-contrato con OKF: una fila que falta es error, porque algún archivo del vault va a
-quedar sin `type` que ponerle. Los vocabularios del autor, en `reglas/`, son
-distintos: una fila que no está no es error, es vocabulario por formalizar.
-
-Cuando algo falla, el reporte termina diciendo dónde está el template original.
-Un `uv tool install` deja una copia intacta en `~/.tuku/`, y contra ella se repara
-un vault roto sin adivinar cómo era. El doctor nunca copia nada: verificar y
-corregir son operaciones distintas (`spec/cli.md`), y el conjunto canónico no se
-sobreescribe sin que el autor lo apruebe (principio 3).
+El libro de estilo es la única referencia: un hallazgo dice qué está mal y cómo
+queda bien según el libro, para que una persona o un agente lo arregle con esa
+salida y el libro, sin más contexto. El doctor nunca escribe: verificar y
+corregir son operaciones distintas, y el conjunto canónico no se sobreescribe
+sin que el autor lo apruebe (principio 3).
 
 **Qué lee y escribe:** lee todo lo anterior. **No escribe.**
-**A mano:** revisar cada archivo contra su spec y que el libro tenga su tabla de tipos.
+**A mano:** revisar cada archivo contra los ejemplos del libro, y que `Valores` sea YAML.
 """
 
 from __future__ import annotations
@@ -31,14 +26,9 @@ from pathlib import Path
 from tuku import archivo, capitulos
 from tuku.resultado import Resultado
 
-#: Los campos de `config.tuku.md` sin los cuales los comandos no pueden operar.
-CAMPOS_REQUERIDOS = ("TZ", "tuku_template", "tuku_version")
-
 #: Los `type` sin los cuales un vault no se puede describir entero.
 #: El capítulo del libro de estilo que declara los `type` de TUKU.
 TIPOS_DE_TUKU = "Formato OKF"
-
-TIPOS_REQUERIDOS = ("Logbook", "Todo", "Scope", "Note", "Cadence", "Config", "Style Guide")
 
 _FILA = re.compile(r"^\|\s*`([^`]+)`\s*\|")
 
@@ -50,8 +40,7 @@ _INVOCACION = re.compile(r"(?:`|^)tuku ([a-z]+(?: [a-z]+)?)(?=[` ]|$)", re.MULTI
 #: El `type` del frontmatter. Solo se mira el bloque de arriba del archivo.
 _TYPE = re.compile(r"^type:\s*(.+?)\s*$", re.MULTILINE)
 
-#: Los archivos sin los cuales el vault no opera. `reglas/` es opcional: un vault
-#: sin ella opera con los valores por defecto, y las revisiones de `reglas/` no corren.
+#: Los archivos sin los cuales el vault no opera.
 ARCHIVOS_REQUERIDOS = (
     "AHORA.md",
     "PENDIENTES.md",
@@ -77,7 +66,7 @@ class Revision:
 
 
 def tipos_declarados(types_md: str) -> list[str]:
-    """Los `type` que declara la tabla de `reglas/types.user.md`, en orden.
+    """Los `type` que declara una tabla de tipos (`| `Logbook` | ... |`), en orden.
 
     Cuenta desde la fila separadora, porque el encabezado de la tabla también
     lleva `type` entre backticks y si no se descarta se cuenta como un tipo más.
@@ -105,44 +94,6 @@ def tipos_de_tuku(libro: str) -> list[str]:
     """Los `type` de TUKU: la tabla del capítulo «Formato OKF» del libro de estilo."""
     cap = capitulos.capitulo(libro, TIPOS_DE_TUKU)
     return tipos_declarados("\n".join(cap.cuerpo)) if cap else []
-
-
-def revisar_tipos(libro: str | None, types_md: str | None) -> Revision:
-    """Verifica los tipos de TUKU (en el libro) y los que el autor agrega."""
-    if libro is None:
-        return ausente("types", "LIBRO-DE-ESTILO.md")
-    if types_md is None:
-        return Revision(
-            "types",
-            "reglas/types.user.md: error: falta el archivo. "
-            "Es donde el autor agrega sus `type` a los de TUKU, y el libro lo transcluye.",
-            False,
-        )
-
-    de_tuku = tipos_de_tuku(libro)
-    faltan = [t for t in TIPOS_REQUERIDOS if t not in de_tuku]
-    if faltan:
-        lista = ", ".join(f"`{t}`" for t in faltan)
-        return Revision(
-            "types",
-            f"LIBRO-DE-ESTILO.md: error: faltan tipos en el capítulo «{TIPOS_DE_TUKU}»: "
-            f"{lista}. Sin ellos hay archivos del vault que no se pueden describir. "
-            "Corre `tuku regenerate libro` si el libro es viejo.",
-            False,
-        )
-
-    propios = tipos_declarados(types_md)
-    repetidos = [t for t in propios if t in de_tuku]
-    if repetidos:
-        lista = ", ".join(f"`{t}`" for t in repetidos)
-        return Revision(
-            "types",
-            f"reglas/types.user.md: error: repite tipos de TUKU: {lista}. "
-            "Ahí van solo los que el autor agrega.",
-            False,
-        )
-
-    return Revision("types", f"types: {len(de_tuku)} de TUKU y {len(propios)} propios.", True)
 
 
 def comandos_de_despacho(agents_md: str) -> list[str]:
@@ -249,11 +200,9 @@ def revisar_archivos(vault: Path) -> Revision:
 def revisar_frontmatter(vault: Path, *, tipos_validos: list[str]) -> Revision:
     """Revisa que cada archivo del vault declare un `type` que la tabla conozca.
 
-    Recorre el vault entero, no solo `reglas/`. No exige un `type` concreto por
-    carpeta: `reglas/plantilla/AHORA.md` es un `Logbook` aunque viva en
-    `reglas/`, porque es el molde de uno. Lo que se exige es que el `type`
-    exista y esté en la tabla, que es lo que hace legible el archivo para
-    cualquier cosa que hable OKF.
+    Recorre el vault entero. No exige un `type` concreto por carpeta: exige que
+    exista y, si el libro declara una tabla de tipos, que esté en ella. Es lo que
+    hace legible el archivo para cualquier cosa que hable OKF.
 
     Los `AGENTS.md` y los `SKILL.md` quedan fuera: son reglas de operación, no conocimiento.
     """
@@ -269,12 +218,12 @@ def revisar_frontmatter(vault: Path, *, tipos_validos: list[str]) -> Revision:
         if tipo is None:
             problemas.append(
                 f"{ruta}: error: no declara `type` en su frontmatter. "
-                "Agrégalo con uno de los del libro de estilo o de `reglas/types.user.md`."
+                "Agrégalo con uno de los del libro de estilo."
             )
         elif tipos_validos and tipo not in tipos_validos:
             problemas.append(
-                f"{ruta}: error: `type: {tipo}` no está en el libro de estilo ni en "
-                "`reglas/types.user.md`. Usa uno de sus tablas, o agrégalo a ese archivo."
+                f"{ruta}: error: `type: {tipo}` no está en el libro de estilo. "
+                "Usa uno de su tabla, o agrégalo a ella."
             )
 
     if problemas:
@@ -282,85 +231,37 @@ def revisar_frontmatter(vault: Path, *, tipos_validos: list[str]) -> Revision:
     return Revision("frontmatter", f"frontmatter: {revisados} archivos con `type`.", True)
 
 
-def revisar_config(config_md: str | None) -> Revision:
-    """Verifica que la tabla de `reglas/config.tuku.md` tenga sus campos."""
-    if config_md is None:
+def revisar_valores(libro: str | None, vault: Path | None = None) -> Revision:
+    """Que el bloque YAML de `## Valores` del libro se pueda leer y sus valores sirvan."""
+    from tuku.config import LIBRO, ValoresInvalidos, problemas_de_valores, valores_del_libro
+
+    if libro is None:
+        return ausente("values", LIBRO)
+    try:
+        datos = valores_del_libro(libro)
+    except ValoresInvalidos as e:
         return Revision(
-            "config",
-            "reglas/config.tuku.md: error: falta el archivo. "
-            "Es donde los comandos leen la zona horaria y las ventanas de `AHORA.md`.",
-            False,
+            "values", f"{LIBRO}: error: {e}. Mientras tanto rigen los de fábrica.", False
         )
-
-    from tuku.config import parsear_config_md, ventana_valida, zona_valida
-
-    campos = parsear_config_md(config_md)
-    faltan = [c for c in CAMPOS_REQUERIDOS if not campos.get(c)]
-    if faltan:
-        lista = ", ".join(f"`{c}`" for c in faltan)
+    problemas = problemas_de_valores(datos)
+    ambito = datos.get("scope_default")
+    if (
+        isinstance(ambito, str)
+        and vault is not None
+        and not (vault / "ambitos" / ambito).is_dir()
+    ):
+        problemas.append(
+            f"`scope_default: {ambito}` no es un ámbito de `ambitos/`: "
+            "usa uno que exista, como `personal`."
+        )
+    if problemas:
+        lineas = [f"{LIBRO}: error: {p} Mientras tanto rige el de fábrica." for p in problemas]
+        return Revision("values", "\n".join(lineas), False)
+    if not datos:
         return Revision(
-            "config",
-            f"reglas/config.tuku.md: error: faltan campos en la tabla: {lista}. "
-            "Sin ellos los comandos adivinan, y adivinar la `TZ` vence pendientes.",
-            False,
+            "values", "values: el libro no tiene `## Valores`; rigen los de fábrica.", True
         )
-
-    if not zona_valida(campos["TZ"]):
-        return Revision(
-            "config",
-            f"reglas/config.tuku.md: error: la `TZ` «{campos['TZ']}» no es una zona horaria "
-            "que este sistema conozca (por ejemplo `America/Santiago`). Hasta que se "
-            "corrija, los comandos usan la zona del sistema.",
-            False,
-        )
-
-    ventana = campos.get("window_days", "").strip("`").strip()
-    if "window_days" in campos and not ventana_valida(ventana):
-        return Revision(
-            "config",
-            f"reglas/config.tuku.md: error: `window_days` «{ventana}» no es un entero "
-            "positivo. Escribe los días que mira `AHORA.md` hacia adelante (por ejemplo `7`).",
-            False,
-        )
-
-    semanas = campos.get("archive_weeks", "").strip("`").strip()
-    if "archive_weeks" in campos and not ventana_valida(semanas):
-        return Revision(
-            "config",
-            f"reglas/config.tuku.md: error: `archive_weeks` «{semanas}» no es un entero "
-            "positivo. Escribe las semanas completas que conserva `AHORA.md`, por ejemplo `2`.",
-            False,
-        )
-
-    return Revision("config", f"config: {len(campos)} campos declarados.", True)
-
-
-def revisar_version(config_md: str | None, version_home: str | None) -> Revision:
-    """Compara la versión con la que se sembró el vault con la de `~/.tuku`.
-
-    Es un aviso y no un error: quedar atrás del `tuku` instalado es lo normal
-    tras cada actualización, y no hay un comando que "ponga al día" (verificar y
-    corregir son operaciones distintas). Nunca consulta la red.
-    """
-    from tuku.config import parsear_config_md
-
-    if config_md is None:
-        return Revision("version", "version: sin config.tuku.md, nada que comparar.", True)
-    if version_home is None:
-        return Revision("version", "version: `~/.tuku` sin sello, nada con qué comparar.", True)
-    del_vault = parsear_config_md(config_md).get("tuku_version")
-    if not del_vault:
-        return Revision("version", "version: el vault no declara `tuku_version`.", True)
-    if del_vault == version_home:
-        return Revision("version", f"version: al día con `~/.tuku` ({version_home}).", True)
-    return Revision(
-        "version",
-        f"version: aviso: el vault se sembró con TUKU {del_vault} y `~/.tuku` trae "
-        f"{version_home}. Compara `reglas/` y el libro de estilo con "
-        "`~/.tuku/template/` y lleva a mano lo que quieras.",
-        True,
-        aviso=True,
-    )
+    return Revision("values", f"values: {len(datos)} valores en el libro.", True)
 
 
 def archivos_md(vault: Path) -> list[str]:
@@ -444,7 +345,7 @@ def formatear(
 
     `fuente` es el template original. Solo aparece cuando algo falla: es ahí
     donde sirve, y en un vault sano sería ruido. Sin `con_template` (un vault sin
-    `reglas/`), lo que manda es el libro del vault, y el cierre lo dice.
+    `reglas/`, hoy todos), lo que manda es el libro del vault, y el cierre lo dice.
     """
     rotas = [r for r in revisiones if not r.sano]
     mostradas = revisiones if verbose else [r for r in revisiones if not r.sano or r.aviso]
@@ -515,48 +416,8 @@ class _Check:
         return archivo_opcional(self.vault, relative)
 
 
-def _con_reglas(c: _Check) -> bool:
-    """Whether the vault has `reglas/`: without it, the checks of `reglas/` do not run."""
-    return (c.vault / "reglas").is_dir()
-
-
-def _check_config(c: _Check) -> list[Revision]:
-    if not _con_reglas(c):
-        return []
-    return [revisar_config(c.read("reglas/config.tuku.md"))]
-
-
-def _check_version(c: _Check) -> list[Revision]:
-    from tuku.init import TukuHomeInvalido, resolver_home, version_del_home
-    from tuku.regenerate import prosa_de_tuku
-
-    if not _con_reglas(c):
-        return []
-    try:
-        version_home = version_del_home(resolver_home())
-        desviados = [r for r, texto in prosa_de_tuku(c.vault).items() if c.read(r) != texto]
-    except TukuHomeInvalido:
-        version_home, desviados = None, []
-    revisiones = [revisar_version(c.read("reglas/config.tuku.md"), version_home)]
-    if desviados:
-        lista = ", ".join(desviados)
-        revisiones.append(
-            Revision(
-                "version",
-                f"version: aviso: la prosa de TUKU del vault difiere de la del template "
-                f"instalado: {lista}. `tuku regenerate libro` la reemplaza; si editaste "
-                "alguno a mano, lleva ese cambio a `reglas/` antes.",
-                True,
-                aviso=True,
-            )
-        )
-    return revisiones
-
-
-def _check_types(c: _Check) -> list[Revision]:
-    if not _con_reglas(c):
-        return []
-    return [revisar_tipos(c.read("LIBRO-DE-ESTILO.md"), c.read("reglas/types.user.md"))]
+def _check_values(c: _Check) -> list[Revision]:
+    return [revisar_valores(c.read("LIBRO-DE-ESTILO.md"), c.vault)]
 
 
 def _check_files(c: _Check) -> list[Revision]:
@@ -565,22 +426,13 @@ def _check_files(c: _Check) -> list[Revision]:
 
 def _check_frontmatter(c: _Check) -> list[Revision]:
     libro = c.read("LIBRO-DE-ESTILO.md")
-    types_md = c.read("reglas/types.user.md")
-    valid = [
-        *(tipos_de_tuku(libro) if libro else []),
-        *(tipos_declarados(types_md) if types_md else []),
-    ]
-    return [revisar_frontmatter(c.vault, tipos_validos=valid)]
+    return [revisar_frontmatter(c.vault, tipos_validos=tipos_de_tuku(libro) if libro else [])]
 
 
 def _check_dispatch(c: _Check) -> list[Revision]:
     if c.comandos is None:
         return []
-    agents = c.read("AGENTS.md")
-    skill = c.read("reglas/skills/asistente/SKILL.md")
-    # The dispatch table lives in the skill the AGENTS.md points to.
-    text = None if agents is None else f"{agents}\n{skill or ''}"
-    return [revisar_despacho(text, c.comandos)]
+    return [revisar_despacho(c.read("AGENTS.md"), c.comandos)]
 
 
 def _check_link(c: _Check) -> list[Revision]:
@@ -640,23 +492,6 @@ def _check_todo(c: _Check) -> list[Revision]:
     return [revisar_todo(c.vault, c.hoy)]
 
 
-def _check_style(c: _Check) -> list[Revision]:
-    from tuku import style
-    from tuku.lint import ERROR
-
-    libro = c.read("LIBRO-DE-ESTILO.md")
-    if libro is None:
-        return [ausente("style", "LIBRO-DE-ESTILO.md")]
-    if not _con_reglas(c):
-        return []
-    textos = {
-        ruta: c.read(ruta) for ruta in (*style.ARCHIVOS, *capitulos.transclusiones(libro))
-    }
-    findings = style.lint(textos)
-    ok = not any(h.grado == ERROR for h in findings)
-    return [Revision("style", style.formatear(findings), ok, aviso=ok and bool(findings))]
-
-
 def _check_scope(c: _Check) -> list[Revision]:
     from tuku import scope
 
@@ -684,16 +519,13 @@ def _check_note(c: _Check) -> list[Revision]:
 #: the name of the revision it reports; `link`, `todo` and `scope` are the same
 #: names `tuku fix` and `tuku regenerate` use.
 _CHECKS: tuple[tuple[tuple[str, ...], Callable[[_Check], list[Revision]]], ...] = (
-    (("config",), _check_config),
-    (("version",), _check_version),
-    (("types",), _check_types),
+    (("values",), _check_values),
     (("files",), _check_files),
     (("frontmatter",), _check_frontmatter),
     (("dispatch",), _check_dispatch),
     (("link",), _check_link),
     (("archive", "entry"), _check_logbook),
     (("todo",), _check_todo),
-    (("style",), _check_style),
     (("scope",), _check_scope),
     (("note",), _check_note),
 )
@@ -718,9 +550,8 @@ def revisar_vault(
     `archivo_vault`: eso aborta el comando con el vault a medio revisar, y el
     autor se queda sin el resto del diagnóstico.
 
-    Ante hallazgos nombra el template original que `resolver_home` encuentra,
-    para reparar comparando. Nunca copia: verificar y corregir son operaciones
-    distintas.
+    Ante hallazgos remite al libro de estilo del vault, que es contra lo que se
+    arregla. Nunca copia: verificar y corregir son operaciones distintas.
 
     `nota` es un archivo de nota suelto, solo para el tema `note`: no lee el vault.
 
@@ -740,14 +571,7 @@ def revisar_vault(
     if tema is not None and not verbose and all(r.sano and not r.aviso for r in revisiones):
         return Resultado.hecho(f"doctor {tema}: sin hallazgos.")
 
-    # A vault without `reglas/` is not repaired against the template: its book rules.
-    con_template = _con_reglas(check)
-    mensaje = formatear(
-        revisiones,
-        fuente=fuente_de_referencia() if con_template else None,
-        verbose=verbose,
-        con_template=con_template,
-    )
+    mensaje = formatear(revisiones, verbose=verbose, con_template=False)
     if all(r.sano for r in revisiones):
         return Resultado.hecho(mensaje)
     return Resultado.rechazo(mensaje, error=False)

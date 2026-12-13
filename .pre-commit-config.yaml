@@ -12,8 +12,8 @@ repos:
         types: [python]
 
       - id: mypy
-        name: mypy (src, tests)
-        entry: uv run mypy src tests
+        name: mypy (src y tests habilitados)
+        entry: uv run python tests/tipos.py
         language: system
         pass_filenames: false
         types: [python]

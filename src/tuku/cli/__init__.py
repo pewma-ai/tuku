@@ -30,9 +30,8 @@ from tuku.cli.helpers import (
     cuerpo_de_la_nota as _cuerpo_de_la_nota,
 )
 from tuku.cli.opciones import completar, sin_anio
-from tuku.config import VaultInvalido, exigir_vault, hora_local, leer_preferencias, zona_valida
+from tuku.config import VaultInvalido, exigir_vault
 from tuku.todo import SinTabla
-from tuku.vocab import VocabularioIncompleto
 
 __all__ = [
     "ENTORNO",
@@ -92,20 +91,8 @@ def _construir_parser() -> argparse.ArgumentParser:
 
 
 def _reloj(args: argparse.Namespace) -> datetime:
-    """The clock in the zone `TZ` of the vault's `reglas/config.tuku.md` names.
-
-    Without a vault, a config or a valid zone it is the system's clock; an invalid
-    zone is also reported, because it moves the day a todo is due.
-    """
-    vault = getattr(args, "vault", None)
-    zona = leer_preferencias(vault).zona_horaria if vault is not None else ""
-    if zona and not zona_valida(zona):
-        print(
-            f"tuku: la zona horaria «{zona}» de reglas/config.tuku.md no existe: "
-            "se usa la del sistema. `tuku doctor config` la revisa.",
-            file=sys.stderr,
-        )
-    return hora_local(zona)
+    """The system's clock. A simulation sets another now with `TUKU_NOW`."""
+    return datetime.now()
 
 
 def instante_simulado(valor: str, reloj: datetime) -> datetime:
@@ -159,7 +146,6 @@ def main(argv: list[str] | None = None, *, now: datetime | None = None) -> int:
         return RECHAZO
     except (
         VaultInvalido,
-        VocabularioIncompleto,
         SinTabla,
     ) as e:
         print(f"tuku {args.noun}: {e}", file=sys.stderr)

@@ -21,14 +21,14 @@
 | `PENDIENTES.md` | Todos los compromisos abiertos. Fuente de verdad, nunca derivado. |
 | `ambitos/` | El árbol de frentes de actividad de la vida del autor. |
 | `notas/` | El zettelkasten: notas libres y notas tipadas. |
-| `reglas/` | La configuración del vault, opcional: sin ella `tuku` usa sus valores por defecto. El template no la trae. |
 | `planes/` | Un plan por semana, escrito antes de empezarla. |
 | `reportes/` | Lo generado que el autor lee: resúmenes de la semana, cadencias, pendientes por actividad. |
 | `archivado/` | Ramas cerradas, con sus enlaces todavía resolviendo. |
 | `AGENTS.md` | Reglas que aplican a un directorio y a todo lo que cuelga de él. Uno por carpeta. |
 | `CADENCIAS.md` | Las cadencias de un directorio. Existe donde se declaró la primera. |
 | `CAPACIDAD.md` | Lo que cuesta sostener un ámbito. Opcional y deseable: solo donde hay algo que declarar. El bruto, si se declara, va en `ambitos/personal/`. |
-| `LIBRO-DE-ESTILO.md` | Cómo se ve cada cosa en el vault, con ejemplos, para que una persona vea las reglas de un vistazo. El formato lo pone `tuku`, y `tuku doctor` señala lo que no calza. No confundir con el vault, que es el repositorio entero. |
+| `LIBRO-DE-ESTILO.md` | El libro autocontenido del vault: quién es el autor, cómo se ve cada cosa con ejemplos, y al final los `Valores` que usan `tuku` y el agente, en YAML. El formato lo pone `tuku`, y `tuku doctor` señala lo que no calza. No confundir con el vault, que es el repositorio entero. |
+| **Valores** | El bloque YAML al final del libro: ámbito por defecto, días que lee `tuku context`, ventana y archivado de `AHORA.md`, horizontes y cuándo sugerir un ámbito. Lo que falta toma el valor de fábrica. |
 
 **MAYÚSCULAS es de TUKU, minúsculas es del autor.** Se distingue de un vistazo sin abrir nada.
 

@@ -30,15 +30,21 @@ HABILITADOS = (
     "test_doctor_minimo.py",
     "test_tuku_now.py",
     "test_init.py",
+    "test_valores.py",
 )
 
 
+def pytest_ignore_collect(collection_path: Path, config: pytest.Config) -> bool | None:
+    """A paused test file is not even imported: it may name code that no longer exists."""
+    nombre = collection_path.name
+    if nombre.startswith("test_") and nombre.endswith(".py") and nombre not in HABILITADOS:
+        return True
+    return None
+
+
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
-    pausa = pytest.mark.skip(reason="pausado hasta traer su funcionalidad al formato nuevo")
     for item in items:
         item_path = str(getattr(item, "path", getattr(item, "fspath", "")))
-        if Path(item_path).name not in HABILITADOS:
-            item.add_marker(pausa)
         if "tests/unitarios" in item_path:
             item.add_marker(pytest.mark.unitario)
             item.add_marker(pytest.mark.unit)

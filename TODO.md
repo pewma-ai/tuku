@@ -15,12 +15,11 @@ Lo que hay que hacer y no bloquea a nadie. Desde el 2026-12-13 TUKU se construye
 
 - **Postergar un pendiente.** `tuku todo` solo tiene `open`, `close` y `lint`. Propuesta: `tuku todo update "Llamar a Fabina" --horizon "próxima semana"`, que también corrige `Vence` (`--due`); hoy `entry update` cambia el texto y deja la fecha.
 - **Defecto: el horizonte se selecciona por texto.** [`regenerate.py`](src/tuku/regenerate.py) busca los pendientes del primer escalón por el literal `esta semana` (`todo_core.ESTA_SEMANA`), y `todo open` lo usa por defecto. Quien renombre el primer horizonte deja la ventana vacía sin aviso. Debe seleccionar por posición.
-- **`tuku regenerate libro` con un LLM.** Hoy reemplaza `LIBRO-DE-ESTILO.md` del vault por el del template y pisa lo que el vault ya decidió (probado sobre una copia de `tuku-pyme`). Debe fusionar con un modelo: parte del libro que ya existe, incorpora lo del template que le falta (capítulos, tipos del capítulo Formato OKF) y conserva lo propio del vault, en lugar de sobrescribirlo. Mientras no exista, no correrlo en `tuku-pyme`, y `tuku doctor` no debería pedirle al vault los tipos del libro del template. Pide el modelo con el mismo mecanismo que use el resto de los comandos agénticos, y su equivalente "A mano" (principio 1): el diff que el autor revisa antes de aceptar.
+- **`tuku regenerate libro` con un LLM.** El tema `libro` se quitó porque reemplazaba `LIBRO-DE-ESTILO.md` por el del template y pisaba lo del vault. Vuelve fusionando con un modelo: parte del libro que ya existe (con su `El autor` y sus `Valores`), incorpora lo del template que le falta y conserva lo propio del vault. Pide el modelo con el mismo mecanismo que use el resto de los comandos agénticos, y su equivalente "A mano" (principio 1): el diff que el autor revisa antes de aceptar.
 - **`tuku doctor` arregla con un LLM.** Doctor señala los problemas y su salida es el input de un modelo que los arregla. Ese modelo parte sin contexto: lee solo el libro de estilo del vault y la salida de doctor. Así, cada hallazgo debe bastarse solo (archivo, línea, qué está mal, cómo queda bien), y el libro debe alcanzar para entenderlo.
 - **Lo que el libro ya no explica lo dice `tuku`.** El libro de `tuku-pyme` quedó en lo mínimo: qué es cada cosa y qué comando la escribe. El resto vive en el `-h` de cada comando y lo verifica `tuku doctor`: el formato exacto de la línea y de la tabla (`| Horizonte | Vence | Creado | Ámbito | Detalle |`, `Creado` nunca futuro), el orden de los días y de los registros, que abrir y cerrar el mismo día deja solo el cierre, los plazos de cada horizonte y cuándo un pendiente está atrasado, las dos vistas derivadas, las secciones de la página del ámbito y el primer registro de `tuku init`.
 - **`tuku context cadence`:** las cadencias de todos los `CADENCIAS.md` del árbol en un solo texto, cada una con su archivo de origen ([cadencias.md](devel/borradores/cadencias.md)).
-- **`doctor` y los `.user.md`:** revisar el frontmatter (`editable`, `modified_time`, `rules`), avisar si `modified_time` es `null` y el archivo difiere del template, y avisar si `autor.user.md` sigue con `PEDIR AL AUTOR!`.
-- **Transclusiones fuera de `reglas/`:** falta un test del caso `ambitos/personal/CAPACIDAD.md` en `doctor style` y `context style`.
+- **`doctor` y `El autor`:** avisar si el capítulo sigue en «Por escribir.» después de unos días de uso.
 
 ## Pendientes y `AHORA.md`
 
@@ -29,9 +28,7 @@ Lo que hay que hacer y no bloquea a nadie. Desde el 2026-12-13 TUKU se construye
 - **El comienzo de la semana:** lunes fijo o configurable.
 - **Sacar el foco de `AHORA.md`.** El foco es el plan del ciclo siguiente y va con el reporte (hito 2, [roadmap](devel/roadmap.md)). Hoy está en el template, en `ahora.py` y `regenerate.py`, en el libro de estilo y en el capítulo 9 del tutorial. En el hito 1, `AHORA.md` arriba no lleva nada el primer día y solo la ventana de pendientes, declarada derivada, cuando los hay.
 - **Un comando que liste lo que el agente revisa al iniciar.** Los nombres que se repiten en 2 registros dentro de 7 días, con su ámbito actual, y lo registrado desde la última sesión (con un cursor, como el `updated` del [roadmap](devel/roadmap.md)). Contar es mecánico: con un modelo barato (agy) el agente no vio la repetición de «stock» que un modelo caro sí vio. El agente solo propone sobre esa lista.
-- **`tuku init` escribe el primer registro** del vault en `AHORA.md`, en `personal`: «Instalé Tuku», con la hora del reloj ([libro de `tuku-pyme`](../tuku-pyme/LIBRO-DE-ESTILO.md)).
 - **`tuku init` y lo que empieza con `_`.** `init --force` borra todo el destino y sin `--force` se niega si hay algo, así que no puede rehacer un vault de simulación que conserva `_notas_devel/` ([regla en DEVEL](DEVEL.md)). Propuesta: ignorar las entradas con `_`.
-- **Umbral de repetición para sugerir un ámbito.** Configurable en `reglas/config.tuku.md`, por defecto 2 menciones en registros distintos dentro de una ventana de 7 días, también configurable. Faltan los nombres de los campos.
 - **El texto del ámbito `personal` dice «todo lo que no es trabajo».** Para Andrea, que mezcla casa y negocio, es falso. Propuesta: «lo que todavía no tiene frente propio», y una alarma que salte por un nombre propio ajeno o por un nombre que se repite.
 - **`AHORA.md` canónico con copias derivadas.** El glosario dice las dos cosas. Decidir si la ventana vive en una región marcada o en un archivo aparte.
 
@@ -39,7 +36,6 @@ Lo que hay que hacer y no bloquea a nadie. Desde el 2026-12-13 TUKU se construye
 
 - **Menciones sin enlace.** Si el agente olvida enlazar una nota que `tuku context note` le ofreció, nada lo avisa. Falta decidir si `tuku doctor` lo pregunta sin fallar.
 - **`updated` de las notas editadas a mano.** Solo lo mueven los comandos que reescriben la nota, así que una nota editada en Obsidian sale tarde en `tuku context note`.
-- **La skill en `reglas/skills/`** depende de que `AGENTS.md` la nombre. Si algún arnés no la carga, se vuelve a un `AGENTS.md` plano.
 
 ## Reglas del vault
 
