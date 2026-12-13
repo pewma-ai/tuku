@@ -255,8 +255,9 @@ def registrar(
         "regenerate",
         help="regenera lo derivado del vault desde el canónico",
         description=(
-            "Reescribe lo que el vault deriva del canónico. Tema `todo`: bajo cada día "
-            "de `AHORA.md`, el callout con los pendientes de esa fecha, y en "
+            "Reescribe lo que el vault deriva del canónico. Tema `todo`: arriba de "
+            "`AHORA.md`, los pendientes de los próximos días (y saca los días sin "
+            "registros), y en "
             "`ambitos/PENDIENTES-AMBITOS.md`, un callout por ámbito con sus filas de "
             "`PENDIENTES.md`. Tema `scope`: la actividad de cada página de ámbito, "
             "tomada de los registros de `AHORA.md`, y el callout `En X:` de cada "

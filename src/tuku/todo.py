@@ -19,11 +19,11 @@ mueve o edita una fila, y nunca crea ni destruye secciones.
 **Qué lee y escribe:** las funciones de este módulo solo tocan `PENDIENTES.md`,
 que es la fuente de verdad. Los casos de uso `abrir_en_vault` y `cerrar_en_vault`
 escriben además el registro en `AHORA.md` y regeneran las dos vistas derivadas,
-la región de cada día de `AHORA.md` y `ambitos/PENDIENTES-AMBITOS.md`, llamando
+la ventana de `AHORA.md` y `ambitos/PENDIENTES-AMBITOS.md`, llamando
 a `tuku.regenerate`; con `--no-regenerate` no las rehace y el lote regenera
 una sola vez al final.
 **A mano:** agregar la fila con su horizonte, o borrarla al cerrarlo, y copiar
-el pendiente bajo su día y en el callout de su ámbito.
+el pendiente en la ventana de `AHORA.md` y en el callout de su ámbito.
 """
 
 from __future__ import annotations

@@ -24,3 +24,26 @@ def test_el_cierre_tacha_el_texto_y_deja_la_explicacion_sin_tachar() -> None:
     assert todo_core.cierre("avisar") == "**Pendiente:** ~~avisar~~"
     esperado = "**Pendiente:** ~~avisar~~ lo hizo Carmen"
     assert todo_core.cierre("avisar", "lo hizo Carmen") == esperado
+
+
+def test_un_pendiente_con_fecha_va_solo_en_la_ventana_y_no_bajo_su_dia() -> None:
+    from datetime import date
+
+    from tuku.regenerate import vistas_en_ahora
+
+    ahora = (
+        "# Actividad diaria\n\n"
+        "## Jueves 13 de agosto\n> [!todo] Pendientes del día\n> - 19:00 - reunión\n\n"
+        "## Lunes 10 de agosto\n> [!todo] Pendientes del día\n> - viejo\n\n"
+        "- [personal](p.md): (09:40) Pagué en Previred.\n"
+    )
+    pendientes = (
+        "| Horizonte | Vence | Creado | Ámbito | Detalle |\n| --- | --- | --- | --- | --- |\n"
+        "| con fecha | 2026-08-13 19:00 | 2026-08-10 | | asistir a la reunión |\n"
+    )
+    nuevo = vistas_en_ahora(ahora, pendientes, hoy=date(2026, 8, 10))
+    assert "## Jueves 13 de agosto" not in nuevo
+    assert "Pendientes del día" not in nuevo
+    assert "Ago/13 19:00 - asistir a la reunión" in nuevo
+    assert "## Lunes 10 de agosto\n- [personal](p.md): (09:40) Pagué en Previred." in nuevo
+    assert vistas_en_ahora(nuevo, pendientes, hoy=date(2026, 8, 10)) == nuevo

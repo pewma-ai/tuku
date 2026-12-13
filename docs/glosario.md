@@ -16,7 +16,7 @@
 
 | Archivo o carpeta | Qué guarda |
 |---|---|
-| `AHORA.md` | Lo reciente: los pendientes de la ventana y los registros de cada día, del más nuevo al más viejo, con sus pendientes con fecha propagados desde `PENDIENTES.md`. |
+| `AHORA.md` | Lo reciente: arriba, los pendientes de los próximos días; debajo, los registros de cada día, del más nuevo al más viejo. Un día aparece solo cuando tiene registros. |
 | `bitacoras/` | Las semanas archivadas, de lunes a domingo, una bitácora por semana: inmutables y autocontenidas. |
 | `PENDIENTES.md` | Todos los compromisos abiertos. Fuente de verdad, nunca derivado. |
 | `ambitos/` | El árbol de frentes de actividad de la vida del autor. |
@@ -53,7 +53,7 @@
 | **Horizonte** | El escalón de un pendiente, en la columna `Horizonte` de `PENDIENTES.md`: los de la escalera (`esta semana`, `próxima semana`, `fin de mes` por defecto) y `con fecha`, que pone el sistema cuando el pendiente tiene día. Un pendiente está bajo exactamente uno. |
 | **Escalera de horizontes** | El recorrido de un pendiente al concretarse: esta semana, próxima semana o fin de mes, con fecha, cerrado. |
 | **Atrasado** | Un pendiente cuya fecha o cuyo horizonte ya pasó. Se calcula desde su fila: en `PENDIENTES.md` no se mueve nada. |
-| **Callout** | El bloque `> [!todo]` que agrupa pendientes: los del día bajo cada día de `AHORA.md`, y los de cada ámbito en `ambitos/PENDIENTES-AMBITOS.md`. |
+| **Callout** | El bloque `> [!todo]` que agrupa pendientes: los de los próximos días arriba de `AHORA.md`, y los de cada ámbito en `ambitos/PENDIENTES-AMBITOS.md`. |
 | **Transclusión** | Mostrar un texto en otro archivo sin copiarlo, con `![[archivo#^ancla]]`. Se usa cuando el origen ya agrupa contiguo lo que el destino muestra. Es una de las tres extensiones de Obsidian que TUKU admite ([`../devel/VAULT/spec-anterior/markdown.md`](../../tuku-pre-jpg/devel/VAULT/spec-anterior/markdown.md)) y el único wikilink que escribe: se reconoce por el `!` inicial, y los demás enlaces son links Markdown. |
 | **Propagación** | Escribir una copia derivada donde hace falta, cuando el origen no agrupa contiguo lo que el destino muestra. Un comando la produce y la regenera; si discrepa de la fuente, la que está mal es la copia. |
 | **Ventana** | Los días que `AHORA.md` muestra: `archive_weeks` semanas completas desde el lunes hacia atrás y, hacia adelante, los `window_days` días de pendientes. Lo anterior se archiva solo en `bitacoras/`. |

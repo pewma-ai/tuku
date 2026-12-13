@@ -33,7 +33,7 @@ Un compromiso abierto, en infinitivo. Lo abre `tuku todo open` y lo cierra `tuku
 > - [personal](ambitos/personal/personal.md): (10:20) **Pendiente:** enviar la cotización a Colegio Los Robles
 > - [personal](ambitos/personal/personal.md): (16:05) **Pendiente:** ~~enviar la cotización a Colegio Los Robles~~ se la envié por correo
 
-`PENDIENTES.md` guarda los abiertos, con su fecha o su horizonte (`esta semana`, `próxima semana`, `fin de mes`):
+`PENDIENTES.md` guarda los abiertos, con su fecha o su horizonte (`esta semana`, `próxima semana`, `fin de mes`). Lo que vence en los próximos días se ve arriba de `AHORA.md`, en el recuadro «Pendientes de los próximos 7 días»; un día aparece en `AHORA.md` solo cuando tiene registros:
 
 > [!example] Ejemplo
 > | Horizonte   | Vence            | Creado     | Ámbito                                   | Detalle                                       |
@@ -48,7 +48,6 @@ Un frente con identidad propia: una carpeta de `ambitos/` con su página, como `
 ## Sin decidir
 
 - Cadencias.
-- Si un pendiente con fecha se copia además bajo su día en `AHORA.md`.
 - Notas y personas.
 - Quién mantiene `index.md` y `log.md` (el formato es el de OKF 0.3) y con qué comando.
 

@@ -3,7 +3,7 @@
 Lo derivado no es fuente de verdad: se regenera, no se repara, y regenerarlo
 desde el conjunto canónico devuelve lo mismo byte a byte. Por tema:
 
-- `todo`: la región de cada día de `AHORA.md` y `ambitos/PENDIENTES-AMBITOS.md`,
+- `todo`: el bloque de los próximos días de `AHORA.md` y `ambitos/PENDIENTES-AMBITOS.md`,
   desde `PENDIENTES.md` y el árbol de `ambitos/`.
 - `scope`: la actividad de cada página de ámbito, desde `AHORA.md`, y su lista
   de hijos, desde las carpetas de `ambitos/`.
@@ -26,13 +26,12 @@ Las dos vistas:
 
 | Vista | Dónde | Qué contiene |
 | --- | --- | --- |
-| El día | La región del día en `AHORA.md` | Las filas cuyo `Vence` cae en ese día |
+| La ventana | Arriba de `AHORA.md` | Lo que vence en `window_days` días y lo atrasado |
 | El ámbito | `ambitos/PENDIENTES-AMBITOS.md` | Un callout por ámbito del árbol |
 
-**La región del día** es lo que va entre el encabezado `## <día>` y el primer
-registro. No lleva marca que la delimite: los registros empiezan siempre por
-`- HH:MM - `, así que la frontera es estructura visible. El comando es su dueño
-y al regenerar la reemplaza entera, prosa suelta incluida.
+**Un día de `AHORA.md` lleva solo sus registros.** Un pendiente con fecha no se
+copia bajo su día: está en la ventana. Lo que un día traiga antes de su primer
+registro sale al regenerar, y un día sin registros sale entero.
 
 **El archivo por ámbito** es generado, no un reporte: los reportes llevan fecha
 en el nombre y este no, porque siempre dice el estado de ahora. Tiene un callout
@@ -45,13 +44,13 @@ este rediseño persigue.
 **Un pendiente sin ámbito no aparece en ninguna vista de ámbito.** No se le
 inventa un callout «sin ámbito»: ese ancla no correspondería a ninguna página
 que lo transcluya, y el archivo dejaría de ser el espejo del árbol. Sigue
-entero en `PENDIENTES.md`, y aparece en su día si tiene fecha; aterrizarlo en
+entero en `PENDIENTES.md`, y en la ventana si vence pronto; aterrizarlo en
 un ámbito es lo que lo hace aparecer acá.
 
 **Qué lee y escribe:** lee `PENDIENTES.md` y el árbol `ambitos/`; escribe
 `AHORA.md` y `ambitos/PENDIENTES-AMBITOS.md`.
-**A mano:** copiar bajo cada día los pendientes con esa fecha, y mantener el
-archivo de ámbitos con un callout por carpeta de `ambitos/`.
+**A mano:** listar arriba de `AHORA.md` los pendientes de los próximos días, y
+mantener el archivo de ámbitos con un callout por carpeta de `ambitos/`.
 """
 
 from __future__ import annotations
@@ -62,7 +61,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from tuku import archive, archivo, link, scope, scope_tree, todo_core
-from tuku.ahora import dias, insertar_dia
+from tuku.ahora import dias
 from tuku.config import (
     FORMATO_FECHA,
     VENTANA_POR_DEFECTO,
@@ -179,9 +178,9 @@ def rehacer(
     return _rehacer(vault, vistas="todo" in temas, paginas="scope" in temas, hoy=hoy)
 
 
-#: Un registro de bitácora, con hora o sin ella. Es la frontera inferior de la
-#: región del día, cuyas líneas son de callout (`> `). Una línea de la región
-#: vieja, sin callout (`- [ámbito](ruta) - detalle`), no es registro y se reemplaza.
+#: Un registro de bitácora, con hora o sin ella. Lo que un día trae antes del
+#: primero sale al regenerar: el callout de una versión anterior y sus líneas
+#: (`- [ámbito](ruta) - detalle`), que no son registros.
 _REGISTRO = re.compile(rf"^- (?!{link.ENLACE} - )")
 
 ARCHIVO_AMBITOS = Path("ambitos") / "PENDIENTES-AMBITOS.md"
@@ -197,34 +196,6 @@ _ENCABEZADO_AMBITOS = (
     "> No modificar este archivo directamente. Los cambios se realizan en "
     "[PENDIENTES.md](../PENDIENTES.md) y se reflejan aquí mediante propagación automática.\n"
 )
-
-
-def linea_del_dia(fila: todo_core.Fila, rutas: Mapping[str, str] | None = None) -> str:
-    """La fila, como línea de la región del día: `- [ambito](ruta) - detalle`.
-
-    La región vive en `AHORA.md`, así que la ruta es relativa a ese archivo.
-    """
-    hora = f"{fila.hora} - " if fila.hora else ""
-    if fila.ambito:
-        return f"- {hora}{link.enlace_ambito(fila.ambito, 'AHORA.md', rutas)} - {fila.cuerpo}"
-    return f"- {hora}{fila.cuerpo}"
-
-
-def region_del_dia(
-    filas: list[todo_core.Fila], dia: date, rutas: Mapping[str, str] | None = None
-) -> list[str]:
-    """Las líneas propagadas de un día: callout `[!todo] Pendientes del día` si hay pendientes.
-
-    Una fila sin fecha no cae en ningún día: no tener fecha es el estado normal
-    de un pendiente del ciclo en curso, no una fecha implícita de hoy.
-    """
-    items = [linea_del_dia(f, rutas) for f in filas if f.dia == dia]
-    if not items:
-        return []
-    return [
-        "> [!todo] Pendientes del día",
-        *(f"> {item}" for item in items),
-    ]
 
 
 def primer_escalon(vault: Path) -> str:
@@ -349,28 +320,18 @@ def vistas_en_ahora(
     ventana: int = VENTANA_POR_DEFECTO,
     formato: str = FORMATO_FECHA,
 ) -> str:
-    """`AHORA.md` con la región de cada día y el bloque de la ventana regenerados.
+    """`AHORA.md` con el bloque de la ventana regenerado y cada día solo con sus registros.
 
-    Reemplaza cada región entera, así que regenerar dos veces no duplica ninguna
-    línea. Un día cuyo encabezado no se puede fechar (sin `hoy` ni rango) se deja
-    intacto: sin fecha no hay nada que derivar.
+    Lo que vence en los próximos `ventana` días está en el bloque de arriba, y
+    nada más: un pendiente con fecha no se copia bajo su día. Lo que un día traiga
+    antes de su primer registro (el callout de pendientes de una versión anterior)
+    sale, y un día sin registros sale entero, encabezado incluido. Un día cuyo
+    encabezado no se puede fechar se deja intacto.
 
-    Con `hoy` además: el bloque de pendientes de los próximos `ventana` días se
-    reescribe bajo el título (el foco no se toca) y cada día de esa ventana que
-    tenga pendientes con fecha nace, en su lugar entre los días del más nuevo al
-    más viejo. Sin `hoy` ese bloque y esos días no se tocan.
+    Sin `hoy` el bloque de la ventana no se toca. Regenerar dos veces da lo mismo.
     """
     todas = todo_core.filas(pendientes)
     lineas = ahora.splitlines()
-
-    if hoy is not None:
-        pedidos = {
-            f.dia
-            for f in todas
-            if f.dia is not None and hoy <= f.dia <= hoy + timedelta(days=ventana)
-        }
-        for fecha in sorted(pedidos):
-            lineas, _ = insertar_dia(lineas, fecha)
 
     # De atrás hacia adelante: reemplazar una sección corre los índices de las
     # que vienen después, y los de `dias()` son sobre el texto original.
@@ -383,11 +344,10 @@ def vistas_en_ahora(
             fin,
         )
         resto = lineas[corte:fin]
-        callout_lineas = region_del_dia(todas, dia, rutas)
-        if callout_lineas:
-            lineas[ini + 1 : fin] = [*callout_lineas, "", *resto]
+        if resto:
+            lineas[ini + 1 : fin] = resto
         else:
-            lineas[ini + 1 : fin] = resto or [""]
+            del lineas[ini:fin]
 
     # Al final, porque los índices de `dias()` son sobre el texto anterior.
     titulo = next((i for i, x in enumerate(lineas) if x.strip() == "# Actividad diaria"), None)
