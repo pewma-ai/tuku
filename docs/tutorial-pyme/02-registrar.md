@@ -8,10 +8,11 @@ Un **registro** es una línea de `AHORA.md`. Lo dictas y el agente lo anota, sin
 > Partí revisando el stock de la bodega, como todos los lunes.
 
 > [!check] Qué debería pasar
-> - `AHORA.md` tiene una línea nueva bajo el lunes 10, arriba de «Instalé Tuku»: `- [personal](ambitos/personal/personal.md): (HH:MM) Revisé el stock de la bodega, como todos los lunes.`
+> - `AHORA.md` tiene una línea nueva bajo el lunes 10, arriba de «Instalé Tuku»: `- [personal](ambitos/personal/personal.md): (HH:MM) Partí revisando el stock de la bodega, como todos los lunes.`
+> - El agente no te preguntó si lo anotaba.
 > - La hora es la de ahora, y no la dijiste: la puso `tuku`.
 
-El ámbito va primero, la hora después y al final el hecho. «Partí» no quedó: el registro guarda el hecho, no la conversación.
+El ámbito va primero, la hora después y al final el hecho, con tus palabras. Un hecho que cuentas se anota sin preguntar: ya pasó. Puede que además te ofrezca algo, como recordarte la revisión cada lunes.
 
 ## Una señal
 
@@ -20,9 +21,15 @@ El ámbito va primero, la hora después y al final el hecho. «Partí» no qued�
 
 > [!check] Qué debería pasar
 > - El registro empieza con `**Señal:**`.
-> - El agente te propone algo que hacer con eso, por ejemplo un pendiente para pedir mercadería, y no lo abre hasta tu sí.
+> - El agente te propone algo que hacer con eso, por ejemplo un pendiente para reponer, y no lo abre hasta tu sí.
 
-Una **señal** es algo que debería llevar a una acción. Por eso el agente no la deja sola: te propone qué hacer. Si le dices que no, no queda rastro.
+Una **señal** es algo que debería llevar a una acción. Por eso el agente no la deja sola: te propone qué hacer.
+
+> [!tip] Respóndele
+> No, por ahora no.
+
+> [!check] Qué debería pasar
+> - `PENDIENTES.md` sigue vacío. La señal queda en el registro.
 
 ## Varias cosas de corrido
 
@@ -34,5 +41,7 @@ Una **señal** es algo que debería llevar a una acción. Por eso el agente no l
 > - Ninguno abrió un pendiente: el pago ya está hecho.
 
 Un hecho por registro, aunque los dictes en una frase. Lo que ya hiciste no es un pendiente: inventar uno para cerrarlo falsearía tu historial.
+
+El agente además piensa por delante: te propone confirmarle a Gloria antes de fin de mes, o te pregunta si Previred se paga todos los días 10. Contéstale lo que quieras; para seguir el tutorial, dile «No, eso lo veo después».
 
 Siguiente: [3. Pendientes](03-pendientes.md).

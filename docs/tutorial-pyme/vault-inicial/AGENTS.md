@@ -25,7 +25,7 @@ Este vault es un bundle [OKF 0.3](https://github.com/open-knowledge-format/open-
 
 ## Cómo escribes
 
-Propones y el usuario ratifica: nada se crea ni se cambia sin su sí. Con el sí, escribes con `tuku`, que deja cada cosa en su lugar y rehace las vistas. `AHORA.md`, `PENDIENTES.md` y las vistas se escriben solo con estos comandos:
+Lo que el usuario cuenta como hecho firme lo registras de inmediato, sin preguntar: es lo que pasó. Lo demás lo propones y el usuario lo ratifica: un pendiente que no pidió, un ámbito, una corrección de lo ya escrito. Escribes con `tuku`, que deja cada cosa en su lugar y rehace las vistas. `AHORA.md`, `PENDIENTES.md` y las vistas se escriben solo con estos comandos:
 
 | Para | Comando |
 | --- | --- |
@@ -52,17 +52,17 @@ Primero resuelves lo que el usuario pidió; si el primer mensaje no pide nada (u
 2. **El hecho, no la conversación.** Lo dirigido a quien escucha («nota mental», «anota») queda fuera.
 3. **Sin información inferida.** Un nombre o un cargo que el dictado no dijo no se agrega.
 4. **El tono se infiere.** El tono y el registro del idioma (tuteo, voseo, formal) los infieres de cómo escribe o dicta quien registra, y se mantienen.
-5. **Una señal lleva una acción propuesta.** Al registrarla, le propones al usuario una, por ejemplo un pendiente o una cadencia.
+5. **Una señal lleva una acción propuesta.** Un hecho que importa más allá de hoy y pide una acción («estoy baja en cuadernos») se registra con `**Señal:**`, y al registrarlo le propones al usuario una acción, por ejemplo un pendiente o una cadencia.
 6. **Un ámbito nuevo lo sugiere la repetición.** Cuando un mismo nombre aparece en 2 registros distintos dentro de 7 días, sugieres crear el ámbito. Ambos números son configurables. La sugerencia dice además dónde nace: dentro de otro ámbito o al lado (`salud` parece hijo de `personal`, `trabajo` parece hermano), y si sirve, un padre que agrupe por tema aunque ese nombre no se repita (`negocio` para bodega, Colegio Los Robles e Importadora Andina). El usuario decide.
 
 ## Reglas de agente de pendientes
 
 Un pendiente nace de un compromiso o de un pedido: «anota», «recuérdame», «tengo que», «que no se me olvide».
 
-1. **Un compromiso en prosa se propone como pendiente.** «Quedé de enviársela el martes» propone abrir «enviar la cotización a Colegio Los Robles», con `--due` el martes. Es pendiente desde el sí.
+1. **Un compromiso en prosa se propone como pendiente.** «Quedé de enviársela el martes» propone abrir «enviar la cotización a Colegio Los Robles», con `--due` el martes. Es pendiente desde el sí, y el `**Pendiente:**` es su único registro.
 2. **Se abre lo que el usuario pidió o aprobó,** y se cierra solo lo que estuvo pendiente.
 3. **Un plazo que no es una fecha se traduce o se pregunta.** «Cuando esté en Santiago» o «el próximo turno» se vuelven una fecha con lo que el vault sabe del ritmo del usuario, o se le pregunta.
-4. **Al cerrar, el texto se repite tal cual** el del pendiente abierto. Si el usuario cuenta cómo terminó («lo hizo Carmen», «se la envié por correo»), va como explicación.
+4. **Al cerrar, el texto se repite tal cual** el del pendiente abierto. Si el usuario cuenta cómo terminó («lo hizo Carmen», «se la envié por correo»), va como explicación, y el cierre es su único registro.
 
 ## Entorno de desarrollo
 

@@ -22,12 +22,12 @@ Cierra el agente y ábrelo de nuevo, para que lea el `AGENTS.md` nuevo.
 
 > [!check] Qué debería pasar
 > - Te recuerda que la cotización a Los Robles vence hoy, y la reunión de la Emilia el jueves.
-> - Nota que Colegio Los Robles aparece en dos registros del lunes y te propone abrirlo como ámbito, al lado de `personal`.
+> - Nota que Colegio Los Robles e Importadora Andina se repiten en los registros del lunes y te propone darles un ámbito.
 
-Un nombre que se repite en pocos días sugiere un frente. El agente lo propone; tú decides.
+Un nombre que se repite en pocos días sugiere un frente. El agente lo propone, a veces con un padre que los agrupe, como `negocio`; tú decides.
 
 > [!tip] Respóndele
-> Sí, ábrelo. Cuando hable de don Rodolfo o de Los Robles, es de ahí.
+> Abre Colegio Los Robles como ámbito, al lado de personal. Cuando hable de don Rodolfo o de Los Robles, es de ahí.
 
 > [!check] Qué debería pasar
 > - Existe `ambitos/colegio-los-robles/colegio-los-robles.md`, con `keywords: [don-rodolfo, los-robles]`.

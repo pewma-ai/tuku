@@ -31,7 +31,7 @@ Cada hallazgo dice dónde, qué está mal y cómo queda bien. Con eso y el libro
 > Corrí el doctor y dice esto: (pega la salida). Arréglalo.
 
 > [!check] Qué debería pasar
-> - La línea vuelve a decir `**Señal:**` y el doctor queda sano.
+> - La línea vuelve a decir `**Señal:**` y el agente corrió el doctor de nuevo: sano.
 
 El vault es tuyo y lo editas con lo que quieras. El formato lo cuida `tuku`, y cuando algo no calza, el doctor lo encuentra.
 

@@ -11,13 +11,13 @@ Un **pendiente** es un compromiso abierto. Vive en una fila de `PENDIENTES.md` y
 
 > [!check] Qué debería pasar
 > - `AHORA.md` tiene el pedido de don Rodolfo, como hecho.
-> - El agente te propone el pendiente «enviar la cotización a Colegio Los Robles» para el martes 11, y espera.
+> - El agente te propone un pendiente como «enviar la cotización a Colegio Los Robles» para el martes 11, y espera.
 
 > [!tip] Respóndele
 > Sí.
 
 > [!check] Qué debería pasar
-> - `AHORA.md` tiene `**Pendiente:** enviar la cotización a Colegio Los Robles`.
+> - `AHORA.md` tiene `**Pendiente:** enviar la cotización a Colegio Los Robles`, y el «quedé de» no quedó como otro registro.
 > - `PENDIENTES.md` tiene su fila, con el mismo texto y `Vence` 2026-08-11.
 > - Arriba de los días, el recuadro «Pendientes de los próximos 7 días» la lista.
 
