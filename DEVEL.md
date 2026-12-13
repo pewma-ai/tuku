@@ -17,7 +17,7 @@ Las reglas del workspace (alcance, worktrees como hermanos, sesiones de trabajo)
 |---|---|---|
 | [`docs/`](docs/README.md) | Marco rector: brief, principios, glosario y libro de estilo | Fundacional |
 | [`spec/`](spec/README.md) | [`tuku.md`](spec/tuku.md): la superficie del comando `tuku`. Qué se escribe en el vault lo dice el [libro de estilo](template/vanilla/LIBRO-DE-ESTILO.md) | Normativo |
-| [`devel/`](devel/borradores/README.md) | Entorno, diario de [iteraciones](devel/iteraciones/README.md) y [borradores](devel/borradores/README.md) de diseño | Planificación |
+| [`devel/`](devel/roadmap.md) | [Roadmap](devel/roadmap.md) por hitos, entorno, diario de [iteraciones](devel/iteraciones/README.md) y [borradores](devel/borradores/README.md) de diseño | Planificación |
 | [`template/`](template/README.md) | Estructuras Markdown iniciales que se siembran en un nuevo vault | Producto |
 | [`src`](src) | Código fuente del paquete Python `tuku` | Implementación |
 | [`corpus/`](corpus/README.md) | Dictados de referencia reales y ficticios para pruebas de proceso | Datos |

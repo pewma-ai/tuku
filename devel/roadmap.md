@@ -1,0 +1,29 @@
+# Roadmap de TUKU
+
+Los hitos cortan por lo que puede hacer quien usa TUKU, no por primitiva. Cada hito tiene una semántica, lo que trae y un criterio de salida, y se abre escribiendo su tutorial. Lo que trae cada uno no se enumera de antemano: sale del uso en jpg-tuku ([jpg-tuku.md](borradores/jpg-tuku.md)). Lo que el diseño todavía no decide está en la [lista única](borradores/README.md#decisiones-abiertas).
+
+| Hito | Semántica | Qué trae | Criterio de salida |
+| --- | --- | --- | --- |
+| 1. TUKU personal | El autor escribe en `AHORA.md`, y el vault crece solo hacia adelante como un árbol de conocimiento | Pendientes; descubrimiento de ámbitos, notas y personas; enlace de menciones por nombre, alias o sigla; `updated` como cursor de cada nodo | Sobre el [corpus](../corpus/README.md), lo dictado deja ámbitos, notas y personas enlazados sin releer la historia, y el [tutorial](../docs/tutorial/README.md) simple pasa en Mac, Windows y Linux |
+| 2. Estrategia | Una cadencia de cierre de ciclo (semana, turno) genera un reporte que el autor revisa | Cadencias; un reporte por ámbito con actividad, Desviaciones, Wins y Señales, guardado en el vault con sus wikilinks | Al cerrar un ciclo del corpus, el reporte cubre cada ámbito activo, y el autor lo revisa y lo aprueba |
+| 3. Organización | Varias personas alimentan un TUKU central | Para más adelante | |
+
+## Hito 1. TUKU personal
+
+Una persona, un directorio local, y el agente escribe. Escribir a mano sigue siendo posible por la regla de los 20 años.
+
+- **Solo hacia adelante.** Cada nodo (ámbito, nota, persona) lleva `updated`, y una actualización procesa solo los registros posteriores a esa fecha.
+- **Personas.** `tuku note create --subtype persona` ya existe. Falta lo determinista del janitor de personas de mac-jpgil (`procesos/scripts/jntr.persona.py`): encontrar las menciones sin enlace por nombre, alias o sigla, y enlazarlas.
+- **Instalación.** `tuku` y la configuración del agente funcionan en los tres sistemas ([TODO.md](../TODO.md)).
+
+## Hito 2. Estrategia
+
+La bitácora tiene el eje del tiempo; el reporte la gira al eje de los ámbitos, como `actividad/actividad.md` y el proceso `avance-semana` de mac-jpgil.
+
+- **Lo dispara una cadencia** al cerrar el ciclo del autor: la semana de Andrea, el turno de Damián. Es una cadencia de evento, no de calendario.
+- **Una línea por ámbito**, y Desviaciones, Wins y Señales también por ámbito. Así, el reporte de un ámbito se puede compartir sin arrastrar lo de los demás.
+- **El reporte vive en el vault con sus wikilinks**, y el autor lo revisa. El proceso que lo envía por correo o WhatsApp es el que limpia los enlaces, con una regla determinista de `tuku`.
+
+## Hito 3. Organización
+
+Cada persona tiene su vault y publica los reportes de los ámbitos de la organización a un TUKU central, por MCP o por API. Se diseña cuando el hito 2 esté en uso.

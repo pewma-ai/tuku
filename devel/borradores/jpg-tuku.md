@@ -18,7 +18,7 @@ El método salió de un fork de Prezi. Primero se terminó un deck para un caso 
 | [`spec/tuku.md`](../../spec/tuku.md) | Referencia débil: recuerda o sugiere lo que se pensó alguna vez. La spec nueva se infiere de lo que se construye en jpg-tuku |
 | CLI (`src/tuku/`) | Se mantiene determinista. Cambia según lo que pida el uso |
 | Unit tests | Se mantienen para lo determinista y se repiensan junto con el CLI |
-| Epics (`../tuku-pre-jpg/devel/epics.md`) | Se dejan: su arquitectura quedó demasiado rígida. La idea de cada epic pasa a vivir en un tutorial |
+| Epics (`../tuku-pre-jpg/devel/epics.md`) | Se dejan: su arquitectura quedó demasiado rígida. Los reemplaza el [roadmap](../roadmap.md) por hitos, y la idea de cada epic pasa a vivir en un tutorial |
 | Escenarios (`tests/escenarios/`) | Se repiensan junto con los tutoriales |
 | Tutorial ([`docs/tutorial/`](../../docs/tutorial/README.md)) | Es el centro del esfuerzo, ver abajo |
 
