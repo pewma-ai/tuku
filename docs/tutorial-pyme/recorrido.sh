@@ -14,7 +14,7 @@ cd "$destino"
 
 paso() { echo; echo "\$ TUKU_NOW=\"$1\" tuku ${*:2}"; TUKU_NOW="$1" tuku "${@:2}"; }
 
-# 2. Registrar el lunes
+# 2. Registrar
 paso "2026-08-10 08:15" entry create --body "Revisé el stock de la bodega, como todos los lunes."
 paso "2026-08-10 08:30" entry create --body "**Señal:** el stock está bajo en cuadernos universitarios de cien hojas y en témperas de doce colores."
 paso "2026-08-10 09:40" entry create --body "Pagué en Previred las cotizaciones de Katia; alcancé justo."
@@ -32,7 +32,7 @@ paso "2026-08-11 09:00" scope create colegio-los-robles --keyword don-rodolfo,lo
 paso "2026-08-11 09:01" entry move 2026-08-10 --match "Don Rodolfo" --scope colegio-los-robles
 paso "2026-08-11 09:02" entry move 2026-08-10 --match "enviar la cotización" --scope colegio-los-robles
 
-# 5. Cerrar con explicación
+# 5. Cerrar
 paso "2026-08-11 16:05" todo close "enviar la cotización a Colegio Los Robles" --reason "se la envié por correo"
 
 # 6. Revisar

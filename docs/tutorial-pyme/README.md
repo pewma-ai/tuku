@@ -1,38 +1,50 @@
 # Tutorial de `tuku-pyme`
 
-> El lunes 10 y el martes 11 de agosto de 2026 de Andrea, una pyme de ejemplo, escritos con `tuku` sobre el vault de `tuku-pyme`. Sirve para replicar ese vault desde cero y para ver qué hace cada comando.
+> Dos días de trabajo de Andrea, dictados a un agente. Cada paso dice qué decirle, qué debería pasar y por qué.
 
-Andrea vende insumos educacionales. Su cliente es el Colegio Los Robles (don Rodolfo), le compra a la Importadora Andina (Gloria) y tiene una hija, Emilia.
+Vas a abrir un agente sobre el vault de Andrea y hablarle como le hablarías a un secretario. Tú hablas, el agente decide qué hacer y `tuku` escribe los archivos. Al final tienes el vault de `tuku-pyme` rehecho desde cero.
 
-## Antes de empezar
+## Quién es Andrea
 
-1. `tuku` instalado desde este repo, editable:
-   ```bash
-   uv run python -m tuku._pack; uv tool install --force --editable .
-   ```
-2. Una copia del [vault inicial](vault-inicial/): el vault de `tuku-pyme` con solo «Instalé Tuku» en `AHORA.md`. No tiene `reglas/`: `tuku` usa sus valores por defecto, y `personal` es el ámbito por defecto.
-   ```bash
-   cp -R docs/tutorial-pyme/vault-inicial ../pyme-replica && cd ../pyme-replica
-   ```
-3. El hoy de la simulación va en `TUKU_NOW`, delante de cada comando: `TUKU_NOW="2026-08-10 08:15" tuku …`. Con solo el día (`TUKU_NOW=2026-08-10`), la hora es la del reloj.
+Tiene una pyme de distribución de material educacional y trabaja sola. Su cliente es el Colegio Los Robles, donde la atiende don Rodolfo; le compra a la Importadora Andina, donde habla con Gloria; y tiene una hija, la Emilia. Es el lunes 10 de agosto de 2026, y acaba de instalar TUKU.
 
-[`recorrido.sh`](recorrido.sh) corre todos los pasos de corrido sobre una carpeta nueva y termina con `tuku doctor`:
+## Cómo se lee cada capítulo
+
+> [!tip] Dile a tu agente
+> Lo que dices, tal cual. Si prefieres tus palabras, cambia la forma y deja los nombres.
+
+> [!check] Qué debería pasar
+> Lo que vas a encontrar en los archivos. Ábrelos y compruébalo.
+
+Y debajo, una o dos líneas con el porqué. Cuando te toca editar un archivo a ti, lo ves así, con la edición exacta en el bloque `edit`:
+
+> [!warning] Edita a mano
+> Lo que haces, en palabras.
+>
+> ```edit
+> ARCHIVO: reemplaza "viejo" por "nuevo"
+> deshacer
+> ```
+
+`deshacer` devuelve el archivo a como estaba cuando termina el paso.
+
+**Este tutorial describe cómo debe funcionar TUKU con este vault.** Si algo de un `check` no pasa, es un defecto del vault, de `tuku` o del tutorial: anótalo.
+
+## Capítulos
+
+| | Capítulo | Qué aprendes |
+|---|---|---|
+| 1 | [Empezar](01-empezar.md) | El vault de Andrea y qué sabe tu agente de él |
+| 2 | [Registrar](02-registrar.md) | Dictar lo que pasó: un hecho por línea, con su ámbito y su hora |
+| 3 | [Pendientes](03-pendientes.md) | Comprometerte con algo y que quede con fecha |
+| 4 | [Ámbitos](04-ambitos.md) | Un cliente que se repite se vuelve un frente propio |
+| 5 | [Cerrar](05-cerrar.md) | Contar cómo terminó un pendiente |
+| 6 | [Revisar](06-revisar.md) | Qué revisa `tuku doctor` y qué pasa si editas a mano |
+
+## Para desarrollo
+
+[`recorrido.sh`](recorrido.sh) hace lo mismo sin agente: copia el [vault inicial](vault-inicial/) a una carpeta nueva, corre los comandos que el agente debería correr y termina con `tuku doctor`. Sirve para ver qué escribe `tuku` cuando el agente acierta.
 
 ```bash
 docs/tutorial-pyme/recorrido.sh ../pyme-replica
 ```
-
-## Capítulos
-
-Cada paso dice el dictado, el comando que corre el agente y qué debe quedar en el vault.
-
-| | Capítulo | Qué se ve |
-|---|---|---|
-| 1 | [Registrar](01-registrar.md) | Un hecho por línea, con su ámbito, su hora y su clasificación |
-| 2 | [Pendientes](02-pendientes.md) | Abrir con fecha, y lo que derivan `PENDIENTES.md` y las vistas |
-| 3 | [Ámbitos](03-ambitos.md) | Crear `colegio-los-robles` y mover lo ya registrado |
-| 4 | [Cerrar](04-cerrar.md) | El pendiente tachado, con la explicación |
-| 5 | [Revisar](05-revisar.md) | `tuku context` y `tuku doctor` |
-| 6 | [Con un agente](06-con-un-agente.md) | Lo mismo, dictado a un agente que lee `AGENTS.md` |
-
-**Si un `check` no pasa, es un defecto de `tuku` o del tutorial: anótalo.**
