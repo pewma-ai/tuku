@@ -235,7 +235,7 @@ def plan_open(
     )
     if not is_registered(donde, marca):
         linea = componer(
-            hora=hour or now.strftime("%H:%M"),
+            hora=hour or ("" if day is not None else now.strftime("%H:%M")),
             scope=limpio_scope,
             body=f"{ABRE} {marca.cuerpo}",
             rutas=state.tree.paths,
@@ -347,7 +347,7 @@ def plan_close(
     )
     if not is_registered(donde, marca):
         linea = componer(
-            hora=hour or now.strftime("%H:%M"),
+            hora=hour or ("" if day is not None else now.strftime("%H:%M")),
             scope=scope if scope is not None else found,
             body=cierre(marca.cuerpo, marca.explicacion),
             rutas=state.tree.paths,

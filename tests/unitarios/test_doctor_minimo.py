@@ -25,3 +25,11 @@ def test_la_vista_conserva_las_claves_que_agrego_el_vault() -> None:
         "\n# Vista\n"
     )
     assert conservar_claves(generado, None) == generado
+
+
+def test_una_clasificacion_del_libro_mal_escrita_es_error() -> None:
+    from tuku.lint import ERROR, lint
+
+    ahora = "## Lunes 10 de agosto\n- [personal](p.md): **señal** pierdo ventas\n"
+    (hallazgo,) = lint(ahora, abiertos=["Señal:"])
+    assert hallazgo.grado == ERROR and "**Señal:**" in hallazgo.correccion

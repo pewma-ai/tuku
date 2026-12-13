@@ -187,9 +187,9 @@ def plan_add(
 ) -> Change | Resultado:
     """The change of `tuku entry create`: one record in `AHORA.md`, or the rejection.
 
-    Without `day` it is today; without `hour`, now if the day is today. A past day
-    without `hour` stays without an hour, at the end of the day: the hour of now
-    would be made up.
+    Without `day` it is today, at the hour of now. With `day` and without `hour`
+    the record has no hour, today included: a fact told without its instant does
+    not get one made up.
     """
     from tuku import scope_tree as ambitos
     from tuku import todo_core
@@ -210,7 +210,7 @@ def plan_add(
     when = day or today
     dia = encabezado_de(when)
     linea = componer(
-        hora=hour or ("" if day is not None and day < today else now.strftime("%H:%M")),
+        hora=hour or ("" if day is not None else now.strftime("%H:%M")),
         scope=scope,
         body=body,
         rutas=state.tree.paths,

@@ -59,6 +59,11 @@ class Hallazgo:
         return f"AHORA.md:{self.linea}: {marca}: {self.defecto}. {self.correccion}"
 
 
+def _normalizar(termino: str) -> str:
+    """A term without case and without its closing colon: `señal`, `Señal:`."""
+    return termino.casefold().rstrip(":").strip()
+
+
 def clasificaciones_del_libro(libro: str) -> list[str]:
     """Las clasificaciones que el libro de estilo nombra: cada `**Término:**` del texto."""
     return list(dict.fromkeys(m.strip("*") for m in re.findall(r"\*\*[^*\n]+:\*\*", libro)))
@@ -70,6 +75,7 @@ def lint(ahora: str, *, abiertos: list[str]) -> list[Hallazgo]:
     cerrada_plegada = {marca.casefold(): marca for marca in CERRADA}
     cerrada_plegada[TACHADA.casefold()] = "(Hecho)"
     abiertos_plegados = {termino.casefold() for termino in abiertos}
+    abiertos_normalizados = {_normalizar(t): t for t in abiertos if t.endswith(":")}
     en_dia = False
 
     for n, linea in enumerate(ahora.splitlines(), start=1):
@@ -108,6 +114,17 @@ def lint(ahora: str, *, abiertos: list[str]) -> list[Hallazgo]:
                 )
                 continue
             termino = marca.strip("*")
+            parecida = abiertos_normalizados.get(_normalizar(termino))
+            if termino not in abiertos and parecida is not None:
+                hallazgos.append(
+                    Hallazgo(
+                        n,
+                        ERROR,
+                        f"{marca} está mal escrita",
+                        f"Escríbela exactamente **{parecida}**, como en el libro de estilo.",
+                    )
+                )
+                continue
             if termino.casefold() not in abiertos_plegados:
                 hallazgos.append(
                     Hallazgo(

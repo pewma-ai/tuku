@@ -1,0 +1,51 @@
+---
+type: Style Guide
+description: "Cómo se escribe en el vault, con ejemplos."
+---
+
+# Libro de estilo
+
+> Una guía básica: con los ejemplos se ven las reglas. El formato lo pone `tuku`, que escribe el vault; si algo no calza, `tuku doctor` lo corrige. Lo que falta decidir está al final.
+
+## Registro diario
+
+Lo que pasa, día a día, en `AHORA.md`. Un hecho por línea, en pasado y primera persona, con su ámbito y, si fue en un momento preciso, su hora. Lo escribe `tuku entry create`.
+
+```markdown
+## Lunes 10 de agosto
+- [personal](ambitos/personal/personal.md): **Señal:** pierdo ventas cuando una cotización enviada no recibe seguimiento a los dos días.
+- [personal](ambitos/personal/personal.md): (11:50) Le escribí a Gloria, de Importadora Andina, por los plazos de marzo.
+- [personal](ambitos/personal/personal.md): (09:40) Pagué en Previred las cotizaciones de Katia.
+```
+
+Un registro puede empezar con `**Señal:**` (algo que importa más allá de hoy y pide una acción) o `**Decisión:**` (una elección, con su razón).
+
+## Pendientes
+
+Un compromiso abierto, en infinitivo. Lo abre `tuku todo open` y lo cierra `tuku todo close`, que tacha el texto y agrega cómo terminó:
+
+```markdown
+- [personal](ambitos/personal/personal.md): (10:20) **Pendiente:** enviar la cotización a Colegio Los Robles
+- [personal](ambitos/personal/personal.md): (16:05) **Pendiente:** ~~enviar la cotización a Colegio Los Robles~~ se la envié por correo
+```
+
+`PENDIENTES.md` guarda los abiertos, con su fecha o su horizonte (`esta semana`, `próxima semana`, `fin de mes`):
+
+```markdown
+| Horizonte   | Vence            | Creado     | Ámbito                                   | Detalle                                       |
+| ----------- | ---------------- | ---------- | ---------------------------------------- | --------------------------------------------- |
+| con fecha   | 2026-08-13 19:00 | 2026-08-10 | [personal](ambitos/personal/personal.md) | asistir a la reunión de apoderados de Emilia  |
+| esta semana |                  | 2026-08-10 | [personal](ambitos/personal/personal.md) | confirmar a Gloria la mercadería de marzo     |
+```
+
+## Ámbito
+
+Un frente con identidad propia: una carpeta de `ambitos/` con su página, como `ambitos/personal/personal.md`. Todo cae en `personal` hasta que haya otros. La página tiene arriba el texto del usuario y abajo lo que escribe `tuku`. Los crea, mueve y renombra `tuku scope`.
+
+## Sin decidir
+
+- Cadencias.
+- Si un pendiente con fecha se copia además bajo su día en `AHORA.md`.
+- Notas y personas.
+- Los nombres de los campos del umbral de repetición.
+- Quién mantiene `index.md` y `log.md` (el formato es el de OKF 0.3) y con qué comando.

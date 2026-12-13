@@ -103,7 +103,10 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         "'**Señal:** la administradora responde tarde'"
     )
     create.scope()
-    create.at()
+    create.at(
+        "cuándo: AAAA-MM-DD HH:MM, AAAA-MM-DD o HH:MM. Sin --at, hoy y ahora; "
+        "con un día y sin hora, el registro queda sin hora"
+    )
 
     update_p = entry_v.add_parser(
         "update",

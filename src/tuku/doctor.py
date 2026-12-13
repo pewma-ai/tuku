@@ -430,7 +430,11 @@ def archivo_opcional(vault: Path, relativo: str) -> str | None:
 
 
 def formatear(
-    revisiones: list[Revision], *, fuente: Path | None = None, verbose: bool = False
+    revisiones: list[Revision],
+    *,
+    fuente: Path | None = None,
+    verbose: bool = False,
+    con_template: bool = True,
 ) -> str:
     """El reporte, para persona y para agente.
 
@@ -439,7 +443,8 @@ def formatear(
     (`doctor: ...`) sale siempre.
 
     `fuente` es el template original. Solo aparece cuando algo falla: es ahí
-    donde sirve, y en un vault sano sería ruido.
+    donde sirve, y en un vault sano sería ruido. Sin `con_template` (un vault sin
+    `reglas/`), lo que manda es el libro del vault, y el cierre lo dice.
     """
     rotas = [r for r in revisiones if not r.sano]
     mostradas = revisiones if verbose else [r for r in revisiones if not r.sano or r.aviso]
@@ -450,7 +455,12 @@ def formatear(
 
     nombres = ", ".join(r.nombre for r in rotas)
     lineas = [cuerpo, f"doctor: {len(rotas)} revisión(es) con hallazgos: {nombres}."]
-    if fuente is not None:
+    if not con_template:
+        lineas.append(
+            "Arregla cada hallazgo como dice, con el libro de estilo del vault "
+            "(`LIBRO-DE-ESTILO.md`); el doctor no toca nada."
+        )
+    elif fuente is not None:
         lineas.append(
             f"El template original está en {fuente}. Compara contra él el archivo "
             f"que falle y copia a mano lo que le falte; el doctor no toca nada."
@@ -730,7 +740,14 @@ def revisar_vault(
     if tema is not None and not verbose and all(r.sano and not r.aviso for r in revisiones):
         return Resultado.hecho(f"doctor {tema}: sin hallazgos.")
 
-    mensaje = formatear(revisiones, fuente=fuente_de_referencia(), verbose=verbose)
+    # A vault without `reglas/` is not repaired against the template: its book rules.
+    con_template = _con_reglas(check)
+    mensaje = formatear(
+        revisiones,
+        fuente=fuente_de_referencia() if con_template else None,
+        verbose=verbose,
+        con_template=con_template,
+    )
     if all(r.sano for r in revisiones):
         return Resultado.hecho(mensaje)
     return Resultado.rechazo(mensaje, error=False)

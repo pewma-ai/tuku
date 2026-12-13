@@ -1,0 +1,25 @@
+---
+okf_version: "0.3"
+title: Insumos Kelluwün
+description: Vault de Andrea Bustos, dueña de una PYME de insumos educacionales. Úsalo para saber qué pasó cada día en su negocio y su vida, y cómo se escribe.
+---
+
+# Registro
+
+* [AHORA.md](AHORA.md) - Los días, del más nuevo al más viejo, con un registro por hecho.
+
+# Pendientes
+
+* [PENDIENTES.md](PENDIENTES.md) - Los compromisos abiertos, fuente de las vistas de pendientes.
+
+# Ámbitos
+
+* [ambitos/personal/personal.md](ambitos/personal/personal.md) - El ámbito por defecto, donde cae todo hasta que se definan otros.
+
+# Reglas
+
+* [LIBRO-DE-ESTILO.md](LIBRO-DE-ESTILO.md) - Cómo se escribe en el vault, con ejemplos.
+  * [Registro diario](LIBRO-DE-ESTILO.md#registro-diario) - lo que se escribe día a día en `AHORA.md`
+  * [Pendientes](LIBRO-DE-ESTILO.md#pendientes) - los compromisos abiertos: abrir, cerrar y plazos
+  * [Ámbito](LIBRO-DE-ESTILO.md#ámbito) - un frente con identidad propia
+  * [Sin decidir](LIBRO-DE-ESTILO.md#sin-decidir) - lo que falta decidir
