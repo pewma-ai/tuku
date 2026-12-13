@@ -26,6 +26,7 @@ Lo que hay que hacer y no bloquea a nadie. Desde el 2026-12-13 TUKU se construye
 - **El comienzo de la semana:** lunes fijo o configurable.
 - **Sacar el foco de `AHORA.md`.** El foco es el plan del ciclo siguiente y va con el reporte (hito 2, [roadmap](devel/roadmap.md)). Hoy está en el template, en `ahora.py` y `regenerate.py`, en el libro de estilo y en el capítulo 9 del tutorial. En el hito 1, `AHORA.md` arriba no lleva nada el primer día y solo la ventana de pendientes, declarada derivada, cuando los hay.
 - **`tuku init` y lo que empieza con `_`.** `init --force` borra todo el destino y sin `--force` se niega si hay algo, así que no puede rehacer un vault de simulación que conserva `_notas_devel/` ([regla en DEVEL](DEVEL.md)). Propuesta: ignorar las entradas con `_`.
+- **Umbral de repetición para sugerir un ámbito.** Configurable en `reglas/config.tuku.md`, por defecto 2 menciones en registros distintos. Falta el nombre del campo y decidir si cuenta una ventana de días.
 - **El texto del ámbito `personal` dice «todo lo que no es trabajo».** Para Andrea, que mezcla casa y negocio, es falso. Propuesta: «lo que todavía no tiene frente propio», y una alarma que salte por un nombre propio ajeno o por un nombre que se repite.
 - **`AHORA.md` canónico con copias derivadas.** El glosario dice las dos cosas. Decidir si la ventana vive en una región marcada o en un archivo aparte.
 
