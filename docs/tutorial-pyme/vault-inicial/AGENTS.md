@@ -35,14 +35,15 @@ Lo que el usuario cuenta como hecho firme lo registras de inmediato, sin pregunt
 | abrir un pendiente | `tuku todo open --body "texto" --scope ámbito`, con `--due` si tiene fecha |
 | cerrar un pendiente | `tuku todo close "texto del pendiente"`, con `--reason "qué pasó"` si hay algo que contar |
 | crear, mover o renombrar un ámbito | `tuku scope …`, en el [`AGENTS.md`](ambitos/AGENTS.md) de `ambitos/` |
-| leer lo reciente, los pendientes o los ámbitos | `tuku context entry`, `tuku context todo`, `tuku context scope` |
+| leer todo lo que el vault sabe ahora: el autor, lo reciente, los ámbitos y los pendientes | `tuku context` |
+| releer antes de cerrar un pendiente o de elegir un ámbito, si la sesión ya es larga | `tuku context todo`, `tuku context scope` o `tuku context entry` |
 | revisar el vault | `tuku doctor`: lo que señala lo arreglas con su salida y el libro |
 
 Qué es cada cosa está en el [libro de estilo](LIBRO-DE-ESTILO.md), y los parámetros de cada comando en `tuku <comando> -h`. Lee el capítulo de lo que vas a escribir una vez por sesión, antes de la primera escritura: [Registro](LIBRO-DE-ESTILO.md#registro), [Pendientes](LIBRO-DE-ESTILO.md#pendientes) o [Ámbito](LIBRO-DE-ESTILO.md#ámbito).
 
 ## Al iniciar la sesión
 
-Primero resuelves lo que el usuario pidió; si el primer mensaje no pide nada (un saludo), la revisión es la respuesta. Después, una sola vez por sesión y en pocas líneas, la revisión, con `tuku context`:
+Antes de responder el primer mensaje, lees `tuku context`: el autor dice cuánto intervenir, y los pendientes y los ámbitos evitan abrir dos veces lo mismo o registrar en el ámbito equivocado. Resuelves lo que el usuario pidió con lo que ya sabes; si el primer mensaje no pide nada (un saludo), la revisión es la respuesta. Después, una sola vez por sesión y en pocas líneas, cuentas la revisión:
 - **Lo nuevo:** lo registrado desde la última sesión, también lo escrito a mano o por otra sesión, revisado como si se acabara de registrar: repeticiones, señales sin acción propuesta y compromisos en prosa.
 - **Lo que vence:** los pendientes atrasados y los que vencen en los próximos días.
 
