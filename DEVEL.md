@@ -34,7 +34,7 @@ git worktree add --detach ../tuku-pre-jpg pre-tuku-jpg
 
 ### Vaults de simulación
 
-`../tuku-pyme/` y `../tuku-faena/` son vaults de juego, hermanos de este repo. Se crean y se borran sin cuidado: nada de lo que hay ahí se conserva, y rehacerlos es `rm -rf` más `tuku init`. Cada uno simula a un perfil del [corpus](corpus/README.md) ([pyme](corpus/referencia/referencia-pyme.md), [faena](corpus/referencia/referencia-faena.md)): el dictado de su Parte 1 se entrega a `tuku` y al agente como lo haría el autor, y la Parte 2 dice qué debió quedar escrito.
+`../tuku-pyme/` y `../tuku-faena/` son vaults de juego, hermanos de este repo. Son repositorios git: lo que se va construyendo se versiona con commit, y se rehacen borrando todo salvo `.git` y lo que empieza con `_`, para luego correr `tuku init`. La historia queda en git aunque el vault se rehaga. Cada uno simula a un perfil del [corpus](corpus/README.md) ([pyme](corpus/referencia/referencia-pyme.md), [faena](corpus/referencia/referencia-faena.md)): el dictado de su Parte 1 se entrega a `tuku` y al agente como lo haría el autor, y la Parte 2 dice qué debió quedar escrito.
 
 Todo lo que empieza con `_` en esos directorios (`_notas_devel/`) es del desarrollo: nunca se borra, porque al rehacer un vault se borra el resto, y el agente del vault nunca lo lee, porque contaminaría la simulación. Lo dice el `AGENTS.md` de cada vault de simulación. Lo que el juego descubre no se queda en el vault: una regla va al [libro de estilo](template/vanilla/LIBRO-DE-ESTILO.md) o al CLI, y un recorrido que vale la pena repetir se vuelve un capítulo del tutorial. Se distinguen de [`playground/`](playground/README.md), que son corridas de los tests dentro del repo, y de tuku-jpgil, que es el vault real del autor.
 
