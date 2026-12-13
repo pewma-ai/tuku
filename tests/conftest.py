@@ -23,7 +23,12 @@ def pytest_addoption(parser: pytest.Parser) -> None:
 
 #: Los archivos de test que corren. El resto está pausado mientras `tuku` adopta el
 #: formato del libro de `tuku-pyme`; cada uno se agrega acá al traer su funcionalidad.
-HABILITADOS = ("test_entry.py", "test_entry_corregir.py", "test_todo_formato.py")
+HABILITADOS = (
+    "test_entry.py",
+    "test_entry_corregir.py",
+    "test_todo_formato.py",
+    "test_doctor_minimo.py",
+)
 
 
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:

@@ -59,6 +59,11 @@ class Hallazgo:
         return f"AHORA.md:{self.linea}: {marca}: {self.defecto}. {self.correccion}"
 
 
+def clasificaciones_del_libro(libro: str) -> list[str]:
+    """Las clasificaciones que el libro de estilo nombra: cada `**Término:**` del texto."""
+    return list(dict.fromkeys(m.strip("*") for m in re.findall(r"\*\*[^*\n]+:\*\*", libro)))
+
+
 def lint(ahora: str, *, abiertos: list[str]) -> list[Hallazgo]:
     """Los hallazgos de `AHORA.md`, en orden de aparición. No modifica nada."""
     hallazgos: list[Hallazgo] = []
@@ -109,8 +114,8 @@ def lint(ahora: str, *, abiertos: list[str]) -> list[Hallazgo]:
                         n,
                         PREGUNTA,
                         f"{marca} no está en el libro de estilo",
-                        "Se acepta igual. Agrégalo a `reglas/clasificaciones.user.md` "
-                        "cuando sepas qué significa.",
+                        "Se acepta igual. Agrégalo al libro de estilo cuando sepas "
+                        "qué significa.",
                     )
                 )
 

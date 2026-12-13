@@ -283,14 +283,23 @@ def leer_config(
         texto_config = archivo.leer(ruta_config) if ruta_config.is_file() else ""
     prefs = leer_preferencias(texto=texto_config)
 
-    # 2. Los archivos del autor en reglas/
+    # 2. Los archivos del autor en reglas/. Un vault sin `reglas/` usa los valores
+    # por defecto: sin autor declarado y sin vocabularios propios.
+    con_reglas = textos_reglas is not None or (vault / "reglas").is_dir()
+
     def regla(ruta: str) -> str:
         if textos_reglas is not None and ruta in textos_reglas:
             return textos_reglas[ruta]
+        if not con_reglas:
+            return ""
         return archivo.leer(archivo_vault(vault, ruta))
 
     autor = parsear_autor(regla("reglas/autor.user.md"))
-    vocabs = vocab.leer({ruta: regla(ruta) for ruta in vocab.ARCHIVOS})
+    vocabs = (
+        vocab.leer({ruta: regla(ruta) for ruta in vocab.ARCHIVOS})
+        if con_reglas
+        else {nombre: [] for nombre in vocab.FUENTES}
+    )
 
     # 3. Plantilla AHORA.md
     if texto_plantilla_ahora is None:

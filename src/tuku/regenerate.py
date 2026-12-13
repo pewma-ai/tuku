@@ -542,12 +542,41 @@ def documento_del_vault(vault: Path, pendientes: str) -> str:
 
     # Un ámbito anidado lleva en el título el camino hasta él: `Faena / Faena Ai`.
     disp_map = {a.nombre: camino(a.directorio) for a in ambitos_objs}
-    return documento_ambitos(
+    documento = documento_ambitos(
         pendientes,
         [a.nombre for a in ambitos_objs],
         display_names=disp_map,
         formato=formato_fecha(vault),
     )
+    previo = vault / ARCHIVO_AMBITOS
+    return conservar_claves(documento, archivo.leer(previo) if previo.is_file() else None)
+
+
+def _frontmatter(texto: str) -> tuple[list[str], str] | None:
+    """The frontmatter lines of `texto` and the rest, or `None` if it has none."""
+    if not texto.startswith("---\n"):
+        return None
+    fin = texto.find("\n---\n", 3)
+    if fin == -1:
+        return None
+    return texto[4:fin].splitlines(), texto[fin + 5 :]
+
+
+def conservar_claves(generado: str, previo: str | None) -> str:
+    """`generado` with the frontmatter keys of `previo` that it does not write.
+
+    A derived file belongs to `tuku`, but its frontmatter may carry keys the vault
+    added (`description`, for OKF). They stay, in their place; the keys `tuku`
+    writes take its value.
+    """
+    nuevo = _frontmatter(generado)
+    viejo = _frontmatter(previo) if previo is not None else None
+    if nuevo is None or viejo is None:
+        return generado
+    propias = {linea.split(":", 1)[0]: linea for linea in nuevo[0] if ":" in linea}
+    lineas = [propias.pop(linea.split(":", 1)[0], linea) for linea in viejo[0]]
+    lineas += list(propias.values())
+    return "---\n" + "\n".join(lineas) + "\n---\n" + nuevo[1]
 
 
 def _rehacer(

@@ -50,23 +50,18 @@ _INVOCACION = re.compile(r"(?:`|^)tuku ([a-z]+(?: [a-z]+)?)(?=[` ]|$)", re.MULTI
 #: El `type` del frontmatter. Solo se mira el bloque de arriba del archivo.
 _TYPE = re.compile(r"^type:\s*(.+?)\s*$", re.MULTILINE)
 
-#: Los archivos sin los cuales el vault no opera.
+#: Los archivos sin los cuales el vault no opera. `reglas/` es opcional: un vault
+#: sin ella opera con los valores por defecto, y las revisiones de `reglas/` no corren.
 ARCHIVOS_REQUERIDOS = (
     "AHORA.md",
     "PENDIENTES.md",
     "LIBRO-DE-ESTILO.md",
-    "reglas/config.tuku.md",
-    "reglas/types.user.md",
-    "reglas/autor.user.md",
-    "reglas/clasificaciones.user.md",
-    "reglas/pendientes.user.md",
-    "reglas/notas.user.md",
-    "reglas/plantilla/AHORA.md",
+    "AGENTS.md",
 )
 
-#: Reglas de operación, no conocimiento: quedan fuera de OKF a propósito
-#: (lo dice el `## OKF` del libro de estilo).
-SIN_FRONTMATTER = ("AGENTS.md", "SKILL.md")
+#: Sin `type` a propósito: reglas de operación (`AGENTS.md`, `SKILL.md`) y los
+#: archivos reservados de OKF 0.3 (`index.md`, `log.md`), que nunca son conceptos.
+SIN_FRONTMATTER = ("AGENTS.md", "SKILL.md", "index.md", "log.md")
 
 
 @dataclass(frozen=True)
@@ -163,9 +158,15 @@ def inexistentes(nombrados: list[str], comandos: frozenset[str]) -> list[str]:
     """Los nombrados que no son un comando del CLI.
 
     `context scope` o `doctor todo` existen: son un comando sin verbos seguido
-    de su TEMA.
+    de su TEMA. `scope` solo también: nombra la familia de `tuku scope create`,
+    `move` y los demás.
     """
-    return [c for c in nombrados if c not in comandos and c.split()[0] not in comandos]
+    sustantivos = {c.split()[0] for c in comandos}
+    return [
+        c
+        for c in nombrados
+        if c not in comandos and c.split()[0] not in comandos and c not in sustantivos
+    ]
 
 
 def revisar_despacho(agents_md: str | None, comandos: frozenset[str]) -> Revision:
@@ -259,11 +260,11 @@ def revisar_frontmatter(vault: Path, *, tipos_validos: list[str]) -> Revision:
     problemas: list[str] = []
     revisados = 0
 
-    for md in sorted(vault.rglob("*.md")):
+    for ruta in archivos_md(vault):
+        md = vault / ruta
         if md.name in SIN_FRONTMATTER:
             continue
         revisados += 1
-        ruta = md.relative_to(vault)
         tipo = tipo_declarado(archivo.leer(md))
         if tipo is None:
             problemas.append(
@@ -363,11 +364,15 @@ def revisar_version(config_md: str | None, version_home: str | None) -> Revision
 
 
 def archivos_md(vault: Path) -> list[str]:
-    """Los `.md` del vault, relativos a él y con `/`, sin las carpetas ocultas."""
+    """Los `.md` del vault, relativos a él y con `/`.
+
+    Sin lo oculto (`.`) ni lo que empieza con `_`, que no es del vault: son notas
+    de quien desarrolla, y la salida del doctor la lee un agente del vault.
+    """
     return sorted(
         p.relative_to(vault).as_posix()
         for p in vault.rglob("*.md")
-        if not any(parte.startswith(".") for parte in p.relative_to(vault).parts)
+        if not any(parte.startswith((".", "_")) for parte in p.relative_to(vault).parts)
     )
 
 
@@ -500,7 +505,14 @@ class _Check:
         return archivo_opcional(self.vault, relative)
 
 
+def _con_reglas(c: _Check) -> bool:
+    """Whether the vault has `reglas/`: without it, the checks of `reglas/` do not run."""
+    return (c.vault / "reglas").is_dir()
+
+
 def _check_config(c: _Check) -> list[Revision]:
+    if not _con_reglas(c):
+        return []
     return [revisar_config(c.read("reglas/config.tuku.md"))]
 
 
@@ -508,6 +520,8 @@ def _check_version(c: _Check) -> list[Revision]:
     from tuku.init import TukuHomeInvalido, resolver_home, version_del_home
     from tuku.regenerate import prosa_de_tuku
 
+    if not _con_reglas(c):
+        return []
     try:
         version_home = version_del_home(resolver_home())
         desviados = [r for r, texto in prosa_de_tuku(c.vault).items() if c.read(r) != texto]
@@ -530,6 +544,8 @@ def _check_version(c: _Check) -> list[Revision]:
 
 
 def _check_types(c: _Check) -> list[Revision]:
+    if not _con_reglas(c):
+        return []
     return [revisar_tipos(c.read("LIBRO-DE-ESTILO.md"), c.read("reglas/types.user.md"))]
 
 
@@ -565,14 +581,18 @@ def _check_logbook(c: _Check) -> list[Revision]:
     """`archive` and `entry` read the same file, so they run together."""
     from tuku import archive
     from tuku.config import leer_config, semanas_de_archivo
-    from tuku.lint import ERROR
+    from tuku.lint import ERROR, clasificaciones_del_libro
     from tuku.lint import formatear as format_records
     from tuku.lint import lint as lint_records
 
     ahora = c.read("AHORA.md")
     if ahora is None:
         return [ausente("archive", "AHORA.md"), ausente("entry", "AHORA.md")]
-    entry_findings = lint_records(ahora, abiertos=leer_config(c.vault).vocabularios_abiertos())
+    abiertos = [
+        *leer_config(c.vault).vocabularios_abiertos(),
+        *clasificaciones_del_libro(c.read("LIBRO-DE-ESTILO.md") or ""),
+    ]
+    entry_findings = lint_records(ahora, abiertos=abiertos)
     entry_ok = not any(h.grado == ERROR for h in entry_findings)
     errors = archive.lint_history(archive.read_history(c.vault))
     warnings = [
@@ -617,6 +637,8 @@ def _check_style(c: _Check) -> list[Revision]:
     libro = c.read("LIBRO-DE-ESTILO.md")
     if libro is None:
         return [ausente("style", "LIBRO-DE-ESTILO.md")]
+    if not _con_reglas(c):
+        return []
     textos = {
         ruta: c.read(ruta) for ruta in (*style.ARCHIVOS, *capitulos.transclusiones(libro))
     }
