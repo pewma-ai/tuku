@@ -4,7 +4,7 @@
 
 Vive **donde aplica**: en el ámbito o subdirectorio al que pertenece. Una cadencia de conversaciones individuales vive en `jefatura`; una de pagos mensuales vive en `personal`.
 
-**Se acumulan en cascada**, no prevalece la más cercana (ver [`../VAULT/spec-anterior/ambitos.md`](../VAULT/spec-anterior/ambitos.md)). Una cadencia no es una regla que afine a la de arriba: es algo que ocurre. Que `trabajo/turnos/` tenga la suya no cancela la que `trabajo/` declaró, igual que un costo fijo no cancela otro. Estar más adentro acota a quién le toca, no a qué se hereda.
+**Se acumulan en cascada**, no prevalece la más cercana (ver [`../../../tuku-pre-jpg/devel/VAULT/spec-anterior/ambitos.md`](../../../tuku-pre-jpg/devel/VAULT/spec-anterior/ambitos.md)). Una cadencia no es una regla que afine a la de arriba: es algo que ocurre. Que `trabajo/turnos/` tenga la suya no cancela la que `trabajo/` declaró, igual que un costo fijo no cancela otro. Estar más adentro acota a quién le toca, no a qué se hereda.
 
 Poner el alcance en la carpeta evita declararlo dentro de cada cadencia. El árbol ya lo dice.
 
@@ -62,7 +62,7 @@ Tres campos son de máquina y dos son de persona:
 
 | Emite | Dónde aterriza |
 | --- | --- |
-| Un pendiente con fecha | `PENDIENTES.md`, y en el día que corresponde de `AHORA.md` por la propagación que ya existe (ver [`../VAULT/spec-anterior/pendientes.md`](../VAULT/spec-anterior/pendientes.md)) |
+| Un pendiente con fecha | `PENDIENTES.md`, y en el día que corresponde de `AHORA.md` por la propagación que ya existe (ver [`../../../tuku-pre-jpg/devel/VAULT/spec-anterior/pendientes.md`](../../../tuku-pre-jpg/devel/VAULT/spec-anterior/pendientes.md)) |
 | `AHORA.md` | El ciclo en curso, que es lo que emite la cadencia de apertura |
 | Una bitácora cerrada | `bitacoras/bitacora-<desde>-<hasta>-<ciclo>.md`, que es lo que emite la de cierre |
 | Un reporte | `reportes/` |
@@ -83,5 +83,5 @@ Dos trampas conocidas: los rangos que cruzan el borde de mes (*"entre el 31 y el
 
 ## No entra
 
-- **Inferir cadencias implícitas del histórico.** Eso es inferencia semántica y pertenece a una fase posterior de implementación (ver [`../epics.md`](../epics.md)), no al modelo aquí especificado.
+- **Inferir cadencias implícitas del histórico.** Eso es inferencia semántica y pertenece a una fase posterior de implementación (ver [`../epics.md`](../../../tuku-pre-jpg/devel/epics.md)), no al modelo aquí especificado.
 - **Las alertas sobre pendientes críticos.** Sigue abierto si son un comando propio o una forma de implementar una cadencia.

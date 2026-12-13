@@ -2,6 +2,8 @@
 
 Guía de trabajo para agentes y colaboradores. Este repositorio contiene el motor de TUKU en Python; el vault del autor vive en su propio directorio y es lo que el motor crea y asiste.
 
+Las reglas del workspace (alcance, worktrees como hermanos, sesiones de trabajo) viven en [`../AGENTS.md`](../AGENTS.md) y se leen antes que esta guía.
+
 ## Principios de trabajo con el autor
 
 - **Deliberar antes de escribir:** Separar el diseño de la ejecución. Durante discusiones conceptuales no se modifican archivos. La edición se realiza tras acordar la solución o por instrucción explícita.
@@ -15,14 +17,20 @@ Guía de trabajo para agentes y colaboradores. Este repositorio contiene el moto
 |---|---|---|
 | [`docs/`](docs/README.md) | Marco rector: brief, principios, glosario y libro de estilo | Fundacional |
 | [`spec/`](spec/README.md) | [`tuku.md`](spec/tuku.md): la superficie del comando `tuku`. Qué se escribe en el vault lo dice el [libro de estilo](template/vanilla/LIBRO-DE-ESTILO.md) | Normativo |
-| [`devel/`](devel/epics.md) | Plan de construcción: epics, fases, dependencias, entorno, diario de iteraciones y [borradores](devel/borradores/README.md) de diseño | Planificación |
+| [`devel/`](devel/borradores/README.md) | Entorno, diario de [iteraciones](devel/iteraciones/README.md) y [borradores](devel/borradores/README.md) de diseño | Planificación |
 | [`template/`](template/README.md) | Estructuras Markdown iniciales que se siembran en un nuevo vault | Producto |
 | [`src`](src) | Código fuente del paquete Python `tuku` | Implementación |
 | [`corpus/`](corpus/README.md) | Dictados de referencia reales y ficticios para pruebas de proceso | Datos |
-| [`tests/`](tests/AGENTS.md) | Capa unitaria en memoria y escenarios encadenados sobre el vault | Verificación |
+| [`tests/`](tests/README.md) | Unitarios en memoria y el tutorial como test de integración | Verificación |
 | `playground/` | Entornos de prueba efímeros generados por los tests (ignorado por git) | Descartable |
 
-Jerarquía de precedencia: el [libro de estilo](template/vanilla/LIBRO-DE-ESTILO.md) manda sobre todo: un comando, una persona o un agente deben ser compatibles con él. [`spec/tuku.md`](spec/tuku.md) manda sobre el código de los comandos, y `tuku … -h` y los escenarios son el detalle. Los experimentos y el uso mandan sobre los dos, y los cambian. [`devel/epics.md`](devel/epics.md) es la única fuente de verdad sobre el orden y estado de implementación.
+Desde el 2026-12-13 TUKU se construye desde el uso ([tuku-jpg.md](devel/borradores/tuku-jpg.md)): el autor traspasa su vault a tuku-jpg, dicta las reglas que descubre, y este repo las incorpora. El uso manda. El [libro de estilo](template/vanilla/LIBRO-DE-ESTILO.md) dice qué se escribe en el vault, `tuku … -h` dice qué hace cada comando, y [`spec/tuku.md`](spec/tuku.md) es referencia débil hasta que se reescriba en retrospectiva.
+
+Lo construido hasta ese día (epics, escenarios, `devel/VAULT/` y el diario anterior) está en el tag `pre-tuku-jpg`, con un checkout en `../tuku-pre-jpg/`. Se lee para sacar ideas, no se sigue:
+
+```bash
+git worktree add --detach ../tuku-pre-jpg pre-tuku-jpg
+```
 
 ### Artefactos, libro y código
 
@@ -40,14 +48,14 @@ Antes de cambiar un artefacto del vault, esta tabla dice qué más se toca. La p
 | `reglas/types.md` | Formato OKF | [`doctor.py`](src/tuku/doctor.py) | el autor; lo valida `tuku doctor` |
 | `AGENTS.md` | la skill `reglas/skills/asistente/` | [`doctor.py`](src/tuku/doctor.py) | el autor; lo revisa `tuku doctor` |
 
-Las cadencias y la capacidad todavía no tienen módulo (epic 006).
+Las cadencias y la capacidad todavía no tienen módulo.
 
 ## El ciclo de desarrollo e iteraciones
 
-1. **Unidad de entrega y cortes:** Los epics cortan por **estado del vault** (`vacio`, `primer-dia`, `poblado`, etc.) y las fases técnicas cortan por **primitiva** interna ([`devel/epics.md`](devel/epics.md)). Se construye siempre de lo determinista a lo agéntico, de lo simple a lo complejo, y del caso feliz a los casos borde.
-2. **Escalera de fixtures e idempotencia:** En los escenarios de vault, el estado final de un paso es el estado inicial del siguiente. Los tests comparan el `diff` exacto entre instantáneas en `playground/`. Toda operación sobre el vault debe ser idempotente: una segunda corrida debe arrojar un delta vacío.
-3. **Registro obligatorio de iteración:** Toda sesión de trabajo inicia leyendo la última iteración y finaliza actualizando [`devel/iteraciones/AAAA-MM-DD.md`](devel/iteraciones/README.md). Se registran las tareas completadas, las decisiones tomadas con su justificación, los pendientes detectados y el estado de la suite de pruebas. Las decisiones que quedan en el chat se pierden.
-4. **Decisiones abiertas:** Lo que el diseño todavía no decide vive en una sola lista, [Decisiones abiertas](devel/borradores/README.md#decisiones-abiertas), y se lee al iniciar la sesión junto con la última iteración. Un epic que toca uno de esos temas lo decide, lo escribe en el libro de estilo o en `spec/tuku.md` y lo saca de la lista.
+1. **El tutorial guía:** cada capacidad nueva se abre escribiendo el capítulo que se le promete al autor, y ese capítulo es su test de integración. Se construye de lo determinista a lo agéntico, de lo simple a lo complejo, y del caso feliz a los casos borde.
+2. **Idempotencia:** toda operación sobre el vault da un delta vacío en su segunda corrida.
+3. **Registro obligatorio de sesión:** Toda sesión de trabajo inicia leyendo la última sesión de `tuku` y finaliza actualizándola en [`../work_sessions/`](../work_sessions/AGENTS.md), según [`../AGENTS.md`](../AGENTS.md). Se registran las decisiones del autor, el trabajo verificado, los pendientes y el estado de la suite de pruebas. Las decisiones que quedan en el chat se pierden. [`devel/iteraciones/`](devel/iteraciones/README.md) es el diario anterior, solo lectura.
+4. **Decisiones abiertas:** Lo que el diseño todavía no decide vive en una sola lista, [Decisiones abiertas](devel/borradores/README.md#decisiones-abiertas), y se lee al iniciar la sesión junto con la última iteración. Lo que el uso decide se escribe en el libro de estilo o en el CLI y sale de la lista.
 
 ## Reglas de implementación (`src/`)
 

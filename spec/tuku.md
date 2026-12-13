@@ -1,14 +1,17 @@
 # spec · tuku
 
+> [!warning] Referencia débil desde el 2026-12-13
+> TUKU se construye desde el uso, y esta spec se reescribe en retrospectiva a partir de lo que funcione. Mientras tanto recuerda lo que se pensó: `tuku … -h` y el libro de estilo mandan sobre ella.
+
 > La única spec del repositorio: la superficie del comando `tuku` y lo que garantiza. Es un mapa de alto nivel. El detalle de cada opción vive en `tuku … -h`, que dice qué archivos toca y cómo, y se copia en `reglas/comandos.tuku.md`.
 
 ## Quién manda
 
 1. **El [libro de estilo](../template/vanilla/LIBRO-DE-ESTILO.md) manda sobre todo.** Dice qué se escribe y cómo, y cualquier cosa debe ser compatible con él: un comando `tuku`, una persona o un agente. Si un comando lo contradice, el defecto está en el comando.
 2. **Este archivo manda sobre el código de los comandos.** Si discrepan, el defecto está en el código, salvo que este archivo contradiga al libro.
-3. **`tuku … -h` es el detalle**, y los escenarios de [`tests/escenarios/`](../tests/escenarios/README.md) son el comportamiento verificado. [`test_superficie.py`](../tests/unitarios/test_superficie.py) compara el mapa de abajo con el árbol de argparse.
+3. **`tuku … -h` es el detalle**, y los unit tests son el comportamiento verificado. [`test_superficie.py`](../tests/unitarios/test_superficie.py) compara el mapa de abajo con el árbol de argparse.
 
-Esta spec cambia cuando el uso la contradice: el experimento manda sobre ella, no al revés ([`devel/epics.md`](../devel/epics.md)).
+Esta spec cambia cuando el uso la contradice: el experimento manda sobre ella, no al revés.
 
 ## Qué hace el comando y qué no
 

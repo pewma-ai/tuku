@@ -1,6 +1,6 @@
 """tuku note create / tuku doctor note: el zettelkasten, en su versión mínima.
 
-Fase 5 de `devel/epics.md`, mínima: crear una nota a petición y
+Versión mínima: crear una nota a petición y
 enlazarla. Las notas tipadas con plantilla y el destilado del histórico no
 entran acá (`spec/notas.md`).
 

@@ -1,6 +1,6 @@
 """tuku entry create: coloca líneas de bitácora ya formadas en su día.
 
-Fase 1 de `devel/epics.md`. No interpreta ni reformatea: recibe
+No interpreta ni reformatea: recibe
 líneas que ya cumplen `spec/bitacora.md` y las inserta bajo el encabezado del
 día indicado, ordenadas por hora, sin reescribir ninguna que ya estuviera.
 

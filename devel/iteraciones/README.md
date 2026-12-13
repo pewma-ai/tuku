@@ -25,4 +25,4 @@ Formato de cada archivo, `AAAA-MM-DD.md`:
 
 **Queda pendiente** son tareas concretas, no temas abiertos.
 
-El estado agregado (qué epic está en curso) sigue viviendo en [`../epics.md`](../epics.md). Aquí queda el detalle día a día que esa tabla no carga.
+Las iteraciones hasta el 2026-11-18 están en el tag `pre-tuku-jpg` (`../tuku-pre-jpg/devel/iteraciones/`).

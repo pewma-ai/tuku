@@ -58,4 +58,4 @@ Vende insumos escolares a colegios y trabaja sola. Sus clientes son Los Robles y
 | 10 | [Lo que nadie pidió](10-lo-que-nadie-pidio.md) | Propuestas del agente y rechazos sin rastro |
 | | [Conclusión](99-conclusion.md) | Lo que hiciste y por qué funciona |
 
-Qué capítulos se cumplen hoy y cuáles faltan construir lo dice el [epic 010](../../devel/epics.md), que corre este tutorial entero como prueba.
+Este tutorial es también el test de integración de TUKU: `tests/tutorial/scripts/test-tui.py tutorial` lo corre entero con un agente. Los capítulos 1 a 9 se cumplen; el 10 promete lo que todavía no existe.

@@ -1,6 +1,6 @@
 """tuku scope create / tuku doctor scope: el árbol de ámbitos.
 
-Fase 3 de `devel/epics.md`, versión mínima. Lo que distingue a cada
+Versión mínima. Lo que distingue a cada
 nodo de `ambitos/` es qué carga, no dónde está (`spec/ambitos.md`):
 
 | Rol | Cómo se reconoce |

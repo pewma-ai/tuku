@@ -1,6 +1,6 @@
 """tuku todo open / tuku todo close: las dos consecuencias deterministas.
 
-Fase 2 de `devel/epics.md`. `**pendiente**` abre, `(Hecho)` cierra
+`**pendiente**` abre, `(Hecho)` cierra
 (`spec/bitacora.md`). El cuerpo es el mismo texto en los tres lugares: el
 registro que abre, la fila de `PENDIENTES.md` y el registro que cierra. **Abrir
 es copiar, cerrar es encontrar y borrar.** Ninguna de las dos interpreta nada, y
@@ -387,8 +387,8 @@ def cerrar_en_vault(
 ) -> Resultado:
     """Cierra un pendiente por su cuerpo, estampando su huella en la bitácora.
 
-    Un cierre sin pareja **no es un fallo**: es el caso normal del día uno
-    (`devel/epics.md`). Se reporta, el registro queda escrito y `PENDIENTES.md`
+    Un cierre sin pareja **no es un fallo**: es el caso normal del día uno.
+    Se reporta, el registro queda escrito y `PENDIENTES.md`
     no se toca, porque inventar el pendiente que falta dejaría el archivo
     mintiendo.
 

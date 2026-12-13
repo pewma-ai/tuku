@@ -1,6 +1,6 @@
 # docs
 
-El porqué: marco conceptual y principios del software. Qué hace el sistema vive en [`../spec/`](../spec/README.md); cómo se construye, en [`../devel/`](../devel/epics.md).
+El porqué: marco conceptual y principios del software. Qué hace el sistema vive en [`../spec/`](../spec/README.md); cómo se construye, en [`../DEVEL.md`](../DEVEL.md).
 
 | Documento | Qué contiene |
 |---|---|
