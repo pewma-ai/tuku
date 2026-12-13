@@ -1,6 +1,6 @@
 # TODO de TUKU
 
-Lo que hay que hacer y no bloquea a nadie. Desde el 2026-12-13 TUKU se construye desde el uso ([jpg-tuku.md](devel/borradores/jpg-tuku.md)): un ítem sale de aquí cuando el uso lo pide y se hace, o cuando deja de importar. Lo que el diseño todavía no decide está en la [lista única](devel/borradores/README.md#decisiones-abiertas). El TODO anterior, con su historia, está en `../tuku-pre-jpg/TODO.md`.
+Lo que hay que hacer y no bloquea a nadie. Desde el 2026-12-13 TUKU se construye desde el uso ([tuku-jpgil.md](devel/borradores/tuku-jpgil.md)): un ítem sale de aquí cuando el uso lo pide y se hace, o cuando deja de importar. Lo que el diseño todavía no decide está en la [lista única](devel/borradores/README.md#decisiones-abiertas). El TODO anterior, con su historia, está en `../tuku-pre-jpg/TODO.md`.
 
 ## Instalación y entorno
 

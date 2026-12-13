@@ -24,7 +24,7 @@ Las reglas del workspace (alcance, worktrees como hermanos, sesiones de trabajo)
 | [`tests/`](tests/README.md) | Unitarios en memoria y el tutorial como test de integración | Verificación |
 | `playground/` | Entornos de prueba efímeros generados por los tests (ignorado por git) | Descartable |
 
-Desde el 2026-12-13 TUKU se construye desde el uso ([jpg-tuku.md](devel/borradores/jpg-tuku.md)): el autor traspasa su vault a jpg-tuku, dicta las reglas que descubre, y este repo las incorpora. El uso manda. El [libro de estilo](template/vanilla/LIBRO-DE-ESTILO.md) dice qué se escribe en el vault, `tuku … -h` dice qué hace cada comando, y [`spec/tuku.md`](spec/tuku.md) es referencia débil hasta que se reescriba en retrospectiva.
+Desde el 2026-12-13 TUKU se construye desde el uso ([tuku-jpgil.md](devel/borradores/tuku-jpgil.md)): el autor traspasa su vault a tuku-jpgil, dicta las reglas que descubre, y este repo las incorpora. El uso manda. El [libro de estilo](template/vanilla/LIBRO-DE-ESTILO.md) dice qué se escribe en el vault, `tuku … -h` dice qué hace cada comando, y [`spec/tuku.md`](spec/tuku.md) es referencia débil hasta que se reescriba en retrospectiva.
 
 Lo construido hasta ese día (epics, escenarios, `devel/VAULT/` y el diario anterior) está en el tag `pre-tuku-jpg`, con un checkout en `../tuku-pre-jpg/`. Se lee para sacar ideas, no se sigue:
 
@@ -36,7 +36,7 @@ git worktree add --detach ../tuku-pre-jpg pre-tuku-jpg
 
 `../tuku-pyme/` y `../tuku-faena/` son vaults de juego, hermanos de este repo. Se crean y se borran sin cuidado: nada de lo que hay ahí se conserva, y rehacerlos es `rm -rf` más `tuku init`. Cada uno simula a un perfil del [corpus](corpus/README.md) ([pyme](corpus/referencia/referencia-pyme.md), [faena](corpus/referencia/referencia-faena.md)): el dictado de su Parte 1 se entrega a `tuku` y al agente como lo haría el autor, y la Parte 2 dice qué debió quedar escrito.
 
-Lo que el juego descubre no se queda en el vault: una regla va al [libro de estilo](template/vanilla/LIBRO-DE-ESTILO.md) o al CLI, y un recorrido que vale la pena repetir se vuelve un capítulo del tutorial. Se distinguen de [`playground/`](playground/README.md), que son corridas de los tests dentro del repo, y de jpg-tuku, que es el vault real del autor.
+Lo que el juego descubre no se queda en el vault: una regla va al [libro de estilo](template/vanilla/LIBRO-DE-ESTILO.md) o al CLI, y un recorrido que vale la pena repetir se vuelve un capítulo del tutorial. Se distinguen de [`playground/`](playground/README.md), que son corridas de los tests dentro del repo, y de tuku-jpgil, que es el vault real del autor.
 
 ### Artefactos, libro y código
 

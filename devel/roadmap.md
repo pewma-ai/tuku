@@ -1,6 +1,6 @@
 # Roadmap de TUKU
 
-Los hitos cortan por lo que puede hacer quien usa TUKU, no por primitiva. Cada hito tiene una semántica, lo que trae y un criterio de salida, y se abre escribiendo su tutorial. Lo que trae cada uno no se enumera de antemano: sale del uso en jpg-tuku ([jpg-tuku.md](borradores/jpg-tuku.md)). Lo que el diseño todavía no decide está en la [lista única](borradores/README.md#decisiones-abiertas).
+Los hitos cortan por lo que puede hacer quien usa TUKU, no por primitiva. Cada hito tiene una semántica, lo que trae y un criterio de salida, y se abre escribiendo su tutorial. Lo que trae cada uno no se enumera de antemano: sale del uso en tuku-jpgil ([tuku-jpgil.md](borradores/tuku-jpgil.md)). Lo que el diseño todavía no decide está en la [lista única](borradores/README.md#decisiones-abiertas).
 
 | Hito | Semántica | Qué trae | Criterio de salida |
 | --- | --- | --- | --- |
