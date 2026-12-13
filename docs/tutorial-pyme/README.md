@@ -1,6 +1,6 @@
 # Tutorial de `tuku-pyme`
 
-> El lunes 10 y el martes 11 de agosto de 2026 de Andrea, una pyme de ejemplo de dsitribución de material edu, escritos con `tuku` sobre el vault de `tuku-pyme`. Sirve para replicar ese vault desde cero y para ver qué hace cada comando.
+> El lunes 10 y el martes 11 de agosto de 2026 de Andrea, una pyme de ejemplo, escritos con `tuku` sobre el vault de `tuku-pyme`. Sirve para replicar ese vault desde cero y para ver qué hace cada comando.
 
 Andrea vende insumos educacionales. Su cliente es el Colegio Los Robles (don Rodolfo), le compra a la Importadora Andina (Gloria) y tiene una hija, Emilia.
 
@@ -10,7 +10,7 @@ Andrea vende insumos educacionales. Su cliente es el Colegio Los Robles (don Rod
    ```bash
    uv run python -m tuku._pack; uv tool install --force --editable .
    ```
-2. Una copia del [vault inicial](vault-inicial/): el vault de `tuku-pyme` con solo «Instalé Tuku» en `AHORA.md`. No tiene `reglas/`: `tuku` usa sus valores por defecto, y `personal` es el ámbito de lo que no nombra otro.
+2. Una copia del [vault inicial](vault-inicial/): el vault de `tuku-pyme` con solo «Instalé Tuku» en `AHORA.md`. No tiene `reglas/`: `tuku` usa sus valores por defecto, y `personal` es el ámbito por defecto.
    ```bash
    cp -R docs/tutorial-pyme/vault-inicial ../pyme-replica && cd ../pyme-replica
    ```
