@@ -36,6 +36,7 @@ def _cmd_todo_close(args: argparse.Namespace) -> int:
             day=args.at.dia,
             hour=args.at.hora,
             scope=args.scope,
+            reason=args.reason,
             now=args.now,
         ),
         "todo close",
@@ -69,14 +70,22 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
     )
     p_close = todo_v.add_parser(
         "close",
-        help="cierra un pendiente: registro **Hecho:** y fila borrada",
+        help="cierra un pendiente: registro tachado y fila borrada",
         description=(
             "Escribe en `AHORA.md` el registro `- [ámbito](ruta): (HH:MM) "
-            "**Hecho:** ~~cuerpo~~`, borra de `PENDIENTES.md` la fila cuyo detalle coincide "
-            "palabra por palabra y regenera las vistas. Si el pendiente se abrió ese "
+            "**Pendiente:** ~~cuerpo~~ explicación`, con la marca de pendiente, el texto "
+            "tachado y la explicación de `--reason` sin tachar. Borra de `PENDIENTES.md` la "
+            "fila cuyo detalle coincide palabra por palabra y regenera las vistas. Si el "
+            "pendiente se abrió ese "
             "mismo día, borra el registro que lo abrió. Si ninguna fila coincide, "
             "avisa con un `warning` y deja solo el registro."
         ),
+    )
+    p_close.add_argument(
+        "--reason",
+        default="",
+        type=lambda v: cuerpo_de_registro(v) if v.strip() else "",
+        help="qué pasó, si hay algo que contar; va después del texto tachado, sin tachar",
     )
     p_close.add_argument(
         "texto",

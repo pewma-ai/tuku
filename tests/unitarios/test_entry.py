@@ -40,8 +40,8 @@ def test_componer_arma_la_linea_del_registro() -> None:
         == "- [pewma](ambitos/trabajo/pewma/pewma.md): (09:00) reunión"
     )
     assert (
-        componer(hora="19:05", scope="personal", body="**Hecho:** avisar de los GGCC")
-        == f"- {P}: (19:05) **Hecho:** ~~avisar de los GGCC~~"
+        componer(hora="19:05", scope="personal", body=" **Pendiente:** ~~avisar~~ lo hizo Ana")
+        == f"- {P}: (19:05) **Pendiente:** ~~avisar~~ lo hizo Ana"
     )
 
 

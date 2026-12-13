@@ -1,6 +1,6 @@
 """tuku todo open / tuku todo close: las dos consecuencias deterministas.
 
-`**pendiente**` abre, `(Hecho)` cierra
+`**Pendiente:** texto` abre, `**Pendiente:** ~~texto~~ explicación` cierra
 (`spec/bitacora.md`). El cuerpo es el mismo texto en los tres lugares: el
 registro que abre, la fila de `PENDIENTES.md` y el registro que cierra. **Abrir
 es copiar, cerrar es encontrar y borrar.** Ninguna de las dos interpreta nada, y
@@ -318,6 +318,7 @@ def plan_close(
     day: date | None,
     hour: str | None,
     now: datetime,
+    reason: str = "",
 ) -> Change | Resultado:
     """The change of `tuku todo close`: the closing record and the row, or a rejection."""
     if scope:
@@ -325,7 +326,7 @@ def plan_close(
         if isinstance(resolved, Resultado):
             return resolved
         scope = resolved
-    marca = Marca(CIERRA, None, body.strip())
+    marca = Marca(CIERRA, None, body.strip(), reason.strip())
     found = next(
         (f.ambito for f in filas(state.todo) if clave(f.cuerpo) == clave(marca.cuerpo)), None
     )
@@ -348,7 +349,7 @@ def plan_close(
         linea = componer(
             hora=hour or now.strftime("%H:%M"),
             scope=scope if scope is not None else found,
-            body=cierre(marca.cuerpo),
+            body=cierre(marca.cuerpo, marca.explicacion),
             rutas=state.tree.paths,
         )
         placed = archive.stamp(
@@ -383,6 +384,7 @@ def cerrar_en_vault(
     day: date | None = None,
     hour: str | None = None,
     scope: str | None = None,
+    reason: str = "",
     now: datetime,
 ) -> Resultado:
     """Cierra un pendiente por su cuerpo, estampando su huella en la bitácora.
@@ -406,7 +408,9 @@ def cerrar_en_vault(
         history=archive.read_history(vault),
         weeks=semanas_de_archivo(vault),
     )
-    plan = plan_close(state, body=body, scope=scope, day=day, hour=hour, now=now)
+    plan = plan_close(
+        state, body=body, scope=scope, day=day, hour=hour, now=now, reason=reason
+    )
     return apply(vault, plan, skip=() if regenerar else ("todo",), today=now.date())
 
 

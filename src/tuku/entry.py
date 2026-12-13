@@ -163,7 +163,7 @@ def componer(
     La ruta del link es relativa a `AHORA.md`, donde vive la línea. `rutas`
     (`scope.rutas`) trae la de un ámbito anidado; sin ella se asume la plana.
 
-    Un cierre se escribe siempre igual, `**Hecho:** ~~cuerpo~~`, venga como venga
+    Un cierre se escribe `**Pendiente:** ~~cuerpo~~ explicación`
     en `body`: a quien dicta no le toca saber dónde va la tachadura.
     """
     from tuku import todo_core
@@ -274,7 +274,7 @@ def rechazo_de_marca(
     day: date | None = None,
     hour: str | None = None,
 ) -> str:
-    """El mensaje que manda un `**pendiente**` o un `(Hecho)` a `tuku todo`.
+    """El mensaje que manda un `**Pendiente:**` abierto o un cierre a `tuku todo`.
 
     Nombra el comando entero, con los mismos campos, para que quien invoca
     solo tenga que correrlo.
@@ -282,7 +282,14 @@ def rechazo_de_marca(
     from tuku import todo_core
 
     abre = marca.marca == todo_core.ABRE
-    comando = todo_core.comando_de(marca.marca, marca.cuerpo, ambito=scope, day=day, hour=hour)
+    comando = todo_core.comando_de(
+        marca.marca,
+        marca.cuerpo,
+        ambito=scope,
+        day=day,
+        hour=hour,
+        explicacion=marca.explicacion,
+    )
     que = "abre un pendiente" if abre else "cierra un pendiente"
     return (
         f"`{marca.marca}` {que}, y eso no lo escribe `tuku entry create`: "

@@ -18,20 +18,23 @@ from tuku import link
 ABRE = "**Pendiente:**"
 
 
-CIERRA = "**Hecho:**"
+#: El cierre es la misma marca con el texto tachado, `**Pendiente:** ~~texto~~ explicación`:
+#: no tiene marca propia. Esta constante es solo el nombre con que se lo muestra y se
+#: lo distingue de `ABRE` en `Marca.marca`.
+CIERRA = "**Pendiente:** ~~texto~~"
 
 
 #: Un registro con marca de la ontología cerrada.
 _REGISTRO = re.compile(
     rf"^- (?:(?P<ambito>{link.ENLACE}): )?"
     r"(?:\(\d{2}:\d{2}\) )?"
-    r"(?P<marca>\*\*Pendiente:\*\*|\*\*Hecho:\*\*) "
+    r"(?P<marca>\*\*Pendiente:\*\*) "
     r"(?P<cuerpo>.+)$"
 )
 
 
-#: Un cierre tal como llega por `--body`, con el cuerpo tachado o sin tachar.
-_CIERRE_ENTRADA = re.compile(r"^\*\*Hecho:\*\* (?P<cuerpo>.+)$")
+#: El cuerpo de un cierre: el texto del pendiente tachado y, si la hay, la explicación.
+_CIERRE = re.compile(r"^~~(?P<texto>.+?)~~(?: (?P<explicacion>.+))?$")
 
 
 #: Una celda de la tabla: un `|` dentro del texto va escapado, `\|`, como en
@@ -86,6 +89,7 @@ class Marca:
     marca: str
     ambito: str | None
     cuerpo: str
+    explicacion: str = ""
 
 
 @dataclass(frozen=True)
@@ -207,47 +211,36 @@ def parsear(linea: str) -> Marca | None:
     if m is None:
         return None
     enlace = m.group("ambito")
-    marca = m.group("marca")
+    ambito = link.nombre_de(enlace) if enlace else None
     cuerpo = m.group("cuerpo")
-    if marca == CIERRA:
-        cuerpo = _destachar(cuerpo)
-    return Marca(marca, link.nombre_de(enlace) if enlace else None, cuerpo)
+    if c := _CIERRE.match(cuerpo):
+        return Marca(CIERRA, ambito, c.group("texto"), c.group("explicacion") or "")
+    return Marca(ABRE, ambito, cuerpo)
 
 
-_PREFIJO_DE_MARCA = re.compile(r"^(?:\*\*Pendiente:\*\*|\*\*Hecho:\*\*) ")
+_PREFIJO_DE_MARCA = re.compile(r"^\*\*Pendiente:\*\* ")
 
 
 def prefijo_de_marca(cuerpo: str) -> str:
-    """La marca con que empieza el cuerpo de un registro (`**pendiente**: `), o `""`."""
+    """La marca con que empieza el cuerpo de un registro (`**Pendiente:** `), o `""`."""
     m = _PREFIJO_DE_MARCA.match(cuerpo)
     return m.group(0) if m else ""
 
 
-def _destachar(cuerpo: str) -> str:
-    """El cuerpo sin la tachadura que lo envuelve: `~~avisar~~` → `avisar`."""
-    m = re.fullmatch(r"~~(.+)~~", cuerpo.strip())
-    return m.group(1) if m else cuerpo
+def cierre(cuerpo: str, explicacion: str = "") -> str:
+    """El cierre canónico: la marca de pendiente, el texto tachado y la explicación.
 
-
-def cierre(cuerpo: str) -> str:
-    """El cierre canónico: la marca a la vista y el cuerpo tachado.
-
-    `**Hecho:** ~~avisar de los GGCC~~`. Lo tachado es lo que ya se hizo, y la
-    marca queda legible para el lector y para el comando.
+    `**Pendiente:** ~~avisar de los GGCC~~ lo hizo Carmen`. Sigue siendo un
+    pendiente: lo tachado es lo que se prometió, y lo que viene después, sin
+    tachar, es lo que pasó.
     """
-    return f"{CIERRA} ~~{_destachar(cuerpo)}~~"
+    texto = f"{ABRE} ~~{cuerpo.strip()}~~"
+    return f"{texto} {explicacion.strip()}" if explicacion.strip() else texto
 
 
 def canonizar(body: str) -> str:
-    """El cuerpo de un registro con su cierre en forma canónica, si es un cierre.
-
-    Acepta `**Hecho:** cuerpo` y `**Hecho:** ~~cuerpo~~`, y escribe siempre la misma.
-    Cualquier otro cuerpo vuelve igual: quien dicta no necesita saber dónde va la tachadura.
-    """
-    m = _CIERRE_ENTRADA.match(body.strip())
-    if m is None:
-        return body.strip()
-    return f"{CIERRA} ~~{_destachar(m.group('cuerpo'))}~~"
+    """El cuerpo de un registro, sin espacios sobrantes."""
+    return body.strip()
 
 
 def clave(cuerpo: str) -> str:
@@ -469,6 +462,7 @@ def comando_de(
     ambito: str | None = None,
     day: date | None = None,
     hour: str | None = None,
+    explicacion: str = "",
 ) -> str:
     """El `tuku todo open` o `close` entero que escribe esa marca, listo para correr."""
     import shlex
@@ -479,6 +473,8 @@ def comando_de(
         partes.append(f"--scope {shlex.quote(ambito)}")
     if cuando := " ".join(x for x in (day.isoformat() if day else "", hour or "") if x):
         partes.append(f"--at {shlex.quote(cuando)}")
+    if explicacion:
+        partes.append(f"--reason {shlex.quote(explicacion)}")
     partes.append(f"--body {shlex.quote(cuerpo)}" if es_open else shlex.quote(cuerpo))
     return " ".join(partes)
 
@@ -585,7 +581,12 @@ def sin_consecuencia(
         if i in fechas:
             dia = fechas[i]
         if m := parsear(linea):
-            ubicadas.append(ConsecuenciaPendiente(m.cuerpo, m.marca, m.ambito, dia, linea[2:7]))
+            hora = link.REGISTRO.match(linea)
+            ubicadas.append(
+                ConsecuenciaPendiente(
+                    m.cuerpo, m.marca, m.ambito, dia, hora.group("hora") if hora else None
+                )
+            )
     abiertos = {clave(c.cuerpo): c for c in ubicadas if c.marca == ABRE}
     cerrados = {clave(c.cuerpo) for c in ubicadas if c.marca == CIERRA}
     en_tabla = {clave(c) for c in cuerpos(pendientes)}
