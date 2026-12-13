@@ -32,6 +32,12 @@ Lo construido hasta ese día (epics, escenarios, `devel/VAULT/` y el diario ante
 git worktree add --detach ../tuku-pre-jpg pre-tuku-jpg
 ```
 
+### Vaults de simulación
+
+`../tuku-pyme/` y `../tuku-faena/` son vaults de juego, hermanos de este repo. Se crean y se borran sin cuidado: nada de lo que hay ahí se conserva, y rehacerlos es `rm -rf` más `tuku init`. Cada uno simula a un perfil del [corpus](corpus/README.md) ([pyme](corpus/referencia/referencia-pyme.md), [faena](corpus/referencia/referencia-faena.md)): el dictado de su Parte 1 se entrega a `tuku` y al agente como lo haría el autor, y la Parte 2 dice qué debió quedar escrito.
+
+Lo que el juego descubre no se queda en el vault: una regla va al [libro de estilo](template/vanilla/LIBRO-DE-ESTILO.md) o al CLI, y un recorrido que vale la pena repetir se vuelve un capítulo del tutorial. Se distinguen de [`playground/`](playground/README.md), que son corridas de los tests dentro del repo, y de jpg-tuku, que es el vault real del autor.
+
 ### Artefactos, libro y código
 
 Antes de cambiar un artefacto del vault, esta tabla dice qué más se toca. La plantilla es `template/vanilla/<la misma ruta>`, que `python -m tuku._pack` empaqueta en `src/tuku/_home/` (ignorado por git). Un archivo derivado se cambia en su función constructora, nunca solo en disco.
