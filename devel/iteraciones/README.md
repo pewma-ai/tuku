@@ -25,4 +25,4 @@ Formato de cada archivo, `AAAA-MM-DD.md`:
 
 **Queda pendiente** son tareas concretas, no temas abiertos.
 
-Las iteraciones hasta el 2026-11-18 están en el tag `pre-tuku-jpg` (`../tuku-pre-jpg/devel/iteraciones/`).
+Diario anterior, solo lectura: desde el 2026-12-13 cada sesión se registra en `../work_sessions/` (ver [`DEVEL.md`](../../DEVEL.md)). Las iteraciones hasta el 2026-11-18 están en el tag `pre-tuku-jpg` (`../tuku-pre-jpg/devel/iteraciones/`).

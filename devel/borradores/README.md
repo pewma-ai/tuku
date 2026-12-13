@@ -7,7 +7,7 @@ Diseño que todavía se está pensando. Nada de aquí es norma: el uso real lo m
 | [cadencias.md](cadencias.md) | `CADENCIAS.md`: su ciclo de vida, qué emite una cadencia y su trigger |
 | [flujo-informacion.md](flujo-informacion.md) | Del dictado a los comandos, las entidades subordinadas y la ambigüedad |
 | [reenfoque-grafo.md](reenfoque-grafo.md) | El vault como grafo: nodos gratis, `AHORA.md` con vistas IA, ventanas coherentes con el ámbito |
-| [tuku-jpg.md](tuku-jpg.md) | TUKU desde el uso: tuku-jpg como ejemplo vivo, spec retrospectiva, tutoriales como tests de integración |
+| [jpg-tuku.md](jpg-tuku.md) | TUKU desde el uso: jpg-tuku como ejemplo vivo, spec retrospectiva, tutoriales como tests de integración |
 
 ## Decisiones abiertas
 
@@ -27,6 +27,6 @@ Es la única lista de lo que el diseño no decide todavía.
   - **Qué dispara la rotación** si el autor escribe directo en el editor: cualquier comando `tuku`, un hook de commit o un proceso periódico.
   - **Otros nodos que cambian de archivo** (registro destilado a nota, pendiente cerrado): seguir la misma regla que el día.
   - **Cómo escribir los objetivos** más allá de la prosa libre.
-- **TUKU desde el uso** ([tuku-jpg.md](tuku-jpg.md)):
+- **TUKU desde el uso** ([jpg-tuku.md](jpg-tuku.md)):
   - **Instalación en Mac, Windows y Linux:** cómo se instala `tuku` y cómo se configura el agente en cada sistema. Se suma al ítem de configuración del agente de [TODO.md](../../TODO.md).
-  - **Cómo vuelve una regla de tuku-jpg a este repo:** un registro en tuku-jpg de las reglas que dicta el autor, para incorporarlas al template, al CLI y a la spec inferida.
+  - **Cómo vuelve una regla de jpg-tuku a este repo:** un registro en jpg-tuku de las reglas que dicta el autor, para incorporarlas al template, al CLI y a la spec inferida.

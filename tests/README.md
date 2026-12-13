@@ -7,7 +7,7 @@ Cómo se verifica TUKU. Hay dos capas, cada una con su comando y su costo.
 | [`unitarios/`](unitarios/README.md) | En memoria, o en `tmp_path` | Lo determinista del CLI: el núcleo puro, los planners y el contrato de cada comando | Unos 5 s toda la capa, sin red ni tokens |
 | [`tutorial/`](tutorial/scripts/README.md) | Integración | Los capítulos de [`docs/tutorial/`](../docs/tutorial/README.md) corridos por un agente real, y los tests del propio arnés | El arnés gratis; los capítulos cuestan tokens |
 
-Los escenarios Gherkin por epic (`tests/escenarios/`) se retiraron el 2026-12-13 junto con los epics ([`../devel/borradores/tuku-jpg.md`](../devel/borradores/tuku-jpg.md)). Están en el tag `pre-tuku-jpg`, en `../tuku-pre-jpg/tests/escenarios/`.
+Los escenarios Gherkin por epic (`tests/escenarios/`) se retiraron el 2026-12-13 junto con los epics ([`../devel/borradores/jpg-tuku.md`](../devel/borradores/jpg-tuku.md)). Están en el tag `pre-tuku-jpg`, en `../tuku-pre-jpg/tests/escenarios/`.
 
 ## Principios
 

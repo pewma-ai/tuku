@@ -1,4 +1,4 @@
-# TUKU desde el uso: tuku-jpg
+# TUKU desde el uso: jpg-tuku
 
 Conversación del 2026-12-13. TUKU deja de diseñarse por adelantado y se construye en retrospectiva, a partir de un vault real.
 
@@ -6,7 +6,7 @@ Conversación del 2026-12-13. TUKU deja de diseñarse por adelantado y se constr
 
 El método salió de un fork de Prezi. Primero se terminó un deck para un caso real. Después se le pidió a Claude otro deck para un caso distinto, y Claude sacó las reglas mirando solo el ejemplo. TUKU se construye igual: primero un vault terminado y en uso, y después las reglas que se infieren de él.
 
-- **tuku-jpg** es el vault nuevo del autor, con la estructura nueva. mac-jpgil queda atrás como fuente: su contenido se traspasa a tuku-jpg, y el autor dicta cada regla nueva cuando aparece durante el traspaso. Por eso no contradice la decisión del 2026-11-18 de que mac-jpgil es paralelo.
+- **jpg-tuku** es el vault nuevo del autor, con la estructura nueva. mac-jpgil queda atrás como fuente: su contenido se traspasa a jpg-tuku, y el autor dicta cada regla nueva cuando aparece durante el traspaso. Por eso no contradice la decisión del 2026-11-18 de que mac-jpgil es paralelo.
 - **Los datos son reales**, todos los de mac-jpgil.
 - **Dos casos en paralelo:** el del autor y el del primer cliente. Lo que se construye sirve para los dos, y así el vault no queda ajustado a una sola persona.
 - **Escribe el agente.** El autor dicta y conversa, y el agente escribe usando `tuku`. Escribir a mano tiene que seguir siendo posible, por la regla de los 20 años, pero no es el modo de uso.
@@ -15,7 +15,7 @@ El método salió de un fork de Prezi. Primero se terminó un deck para un caso 
 
 | Pieza | Destino |
 | --- | --- |
-| [`spec/tuku.md`](../../spec/tuku.md) | Referencia débil: recuerda o sugiere lo que se pensó alguna vez. La spec nueva se infiere de lo que se construye en tuku-jpg |
+| [`spec/tuku.md`](../../spec/tuku.md) | Referencia débil: recuerda o sugiere lo que se pensó alguna vez. La spec nueva se infiere de lo que se construye en jpg-tuku |
 | CLI (`src/tuku/`) | Se mantiene determinista. Cambia según lo que pida el uso |
 | Unit tests | Se mantienen para lo determinista y se repiensan junto con el CLI |
 | Epics (`../tuku-pre-jpg/devel/epics.md`) | Se dejan: su arquitectura quedó demasiado rígida. La idea de cada epic pasa a vivir en un tutorial |
