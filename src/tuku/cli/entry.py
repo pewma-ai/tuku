@@ -87,8 +87,9 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         help="escribe un registro en la bitácora",
         description=(
             "Escribe en `AHORA.md`, bajo el día y en orden de hora, la línea "
-            "`- HH:MM - [ámbito](ambitos/ámbito/ámbito.md) **marca**: cuerpo`. Quien "
-            "invoca decide los campos; el comando les da la forma. Un `**pendiente**` o "
+            "`- (HH:MM) [ámbito](ambitos/ámbito/ámbito.md): cuerpo`. El cuerpo puede "
+            "empezar con una clasificación, `**Señal:** texto`. Quien invoca decide los "
+            "campos; el comando les da la forma. Un `**pendiente**` o "
             "un `(Hecho)` se rechaza: abrir y cerrar pendientes es de `tuku todo open` "
             "y `tuku todo close`. Con `--at` de un día anterior a la ventana de `AHORA.md` "
             "(`archive_weeks`), la línea va a `bitacoras/bitacora-AAAAMMDD-AAAAMMDD.md`, la "
@@ -97,7 +98,10 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
     )
     create = Opciones(create_p)
     create.vault("vault destino")
-    create.body("la marca y el cuerpo: '**señal**: la administradora responde tarde'")
+    create.body(
+        "el cuerpo, con su clasificación si la lleva: "
+        "'**Señal:** la administradora responde tarde'"
+    )
     create.scope()
     create.at()
 

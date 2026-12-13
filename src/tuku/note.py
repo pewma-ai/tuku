@@ -191,9 +191,9 @@ def registro_de_constancia(
 
     Va en `AHORA.md`, así que los dos links son relativos a ese archivo.
     """
-    prefijo = f"{link.enlace_ambito(scope, 'AHORA.md', rutas)} " if scope else ""
+    prefijo = f"{link.enlace_ambito(scope, 'AHORA.md', rutas)}: " if scope else ""
     nota_link = link.enlace(nota.stem, "AHORA.md", f"notas/{nota.name}")
-    return f"- {hour} - {prefijo}**nota**: escribí la nota {nota_link}"
+    return f"- ({hour}) {prefijo}**nota**: escribí la nota {nota_link}"
 
 
 def lint(nota: str) -> list[str]:

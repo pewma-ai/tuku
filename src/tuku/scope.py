@@ -408,7 +408,7 @@ def extraer_actividad_ambito(
 ) -> dict[str, list[str]]:
     """Extrae las líneas de bitácora vinculadas al ámbito, agrupadas por día.
 
-    Omite la hora `- HH:MM - ` dejando `- cuerpo`.
+    Omite la hora `- (HH:MM) ` dejando `- cuerpo`.
     Remueve auto-enlaces al propio ámbito:
     - Si inicia con el enlace al ámbito, elimina el prefijo.
     - Si aparece dentro del texto, lo reemplaza por el nombre a secas.
@@ -441,13 +441,13 @@ def extraer_actividad_ambito(
 
         lineas_dia: list[str] = []
         for i in range(ini + 1, fin):
-            m = re.match(r"^- (?:\d{2}:\d{2} - )?(.*)$", lineas[i])
+            m = re.match(r"^- (?:\(\d{2}:\d{2}\) )?(.*)$", lineas[i])
             if m is None or not any(es_el_ambito(e) for e in propio.finditer(m.group(1))):
                 continue
             cuerpo = m.group(1)
             primero = propio.match(cuerpo)
             if primero is not None and es_el_ambito(primero):
-                cuerpo = cuerpo[primero.end() :].lstrip()
+                cuerpo = cuerpo[primero.end() :].removeprefix(":").lstrip()
             cuerpo = propio.sub(
                 lambda e: nombre_ambito if es_el_ambito(e) else e.group(), cuerpo
             )
@@ -725,7 +725,7 @@ def registro_de_constancia(
     nombre) la constancia dice dónde quedó: `abrí el ámbito bajo [negocio](…), en clientes`.
     """
     donde = f" bajo {bajo}" if bajo else ""
-    return f"- {hour} - {link.enlace_ambito(nombre, 'AHORA.md', rutas)} {CONSTANCIA}{donde}"
+    return f"- ({hour}) {link.enlace_ambito(nombre, 'AHORA.md', rutas)}: {CONSTANCIA}{donde}"
 
 
 def _donde_cuelga(vault: Path, carpeta: Path) -> tuple[Path | None, list[str]]:
@@ -897,7 +897,7 @@ def crear_con_constancia(
 #: Días hacia atrás que busca `scope create` registros que nombran al ámbito nuevo.
 DESDE_POR_DEFECTO = 7
 
-_REGISTRO_LINEA = re.compile(r"^- (?:(?P<hora>\d{2}:\d{2}) - )?(?P<cuerpo>.*)$")
+_REGISTRO_LINEA = re.compile(r"^- (?:\((?P<hora>\d{2}:\d{2})\) )?(?P<cuerpo>.*)$")
 
 
 def _plegar(texto: str) -> str:
@@ -938,7 +938,7 @@ def registros_que_nombran(
             if nombre in duenos[:1]:
                 continue
             if (inicial := re.match(link.ENLACE, cuerpo)) is not None:
-                cuerpo = cuerpo[inicial.end() :].lstrip()
+                cuerpo = cuerpo[inicial.end() :].removeprefix(":").lstrip()
             sin_links = link.sin_links(cuerpo)
             if patron.search(_plegar(sin_links)):
                 hallados.append(

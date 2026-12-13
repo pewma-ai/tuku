@@ -27,7 +27,7 @@ from tuku.resultado import Resultado
 if TYPE_CHECKING:
     from tuku.todo_core import Marca
 
-_HORA = re.compile(r"^- (\d{2}):(\d{2}) - ")
+_HORA = re.compile(r"^- \((\d{2}):(\d{2})\) ")
 
 
 def _claves(lineas: list[str]) -> list[tuple[int, int]]:
@@ -155,10 +155,10 @@ def componer(
 ) -> str:
     """La línea de bitácora a partir de sus campos.
 
-    `- HH:MM - [ambito](ruta) **marca**: cuerpo`. Componerla es mecánico: la hora,
-    el guion, el orden de los campos y el link del ámbito son formato, y no hay
-    razón para pedírselos a quien dicta. Lo único que es juicio es la marca, y
-    esa viaja dentro de `body`.
+    `- (HH:MM) [ambito](ruta): cuerpo`. Componerla es mecánico: la hora entre
+    paréntesis, el orden de los campos y el link del ámbito son formato, y no hay
+    razón para pedírselos a quien dicta. Lo único que es juicio es la
+    clasificación (`**Señal:**`), y esa viaja al inicio de `body`.
 
     La ruta del link es relativa a `AHORA.md`, donde vive la línea. `rutas`
     (`scope.rutas`) trae la de un ámbito anidado; sin ella se asume la plana.
@@ -171,8 +171,8 @@ def componer(
     ambito = ""
     if scope:
         nombre = scope.strip().strip("[]")
-        ambito = f"{link.enlace_ambito(nombre, 'AHORA.md', rutas)} "
-    inicio = f"{hora} - " if hora else ""
+        ambito = f"{link.enlace_ambito(nombre, 'AHORA.md', rutas)}: "
+    inicio = f"({hora}) " if hora else ""
     return f"- {inicio}{ambito}{todo_core.canonizar(body)}"
 
 
@@ -302,11 +302,9 @@ class Registro:
     cuerpo: str
 
 
-#: Un registro: `- HH:MM - [ámbito](ruta) cuerpo`. La hora falta en un registro de
-#: un día pasado dicho sin hora (`spec/bitacora.md`), y el ámbito es opcional.
-_REGISTRO = re.compile(
-    rf"^- (?:(?P<hora>\d{{2}}:\d{{2}}) - )?(?:(?P<ambito>{link.ENLACE}) )?(?P<cuerpo>.*)$"
-)
+#: Un registro: `- (HH:MM) [ámbito](ruta): cuerpo`. La hora es opcional: falta en lo
+#: dictado sin instante, y el ámbito también.
+_REGISTRO = link.REGISTRO
 
 
 def registros(texto: str) -> list[Registro]:
@@ -374,8 +372,8 @@ def _con_linea(texto: str, n: int, nueva: str) -> str:
 
 
 def _linea(r: Registro, enlace: str | None) -> str:
-    hora = f"{r.hora} - " if r.hora else ""
-    ambito = f"{enlace} " if enlace else ""
+    hora = f"({r.hora}) " if r.hora else ""
+    ambito = f"{enlace}: " if enlace else ""
     return f"- {hora}{ambito}{r.cuerpo}"
 
 
@@ -444,8 +442,8 @@ def actualizar_en_vault(
     filas = 0
     pendientes_path = vault / "PENDIENTES.md"
     if pendientes_path.is_file():
-        previa = todo_core.parsear(f"- 00:00 - {r.cuerpo}")
-        nueva = todo_core.parsear(f"- 00:00 - {cuerpo}")
+        previa = todo_core.parsear(f"- (00:00) {r.cuerpo}")
+        nueva = todo_core.parsear(f"- (00:00) {cuerpo}")
         if previa is not None and nueva is not None:
             tabla, hubo = todo_core.reemplazar_cuerpo(
                 archivo.leer(pendientes_path), previa.cuerpo.strip(), nueva.cuerpo.strip()

@@ -26,10 +26,10 @@ to: 2026-08-16
 
 ## Martes 11 de agosto
 
-- [personal](ambitos/personal/personal.md) recordé la reunión con Ximena
-- 07:00 - [personal](ambitos/personal/personal.md) llamé a Rodolfo por el presupuesto
-- 07:00 - [personal](ambitos/personal/personal.md) **señal**: el Colegio pagó tarde
-- 07:00 - [personal](ambitos/personal/personal.md) llamé a Rodolfo por la cotización
+- [personal](ambitos/personal/personal.md): recordé la reunión con Ximena
+- (07:00) [personal](ambitos/personal/personal.md): llamé a Rodolfo por el presupuesto
+- (07:00) [personal](ambitos/personal/personal.md): **señal**: el Colegio pagó tarde
+- (07:00) [personal](ambitos/personal/personal.md): llamé a Rodolfo por la cotización
 """
 
 
@@ -79,7 +79,7 @@ def test_update_corrige_el_registro_mas_reciente_la_fila_y_conserva_la_marca(
         vault, match="cotización", body="**pendiente**: enviar el presupuesto"
     )
     assert r.ok and "su fila en PENDIENTES.md" in r.mensaje
-    assert "personal.md) **pendiente**: enviar el presupuesto" in _ahora(vault)
+    assert "personal.md): **pendiente**: enviar el presupuesto" in _ahora(vault)
     assert todo.cuerpos((vault / "PENDIENTES.md").read_text(encoding="utf-8")) == [
         "enviar el presupuesto"
     ]
@@ -99,7 +99,7 @@ def test_update_corrige_el_registro_mas_reciente_la_fila_y_conserva_la_marca(
     )
     r = entry.actualizar_en_vault(vault, match="administradora", body="llamar por el reajuste")
     assert r.ok
-    assert "personal.md) **pendiente**: llamar por el reajuste" in _ahora(vault)
+    assert "personal.md): **pendiente**: llamar por el reajuste" in _ahora(vault)
     assert sorted(todo.cuerpos((vault / "PENDIENTES.md").read_text(encoding="utf-8"))) == [
         "enviar el presupuesto",
         "llamar por el reajuste",
@@ -147,7 +147,7 @@ def test_update_corrige_un_registro_de_una_bitacora_con_cualquiera_de_los_dos_no
     ):
         ruta.write_text(
             f"---\ntype: Logbook\nstatus: stable\nfrom: {desde}\nto: {hasta}\n---\n\n"
-            f"## {dia}\n\n- 10:00 - hablé con don Rodolfo\n",
+            f"## {dia}\n\n- (10:00) hablé con don Rodolfo\n",
             encoding="utf-8",
         )
     antes = _ahora(vault)
@@ -160,7 +160,7 @@ def test_update_corrige_un_registro_de_una_bitacora_con_cualquiera_de_los_dos_no
             now=AHORA,
         )
         assert r.ok, r.mensaje
-        assert "- 10:00 - hablé con [don Rodolfo](../notas/rodolfo.md)" in ruta.read_text(
+        assert "- (10:00) hablé con [don Rodolfo](../notas/rodolfo.md)" in ruta.read_text(
             encoding="utf-8"
         )
     assert _ahora(vault) == antes
@@ -178,7 +178,7 @@ def test_move_cambia_el_ambito_y_la_fila_del_pendiente_abierto(vault: Path) -> N
     r = entry.mover_en_vault(vault, match="cotización", scope="colegio-los-robles")
     assert r.ok and "su fila en PENDIENTES.md" in r.mensaje
     assert (
-        "- 09:00 - [colegio-los-robles](ambitos/colegio-los-robles/colegio-los-robles.md) "
+        "- (09:00) [colegio-los-robles](ambitos/colegio-los-robles/colegio-los-robles.md): "
         "**pendiente**: enviar la cotización"
     ) in _ahora(vault)
     fila = todo.filas((vault / "PENDIENTES.md").read_text(encoding="utf-8"))[0]
@@ -193,7 +193,7 @@ def test_move_llega_a_un_ciclo_cerrado_con_la_ruta_desde_bitacoras(vault: Path) 
     cerrada = vault / "bitacoras" / "bitacora-2026-08-03-2026-08-09.md"
     cerrada.write_text(
         "---\ntype: Logbook\nstatus: stable\nfrom: 2026-08-03\nto: 2026-08-09\n---\n\n"
-        "## Miércoles 5 de agosto\n\n- 10:00 - [personal](../ambitos/personal/personal.md) "
+        "## Miércoles 5 de agosto\n\n- (10:00) [personal](../ambitos/personal/personal.md): "
         "hablé con don Rodolfo\n",
         encoding="utf-8",
     )
@@ -202,7 +202,7 @@ def test_move_llega_a_un_ciclo_cerrado_con_la_ruta_desde_bitacoras(vault: Path) 
     )
     assert r.ok
     assert (
-        "- 10:00 - [colegio-los-robles](../ambitos/colegio-los-robles/colegio-los-robles.md) "
+        "- (10:00) [colegio-los-robles](../ambitos/colegio-los-robles/colegio-los-robles.md): "
         "hablé con don Rodolfo"
     ) in cerrada.read_text(encoding="utf-8")
 
@@ -219,4 +219,4 @@ def test_create_en_un_dia_pasado_sin_hora_no_inventa_una(vault: Path) -> None:
         vault, body="llamé a Rodolfo", scope="personal", day=pasado, now=AHORA
     )
     assert r.ok
-    assert "- [personal](ambitos/personal/personal.md) llamé a Rodolfo" in _ahora(vault)
+    assert "- [personal](ambitos/personal/personal.md): llamé a Rodolfo" in _ahora(vault)
