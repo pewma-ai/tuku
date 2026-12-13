@@ -9,7 +9,7 @@ P = "[personal](ambitos/personal/personal.md)"
 
 
 def test_parsear_lee_la_apertura_y_el_cierre() -> None:
-    assert todo_core.parsear(f"- {P}: (09:00) **Pendiente:** enviar la cotización") == Marca(
+    assert todo_core.parsear(f"- (09:00) {P}: **Pendiente:** enviar la cotización") == Marca(
         "**Pendiente:**", "personal", "enviar la cotización"
     )
     assert todo_core.parsear("- (10:00) **Hecho:** ~~enviar la cotización~~") == Marca(

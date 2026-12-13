@@ -23,8 +23,8 @@ CIERRA = "**Hecho:**"
 
 #: Un registro con marca de la ontología cerrada.
 _REGISTRO = re.compile(
-    rf"^- (?:(?P<ambito>{link.ENLACE}): )?"
-    r"(?:\(\d{2}:\d{2}\) )?"
+    r"^- (?:\(\d{2}:\d{2}\) )?"
+    rf"(?:(?P<ambito>{link.ENLACE}): )?"
     r"(?P<marca>\*\*Pendiente:\*\*|\*\*Hecho:\*\*) "
     r"(?P<cuerpo>.+)$"
 )

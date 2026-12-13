@@ -31,13 +31,13 @@ CERRADA = ("**Pendiente:**", "**Hecho:**", "**cadencia**")
 #: La marca tachada en vez del cuerpo, que ya no es válida: se reporta con su corrección.
 TACHADA = "~~(Hecho)~~"
 
-_HORA = re.compile(rf"^- (?:{link.ENLACE}: )?\((\d{{2}}):(\d{{2}})\) ")
+_HORA = re.compile(r"^- \((\d{2}):(\d{2})\) ")
 _MARCA = re.compile(r"\*\*[^*\n]+\*\*|~~\([^)\n]+\)~~")
 
 #: `(Hecho)` no lleva delimitadores, así que su mala escritura se busca en la
 #: posición de la marca: tras la hora y el link del ámbito.
 _CIERRE = re.compile(
-    rf"^- (?:{link.ENLACE}: )?(?:\(\d{{2}}:\d{{2}}\) )?\((?P<texto>hecho)\)", re.IGNORECASE
+    rf"^- (?:\(\d{{2}}:\d{{2}}\) )?(?:{link.ENLACE}: )?\((?P<texto>hecho)\)", re.IGNORECASE
 )
 
 ERROR = "error"

@@ -27,21 +27,21 @@ P = "[personal](ambitos/personal/personal.md)"
 def test_componer_arma_la_linea_del_registro() -> None:
     assert (
         componer(hora="14:30", scope="personal", body="**Pendiente:** pagar la cuenta")
-        == f"- {P}: (14:30) **Pendiente:** pagar la cuenta"
+        == f"- (14:30) {P}: **Pendiente:** pagar la cuenta"
     )
     assert componer(hora="08:15", scope=None, body="desayuno") == "- (08:15) desayuno"
     assert (
         componer(hora="09:00", scope="[[trabajo]]", body="reunión")
-        == "- [trabajo](ambitos/trabajo/trabajo.md): (09:00) reunión"
+        == "- (09:00) [trabajo](ambitos/trabajo/trabajo.md): reunión"
     )
     rutas = {"pewma": "ambitos/trabajo/pewma/pewma.md"}
     assert (
         componer(hora="09:00", scope="pewma", body="reunión", rutas=rutas)
-        == "- [pewma](ambitos/trabajo/pewma/pewma.md): (09:00) reunión"
+        == "- (09:00) [pewma](ambitos/trabajo/pewma/pewma.md): reunión"
     )
     assert (
         componer(hora="19:05", scope="personal", body="**Hecho:** avisar de los GGCC")
-        == f"- {P}: (19:05) **Hecho:** ~~avisar de los GGCC~~"
+        == f"- (19:05) {P}: **Hecho:** ~~avisar de los GGCC~~"
     )
 
 

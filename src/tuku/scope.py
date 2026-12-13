@@ -728,7 +728,7 @@ def registro_de_constancia(
     nombre) la constancia dice dónde quedó: `abrí el ámbito bajo [negocio](…), en clientes`.
     """
     donde = f" bajo {bajo}" if bajo else ""
-    return f"- {link.enlace_ambito(nombre, 'AHORA.md', rutas)}: ({hour}) {CONSTANCIA}{donde}"
+    return f"- ({hour}) {link.enlace_ambito(nombre, 'AHORA.md', rutas)}: {CONSTANCIA}{donde}"
 
 
 def _donde_cuelga(vault: Path, carpeta: Path) -> tuple[Path | None, list[str]]:
