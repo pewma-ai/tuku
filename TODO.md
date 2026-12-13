@@ -24,6 +24,8 @@ Lo que hay que hacer y no bloquea a nadie. Desde el 2026-12-13 TUKU se construye
 - **Pendientes que no son una ventana de días.** «Cuando esté en Santiago» es una condición, «el fin de semana» es una fecha y «próximo turno en el cerro» depende del ritmo del autor. Propuesta: `tuku` entiende solo fechas; el agente traduce el ritmo a un `--due` con lo que dice `CAPACIDAD.md`, y una condición es un horizonte propio que no vence nunca.
 - **`Creado` y las postergaciones:** si `esta semana` son 7 días desde `Creado` o hasta el domingo, y si postergar reinicia la cuenta (quizá la columna deba llamarse `Desde`).
 - **El comienzo de la semana:** lunes fijo o configurable.
+- **Sacar el foco de `AHORA.md`.** El foco es el plan del ciclo siguiente y va con el reporte (hito 2, [roadmap](devel/roadmap.md)). Hoy está en el template, en `ahora.py` y `regenerate.py`, en el libro de estilo y en el capítulo 9 del tutorial. En el hito 1, `AHORA.md` arriba no lleva nada el primer día y solo la ventana de pendientes, declarada derivada, cuando los hay.
+- **`AHORA.md` canónico con copias derivadas.** El glosario dice las dos cosas. Decidir si la ventana vive en una región marcada o en un archivo aparte.
 
 ## Agente
 

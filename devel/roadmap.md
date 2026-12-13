@@ -5,7 +5,7 @@ Los hitos cortan por lo que puede hacer quien usa TUKU, no por primitiva. Cada h
 | Hito | Semántica | Qué trae | Criterio de salida |
 | --- | --- | --- | --- |
 | 1. TUKU personal | El autor escribe en `AHORA.md`, y el vault crece solo hacia adelante como un árbol de conocimiento | Pendientes; descubrimiento de ámbitos, notas y personas; enlace de menciones por nombre, alias o sigla; `updated` como cursor de cada nodo | Sobre el [corpus](../corpus/README.md), lo dictado deja ámbitos, notas y personas enlazados sin releer la historia, y el [tutorial](../docs/tutorial/README.md) simple pasa en Mac, Windows y Linux |
-| 2. Estrategia | Una cadencia de cierre de ciclo (semana, turno) genera un reporte que el autor revisa | Cadencias; un reporte por ámbito con actividad, Desviaciones, Wins y Señales, guardado en el vault con sus wikilinks | Al cerrar un ciclo del corpus, el reporte cubre cada ámbito activo, y el autor lo revisa y lo aprueba |
+| 2. Estrategia | El autor planifica el ciclo siguiente, y una cadencia de cierre (semana, turno) genera un reporte que el autor revisa contra ese plan | Cadencias; el plan del ciclo (con su foco); un reporte por ámbito con actividad, Desviaciones, Wins y Señales, guardado en el vault con sus wikilinks | Al cerrar un ciclo del corpus, el reporte cubre cada ámbito activo, y el autor lo revisa y lo aprueba |
 | 3. Organización | Varias personas alimentan un TUKU central | Para más adelante | |
 
 ## Hito 1. TUKU personal
@@ -20,6 +20,7 @@ Una persona, un directorio local, y el agente escribe. Escribir a mano sigue sie
 
 La bitácora tiene el eje del tiempo; el reporte la gira al eje de los ámbitos, como `actividad/actividad.md` y el proceso `avance-semana` de mac-jpgil.
 
+- **El plan va con el reporte.** Las Desviaciones se leen contra el plan del ciclo (intención y lo que no entra), y el foco es parte de ese plan. Por eso el foco de `AHORA.md` pertenece a este hito y no al 1: en el hito 1 guía la ventana de pendientes.
 - **Lo dispara una cadencia** al cerrar el ciclo del autor: la semana de Andrea, el turno de Damián. Es una cadencia de evento, no de calendario.
 - **Una línea por ámbito**, y Desviaciones, Wins y Señales también por ámbito. Así, el reporte de un ámbito se puede compartir sin arrastrar lo de los demás.
 - **El reporte vive en el vault con sus wikilinks**, y el autor lo revisa. El proceso que lo envía por correo o WhatsApp es el que limpia los enlaces, con una regla determinista de `tuku`.
