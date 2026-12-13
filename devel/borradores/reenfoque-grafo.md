@@ -11,9 +11,9 @@ Lo nuevo: el vault se entiende como un grafo de conocimiento, o una wiki.
 - **Los nodos son los archivos Markdown y sus secciones.** No hay otra construcción: el grafo ya está en el texto.
 - **El enlace es la arista, y la línea que enlaza es información.** «Decidí postergar la [mudanza](ambitos/casa.md#mudanza) hasta marzo» lleva la relación, el motivo y la fecha (por la sección del día). Sin tipos de arista ni sintaxis propia: Markdown estándar.
 - **Nadie crea los nodos.** Las reglas de escritura los producen gratis: escribir bajo `## 2026-11-16` hace del día un nodo. El diseño de TUKU se reduce a qué reglas de escritura producen los nodos útiles.
-- **Una IA extrae información de forma natural** recorriendo el grafo. OKF ([okf-v2.md](../okf-v2.md), [Formato OKF](../../template/vanilla/LIBRO-DE-ESTILO.md)) ayuda a descubrir conocimiento desde el frontmatter.
+- **Una IA extrae información de forma natural** recorriendo el grafo. OKF ([okf-v03.md](../okf-v03.md), [Formato OKF](../../template/vanilla/LIBRO-DE-ESTILO.md)) ayuda a descubrir conocimiento desde el frontmatter.
 
-mac-jpgil es paralelo a TUKU y no se considera para compatibilidad hacia atrás. El plazo de renombre del frontmatter de [okf-v2.md](../okf-v2.md) deja de aplicar.
+mac-jpgil es paralelo a TUKU y no se considera para compatibilidad hacia atrás.
 
 ## OKF en secciones
 

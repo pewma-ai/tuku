@@ -189,7 +189,7 @@ Los archivos `.user.md` son la memoria del autor: cuando dice cómo prefiere que
 
 ## Formato OKF
 
-[OKF](https://github.com/GoogleCloudPlatform/open-knowledge-format) es un formato abierto de Google para que personas y agentes compartan conocimiento: Markdown con un bloque YAML arriba, un concepto por archivo, sin herramientas obligatorias. TUKU lo usa porque un vault en OKF lo entiende algo que nunca oyó hablar de TUKU.
+[OKF](https://github.com/open-knowledge-format/open-knowledge-format) (v0.3) es un formato abierto de Google para que personas y agentes compartan conocimiento: Markdown con un bloque YAML arriba, un concepto por archivo, sin herramientas obligatorias. TUKU lo usa porque un vault en OKF lo entiende algo que nunca oyó hablar de TUKU.
 
 Un campo es obligatorio, `type`, y dice qué clase de archivo es. Los nombres de campo van en inglés y el cuerpo, en castellano. Se declara en todo archivo que guarde conocimiento; los `AGENTS.md` y los `SKILL.md` quedan fuera. Los `type` de TUKU son el contrato con OKF y no se renombran; uno propio del autor no puede repetir uno de estos.
 
