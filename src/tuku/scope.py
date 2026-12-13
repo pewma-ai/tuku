@@ -712,7 +712,7 @@ def lint(
 
 
 #: El cuerpo de la constancia que deja `scope create` en la bitácora.
-CONSTANCIA = "**nota**: abrí el ámbito"
+CONSTANCIA = "**Decisión:** abrí el ámbito"
 
 
 def registro_de_constancia(
