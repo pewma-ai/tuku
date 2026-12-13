@@ -1,8 +1,8 @@
 """tuku init: siembra un vault nuevo copiando una variante de `template/`.
 
-Reemplaza a `install.sh` y a `src/install_test_scenario.py`. Copia
-`<TUKU_HOME>/template/<variante>` al destino y escribe el
-`AHORA.md` desde su plantilla. **No toca la red:** es copia de archivos y nada más.
+Copia `<TUKU_HOME>/template/<variante>` al destino y escribe el primer
+registro, «Instalé Tuku», en `AHORA.md` y en `log.md`. **No toca la red:** es
+copia de archivos y nada más.
 
 `TUKU_HOME` es el árbol de TUKU instalado. Se resuelve, en este orden:
 
@@ -23,6 +23,7 @@ from __future__ import annotations
 import hashlib
 import os
 import shutil
+from datetime import datetime
 from importlib import metadata
 from pathlib import Path
 
@@ -46,8 +47,6 @@ MESES = [
     "diciembre",
 ]
 
-_FILA_NOMBRE = "nombre"
-
 #: De dónde sale TUKU: se escribe en cada vault para saber dónde revisar cambios.
 ORIGEN = "https://github.com/pewma-ai/tuku"
 
@@ -66,10 +65,6 @@ class DestinoProhibido(Exception):
 
 class TukuHomeInvalido(Exception):
     """No se encontró un árbol de TUKU con `template/` en ninguna ubicación."""
-
-
-class MarcadorAutorFaltante(Exception):
-    """No se encontró la fila `Nombre` en la tabla de `reglas/autor.user.md`."""
 
 
 def _tiene_template(p: Path) -> bool:
@@ -175,85 +170,32 @@ def resolver_home(home: Path | str | None = None) -> Path:
     )
 
 
-#: Lo que la plantilla deja para que la instalación ponga la zona real.
-_PLACEHOLDER_TZ = "TZ-DEL-SISTEMA"
-
-#: Cuando el sistema no dice cuál es su zona. No es una elección: es lo único
-#: que no miente. El autor la corrige en `reglas/config.tuku.md`.
-TZ_FALLBACK = "UTC"
+#: The first record of every vault: the installation is a fact of the vault.
+PRIMER_REGISTRO = "Instalé Tuku."
 
 
-def tz_del_sistema() -> str:
-    """El nombre IANA de la zona horaria de esta máquina, o `TZ_FALLBACK`.
+def _sembrar_primer_registro(destino: Path, now: datetime) -> None:
+    """Writes «Instalé Tuku» in `AHORA.md` and the initialization in `log.md`."""
+    from tuku import entry
+    from tuku.config import ambito_por_defecto
 
-    Se lee del entorno y del sistema de archivos, sin dependencias externas:
-    `TZ` si está puesta, el destino del symlink `/etc/localtime` (macOS y la
-    mayoría de los Linux) y `/etc/timezone` (Debian). `datetime.astimezone()`
-    no sirve, porque da la abreviatura local (`CLT`) y no el nombre IANA.
-    """
-    entorno = os.environ.get("TZ", "").strip()
-    if entorno:
-        return entorno
-
-    localtime = Path("/etc/localtime")
-    if localtime.is_symlink():
-        partes = localtime.resolve().parts
-        if "zoneinfo" in partes:
-            corte = len(partes) - 1 - partes[::-1].index("zoneinfo")
-            zona = "/".join(partes[corte + 1 :])
-            if zona:
-                return zona
-
-    debian = Path("/etc/timezone")
-    if debian.is_file():
-        zona = debian.read_text(encoding="utf-8").strip()
-        if zona:
-            return zona
-
-    return TZ_FALLBACK
-
-
-def _sembrar_tz(destino: Path) -> None:
-    """Pone la zona horaria de esta máquina en `reglas/config.tuku.md`."""
-    config = destino / "reglas" / "config.tuku.md"
-    if not config.is_file():
-        return
-    contenido = config.read_text(encoding="utf-8")
-    if _PLACEHOLDER_TZ not in contenido:
-        return
-    config.write_text(contenido.replace(_PLACEHOLDER_TZ, tz_del_sistema()), encoding="utf-8")
-
-
-def _sembrar_version(destino: Path, version: str) -> None:
-    """Escribe la versión de TUKU y su origen en `reglas/config.tuku.md`."""
-    config = destino / "reglas" / "config.tuku.md"
-    if not config.is_file():
-        return
-    contenido = config.read_text(encoding="utf-8")
-    contenido = contenido.replace("TUKU-VERSION", version).replace("TUKU-ORIGEN", ORIGEN)
-    config.write_text(contenido, encoding="utf-8")
-
-
-def _sembrar_autor(destino: Path, autor: str) -> None:
-    """Escribe el nombre del autor en la fila `Nombre` de `reglas/autor.user.md`.
-
-    Calza por la primera celda de la fila, no por el valor: lo que el template pone
-    como valor ("PEDIR AL AUTOR!") puede cambiar sin que esto deje de funcionar.
-    """
-    ruta = destino / "reglas" / "autor.user.md"
-    lineas = ruta.read_text(encoding="utf-8").splitlines(keepends=True)
-    for i, linea in enumerate(lineas):
-        celdas = linea.strip().strip("|").split("|")
-        es_nombre = celdas[0].strip().lower() == _FILA_NOMBRE
-        if linea.lstrip().startswith("|") and len(celdas) >= 2 and es_nombre:
-            ancho = len(celdas[1]) - 2
-            fin = "\n" if linea.endswith("\n") else ""
-            lineas[i] = f"|{celdas[0]}| {autor.ljust(max(ancho, 0))} |{fin}"
-            ruta.write_text("".join(lineas), encoding="utf-8")
-            return
-    raise MarcadorAutorFaltante(
-        f"no se encontró la fila 'Nombre' en la tabla de {ruta}: agrégala."
+    resultado = entry.add_al_vault(
+        destino, body=PRIMER_REGISTRO, scope=ambito_por_defecto(destino), now=now
     )
+    if not resultado.ok:
+        raise TukuHomeInvalido(f"el template no acepta el primer registro: {resultado.mensaje}")
+    log = destino / "log.md"
+    if log.is_file():
+        previo = log.read_text(encoding="utf-8").rstrip()
+        log.write_text(
+            f"{previo}\n\n## {now.date().isoformat()}\n\n"
+            "* **Initialization**: `tuku init` sembró el vault con el ámbito "
+            "[personal](ambitos/personal/personal.md), "
+            "el [libro de estilo](LIBRO-DE-ESTILO.md), "
+            "un [PENDIENTES.md](PENDIENTES.md) vacío y el primer registro de "
+            "[AHORA.md](AHORA.md), «Instalé Tuku».\n",
+            encoding="utf-8",
+        )
 
 
 def _exigir_destino_permitido(destino: Path) -> None:
@@ -280,23 +222,18 @@ def init(
     *,
     variant: str = "vanilla",
     variante: str | None = None,
-    author: str | None = None,
-    autor: str | None = None,
     force: bool = False,
     home: Path | str | None = None,
-    comandos: str | None = None,
+    now: datetime | None = None,
 ) -> Path:
     """Siembra un vault de la `variant` en `destino` y devuelve su ruta.
 
     Sembrar en un directorio que ya tiene contenido se rechaza con
-    `DestinoNoVacio`, salvo `force=True`, que lo reemplaza entero. `AHORA.md`
-    nace de `reglas/plantilla/AHORA.md`, sin días. `author`, si
-    se pasa y no viene vacío, se escribe en `reglas/autor.user.md`. `comandos`, si
-    se pasa, es `reglas/comandos.tuku.md`: lo compone la capa del CLI, que es la
-    que conoce los comandos.
+    `DestinoNoVacio`, salvo `force=True`, que lo reemplaza entero. Después de
+    copiar escribe el primer registro, «Instalé Tuku», con `now` (el reloj si no
+    se da), y la inicialización en `log.md`.
     """
     valor_variante = variante if variante is not None else variant
-    valor_autor = autor if autor is not None else author
     destino = Path(destino).expanduser()
     _exigir_destino_permitido(destino)
     home_dir = resolver_home(home)
@@ -314,18 +251,5 @@ def init(
         shutil.rmtree(destino)
 
     shutil.copytree(variante_dir, destino, dirs_exist_ok=True)
-
-    ahora = destino / "AHORA.md"
-    plantilla_ahora = destino / "reglas" / "plantilla" / "AHORA.md"
-    if plantilla_ahora.is_file():
-        shutil.copyfile(plantilla_ahora, ahora)
-
-    _sembrar_tz(destino)
-    _sembrar_version(destino, version_del_home(home_dir) or version_de_tuku())
-    if comandos is not None and (destino / "reglas").is_dir():
-        (destino / "reglas" / "comandos.tuku.md").write_text(comandos, encoding="utf-8")
-
-    if valor_autor and valor_autor.strip():
-        _sembrar_autor(destino, valor_autor.strip())
-
+    _sembrar_primer_registro(destino, now or datetime.now())
     return destino

@@ -1,17 +1,27 @@
 ---
 type: Scope
+description: "El ámbito por defecto, donde cae todo hasta que se definan otros."
 keywords: []
 ---
-# personal
-
-Todo lo que no es trabajo, mientras no valga la pena separarlo.
-
-Este es el único ámbito que trae el vault, y existe para que el primer día tengas dónde poner un registro sin inventar una estructura que todavía no conoces.
-
-Cuando notes que algo se repite lo suficiente (una casa, una salud, un proyecto, un cliente), sácalo de aquí y dale su propia carpeta o su propio archivo. La estructura se descubre, no se diseña por adelantado.
+# Personal
 
 ![[../PENDIENTES-AMBITOS.md#^personal]]
 
-## Esta semana
+## Acerca de Personal
+Ambito principal, todo cae aquí por defecto hasta que definas ámbitos como trabajo, estudios, etc. Si algo se repite lo suficiente (salud, una idea, un cliente, etc), Tuku te sugerirá crear ámbitos.
+
+### Sobre este texto
+Este texto y la descripción de "Personal" puedes cambiarlos cuando quieras, así como agregar enlaces a notas, personas, etc.
+
+## Ambitos dentro Personal
+Ninguno por ahora.
 
 ## Actividad reciente
+*(Ultimas 20 - 25 entradas)*
+- Nada por ahora
+
+## Resumen reciente
+- Nada por ahora
+
+## Histórico
+- Nada por ahora

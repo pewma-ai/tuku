@@ -31,7 +31,6 @@ from tuku.cli.helpers import (
 )
 from tuku.cli.opciones import completar, sin_anio
 from tuku.config import VaultInvalido, exigir_vault, hora_local, leer_preferencias, zona_valida
-from tuku.init import MarcadorAutorFaltante
 from tuku.todo import SinTabla
 from tuku.vocab import VocabularioIncompleto
 
@@ -162,7 +161,6 @@ def main(argv: list[str] | None = None, *, now: datetime | None = None) -> int:
         VaultInvalido,
         VocabularioIncompleto,
         SinTabla,
-        MarcadorAutorFaltante,
     ) as e:
         print(f"tuku {args.noun}: {e}", file=sys.stderr)
         return RECHAZO

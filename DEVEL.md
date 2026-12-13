@@ -48,13 +48,11 @@ Antes de cambiar un artefacto del vault, esta tabla dice qué más se toca. La p
 | `PENDIENTES.md` | Pendiente | [`todo.py`](src/tuku/todo.py) | `tuku todo open`, `tuku todo close` |
 | `ambitos/PENDIENTES-AMBITOS.md` | Pendiente, Ámbito | [`regenerate.py`](src/tuku/regenerate.py) | `tuku regenerate` (tema `todo`) |
 | `ambitos/<nombre>/<nombre>.md` | Ámbito | [`scope.py`](src/tuku/scope.py), [`link.py`](src/tuku/link.py) | `tuku scope create`, `tuku scope rename`; la actividad, `tuku regenerate` (tema `scope`) |
-| `notas/<slug>.md` | Nota | [`note.py`](src/tuku/note.py) | `tuku note create` |
-| `LIBRO-DE-ESTILO.md` | Estructura del vault | [`style.py`](src/tuku/style.py), [`vocab.py`](src/tuku/vocab.py) | el autor; se lee con `tuku context` (tema `style`) |
-| `reglas/config.tuku.md` | Configuración | [`config.py`](src/tuku/config.py), [`init.py`](src/tuku/init.py) | `tuku init` |
-| `reglas/types.md` | Formato OKF | [`doctor.py`](src/tuku/doctor.py) | el autor; lo valida `tuku doctor` |
-| `AGENTS.md` | la skill `reglas/skills/asistente/` | [`doctor.py`](src/tuku/doctor.py) | el autor; lo revisa `tuku doctor` |
+| `LIBRO-DE-ESTILO.md` | todos, con ejemplos | [`lint.py`](src/tuku/lint.py) (sus clasificaciones) | el autor; `tuku doctor` revisa el vault contra él |
+| `AGENTS.md`, `ambitos/AGENTS.md` | — | [`doctor.py`](src/tuku/doctor.py) | el autor; `tuku doctor` revisa que los comandos que nombra existan |
+| `index.md`, `log.md` | — | [`init.py`](src/tuku/init.py) | `tuku init` siembra el primer registro y la inicialización |
 
-Las cadencias y la capacidad todavía no tienen módulo.
+El template es el vault de simulación `tuku-pyme` recién instalado ([`template/README.md`](template/README.md#el-estado-cero)). Un vault sin `reglas/` usa los valores por defecto de [`config.py`](src/tuku/config.py); `reglas/`, las notas, las cadencias y la capacidad siguen en el código de un vault anterior, sin template.
 
 ## El ciclo de desarrollo e iteraciones
 

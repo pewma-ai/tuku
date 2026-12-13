@@ -9,26 +9,26 @@
 | **Vault** | El repositorio completo del autor: bitácoras, pendientes, notas, ámbitos y sus reglas. Es todo el directorio, no un archivo. |
 | **TUKU** | El software que mantiene ese vault: las reglas, los comandos y el agente. No es el vault. |
 | **MaC** | *Management as Code*, la metodología de PEWMA.AI de la que TUKU es la variante personal. |
-| **Estado cero** | El vault recién instalado, antes de la primera palabra: infraestructura vacía y un `AHORA.md` con solo el foco. |
+| **Estado cero** | El vault recién instalado, antes de la primera palabra: infraestructura vacía y un `AHORA.md` con un solo registro, «Instalé Tuku». |
 | **Primitiva** | Cada uno de los tipos de cosa que el sistema guarda: bitácora, pendientes, notas, ámbitos y cadencias. La ventana de `AHORA.md` no es una: es una vista que se compone sobre ellas. |
 
 ## Los archivos
 
 | Archivo o carpeta | Qué guarda |
 |---|---|
-| `AHORA.md` | Lo reciente: el foco, los pendientes de la ventana y los registros de cada día, del más nuevo al más viejo, con sus pendientes con fecha propagados desde `PENDIENTES.md`. |
+| `AHORA.md` | Lo reciente: los pendientes de la ventana y los registros de cada día, del más nuevo al más viejo, con sus pendientes con fecha propagados desde `PENDIENTES.md`. |
 | `bitacoras/` | Las semanas archivadas, de lunes a domingo, una bitácora por semana: inmutables y autocontenidas. |
 | `PENDIENTES.md` | Todos los compromisos abiertos. Fuente de verdad, nunca derivado. |
 | `ambitos/` | El árbol de frentes de actividad de la vida del autor. |
 | `notas/` | El zettelkasten: notas libres y notas tipadas. |
-| `reglas/` | Las reglas de las automatizaciones, en prosa, y la configuración del vault. |
+| `reglas/` | La configuración del vault, opcional: sin ella `tuku` usa sus valores por defecto. El template no la trae. |
 | `planes/` | Un plan por semana, escrito antes de empezarla. |
 | `reportes/` | Lo generado que el autor lee: resúmenes de la semana, cadencias, pendientes por actividad. |
 | `archivado/` | Ramas cerradas, con sus enlaces todavía resolviendo. |
 | `AGENTS.md` | Reglas que aplican a un directorio y a todo lo que cuelga de él. Uno por carpeta. |
 | `CADENCIAS.md` | Las cadencias de un directorio. Existe donde se declaró la primera. |
 | `CAPACIDAD.md` | Lo que cuesta sostener un ámbito. Opcional y deseable: solo donde hay algo que declarar. El bruto, si se declara, va en `ambitos/personal/`. |
-| `LIBRO-DE-ESTILO.md` | La orientación de TUKU: las convenciones de escritura del vault, por capítulos, con lo que el autor decidió transcluido al final de cada uno. Los comandos hacen cumplir lo determinista; el libro no es la especificación completa. No confundir con el vault, que es el repositorio entero. |
+| `LIBRO-DE-ESTILO.md` | Cómo se ve cada cosa en el vault, con ejemplos, para que una persona vea las reglas de un vistazo. El formato lo pone `tuku`, y `tuku doctor` señala lo que no calza. No confundir con el vault, que es el repositorio entero. |
 
 **MAYÚSCULAS es de TUKU, minúsculas es del autor.** Se distingue de un vistazo sin abrir nada.
 
@@ -36,11 +36,12 @@
 
 | Término | Qué es |
 |---|---|
-| **Registro** | Una línea de bitácora: un hecho, con hora y ámbito, y una clasificación si el autor la eligió. La única forma de registrar algo. |
+| **Registro** | Una línea de bitácora: `- [ámbito](ruta): (HH:MM) cuerpo`, un hecho con su ámbito, su hora si la tiene y una clasificación al inicio del cuerpo si corresponde. |
 | **Hecho** | La unidad del registro. Una sola frase dictada puede contener varios y produce varios registros. |
-| **Ontología cerrada** | Las tres marcas de TUKU que disparan consecuencias deterministas: `**pendiente**`, `(Hecho)`, `**cadencia**`. El autor no las puede extender. |
-| **Ontología abierta** | Las clasificaciones del autor (`**progreso**`, `**decisión**`, `**fricción**`, `**señal**`, `**nota**`). Sirven para leer y filtrar, ningún comando actúa sobre ellas. Crece con el uso. |
-| **Clasificación** | El tipo abierto de un registro, elegido de la tabla de `reglas/clasificaciones.user.md`. |
+| **Ontología cerrada** | Las marcas de TUKU que disparan consecuencias deterministas: `**Pendiente:**` y `**cadencia**`. El autor no las puede extender. |
+| **Ontología abierta** | Las clasificaciones del libro de estilo (`**Señal:**`, `**Decisión:**`). Sirven para leer y filtrar, ningún comando actúa sobre ellas. Crece con el uso, agregándolas al libro. |
+| **Clasificación** | El tipo abierto de un registro, en negrita y con dos puntos al inicio del cuerpo. Las válidas son las que muestra el libro de estilo. |
+| **Señal** | Un hecho que importa más allá de hoy y pide una acción. El agente propone una al registrarla. |
 | **Consecuencia** | Lo que se aplica *después* de escribir el registro, releyendo el texto: abrir un pendiente, enlazar, dar de alta una cadencia, proponer. |
 | **Propuesta** | Lo que el sistema sugiere y no ejecuta. Espera aprobación del autor y, si se rechaza, no deja rastro. |
 
@@ -48,8 +49,8 @@
 
 | Término | Qué es |
 |---|---|
-| **Pendiente** | Un compromiso abierto. Nace de un registro `**pendiente**` y muere en un registro `(Hecho)`. |
-| **Horizonte** | El escalón de un pendiente, en la columna `Horizonte` de `PENDIENTES.md`: los del autor (`esta semana`, `próxima semana`, `fin de mes` en el template) y `con fecha`, que pone el sistema cuando el pendiente tiene día. Un pendiente está bajo exactamente uno. |
+| **Pendiente** | Un compromiso abierto, con su texto en infinitivo. Nace en un registro `**Pendiente:** texto` con su fila en `PENDIENTES.md`, y se cierra con `**Pendiente:** ~~texto~~ explicación`. |
+| **Horizonte** | El escalón de un pendiente, en la columna `Horizonte` de `PENDIENTES.md`: los de la escalera (`esta semana`, `próxima semana`, `fin de mes` por defecto) y `con fecha`, que pone el sistema cuando el pendiente tiene día. Un pendiente está bajo exactamente uno. |
 | **Escalera de horizontes** | El recorrido de un pendiente al concretarse: esta semana, próxima semana o fin de mes, con fecha, cerrado. |
 | **Atrasado** | Un pendiente cuya fecha o cuyo horizonte ya pasó. Se calcula desde su fila: en `PENDIENTES.md` no se mueve nada. |
 | **Callout** | El bloque `> [!todo]` que agrupa pendientes: los del día bajo cada día de `AHORA.md`, y los de cada ámbito en `ambitos/PENDIENTES-AMBITOS.md`. |
@@ -87,7 +88,7 @@
 | **`tuku`** | El comando, y la capa determinista del sistema. Es dueño de la forma (dónde va cada cosa, con qué estructura, en qué orden), nunca del juicio. Nada automático toca el vault fuera de una invocación suya. |
 | **Comando** | Cada operación determinista de `tuku`, nombrada `tuku <noun> <verb>`, salvo las que actúan sobre el vault entero (`init`, `doctor`, `fix`, `regenerate`). Su código vive fuera del vault, en el paquete que se instala con `uv` o `pipx`. |
 | **Equivalente manual** | Cómo se hace con un editor lo que hace un comando. Lo dice la ayuda del comando, que nombra los archivos que toca y cómo. Un comando cuya ayuda no alcanza para eso es una dependencia disfrazada. |
-| **Agente** | El LLM que conversa con el autor, interpreta el dictado y propone. Secretario, nunca dueño. |
+| **Agente** | El LLM que conversa con el autor: registra lo que pasó, lleva los pendientes, trae lo olvidado y dice cómo va. Propone lo que requiere decisión y no ratifica. |
 | **Conjunto canónico** | Lo que el autor escribió y nunca se regenera: `AHORA.md`, `bitacoras/`, `PENDIENTES.md`, `ambitos/`, `notas/`. |
 | **Derivado** | Todo lo demás: se puede borrar y regenerar desde el conjunto canónico sin perder nada. |
 | **Idempotencia** | Correr una operación dos veces da el mismo resultado. Sin eso, ninguna operación de comando es válida. |

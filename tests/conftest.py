@@ -29,6 +29,7 @@ HABILITADOS = (
     "test_todo_formato.py",
     "test_doctor_minimo.py",
     "test_tuku_now.py",
+    "test_init.py",
 )
 
 

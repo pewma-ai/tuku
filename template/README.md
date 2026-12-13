@@ -16,36 +16,32 @@ Las variantes futuras se agregan como hermanas de `vanilla/`, nunca como capas e
 
 ## El estado cero
 
-Lo que trae `vanilla/` y nada más. Es la definición operativa del principio 2: infraestructura mínima, sin un solo dato sobre la vida de quien lo instala.
+Lo que trae `vanilla/` y nada más: el vault de simulación `tuku-pyme` recién instalado, sin un solo dato sobre la vida de quien lo usa. Es la definición operativa del principio 2.
 
 | Archivo | Qué trae |
 | --- | --- |
-| `AGENTS.md` | Reglas de todo el repositorio |
-| `LIBRO-DE-ESTILO.md` | Cómo opera TUKU con cada entidad; lo del autor está en `reglas/` |
-| `AHORA.md` | El foco, sin días ni registros |
-| `PENDIENTES.md` | Los callouts de horizonte, vacíos |
-| `ambitos/AGENTS.md`, `ambitos/CADENCIAS.md` | Reglas y cadencias de toda la rama |
-| `ambitos/personal/` | La única rama inicial: `CAPACIDAD.md`, `personal.md` |
-| `notas/AGENTS.md` | Reglas del zettelkasten |
-| `reglas/*.user.md` | Lo que decide el autor sobre cada entidad, por declarar; el libro de estilo los transcluye |
-| `reglas/skills/asistente/SKILL.md` | Cómo despacha el agente lo que el autor dice: reglas de trabajo y ejemplos de petición, capítulo y comando |
-| `reglas/config.tuku.md` | `TZ`, `tuku_template`, `tuku_version` y `origen`, entre otros, en una tabla |
-| `.obsidian/app.json`, `.gitignore` | Que Obsidian escriba links Markdown con ruta relativa, y que de `.obsidian/` solo se versione eso ([`../devel/VAULT/spec-anterior/markdown.md`](../../tuku-pre-jpg/devel/VAULT/spec-anterior/markdown.md)) |
+| `AGENTS.md` | El rol del agente, cómo conversa, la tabla de qué comando `tuku` escribe cada cosa, la revisión al iniciar y las reglas de registro y de pendientes |
+| `LIBRO-DE-ESTILO.md` | Cómo se ve cada cosa en el vault, con ejemplos: registro, pendientes y ámbito. El formato lo pone `tuku` y `tuku doctor` señala lo que no calza |
+| `index.md`, `log.md` | El índice y el registro de cambios de OKF 0.3, sin `type` |
+| `AHORA.md` | El encabezado, sin días: `tuku init` escribe el primer registro, «Instalé Tuku» |
+| `PENDIENTES.md` | La tabla de pendientes, vacía |
+| `ambitos/AGENTS.md` | La tabla de `tuku scope` y las reglas de ámbito |
+| `ambitos/PENDIENTES-AMBITOS.md` | La vista de pendientes por ámbito, que cada página de ámbito transcluye |
+| `ambitos/personal/personal.md` | El único ámbito inicial, donde cae todo hasta que haya otros |
 
-La tabla es la referencia, no un inventario cerrado: lo que importa es que cualquier cosa que se agregue supone algo sobre el autor y hay que justificarlo.
-
-`CAPACIDAD.md` de `personal/` se siembra **sin un solo dato**, diciendo que todavía no se ha declarado nada y por qué conviene hacerlo. Es opcional y deseable, no un requisito (ver [`../devel/VAULT/spec-anterior/ambitos.md`](../../tuku-pre-jpg/devel/VAULT/spec-anterior/ambitos.md)): el vault opera sin él. El `AGENTS.md` y el `CADENCIAS.md` de un ámbito se crean cuando el autor declara su primera regla o cadencia. Existen en el estado cero porque un archivo que se explica solo es la forma barata de que el autor sepa que puede escribirlo, y no rompe el principio 2 mientras no le pida declarar nada para empezar.
+No hay `reglas/`: sin ella `tuku` usa sus valores por defecto, y `personal` es el ámbito por defecto. Notas, cadencias y capacidad vuelven al template cuando el uso las pida.
 
 ## Instalar a mano
 
-Copiar el contenido de la variante a un directorio vacío y hacer tres cosas:
+Copiar el contenido de la variante a un directorio vacío y agregar a `AHORA.md` el día de hoy con su primer registro:
 
-1. En `reglas/config.tuku.md`, poner la zona horaria.
-2. Copiar `reglas/plantilla/AHORA.md` a `AHORA.md`.
-3. Opcional: en `reglas/autor.user.md` poner el nombre del autor. Dejarlo en blanco no impide escribir; el autor lo completa cuando quiera.
+```markdown
+## Lunes 10 de agosto
+- [personal](ambitos/personal/personal.md): (07:50) Instalé Tuku.
+```
 
-Después de los dos primeros ya se puede escribir. Todo lo demás emerge del uso.
+Después ya se puede escribir. Todo lo demás emerge del uso.
 
 ## Por qué se instala a mano
 
-Porque tiene que poder hacerse sin TUKU. Un vault que solo se puede crear ejecutando un programa es un vault que dentro de veinte años no se puede crear. `tuku init` hace exactamente estos pasos y ninguno más, con `--author` para el paso 3.
+Porque tiene que poder hacerse sin TUKU. Un vault que solo se puede crear ejecutando un programa es un vault que dentro de veinte años no se puede crear. `tuku init` hace exactamente esto, y además anota la inicialización en `log.md`.

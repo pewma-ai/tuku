@@ -1,5 +1,6 @@
 ---
 type: Derived
+description: "Los pendientes de cada ámbito, derivados de PENDIENTES.md."
 origin: PENDIENTES.md
 command: tuku regenerate todo
 ---

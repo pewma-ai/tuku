@@ -1,5 +1,8 @@
 # Tutorial
 
+> [!warning] Recorrido anterior
+> Describe el vault previo al de `tuku-pyme`: `reglas/`, notas, `**pendiente**` y `(Hecho)`. El tutorial vigente es [`../tutorial-pyme/`](../tutorial-pyme/README.md). Este se conserva como promesa de lo que falta traer.
+
 > Las primeras semanas de trabajo de Andrea, dictadas a un agente. Cada paso dice qué decirle, qué debería pasar y por qué.
 
 Vas a instalar TUKU, abrir un agente sobre una carpeta y hablarle como le hablarías a un secretario. Tú hablas. El agente decide qué comando `tuku` corresponde. El comando escribe los archivos.

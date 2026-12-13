@@ -23,7 +23,6 @@ from tuku.fix import TEMAS as TEMAS_FIX
 from tuku.init import (
     DestinoNoVacio,
     DestinoProhibido,
-    MarcadorAutorFaltante,
     TukuHomeInvalido,
     init,
 )
@@ -35,11 +34,10 @@ def _cmd_init(args: argparse.Namespace) -> int:
         destino = init(
             args.dir,
             variant=args.variant,
-            author=args.author,
             force=args.force,
-            comandos=manual.del_cli(),
+            now=args.now,
         )
-    except (DestinoNoVacio, DestinoProhibido, MarcadorAutorFaltante) as e:
+    except (DestinoNoVacio, DestinoProhibido) as e:
         print(f"tuku init: {e}", file=sys.stderr)
         return RECHAZO
     except TukuHomeInvalido as e:
@@ -129,10 +127,9 @@ def registrar(
         "init",
         help="siembra un vault nuevo en un directorio",
         description=(
-            "Copia el template al directorio destino. Escribe `AHORA.md` desde "
-            "`reglas/plantilla/AHORA.md`, la zona horaria "
-            "de esta máquina en `reglas/config.tuku.md` y, si se da, el autor en "
-            "`reglas/autor.user.md`. Rechaza un destino con contenido y el home del usuario."
+            "Copia el template al directorio destino y escribe el primer registro, "
+            "«Instalé Tuku», en `AHORA.md` y en `log.md`. Rechaza un destino con "
+            "contenido y el home del usuario."
         ),
     )
     init_p.add_argument(
@@ -147,12 +144,6 @@ def registrar(
         dest="variant",
         default="vanilla",
         help="variante de template/ a copiar",
-    )
-    init_p.add_argument(
-        "--author",
-        dest="author",
-        default=None,
-        help="nombre del autor para reglas/autor.user.md; opcional",
     )
     init_p.add_argument(
         "--force",

@@ -3,7 +3,7 @@
 > [!warning] Referencia débil desde el 2026-12-13
 > TUKU se construye desde el uso, y esta spec se reescribe en retrospectiva a partir de lo que funcione. Mientras tanto recuerda lo que se pensó: `tuku … -h` y el libro de estilo mandan sobre ella.
 
-> La única spec del repositorio: la superficie del comando `tuku` y lo que garantiza. Es un mapa de alto nivel. El detalle de cada opción vive en `tuku … -h`, que dice qué archivos toca y cómo, y se copia en `reglas/comandos.tuku.md`.
+> La única spec del repositorio: la superficie del comando `tuku` y lo que garantiza. Es un mapa de alto nivel. El detalle de cada opción vive en `tuku … -h`, que dice qué archivos toca y cómo.
 
 ## Quién manda
 
@@ -101,7 +101,7 @@ flowchart LR
 ## Sembrar
 
 ```text
-tuku init DIR [--variant] [--author] [--force]
+tuku init DIR [--variant] [--force]
 ```
 
 Copia el template al directorio sin tocar la red y siembra `AHORA.md` con el foco, sin días. Rechaza un destino con contenido salvo `--force`.
@@ -172,8 +172,8 @@ tuku fix TEMA
 tuku regenerate [TEMA]
 ```
 
-Se distinguen por lo que escriben. `doctor` no escribe nada y verifica el vault entero o un tema; `doctor archive` revisa que cada bitácora semanal diga en `from` y `to` lo que dice su nombre y avisa de los días de `AHORA.md` anteriores a la ventana y de lo que dejaron los ciclos de un vault anterior. `fix` repara solo lo determinista y devuelve lo demás como decisiones. `regenerate` rehace solo lo derivado: las vistas de pendientes, la actividad de los ámbitos, `reglas/comandos.tuku.md` y el libro de estilo.
+Se distinguen por lo que escriben. `doctor` no escribe nada y verifica el vault entero o un tema; `doctor archive` revisa que cada bitácora semanal diga en `from` y `to` lo que dice su nombre y avisa de los días de `AHORA.md` anteriores a la ventana y de lo que dejaron los ciclos de un vault anterior. `fix` repara solo lo determinista y devuelve lo demás como decisiones. `regenerate` rehace solo lo derivado: las vistas de pendientes y la actividad de los ámbitos.
 
 ## La ayuda es la spec del detalle
 
-Todo sustantivo y verbo lleva en `tuku … -h` un párrafo que dice qué archivos del vault lee o escribe y cómo, con precisión suficiente para hacerlo con un editor. Es el equivalente manual que pide el principio 1, y `tuku init` lo copia en `reglas/comandos.tuku.md` para que el vault lo diga aunque `tuku` no esté instalado. Un test exige que ningún comando invocable quede sin esa descripción.
+Todo sustantivo y verbo lleva en `tuku … -h` un párrafo que dice qué archivos del vault lee o escribe y cómo, con precisión suficiente para hacerlo con un editor. Es el equivalente manual que pide el principio 1. Un test exige que ningún comando invocable quede sin esa descripción.
