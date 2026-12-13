@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import functools
+import os
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -108,14 +109,39 @@ def _reloj(args: argparse.Namespace) -> datetime:
     return hora_local(zona)
 
 
+def instante_simulado(valor: str, reloj: datetime) -> datetime:
+    """The now `TUKU_NOW` sets: `AAAA-MM-DD HH:MM`, or `AAAA-MM-DD` with the hour of `reloj`.
+
+    A simulation fixes the day; the hour, unless it is given, keeps running.
+    Raises `ValueError` if `valor` is neither form.
+    """
+    texto = valor.strip()
+    try:
+        return datetime.strptime(texto, "%Y-%m-%d %H:%M")
+    except ValueError:
+        dia = datetime.strptime(texto, "%Y-%m-%d").date()
+        return datetime.combine(dia, reloj.time().replace(second=0, microsecond=0))
+
+
 def main(argv: list[str] | None = None, *, now: datetime | None = None) -> int:
     """Corre un comando. El reloj se lee acá, una vez, y baja como `args.now`.
 
-    `now` lo fijan quienes necesitan un día determinado (el arnés de escenarios, con
-    `TUKU_NOW`); sin él es la hora de la zona `TZ` del vault, o la del sistema.
+    `now` lo fijan quienes necesitan un día determinado (el arnés de escenarios).
+    Sin él manda `TUKU_NOW` si está, para un vault de simulación; si no, la hora de
+    la zona `TZ` del vault, o la del sistema.
     """
     argv = sys.argv[1:] if argv is None else argv
     args = _construir_parser().parse_args(argv)
+    if now is None and (simulado := os.environ.get("TUKU_NOW", "").strip()):
+        try:
+            now = instante_simulado(simulado, _reloj(args))
+        except ValueError:
+            print(
+                f"tuku: TUKU_NOW={simulado!r} no es una fecha: usa «AAAA-MM-DD HH:MM» o "
+                "«AAAA-MM-DD», o quita la variable para usar el reloj.",
+                file=sys.stderr,
+            )
+            return USO
     args.now = now or _reloj(args)
     completar(args, args.now)
     if error := sin_anio(args, argv):

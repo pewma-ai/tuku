@@ -196,9 +196,19 @@ def formato_fecha(vault: Path) -> str:
     return leer_preferencias(vault).formato_fecha
 
 
+#: El ámbito con que parte todo vault.
+AMBITO_INICIAL = "personal"
+
+
 def ambito_por_defecto(vault: Path) -> str | None:
-    """El `scope_default` de `reglas/config.tuku.md`: el ámbito de lo que no nombra otro."""
-    return leer_preferencias(vault).ambito_por_defecto
+    """El ámbito de lo que no nombra otro: el `scope_default` de `reglas/config.tuku.md`.
+
+    Sin él, `personal` si el vault lo tiene: es el ámbito con que todo vault parte.
+    """
+    declarado = leer_preferencias(vault).ambito_por_defecto
+    if declarado:
+        return declarado
+    return AMBITO_INICIAL if (vault / "ambitos" / AMBITO_INICIAL).is_dir() else None
 
 
 def limite_de_notas(vault: Path) -> int:
