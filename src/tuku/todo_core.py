@@ -24,8 +24,8 @@ CIERRA = "(Hecho)"
 #: Un registro con marca de la ontología cerrada. La clasificación abierta que
 #: puede venir después de la marca no participa: no cambia la consecuencia.
 _REGISTRO = re.compile(
-    r"^- (?:\(\d{2}:\d{2}\) )?"
-    rf"(?:(?P<ambito>{link.ENLACE}): )?"
+    rf"^- (?:(?P<ambito>{link.ENLACE}): )?"
+    r"(?:\(\d{2}:\d{2}\) )?"
     r"(?P<marca>\*\*pendiente\*\*|\(Hecho\))"
     r"(?: \*\*[^*\n]+\*\*)?"
     r": (?P<cuerpo>.+)$"
