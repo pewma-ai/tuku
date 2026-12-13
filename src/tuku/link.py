@@ -52,9 +52,9 @@ _INLINE = re.compile(r"`[^`\n]+`")
 #: necesitan saber a qué apunta. Sin transclusiones.
 ENLACE = r"(?:(?<!!)\[\[[^\[\]\n]+\]\]|(?<!!)\[[^\]\n]*\]\([^)\s]+\))"
 
-#: A record line: `- (HH:MM) [scope](path): body`. The hour and the scope are optional.
+#: A record line: `- [scope](path): (HH:MM) body`. The scope and the hour are optional.
 REGISTRO = re.compile(
-    rf"^- (?:\((?P<hora>\d{{2}}:\d{{2}})\) )?(?:(?P<ambito>{ENLACE}): )?(?P<cuerpo>.*)$"
+    rf"^- (?:(?P<ambito>{ENLACE}): )?(?:\((?P<hora>\d{{2}}:\d{{2}})\) )?(?P<cuerpo>.*)$"
 )
 
 _LECTOR = re.compile(

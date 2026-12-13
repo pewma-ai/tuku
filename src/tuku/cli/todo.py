@@ -60,7 +60,7 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         help="abre un pendiente: registro **Pendiente:** y fila en PENDIENTES.md",
         description=(
             "Escribe en `AHORA.md`, bajo el día y en orden de hora, el registro "
-            "`- (HH:MM) [ámbito](ruta): **Pendiente:** cuerpo`, agrega la fila a la "
+            "`- [ámbito](ruta): (HH:MM) **Pendiente:** cuerpo`, agrega la fila a la "
             "tabla de `PENDIENTES.md` bajo su horizonte y regenera las vistas como "
             "`tuku regenerate todo`. `--at` es cuándo se prometió (el día queda en la "
             "columna `Creado`, que no se modifica) y `--due`, cuándo vence. Si el "
@@ -71,7 +71,7 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         "close",
         help="cierra un pendiente: registro **Hecho:** y fila borrada",
         description=(
-            "Escribe en `AHORA.md` el registro `- (HH:MM) [ámbito](ruta): "
+            "Escribe en `AHORA.md` el registro `- [ámbito](ruta): (HH:MM) "
             "**Hecho:** ~~cuerpo~~`, borra de `PENDIENTES.md` la fila cuyo detalle coincide "
             "palabra por palabra y regenera las vistas. Si el pendiente se abrió ese "
             "mismo día, borra el registro que lo abrió. Si ninguna fila coincide, "

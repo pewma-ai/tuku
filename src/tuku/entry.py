@@ -27,7 +27,7 @@ from tuku.resultado import Resultado
 if TYPE_CHECKING:
     from tuku.todo_core import Marca
 
-_HORA = re.compile(r"^- \((\d{2}):(\d{2})\) ")
+_HORA = re.compile(rf"^- (?:{link.ENLACE}: )?\((\d{{2}}):(\d{{2}})\) ")
 
 
 def _claves(lineas: list[str]) -> list[tuple[int, int]]:
@@ -155,7 +155,7 @@ def componer(
 ) -> str:
     """La línea de bitácora a partir de sus campos.
 
-    `- (HH:MM) [ambito](ruta): cuerpo`. Componerla es mecánico: la hora entre
+    `- [ambito](ruta): (HH:MM) cuerpo`. Componerla es mecánico: la hora entre
     paréntesis, el orden de los campos y el link del ámbito son formato, y no hay
     razón para pedírselos a quien dicta. Lo único que es juicio es la
     clasificación (`**Señal:**`), y esa viaja al inicio de `body`.
@@ -173,7 +173,7 @@ def componer(
         nombre = scope.strip().strip("[]")
         ambito = f"{link.enlace_ambito(nombre, 'AHORA.md', rutas)}: "
     inicio = f"({hora}) " if hora else ""
-    return f"- {inicio}{ambito}{todo_core.canonizar(body)}"
+    return f"- {ambito}{inicio}{todo_core.canonizar(body)}"
 
 
 def plan_add(
@@ -302,7 +302,7 @@ class Registro:
     cuerpo: str
 
 
-#: Un registro: `- (HH:MM) [ámbito](ruta): cuerpo`. La hora es opcional: falta en lo
+#: Un registro: `- [ámbito](ruta): (HH:MM) cuerpo`. La hora es opcional: falta en lo
 #: dictado sin instante, y el ámbito también.
 _REGISTRO = link.REGISTRO
 
@@ -374,7 +374,7 @@ def _con_linea(texto: str, n: int, nueva: str) -> str:
 def _linea(r: Registro, enlace: str | None) -> str:
     hora = f"({r.hora}) " if r.hora else ""
     ambito = f"{enlace}: " if enlace else ""
-    return f"- {hora}{ambito}{r.cuerpo}"
+    return f"- {ambito}{hora}{r.cuerpo}"
 
 
 def _donde(r: Registro) -> str:
