@@ -163,7 +163,7 @@ def componer(
     La ruta del link es relativa a `AHORA.md`, donde vive la línea. `rutas`
     (`scope.rutas`) trae la de un ámbito anidado; sin ella se asume la plana.
 
-    Un cierre se escribe siempre igual, `(Hecho): ~~cuerpo~~`, venga como venga
+    Un cierre se escribe siempre igual, `**Hecho:** ~~cuerpo~~`, venga como venga
     en `body`: a quien dicta no le toca saber dónde va la tachadura.
     """
     from tuku import todo_core

@@ -26,7 +26,7 @@ from tuku import link
 
 #: La ontología cerrada, tal como `spec/bitacora.md` la fija. Crece solo cuando
 #: TUKU incorpora una consecuencia nueva, nunca por uso del autor.
-CERRADA = ("**pendiente**", "(Hecho)", "**cadencia**")
+CERRADA = ("**Pendiente:**", "**Hecho:**", "**cadencia**")
 
 #: La marca tachada en vez del cuerpo, que ya no es válida: se reporta con su corrección.
 TACHADA = "~~(Hecho)~~"

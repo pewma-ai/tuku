@@ -76,16 +76,16 @@ def test_update_corrige_el_registro_mas_reciente_la_fila_y_conserva_la_marca(
         now=AHORA,
     )
     r = entry.actualizar_en_vault(
-        vault, match="cotización", body="**pendiente**: enviar el presupuesto"
+        vault, match="cotización", body="**Pendiente:** enviar el presupuesto"
     )
     assert r.ok and "su fila en PENDIENTES.md" in r.mensaje
-    assert "personal.md): (09:00) **pendiente**: enviar el presupuesto" in _ahora(vault)
+    assert "personal.md): (09:00) **Pendiente:** enviar el presupuesto" in _ahora(vault)
     assert todo.cuerpos((vault / "PENDIENTES.md").read_text(encoding="utf-8")) == [
         "enviar el presupuesto"
     ]
 
     otra = entry.actualizar_en_vault(
-        vault, match="presupuesto", body="**pendiente**: enviar el presupuesto"
+        vault, match="presupuesto", body="**Pendiente:** enviar el presupuesto"
     )
     assert otra.ok and "ya decía eso" in otra.mensaje
 
@@ -99,7 +99,7 @@ def test_update_corrige_el_registro_mas_reciente_la_fila_y_conserva_la_marca(
     )
     r = entry.actualizar_en_vault(vault, match="administradora", body="llamar por el reajuste")
     assert r.ok
-    assert "personal.md): (09:00) **pendiente**: llamar por el reajuste" in _ahora(vault)
+    assert "personal.md): (09:00) **Pendiente:** llamar por el reajuste" in _ahora(vault)
     assert sorted(todo.cuerpos((vault / "PENDIENTES.md").read_text(encoding="utf-8"))) == [
         "enviar el presupuesto",
         "llamar por el reajuste",
@@ -116,7 +116,7 @@ def test_update_corrige_el_registro_mas_reciente_la_fila_y_conserva_la_marca(
         encoding="utf-8",
     )
     r = entry.actualizar_en_vault(
-        vault, match="GGCC", body="**pendiente**: avisar a Carmen de los GGCC hoy"
+        vault, match="GGCC", body="**Pendiente:** avisar a Carmen de los GGCC hoy"
     )
     assert "su fila en PENDIENTES.md" in r.mensaje, (
         "la fila se encuentra aunque difieran los links"
@@ -179,7 +179,7 @@ def test_move_cambia_el_ambito_y_la_fila_del_pendiente_abierto(vault: Path) -> N
     assert r.ok and "su fila en PENDIENTES.md" in r.mensaje
     assert (
         "- [colegio-los-robles](ambitos/colegio-los-robles/colegio-los-robles.md): (09:00) "
-        "**pendiente**: enviar la cotización"
+        "**Pendiente:** enviar la cotización"
     ) in _ahora(vault)
     fila = todo.filas((vault / "PENDIENTES.md").read_text(encoding="utf-8"))[0]
     assert fila.ambito == "colegio-los-robles"

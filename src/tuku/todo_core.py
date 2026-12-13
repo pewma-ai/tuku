@@ -15,26 +15,23 @@ from datetime import date, timedelta
 
 from tuku import link
 
-ABRE = "**pendiente**"
+ABRE = "**Pendiente:**"
 
 
-CIERRA = "(Hecho)"
+CIERRA = "**Hecho:**"
 
 
-#: Un registro con marca de la ontología cerrada. La clasificación abierta que
-#: puede venir después de la marca no participa: no cambia la consecuencia.
+#: Un registro con marca de la ontología cerrada.
 _REGISTRO = re.compile(
     rf"^- (?:(?P<ambito>{link.ENLACE}): )?"
     r"(?:\(\d{2}:\d{2}\) )?"
-    r"(?P<marca>\*\*pendiente\*\*|\(Hecho\))"
-    r"(?: \*\*[^*\n]+\*\*)?"
-    r": (?P<cuerpo>.+)$"
+    r"(?P<marca>\*\*Pendiente:\*\*|\*\*Hecho:\*\*) "
+    r"(?P<cuerpo>.+)$"
 )
 
 
-#: Un cierre tal como llega por `--body`, con o sin clasificación abierta y con
-#: el cuerpo tachado o sin tachar.
-_CIERRE_ENTRADA = re.compile(r"^\(Hecho\)(?P<clasif> \*\*[^*\n]+\*\*)?: (?P<cuerpo>.+)$")
+#: Un cierre tal como llega por `--body`, con el cuerpo tachado o sin tachar.
+_CIERRE_ENTRADA = re.compile(r"^\*\*Hecho:\*\* (?P<cuerpo>.+)$")
 
 
 #: Una celda de la tabla: un `|` dentro del texto va escapado, `\|`, como en
@@ -203,7 +200,7 @@ def atrasada(fila: Fila, hoy: date, escalera: tuple[str, ...] = ESCALERA) -> boo
 def parsear(linea: str) -> Marca | None:
     """La marca de la ontología cerrada de una línea, o `None` si no lleva.
 
-    Estricta a propósito: `**Pendiente**` no es `**pendiente**` y acá no se
+    Estricta a propósito: `**pendiente**` no es `**Pendiente:**` y acá no se
     reconoce, que es lo que `tuku doctor entry` reporta por separado.
     """
     m = _REGISTRO.match(linea)
@@ -217,7 +214,7 @@ def parsear(linea: str) -> Marca | None:
     return Marca(marca, link.nombre_de(enlace) if enlace else None, cuerpo)
 
 
-_PREFIJO_DE_MARCA = re.compile(r"^(?:\*\*pendiente\*\*|\(Hecho\))(?: \*\*[^*\n]+\*\*)?: ")
+_PREFIJO_DE_MARCA = re.compile(r"^(?:\*\*Pendiente:\*\*|\*\*Hecho:\*\*) ")
 
 
 def prefijo_de_marca(cuerpo: str) -> str:
@@ -235,23 +232,22 @@ def _destachar(cuerpo: str) -> str:
 def cierre(cuerpo: str) -> str:
     """El cierre canónico: la marca a la vista y el cuerpo tachado.
 
-    `(Hecho): ~~avisar de los GGCC~~`. Lo tachado es lo que ya se hizo, y la
+    `**Hecho:** ~~avisar de los GGCC~~`. Lo tachado es lo que ya se hizo, y la
     marca queda legible para el lector y para el comando.
     """
-    return f"{CIERRA}: ~~{_destachar(cuerpo)}~~"
+    return f"{CIERRA} ~~{_destachar(cuerpo)}~~"
 
 
 def canonizar(body: str) -> str:
     """El cuerpo de un registro con su cierre en forma canónica, si es un cierre.
 
-    Acepta `(Hecho): cuerpo` y `(Hecho): ~~cuerpo~~`, con o sin clasificación
-    abierta, y escribe siempre la misma. Cualquier otro cuerpo vuelve igual:
-    quien dicta no necesita saber dónde va la tachadura.
+    Acepta `**Hecho:** cuerpo` y `**Hecho:** ~~cuerpo~~`, y escribe siempre la misma.
+    Cualquier otro cuerpo vuelve igual: quien dicta no necesita saber dónde va la tachadura.
     """
     m = _CIERRE_ENTRADA.match(body.strip())
     if m is None:
         return body.strip()
-    return f"{CIERRA}{m.group('clasif') or ''}: ~~{_destachar(m.group('cuerpo'))}~~"
+    return f"{CIERRA} ~~{_destachar(m.group('cuerpo'))}~~"
 
 
 def clave(cuerpo: str) -> str:

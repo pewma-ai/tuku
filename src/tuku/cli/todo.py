@@ -48,7 +48,7 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         help="pendientes de PENDIENTES.md",
         description=(
             "Un pendiente es un compromiso abierto: una fila de `PENDIENTES.md`, la única "
-            "fuente de lo que está por hacer, y su registro `**pendiente**` en `AHORA.md`. "
+            "fuente de lo que está por hacer, y su registro `**Pendiente:**` en `AHORA.md`. "
             "Estos comandos abren y cierran pendientes y revisan la tabla; sus vistas las "
             "regenera `tuku regenerate todo`."
         ),
@@ -57,10 +57,10 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
 
     p_open = todo_v.add_parser(
         "open",
-        help="abre un pendiente: registro **pendiente** y fila en PENDIENTES.md",
+        help="abre un pendiente: registro **Pendiente:** y fila en PENDIENTES.md",
         description=(
             "Escribe en `AHORA.md`, bajo el día y en orden de hora, el registro "
-            "`- HH:MM - [ámbito](ruta) **pendiente**: cuerpo`, agrega la fila a la "
+            "`- [ámbito](ruta): (HH:MM) **Pendiente:** cuerpo`, agrega la fila a la "
             "tabla de `PENDIENTES.md` bajo su horizonte y regenera las vistas como "
             "`tuku regenerate todo`. `--at` es cuándo se prometió (el día queda en la "
             "columna `Creado`, que no se modifica) y `--due`, cuándo vence. Si el "
@@ -69,10 +69,10 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
     )
     p_close = todo_v.add_parser(
         "close",
-        help="cierra un pendiente: registro (Hecho) y fila borrada",
+        help="cierra un pendiente: registro **Hecho:** y fila borrada",
         description=(
-            "Escribe en `AHORA.md` el registro `- HH:MM - [ámbito](ruta) (Hecho): "
-            "~~cuerpo~~`, borra de `PENDIENTES.md` la fila cuyo detalle coincide "
+            "Escribe en `AHORA.md` el registro `- [ámbito](ruta): (HH:MM) "
+            "**Hecho:** ~~cuerpo~~`, borra de `PENDIENTES.md` la fila cuyo detalle coincide "
             "palabra por palabra y regenera las vistas. Si el pendiente se abrió ese "
             "mismo día, borra el registro que lo abrió. Si ninguna fila coincide, "
             "avisa con un `warning` y deja solo el registro."

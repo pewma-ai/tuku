@@ -237,7 +237,7 @@ def plan_open(
         linea = componer(
             hora=hour or now.strftime("%H:%M"),
             scope=limpio_scope,
-            body=f"{ABRE}: {marca.cuerpo}",
+            body=f"{ABRE} {marca.cuerpo}",
             rutas=state.tree.paths,
         )
         placed = archive.stamp(
