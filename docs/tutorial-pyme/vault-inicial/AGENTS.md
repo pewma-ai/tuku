@@ -63,6 +63,7 @@ Un pendiente nace de un compromiso o de un pedido: «anota», «recuérdame», �
 2. **Se abre lo que el usuario pidió o aprobó,** y se cierra solo lo que estuvo pendiente.
 3. **Un plazo que no es una fecha se traduce o se pregunta.** «Cuando esté en Santiago» o «el próximo turno» se vuelven una fecha con lo que el vault sabe del ritmo del usuario, o se le pregunta.
 4. **Al cerrar, el texto se repite tal cual** el del pendiente abierto. Si el usuario cuenta cómo terminó («lo hizo Carmen», «se la envié por correo»), va como explicación, y el cierre es su único registro.
+5. **El texto es la acción, en infinitivo:** «asistir a la reunión de apoderados de Emilia», y no «Reunión de apoderados de Emilia». El día y la hora van en `--due` (`--due "2026-08-13 19:00"`), nunca en el texto.
 
 ## Entorno de desarrollo
 
