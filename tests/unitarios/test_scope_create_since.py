@@ -70,23 +70,3 @@ def test_since_busca_mas_atras_y_una_fecha_mala_se_rechaza(
         == EXITO
     )
     assert not scope.crear_con_constancia(vault, "otro", since="ayer", now=AHORA).ok
-
-
-def test_lista_las_notas_que_nombran_al_ambito_sin_enlazarlo(vault: Path) -> None:
-    notas = vault / "notas"
-    notas.mkdir(exist_ok=True)
-    (notas / "personas.md").write_text(
-        "---\ntype: Note\n---\n\n# Personas\n\nDon Rodolfo, del Colegio Los Robles.\n",
-        encoding="utf-8",
-    )
-    (notas / "enlazada.md").write_text(
-        "# Otra\n\nColegio Los Robles ya está en "
-        "[colegio-los-robles](../ambitos/colegio-los-robles/colegio-los-robles.md).\n",
-        encoding="utf-8",
-    )
-    (notas / "ajena.md").write_text("# Ajena\n\nNada que ver.\n", encoding="utf-8")
-    r = scope.crear_con_constancia(vault, "colegio-los-robles", now=AHORA)
-    assert "Notas que nombran a 'colegio-los-robles' sin enlazarlo" in r.mensaje
-    assert "- notas/personas.md" in r.mensaje
-    assert "enlazada.md" not in r.mensaje and "ajena.md" not in r.mensaje
-    assert "(../ambitos/colegio-los-robles/colegio-los-robles.md)" in r.mensaje

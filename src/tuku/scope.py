@@ -37,7 +37,7 @@ from collections.abc import Mapping, Sequence
 from datetime import date, datetime
 from pathlib import Path
 
-from tuku import archive, archivo, capitulos, link
+from tuku import archive, archivo, link
 from tuku.config import semanas_de_archivo
 from tuku.resultado import Resultado
 from tuku.scope_tree import (
@@ -779,9 +779,7 @@ def crear_con_constancia(
     agente las lee de la página para saber de qué frente es algo que no lo nombra.
 
     La salida lista, desde `since` (7 días si falta), los registros de otros ámbitos
-    que nombran al nuevo (`registros_que_nombran`), para moverlos con `tuku entry move`,
-    y las notas que lo nombran sin enlazarlo (`notas_que_nombran`), para que el agente
-    las enlace.
+    que nombran al nuevo (`registros_que_nombran`), para moverlos con `tuku entry move`.
     Sobre un ámbito que ya existe vuelve a listar sin crear nada.
     """
     from tuku import context, todo_core
@@ -848,12 +846,7 @@ def crear_con_constancia(
         return Resultado.hecho(
             "\n".join(
                 filter(
-                    None,
-                    (
-                        r.mensaje,
-                        _registros_previos(vault, nombre, inicio, now.date()),
-                        _notas_previas(vault, nombre),
-                    ),
+                    None, (r.mensaje, _registros_previos(vault, nombre, inicio, now.date()))
                 )
             ),
             avisos=r.avisos,
@@ -900,8 +893,6 @@ def crear_con_constancia(
         mensaje += "\n" + _pedir_keywords(nombre)
     if previos := _registros_previos(vault, nombre, inicio, now.date()):
         mensaje += "\n" + previos
-    if notas := _notas_previas(vault, nombre):
-        mensaje += "\n" + notas
     avisos = avisos_de_keywords(vault, nombre, palabras) if nuevo else ()
     return Resultado.hecho(mensaje, avisos=avisos)
 
@@ -932,7 +923,11 @@ def registros_que_nombran(
     from tuku import context
     from tuku.ahora import rango
 
-    patron = _patron_de(vault, nombre)
+    pagina = page_of(carpeta(vault, nombre))
+    claves = {_plegar(nombre), *(_plegar(k) for k in keywords(archivo.leer(pagina)))}
+    patron = re.compile(
+        "|".join(rf"(?<!\w){re.escape(c)}(?!\w)" for c in sorted(claves, key=len, reverse=True))
+    )
     hallados: list[tuple[date, str | None, str, str]] = []
     for fecha, _, lineas in context.registros_desde(vault, inicio, hoy):
         for linea in lineas:
@@ -961,48 +956,6 @@ def registros_que_nombran(
             if limites is not None and limites[1] < inicio:
                 anteriores += 1
     return hallados, anteriores
-
-
-def _patron_de(vault: Path, nombre: str) -> re.Pattern[str]:
-    """Lo que nombra al ámbito: su nombre y sus keywords, sin tildes ni guiones."""
-    pagina = page_of(carpeta(vault, nombre))
-    claves = {_plegar(nombre), *(_plegar(k) for k in keywords(archivo.leer(pagina)))}
-    return re.compile(
-        "|".join(rf"(?<!\w){re.escape(c)}(?!\w)" for c in sorted(claves, key=len, reverse=True))
-    )
-
-
-def notas_que_nombran(vault: Path, nombre: str) -> list[str]:
-    """Las notas de `notas/` que nombran al ámbito sin enlazar a su página."""
-    notas = vault / "notas"
-    if not notas.is_dir():
-        return []
-    destino = page_of(carpeta(vault, nombre)).relative_to(vault).as_posix()
-    patron = _patron_de(vault, nombre)
-    hallados = []
-    for ruta in sorted(notas.glob("*.md")):
-        if ruta.name == "AGENTS.md":
-            continue
-        texto = capitulos.sin_frontmatter(archivo.leer(ruta))
-        enlazadas = {r for _, _, r, _ in link.salientes(texto, f"notas/{ruta.name}")}
-        if destino not in enlazadas and patron.search(_plegar(link.sin_links(texto))):
-            hallados.append(ruta.name)
-    return hallados
-
-
-def _notas_previas(vault: Path, nombre: str) -> str:
-    """El bloque de la salida de `scope create` con las notas que ya nombran al ámbito."""
-    hallados = notas_que_nombran(vault, nombre)
-    if not hallados:
-        return ""
-    destino = link.enlace_ambito(nombre, "notas/nota.md", rutas(vault))
-    return "\n".join(
-        [
-            f"Notas que nombran a {nombre!r} sin enlazarlo. En cada una, enlaza la primera "
-            f"mención con {destino} y agrega ese enlace a `## Ver además` con su motivo:",
-            *(f"- notas/{n}" for n in hallados),
-        ]
-    )
 
 
 def _registros_previos(vault: Path, nombre: str, inicio: date, hoy: date) -> str:
