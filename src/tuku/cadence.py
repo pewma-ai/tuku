@@ -266,11 +266,36 @@ def _scope_of(vault: Path, path: Path) -> str | None:
 
 
 @dataclass(frozen=True)
+class Opened:
+    """A pending a cadence opened: its occurrence `due` date (`AAAA-MM-DD`)."""
+
+    cadence: str
+    text: str
+    due: str
+
+    def __str__(self) -> str:
+        return f"{self.text} ({self.due})"
+
+
+@dataclass(frozen=True)
+class Stuck:
+    """An occurrence that waits: the pending of the previous one is still open."""
+
+    cadence: str
+    text: str
+    due: str
+    previous_due: str
+
+    def __str__(self) -> str:
+        return f"{self.text} ({self.due})"
+
+
+@dataclass(frozen=True)
 class Emission:
     """What `plan_emit` decided for the cadences."""
 
-    opened: tuple[str, ...]
-    blocked: tuple[str, ...]
+    opened: tuple[Opened, ...]
+    blocked: tuple[Stuck, ...]
 
 
 def plan_emit(
@@ -293,8 +318,8 @@ def plan_emit(
     horizon = today + timedelta(days=window_days)
     changed = dict(texts)
     warnings: list[str] = []
-    opened: list[str] = []
-    blocked: list[str] = []
+    opened: list[Opened] = []
+    blocked: list[Stuck] = []
     for path, text in texts.items():
         for cadence in parse(text, path, scopes.get(path)):
             outcome = _emit_one(state, cadence, now, horizon, warnings)
@@ -318,9 +343,9 @@ def plan_emit(
     else:
         parts = []
         if opened:
-            parts.append("pendientes abiertos: " + "; ".join(opened))
+            parts.append("pendientes abiertos: " + "; ".join(map(str, opened)))
         if blocked:
-            parts.append("esperan al pendiente anterior: " + "; ".join(blocked))
+            parts.append("esperan al pendiente anterior: " + "; ".join(map(str, blocked)))
         message = ". ".join(parts) or "cadencias al día."
     change = Change(
         files_out,
@@ -337,7 +362,7 @@ def _emit_one(
     now: datetime,
     horizon: date,
     warnings: list[str],
-) -> tuple[State, date | None, list[str], list[str]] | None:
+) -> tuple[State, date | None, list[Opened], list[Stuck]] | None:
     schedule = parse_when(cadence.when)
     if schedule is None:
         return None
@@ -351,8 +376,8 @@ def _emit_one(
         return None
     today = now.date()
     scope = cadence.scope
-    opened: list[str] = []
-    stuck: list[str] = []
+    opened: list[Opened] = []
+    stuck: list[Stuck] = []
     cursor = horizon
     for occ in schedule.occurrences(today, horizon):
         if cadence.until is not None and occ.due > cadence.until:
@@ -368,7 +393,7 @@ def _emit_one(
         if any(f.vence[:10] == due for f in same):
             continue
         if same:
-            stuck.append(f"{cadence.text} ({due})")
+            stuck.append(Stuck(cadence.name, cadence.text, due, same[0].vence[:10]))
             cursor = occ.start - timedelta(days=1)
             break
         plan = todo.plan_open(
@@ -394,13 +419,12 @@ def _emit_one(
                 **{k: v for k, v in plan.files.items() if k.startswith("bitacoras/")},
             },
         )
-        opened.append(f"{cadence.text} ({due})")
+        opened.append(Opened(cadence.name, cadence.text, due))
     return state, cursor, opened, stuck
 
 
-def emit_in_vault(vault: Path, *, now: datetime) -> Resultado:
-    """Opens the pendings of the cadences that fell in the horizon and moves their cursors."""
-    archive.archivar_en_vault(vault, now.date())
+def read_inputs(vault: Path) -> tuple[State, dict[str, str], dict[str, str | None]]:
+    """What `plan_emit` reads: the state, the `CADENCIAS.md` texts and their scopes."""
     paths = files(vault)
     texts = {p.relative_to(vault).as_posix(): archivo.leer(p) for p in paths}
     scopes = {p.relative_to(vault).as_posix(): _scope_of(vault, p) for p in paths}
@@ -412,5 +436,12 @@ def emit_in_vault(vault: Path, *, now: datetime) -> Resultado:
         history=archive.read_history(vault),
         weeks=semanas_de_archivo(vault),
     )
+    return state, texts, scopes
+
+
+def emit_in_vault(vault: Path, *, now: datetime) -> Resultado:
+    """Opens the pendings of the cadences that fell in the horizon and moves their cursors."""
+    archive.archivar_en_vault(vault, now.date())
+    state, texts, scopes = read_inputs(vault)
     plan, _ = plan_emit(state, texts, scopes, window_days=ventana_de_dias(vault), now=now)
     return apply(vault, plan, today=now.date())

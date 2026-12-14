@@ -4,14 +4,58 @@ from __future__ import annotations
 
 import argparse
 
-from tuku import cadence
+from tuku import assistant
+from tuku.assistant_core import LEVELS
 from tuku.cli.helpers import Handler, Subparsers, traducir
-from tuku.cli.opciones import Opciones
+from tuku.cli.opciones import Opciones, cuerpo_de_registro
 
 
 def _cmd_assistant_cadence_emit(args: argparse.Namespace) -> int:
     return traducir(
-        cadence.emit_in_vault(args.vault, now=args.now), "tuku assistant cadence emit"
+        assistant.emit_in_vault(args.vault, now=args.now), "tuku assistant cadence emit"
+    )
+
+
+def _cmd_assistant_day(args: argparse.Namespace) -> int:
+    return traducir(assistant.day_in_vault(args.vault, now=args.now), "tuku assistant day")
+
+
+def _cmd_assistant_log(args: argparse.Namespace) -> int:
+    return traducir(
+        assistant.log_in_vault(args.vault, body=args.body, ask=args.ask, now=args.now),
+        "tuku assistant log",
+    )
+
+
+def _cmd_assistant_task_open(args: argparse.Namespace) -> int:
+    return traducir(
+        assistant.open_task_in_vault(
+            args.vault,
+            detail=args.body,
+            due=args.due.celda(),
+            level=args.level,
+            now=args.now,
+        ),
+        "tuku assistant task open",
+    )
+
+
+def _cmd_assistant_task_close(args: argparse.Namespace) -> int:
+    return traducir(
+        assistant.close_task_in_vault(
+            args.vault, detail=args.texto, reason=args.reason, now=args.now
+        ),
+        "tuku assistant task close",
+    )
+
+
+def _cmd_assistant_task_list(args: argparse.Namespace) -> int:
+    return traducir(assistant.list_tasks_in_vault(args.vault), "tuku assistant task list")
+
+
+def _cmd_assistant_task_next(args: argparse.Namespace) -> int:
+    return traducir(
+        assistant.next_task_in_vault(args.vault, now=args.now), "tuku assistant task next"
     )
 
 
@@ -44,8 +88,140 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
             "correrlo otra vez no abre nada. Una cadencia sin cursor parte hoy: nada se "
             "emite hacia atrás. Si el pendiente de la ocurrencia anterior sigue abierto, "
             "la cadencia espera: lo reemplaza o lo acumula quien la lee. Las de evento "
-            "(`al …`) no se emiten aquí."
+            "(`al …`) no se emiten aquí. Si existen `asistente/BITACORA.md` y "
+            "`asistente/TAREAS.md`, anota en la bitácora cada pendiente que abre o deja "
+            "esperando y, por cada cadencia que espera, abre la tarea `decidir qué hacer "
+            "con el pendiente anterior de <cadencia>`; no crea esos archivos."
         ),
     )
     Opciones(emit_p).vault()
-    return {("assistant", "cadence emit"): _cmd_assistant_cadence_emit}
+
+    day_p = verbs.add_parser(
+        "day",
+        help="el tick del día: archiva, emite las cadencias y anota en la bitácora",
+        description=(
+            "Procesa el día de hoy, sin LLM y sin git. Antes de la hora `day_starts` de los "
+            "Valores del libro (06:00 por defecto) el día no empieza: lo dice y no escribe "
+            "nada. Después archiva `AHORA.md` como cualquier comando que escribe, abre los "
+            "pendientes de las cadencias como `tuku assistant cadence emit`, rehace las "
+            "vistas, anota en `asistente/BITACORA.md`, bajo `## AAAA-MM-DD`, cada pendiente "
+            "que abrió o dejó esperando, y deja el día en `**Último día procesado:**`, arriba "
+            "de esa bitácora. Si la ocurrencia anterior de una cadencia sigue abierta anota "
+            "`no se completó …` y abre en `asistente/TAREAS.md` la tarea `decidir qué hacer "
+            "con el pendiente anterior de <cadencia>`, janitor, que vence hoy. Si el cursor "
+            "está a dos o más días de hoy (TUKU durmió), no emite lo atrasado: procesa solo "
+            "hoy, anota con `- [ ]` cuántos días no corrieron y abre la tarea `preguntar "
+            "cuánto ponerse al día`. Sin cursor es la primera vez y nada está atrasado. "
+            "Crea `asistente/TAREAS.md` y `asistente/BITACORA.md` si faltan. Correrlo otra "
+            "vez el mismo día no cambia nada."
+        ),
+    )
+    Opciones(day_p).vault()
+
+    log_p = verbs.add_parser(
+        "log",
+        help="anota una línea en la bitácora del asistente",
+        description=(
+            "Agrega a `asistente/BITACORA.md`, bajo `## AAAA-MM-DD` de hoy, la línea "
+            "`- (HH:MM) TEXTO`, y crea el archivo y la sección si faltan. Con `--ask` la "
+            "línea es `- [ ] (HH:MM) TEXTO`: lo que el asistente necesita del autor, hasta "
+            "que él lo tacha. Si la misma línea ya está bajo hoy, no la repite."
+        ),
+    )
+    o = Opciones(log_p)
+    o.body("lo que corrió, falló o sorprendió, o lo que necesita del autor")
+    o.vault()
+    log_p.add_argument(
+        "--ask", action="store_true", help="lo anota como `- [ ]`: necesita al autor"
+    )
+
+    task_p = verbs.add_parser(
+        "task",
+        help="tareas del asistente: su plan de trabajo en asistente/TAREAS.md",
+        description=(
+            "Una tarea es trabajo del asistente, no un compromiso del autor: una fila de "
+            "`asistente/TAREAS.md`, con `Estado` (abierta, en curso, bloqueada), `Vence`, "
+            "`Nivel` (janitor, reportero, estratega), `Intentos` y `Detalle`. Una tarea "
+            "hecha sale de la tabla y queda en `asistente/BITACORA.md`."
+        ),
+    )
+    task_actions = task_p.add_subparsers(dest="subverb", required=True)
+
+    open_p = task_actions.add_parser(
+        "open",
+        help="abre una tarea: una fila en asistente/TAREAS.md",
+        description=(
+            "Agrega al final de la tabla de `asistente/TAREAS.md` la fila "
+            "`| abierta | VENCE | NIVEL | 0 | DETALLE |`, y crea el archivo si falta. "
+            "`--due` es cuándo vence (hoy por defecto) y `--level`, qué agente la hace "
+            "(janitor por defecto). Si ya hay una tarea con el mismo detalle, no la repite."
+        ),
+    )
+    o = Opciones(open_p)
+    o.body("el texto de la tarea, en infinitivo")
+    o.vault()
+    o.due()
+    open_p.add_argument(
+        "--level",
+        choices=LEVELS,
+        default="janitor",
+        help="nivel del agente que la hace; por defecto, janitor",
+    )
+
+    close_p = task_actions.add_parser(
+        "close",
+        help="cierra una tarea: la fila sale de la tabla y queda en la bitácora",
+        description=(
+            "Borra de `asistente/TAREAS.md` la fila cuyo detalle coincide palabra por "
+            "palabra y anota en `asistente/BITACORA.md`, bajo el día de hoy, la línea "
+            "`- (HH:MM) tarea cerrada: DETALLE. RAZÓN`. Si la tarea ya estaba cerrada, no "
+            "repite nada. Si ninguna fila coincide ni se cerró antes, lo rechaza y lista "
+            "las abiertas."
+        ),
+    )
+    close_p.add_argument(
+        "texto",
+        metavar="TEXTO",
+        type=cuerpo_de_registro,
+        help="el detalle de la tarea a cerrar",
+    )
+    close_p.add_argument(
+        "--reason",
+        default="",
+        type=lambda v: cuerpo_de_registro(v) if v.strip() else "",
+        help="qué pasó, si hay algo que contar; va en la línea de la bitácora",
+    )
+    Opciones(close_p).vault()
+
+    list_p = task_actions.add_parser(
+        "list",
+        help="lista las tareas de asistente/TAREAS.md",
+        description=(
+            "Lee la tabla de `asistente/TAREAS.md` e imprime una línea por tarea, en el "
+            "orden del archivo. No escribe."
+        ),
+    )
+    Opciones(list_p).vault()
+
+    next_p = task_actions.add_parser(
+        "next",
+        help="la primera tarea abierta y vencida; el código dice si hay una",
+        description=(
+            "Lee `asistente/TAREAS.md` e imprime la primera tarea en estado `abierta` cuyo "
+            "`Vence` llegó, ordenadas por `Vence` y luego por su lugar en el archivo. Sale con "
+            "código 0 si hay una. Si no hay ninguna lo dice por `stdout` y sale con código 1, "
+            "sin que sea un error: un cron lo usa para decidir si lanza el modo agéntico. "
+            "No escribe."
+        ),
+    )
+    Opciones(next_p).vault()
+
+    return {
+        ("assistant", "cadence emit"): _cmd_assistant_cadence_emit,
+        ("assistant", "day"): _cmd_assistant_day,
+        ("assistant", "log"): _cmd_assistant_log,
+        ("assistant", "task open"): _cmd_assistant_task_open,
+        ("assistant", "task close"): _cmd_assistant_task_close,
+        ("assistant", "task list"): _cmd_assistant_task_list,
+        ("assistant", "task next"): _cmd_assistant_task_next,
+    }

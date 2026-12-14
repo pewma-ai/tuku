@@ -1,3 +1,16 @@
+---
+type: Draft
+title: El asistente
+description: "Tick diario, cadencias, períodos y reportes: el hito 2 traído desde mac-jpgil."
+status: en implementación
+progress: 40   # % estimado: fases 0 y 1 hechas, la 2 casi; faltan períodos, reportes y niveles superiores
+Created: 2026-12-14
+Updated: 2026-12-14
+origin: conversación del 2026-12-14 sobre mac-jpgil
+next: fase 3, los períodos
+related: [cadencias.md, ../roadmap.md, ../../src/tuku/cadence.py]
+---
+
 # El asistente: tick diario, cadencias, períodos y reportes
 
 Conversación del 2026-12-14 sobre cómo traer desde mac-jpgil a TUKU dos capacidades: inyectar cadencias y generar el plan y el resultado de cada ciclo. Es el diseño del [hito 2](../roadmap.md#hito-2-estrategia). Nada de aquí es norma todavía; se separa lo que decidió el autor de lo que propuso el agente.
@@ -168,10 +181,24 @@ Se implementa con subagentes, una fase por vez, con commit y push al cerrar cada
 
 0. **El router (hecho):** el `AGENTS.md` de la raíz del template abre con la sección Modo: conversación por defecto, y `asistente/AGENTS.md` solo si la invocación pide explícitamente el modo asistente. La conducta de cara al usuario se queda en la raíz, sin salto extra, para que un modelo barato no pierda el hilo.
 1. **Cadencias de calendario, sin LLM:** formato, gramática con unitarios (el borde de mes, los meses, lo anual), emisión idempotente con cursor, `tuku context cadence`. Un capítulo de `tutorial-pyme` con Previred el día 10, y el traspaso de `estrategia/Cadencias.md` a tuku-jpgil como validación.
-2. **El tick y el rincón de TUKU:** `tuku assistant day` con cursor y `day_starts`, `asistente/` con `TAREAS.md` y `BITACORA.md`, `tuku assistant task …`, la política de lo atrasado.
+2. **El tick y el rincón de TUKU (hecho, 2026-12-14):** `tuku assistant day` con cursor y `day_starts`, `asistente/` con `TAREAS.md` y `BITACORA.md`, `tuku assistant task …`, la política de lo atrasado. Decisiones de implementación [abajo](#fase-2-decisiones-de-implementación); capítulo 10 de `tutorial-pyme`.
 3. **Períodos:** el ritmo en El autor, las tareas de período, `period` en `AHORA.md`, el vocabulario en el libro, las cadencias de evento.
 4. **Plan y reporte:** `tuku assistant report`, el borrador del plan y del cierre con su pendiente de revisión, la línea por ámbito.
 5. **Niveles superiores y aprendizaje:** trimestre y año, `APRENDIDO.md`.
+
+### Fase 2: decisiones de implementación
+
+Lo que el diseño dejaba abierto y la implementación fijó, en [`assistant_core.py`](../../src/tuku/assistant_core.py) (núcleo puro), [`assistant.py`](../../src/tuku/assistant.py) (casos de uso) y [`cli/assistant.py`](../../src/tuku/cli/assistant.py).
+
+- **`TAREAS.md`:** tabla `| Estado | Vence | Nivel | Intentos | Detalle |`, `type: Tasks`. `Vence` es `AAAA-MM-DD` o con hora. `open` agrega al final (por defecto vence hoy, nivel janitor) y es idempotente por detalle. `close` borra la fila y deja `tarea cerrada: DETALLE. RAZÓN` en la bitácora; cerrar dos veces dice que ya estaba cerrada, y un detalle que no existe se rechaza con la lista de las abiertas. `next` imprime la primera `abierta` ya vencida, ordenada por `Vence` y luego por su lugar; sin ninguna, un rechazo con `error=False` (código 1, por `stdout`). `en curso` y `bloqueada` existen en el formato, pero ningún comando los fija todavía: queda para el candado y el tope de intentos.
+- **`BITACORA.md`:** `type: Assistant Log`, el cursor `**Último día procesado:** AAAA-MM-DD` (o `nunca`) arriba, una sección `## AAAA-MM-DD` por día con el más nuevo primero, y líneas `- (HH:MM) texto` o `- [ ] (HH:MM) texto`. Una línea con el mismo texto bajo el mismo día no se repite: así el tick es idempotente aunque cambie la hora.
+- **`tuku assistant log --body TEXTO [--ask]`:** no estaba en el diseño. Sin él el agente no tiene cómo escribir un `- [ ]` con un comando `tuku` y tendría que editar el archivo a mano.
+- **El cursor del tick vive en la bitácora y no en git ni en otro archivo.** Se edita a mano; sin cursor (`nunca` o ausente) es la primera vez y nada está atrasado. Un cursor posterior a hoy no se retrocede.
+- **Atraso:** con el cursor a 2 o más días de hoy, el tick procesa solo hoy y anota `TUKU no corrió N día(s)` con `- [ ]`, donde N son los días entre el cursor y hoy, ninguno de los dos incluido. Abre la tarea `preguntar cuánto ponerse al día` (janitor, vence hoy). No emite nada hacia atrás porque la emisión ya parte de hoy; no hace falta saltar ocurrencias.
+- **Una cadencia que espera** (la ocurrencia anterior sigue abierta) se anota una sola vez en toda la bitácora, con `no se completó «texto» (vencía FECHA); la ocurrencia del FECHA de «cadencia» espera.`, y solo entonces abre la tarea `decidir qué hacer con el pendiente anterior de <cadencia>`. Si el agente la cierra y el pendiente sigue abierto, el día siguiente no la reabre. Efecto: cerrar la tarea sin resolver el pendiente deja la cadencia esperando para siempre; la resolución va con el agente.
+- **`day_starts`** entra en `Valores` como texto `HH:MM` entre comillas (`config.inicio_del_dia`); un valor inválido se reporta en `tuku doctor` y rige el de fábrica, 06:00. Antes de esa hora el tick no escribe ni archiva. Un tick corrido a las 05:59 y otro a las 06:00 del mismo día dan el mismo resultado que uno solo a las 06:00.
+- **`cadence emit` a mano** anota en la bitácora y abre la tarea de la cadencia que espera solo si esos archivos existen; no los crea. El tick sí los crea si faltan, desde `EMPTY_TASKS` y `EMPTY_LOG`, que un unitario compara con los de `template/`.
+- **Sin git:** el tick no lee commits ni `git status`; su estado es el cursor.
 
 Fuera por ahora: la capacidad (`estrategia/Capacidad.md`), la propagación a `org/` y limpiar los wikilinks para compartir un reporte.
 

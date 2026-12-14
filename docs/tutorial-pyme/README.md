@@ -43,6 +43,7 @@ Y debajo, una o dos líneas con el porqué. Cuando te toca editar un archivo a t
 | 7 | [Notas](07-notas.md) | Lo que vale más allá de un día, con ámbito o sin él |
 | 8 | [Revisar](08-revisar.md) | Qué revisa `tuku doctor` y qué pasa si editas a mano |
 | 9 | [Cadencias](09-cadencias.md) | Lo que vuelve cada mes se dicta una vez y el asistente abre su pendiente |
+| 10 | [El tick](10-el-tick.md) | El asistente corre su día cada mañana, lo anota en su bitácora y no recupera lo que durmió |
 
 ## Para desarrollo
 

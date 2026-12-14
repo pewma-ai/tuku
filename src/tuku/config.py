@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, time
 from pathlib import Path
 from typing import Any
 
@@ -109,6 +109,9 @@ DESDE_POR_DEFECTO = 2
 #: La escalera de horizontes sin `horizons`.
 HORIZONTES_POR_DEFECTO = ("esta semana", "próxima semana", "fin de mes")
 
+#: A qué hora empieza el día del asistente sin `day_starts`.
+INICIO_DEL_DIA_POR_DEFECTO = "06:00"
+
 #: Cuándo sugerir un ámbito sin `scope_suggestion`: menciones y días.
 SUGERENCIA_POR_DEFECTO = (2, 7)
 
@@ -155,6 +158,7 @@ class Preferencias:
     context_since_days: int = DESDE_POR_DEFECTO
     horizontes: tuple[str, ...] = HORIZONTES_POR_DEFECTO
     sugerencia: tuple[int, int] = SUGERENCIA_POR_DEFECTO
+    day_starts: str = INICIO_DEL_DIA_POR_DEFECTO
     datos: dict[str, Any] = field(default_factory=dict)
 
 
@@ -164,6 +168,17 @@ def _entero(valor: object, defecto: int) -> int:
         if isinstance(valor, int) and not isinstance(valor, bool) and valor > 0
         else defecto
     )
+
+
+def _es_hora(valor: object) -> bool:
+    """Si `valor` es un texto `HH:MM` de una hora que existe."""
+    if not isinstance(valor, str):
+        return False
+    try:
+        time.fromisoformat(valor.strip())
+    except ValueError:
+        return False
+    return len(valor.strip()) == 5
 
 
 #: The keys the `Valores` block may hold. Any other is a typo that would be ignored.
@@ -176,6 +191,7 @@ CLAVES_DE_VALORES = (
     "date_format",
     "horizons",
     "scope_suggestion",
+    "day_starts",
 )
 
 
@@ -193,6 +209,10 @@ def problemas_de_valores(datos: dict[str, Any]) -> list[str]:
     for clave in ("scope_default", "author", "date_format"):
         if clave in datos and not (isinstance(datos[clave], str) and datos[clave].strip()):
             problemas.append(f"`{clave}` debe ser un texto, como `scope_default: personal`.")
+    if "day_starts" in datos and not _es_hora(datos["day_starts"]):
+        problemas.append(
+            '`day_starts` debe ser una hora entre comillas, como `day_starts: "06:00"`.'
+        )
     horizontes = datos.get("horizons", ["esta semana"])
     if not (
         isinstance(horizontes, list)
@@ -238,6 +258,7 @@ def leer_preferencias(vault: Path | None = None, *, texto: str | None = None) ->
         archive_weeks=_entero(datos.get("archive_weeks"), SEMANAS_POR_DEFECTO),
         context_since_days=_entero(datos.get("context_since_days"), DESDE_POR_DEFECTO),
         horizontes=tuple(horizontes) if horizontes else HORIZONTES_POR_DEFECTO,
+        day_starts=str(datos.get("day_starts", INICIO_DEL_DIA_POR_DEFECTO)).strip(),
         sugerencia=(
             _entero(sugerencia.get("mentions"), SUGERENCIA_POR_DEFECTO[0]),
             _entero(sugerencia.get("days"), SUGERENCIA_POR_DEFECTO[1]),
@@ -249,6 +270,11 @@ def leer_preferencias(vault: Path | None = None, *, texto: str | None = None) ->
 def ventana_de_dias(vault: Path) -> int:
     """El `window_days` del libro, o 7 si falta o no es un entero positivo."""
     return leer_preferencias(vault).window_days
+
+
+def inicio_del_dia(vault: Path) -> time:
+    """El `day_starts` del libro como hora, o las 06:00 si falta o no es `HH:MM`."""
+    return time.fromisoformat(leer_preferencias(vault).day_starts)
 
 
 def semanas_de_archivo(vault: Path) -> int:

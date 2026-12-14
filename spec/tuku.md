@@ -167,10 +167,21 @@ Lo que el agente necesita para decidir, sin abrir archivos. Solo lee. Sin tema t
 ## assistant
 
 ```text
+tuku assistant day
+tuku assistant log --body TEXTO [--ask]
+tuku assistant task open --body TEXTO [--due] [--level]
+tuku assistant task close TEXTO [--reason]
+tuku assistant task list
+tuku assistant task next
 tuku assistant cadence emit
 ```
 
-La operación del asistente: cada pieza es un comando que él corre solo y que también se corre a mano ([borrador](../devel/borradores/asistente.md)). Solo lo nombra `asistente/AGENTS.md`. `cadence emit` abre como `tuku todo open --due` los pendientes de las cadencias de calendario que caen en la ventana, y deja el cursor en `**Emitida hasta:**` de cada una.
+La operación del asistente: cada pieza es un comando que él corre solo y que también se corre a mano ([borrador](../devel/borradores/asistente.md)). Solo lo nombra `asistente/AGENTS.md`.
+
+- `day` es el tick: sin LLM y sin git, procesa el día de hoy. Antes de `day_starts` (de los Valores del libro, 06:00 por defecto) el día no empieza y no escribe. Archiva, emite las cadencias, rehace las vistas, anota en `asistente/BITACORA.md` lo que abrió o dejó esperando y mueve el cursor `**Último día procesado:**`. Si el cursor está a dos o más días (TUKU durmió) no emite lo atrasado: procesa solo hoy, anota los días que no corrieron y abre la tarea `preguntar cuánto ponerse al día`. Correrlo otra vez el mismo día no cambia nada.
+- `log` anota una línea en la bitácora bajo el día de hoy; con `--ask` es `- [ ]`, lo que el asistente necesita del autor, y sigue ahí hasta que él lo tacha.
+- `task` lleva `asistente/TAREAS.md`, el plan de trabajo del asistente (tareas, no pendientes). `open` es idempotente por detalle, `close` saca la fila y lo anota en la bitácora, `list` las muestra y `next` imprime la primera tarea abierta y vencida: sale con código 0 si hay una y con 1, sin error y por `stdout`, si no hay ninguna, para que un cron decida si lanza el modo agéntico.
+- `cadence emit` abre como `tuku todo open --due` los pendientes de las cadencias de calendario que caen en la ventana, y deja el cursor en `**Emitida hasta:**` de cada una. Si existe `asistente/BITACORA.md` anota en ella lo que abre.
 
 ## Mantención
 

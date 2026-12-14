@@ -118,4 +118,5 @@ archive_weeks: 2                 # semanas que conserva AHORA.md antes de archiv
 date_format: MMM/DD              # cómo se ven las fechas en las vistas
 horizons: [esta semana, próxima semana, fin de mes]
 scope_suggestion: {mentions: 2, days: 7}   # cuándo sugerir un ámbito nuevo
+day_starts: "06:00"                # desde qué hora cuenta el día nuevo para el asistente
 ```
