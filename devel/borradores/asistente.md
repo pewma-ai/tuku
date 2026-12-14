@@ -16,34 +16,37 @@ En TUKU esas piezas ya están separadas: los días en `AHORA.md`, que se actuali
 
 ### El tick diario
 
-- **Un proceso automático corre cada día a las 6:00** y genera lo que corresponde porque empezó un día nuevo, por ejemplo recalcular las cadencias.
+- **Un proceso automático corre cada día a las 6:00** y genera lo que corresponde porque empezó un día nuevo, por ejemplo recalcular las cadencias. La hora es `day_starts: "06:00"` en `Valores`: el tick no procesa un día antes de esa hora, aunque el cron corra cada 10 minutos.
 - **TUKU puede quedar dormido meses.** El tick siempre ejecuta lo que corresponde ahora y pregunta cuántos de atrás ejecutar.
 
 ### Cadencias
 
 - **Tres tipos:** las de TUKU, las del usuario y, más adelante, las entre agentes.
 - **Las cadencias de un proyecto mueren con él.** Viven en su ámbito, y cuando el proyecto termina dejan de existir.
-- **La cadencia es configuración, el pendiente es un acto.** La cadencia la dejó el autor alguna vez y no es un acto deliberado suyo. Emitir su pendiente sí es un acto deliberado del agente, que lee el archivo de instrucciones: queda en la bitácora del agente el momento en que decidió insertarlo, y el pendiente se ve en la lista del autor.
-- **El pendiente nuevo de una cadencia deja obsoleto al anterior si sigue abierto, y el anterior se borra.** Por ejemplo, el pendiente de comprar el pasaje de bus de esta semana reemplaza al de la semana pasada. En la bitácora del agente queda marcado que la ocurrencia anterior no se completó.
+- **La cadencia es configuración, el pendiente es un acto.** La cadencia la dejó el autor alguna vez y no es un acto deliberado suyo. Emitir su pendiente es un acto del asistente: queda en su bitácora el momento en que lo insertó, y el pendiente se ve en la lista del autor. Las cadencias de calendario las emite el tick en nombre del asistente; el agente interviene donde hay juicio: reemplazar o acumular, y las cadencias de evento.
+- **El pendiente nuevo de una cadencia deja obsoleto al anterior si sigue abierto, salvo que el agente decida acumularlo.** Por ejemplo, el pendiente de comprar el pasaje de bus de esta semana reemplaza al de la semana pasada. En la bitácora del agente queda marcado que la ocurrencia anterior no se completó.
 - **El agente decide si el pendiente anterior se reemplaza o se acumula**, y si tiene dudas le pregunta al usuario.
 - **`tuku context cadence` las recopila todas:** las de todos los ámbitos y las de TUKU.
 
 ### La operación de TUKU vive aparte
 
 - **Las instrucciones de la operación no van en el `AGENTS.md` de la raíz**, porque entorpecerían el uso diario. Van en otro `AGENTS.md`.
+- **El `AGENTS.md` de la raíz es un router.** Cuando el cron lo activa, se le pide explícitamente el modo asistente, y lee `asistente/AGENTS.md`. Si no se le dice nada, es el modo conversación, de cara al usuario.
 - **TUKU tiene archivos internos de su operación, dentro del repositorio del vault:** una bitácora interna, el TUKU del TUKU. Es el equivalente a la bitácora del secretario del autor, si fuera humano, y el análogo de `AGENT-log.md` de mac-jpgil, donde el agente avisa lo importante que no logra resolver.
 - **`APRENDIDO.md` se lee solo cuando se necesita, no en cada momento:** en temas estratégicos, o cuando el agente tiene una duda sobre qué puede pensar el usuario.
 - **La operación vive en la carpeta `asistente/` del vault.** Es el mismo nombre con que el `AGENTS.md` del vault define el rol del agente («Eres el asistente personal del usuario»), y no se confunde con el comando ni con el repositorio `tuku`.
-- **Su plan de trabajo son pendientes:** la ejecución de las cadencias y de las tareas rutinarias.
+- **Su plan de trabajo son tareas, no pendientes:** la ejecución de las cadencias y de las tareas rutinarias.
 - **Su bitácora dice qué ejecutó, cuándo, y si hubo una señal, una falla o algo que lo sorprendió.**
-- **TUKU hace inferencias propias y las inyecta en su contexto:** el modo de trabajar del autor, la forma de operar de un proyecto que lo sorprende.
+- **TUKU hace inferencias propias:** el modo de trabajar del autor, la forma de operar de un proyecto que lo sorprende. Van a `APRENDIDO.md` y se leen solo cuando hace falta.
 
 ### Todo se corre a mano
 
 - **Lo que hace el asistente son comandos que también se pueden correr a mano.** De otra forma no hay cómo testearlo.
 - **La lógica del asistente se esconde dentro de `tuku assistant XXX YYY`.**
 - **Todo cambio del libro de estilo es `tuku assistant stylebook XXX YYY`**, por ejemplo el vocabulario de períodos.
-- **Toda tarea de mantención pasa por `tuku assistant`, aunque la dicte el usuario**, para poder configurarle hooks si hace falta.
+- **Toda tarea de mantención nueva pasa por `tuku assistant`, aunque la dicte el usuario**, para poder configurarle hooks si hace falta. `tuku doctor`, `tuku scope` y `tuku regenerate` se quedan como están.
+- **Los hooks solo se señalan:** el punto donde se engancharán, sin implementarlos.
+- **Se implementa ahora**, antes del traspaso a tuku-jpgil, aunque [tuku-jpgil.md](tuku-jpgil.md) diga que las reglas salen del uso.
 
 ### Sin git
 
@@ -60,7 +63,7 @@ En TUKU esas piezas ya están separadas: los días en `AHORA.md`, que se actuali
 ### Reportes y plan
 
 - **Los cierres van al revés:** primero se escribe el cierre y después queda un pendiente para que el usuario lo revise. Es lo que el autor hace hoy con mac-jpgil: pide el cierre de turno y lo edita a mano después.
-- **El reporte de cada ciclo (semanas, por ahora) junta el TL;DR, los Wins y las Señales de las bitácoras de mac-jpgil con el avance de semana.**
+- **El reporte de cada período junta el TL;DR, los Wins y las Señales de las bitácoras de mac-jpgil con el avance de semana.**
 - **La granularidad la decide el usuario**, de forma sencilla. También qué niveles hay (mes, trimestre, año), quizá en el libro de estilo. Los reportes enlazan con revisiones trimestrales y anuales.
 - **El plan siempre se genera automáticamente** y abre un pendiente para que se revise.
 - **TUKU aprende del usuario y sugiere.** Por ejemplo, le pregunta a la dueña de la pyme si quiere hacer el plan de la semana el viernes en la tarde o el lunes muy temprano.
@@ -76,7 +79,7 @@ En TUKU esas piezas ya están separadas: los días en `AHORA.md`, que se actuali
 
 ### Los comandos
 
-Cada pieza del asistente es un comando que el cron llama y que también se corre a mano. La lógica del asistente se esconde bajo `tuku assistant <noun> <verbo>`: el `AGENTS.md` de la raíz y la ayuda de `tuku` que usa el autor no la muestran, y solo `asistente/AGENTS.md` la nombra. También pasa por ahí toda mantención, aunque la dicte el autor, y todo cambio del libro (`tuku assistant stylebook …`), para colgarle hooks. Queda fuera `tuku context cadence`, que solo lee. `TUKU_NOW` fija el hoy, así que un test simula días, semanas o meses dormido sin esperar al reloj.
+Cada pieza del asistente es un comando que el cron llama y que también se corre a mano. La lógica del asistente se esconde bajo `tuku assistant <noun> <verbo>`: el `AGENTS.md` de la raíz y la ayuda de `tuku` que usa el autor no la muestran, y solo `asistente/AGENTS.md` la nombra. También pasa por ahí toda mantención nueva, aunque la dicte el autor, y todo cambio del libro (`tuku assistant stylebook …`), para colgarle hooks. Queda fuera `tuku context cadence`, que solo lee. `TUKU_NOW` fija el hoy, así que un test simula días, semanas o meses dormido sin esperar al reloj.
 
 | Pieza | Comando | Qué hace |
 | --- | --- | --- |
@@ -97,8 +100,8 @@ Una carpeta visible y versionada dentro del vault, `asistente/`:
 
 | Archivo | Qué es |
 | --- | --- |
-| `asistente/AGENTS.md` | Cómo opera: el tick, ponerse al día, los reportes. El `AGENTS.md` de la raíz solo dice «si `tuku context` trae avisos de la operación, lee `asistente/AGENTS.md`» |
-| `asistente/CADENCIAS.md` | Las cadencias de TUKU: archivar, el plan del período, el cierre, el trimestre, el año |
+| `asistente/AGENTS.md` | Cómo opera en modo asistente: el tick, ponerse al día, decidir el período, los reportes. El `AGENTS.md` de la raíz lo enruta cuando la invocación pide el modo asistente |
+| `asistente/CADENCIAS.md` | Las cadencias de TUKU: el plan del período, el cierre, el trimestre, el año. Archivar no es cadencia: lo hace todo comando que escribe |
 | `asistente/TAREAS.md` | Su plan de trabajo, en tareas y no en pendientes (ver [abajo](#idea-del-autor-tareas-del-asistente-y-un-cron-cada-10-minutos)): «redactar el cierre de la semana 50», «preguntar cuánto ponerse al día» |
 | `asistente/BITACORA.md` | Qué corrió, cuándo, qué falló o lo sorprendió. Lo que necesita al autor va con `- [ ]` hasta que el autor lo tacha, como `AGENT-log.md` |
 | `asistente/APRENDIDO.md` | Las inferencias sobre el autor y sus proyectos, cada una con los registros que la sostienen. Se lee cuando hace falta, no en cada sesión |
@@ -131,7 +134,7 @@ Una carpeta visible y versionada dentro del vault, `asistente/`:
 - **El modo agéntico pasa a ser diario**, con el modelo más barato (nivel janitor). Deja de ser opcional.
 - **Si la cadena se corta** (laptop apagado, agente fallido), no hay tarea para hoy: el tick conserva el período de ayer y abre la tarea «decidir el período de hoy». Lo peor es un período atrasado un día, nunca vacío.
 - **El pasado queda en `asistente/BITACORA.md`**, con cada cambio aplicado; de ahí el reporte saca dónde empezó y terminó cada período. **El futuro no necesita tabla:** las cadencias de evento emiten al entrar al período.
-- **Por revisar:** [`archive.py`](../../src/tuku/archive.py) tiene `without_cycle`, que borra a propósito `cycle`, `from` y `to` del frontmatter de `AHORA.md`. Hay que recordar por qué se quitaron antes de reponer el período. La diferencia probable: aquellos eran fechas fijas del ciclo, y `period` es solo el tipo del período en curso.
+- **`period` no repone los ciclos.** El commit `524978d` (2026-11-02) quitó `cycle`, `from` y `to` porque `AHORA.md` era el archivo de un ciclo con fechas fijas y pasó a ser una ventana que avanza; [`archive.py`](../../src/tuku/archive.py) los borra con `without_cycle`. `period` es solo el tipo del período en curso y convive con la ventana.
 
 ### El reporte del período
 
@@ -153,15 +156,19 @@ Granularidad en `Valores`:
 
 ```yaml
 periods: [turno, descanso, vacaciones, viaje]
-reports: [turno, descanso, trimestre, año]   # qué períodos llevan reporte
+reports: [período, trimestre, año]   # período: cada período del vocabulario; lo demás, unidades de calendario
+day_starts: "06:00"
 ```
 
-Andrea tendría `reports: [semana, mes, año]`. El momento del plan es una cadencia de TUKU: TUKU pregunta («¿el viernes en la tarde o el lunes temprano?») y la respuesta queda en el libro.
+Andrea tendría `reports: [período, mes, año]`. `reports` mezcla a propósito los períodos con las unidades de calendario, y el libro lo dice. El momento del plan es una cadencia de TUKU: TUKU pregunta («¿el viernes en la tarde o el lunes temprano?») y la respuesta queda en el libro.
 
 ### Orden de construcción
 
+Se implementa con subagentes, una fase por vez, con commit y push al cerrar cada fase y cada capítulo de tutorial. Los tests no configuran cron: corren `tuku assistant day` con `TUKU_NOW` e invocan al agente con el mensaje del modo asistente. Los tutoriales `tutorial` y `tutorial-pyme` ganan los capítulos que muestran cada fase.
+
+0. **El router:** el `AGENTS.md` de la raíz del template se parte en el router, la conducta de cara al usuario y `asistente/AGENTS.md`.
 1. **Cadencias de calendario, sin LLM:** formato, gramática con unitarios (el borde de mes, los meses, lo anual), emisión idempotente con cursor, `tuku context cadence`. Un capítulo de `tutorial-pyme` con Previred el día 10, y el traspaso de `estrategia/Cadencias.md` a tuku-jpgil como validación.
-2. **El tick y el rincón de TUKU:** `tuku assistant day` con cursor, `asistente/` con su bitácora y su plan, la política de lo atrasado.
+2. **El tick y el rincón de TUKU:** `tuku assistant day` con cursor y `day_starts`, `asistente/` con `TAREAS.md` y `BITACORA.md`, `tuku assistant task …`, la política de lo atrasado.
 3. **Períodos:** el ritmo en El autor, las tareas de período, `period` en `AHORA.md`, el vocabulario en el libro, las cadencias de evento.
 4. **Plan y reporte:** `tuku assistant report`, el borrador del plan y del cierre con su pendiente de revisión, la línea por ámbito.
 5. **Niveles superiores y aprendizaje:** trimestre y año, `APRENDIDO.md`.
@@ -182,7 +189,7 @@ Encaja con los principios 3 (detrás del agente que conversa se organizan otros 
 
 ## Idea del autor: tareas del asistente y un cron cada 10 minutos
 
-- **El asistente tiene una lista de cosas por hacer**, que pueden ser tareas y no pendientes.
+- **El asistente tiene una lista de cosas por hacer: tareas, no pendientes** (decidido).
 - **Cada 10 minutos un cron determinista verifica si hay algún punto abierto.** Si lo hay, se activa el modo agéntico del asistente para ejecutar lo que corresponda.
 - **El asistente se repara solo.** Si un script de Python falla, lo resuelve por su cuenta, y si hay un bug, un error o un problema de lógica, corrige él mismo la definición de su tarea.
 
