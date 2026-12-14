@@ -134,7 +134,12 @@ def compose(
     ver_ademas = ""
     if scope is not None and why.strip():
         enlace = link.enlace_ambito(scope, f"notas/{slug(title)}.md", rutas)
-        ver_ademas = f"\n{VER_ADEMAS}\n\n* {enlace}: {why.strip()}\n"
+        if VER_ADEMAS in body.splitlines():
+            # El cuerpo ya trae su `## Ver además` (con enlaces a otras notas): el
+            # enlace al ámbito se suma a esa misma sección, que va al final.
+            body = f"{body.rstrip()}\n* {enlace}: {why.strip()}"
+        else:
+            ver_ademas = f"\n{VER_ADEMAS}\n\n* {enlace}: {why.strip()}\n"
 
     marca_aliases = f"aliases: [{', '.join(aliases)}]\n" if aliases else ""
     marca_scope = f"scope: {scope}\n" if scope else ""

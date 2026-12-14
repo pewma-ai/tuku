@@ -115,3 +115,21 @@ def test_el_frontmatter_lleva_scope_y_author_solo_si_los_hay() -> None:
     assert con.startswith("---\ntype: Note\nscope: abasteduc\nauthor: jpgil\ncreated:")
     sin = note.compose(title="Personas", body="x", today=date(2026, 8, 10))
     assert "scope:" not in sin and "author:" not in sin
+
+
+def test_el_enlace_al_ambito_se_suma_al_ver_ademas_del_cuerpo() -> None:
+    cuerpo = (
+        "Es la contraparte.\n\n## Ver además\n\n"
+        "* [Cómo cotizo](como-cotizo.md): para cotizarle"
+    )
+    texto = note.compose(
+        title="Patricia Soto",
+        body=cuerpo,
+        scope="abasteduc",
+        today=date(2026, 8, 21),
+        why="para ver quién compra en abasteduc",
+    )
+    assert texto.count("## Ver además") == 1
+    assert "(como-cotizo.md): para cotizarle\n* " in texto
+    assert texto.rstrip().endswith(": para ver quién compra en abasteduc")
+    assert note.lint(texto) == []
