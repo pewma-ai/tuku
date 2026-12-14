@@ -115,6 +115,19 @@ def test_el_reloj_avanza_y_el_lunes_salta_a_la_semana_siguiente() -> None:
     assert reloj.ahora(tutorial.Paso("dictar", "x", "", "Dile")) == "2026-08-24 08:40"
 
 
+def test_una_edicion_del_hoy_mueve_el_reloj_al_dia_nuevo() -> None:
+    tutorial.seleccionar("tutorial-pyme")
+    try:
+        reloj = tutorial.Reloj(9)
+        assert reloj.ahora(tutorial.Paso("dictar", "x", "", "Dile")) == "2026-08-12 08:40"
+        edicion = 'AGENTS.md: reemplaza "TUKU_NOW=2026-08-12" por "TUKU_NOW=2026-09-04"'
+        assert reloj.ahora(tutorial.Paso("editar", edicion, "")) == "2026-09-04 08:30"
+        assert reloj.ahora(tutorial.Paso("dictar", "x", "", "Dile")) == "2026-09-04 08:40"
+        assert reloj.ahora(tutorial.Paso("editar", edicion, "")) == "2026-09-04 08:50"
+    finally:
+        tutorial.seleccionar("tutorial")
+
+
 def test_el_veredicto_del_juez_y_lo_que_no_contesto() -> None:
     salida = "1. CUMPLE\n2. NO CUMPLE: la fila sigue en PENDIENTES.md\n"
     assert tutorial.leer_veredicto(salida, 3) == [

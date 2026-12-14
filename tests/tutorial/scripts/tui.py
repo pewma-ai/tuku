@@ -355,13 +355,14 @@ def evaluar(plan: Plan, turnos: list[dict[str, Any]], doctor: tuple[int, str]) -
         )
     if not salidas:
         chequeos.append((True, "El agente no salió del vault"))
-    # Una nota se amplía a mano: no hay comando para eso, y `notas/` es del agente.
+    # Una nota y una cadencia se escriben a mano: no hay comando, y `notas/` y
+    # `CADENCIAS.md` son del agente.
     sin_comando = [
         n
         for n, t in enumerate(turnos, 1)
         if t["delta"]
         and not t["escribe"]
-        and not all(r.startswith("notas/") for r in t["delta"])
+        and not all(r.startswith("notas/") or r.endswith("CADENCIAS.md") for r in t["delta"])
     ]
     for n in sin_comando:
         chequeos.append((False, f"Turno {n}: el vault cambió sin un comando tuku en la traza"))

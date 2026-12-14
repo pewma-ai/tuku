@@ -42,6 +42,7 @@ Y debajo, una o dos líneas con el porqué. Cuando te toca editar un archivo a t
 | 6 | [Un tercer día](06-miercoles.md) | El miércoles: lo que llega de afuera, con sus señales y pendientes |
 | 7 | [Notas](07-notas.md) | Lo que vale más allá de un día, con ámbito o sin él |
 | 8 | [Revisar](08-revisar.md) | Qué revisa `tuku doctor` y qué pasa si editas a mano |
+| 9 | [Cadencias](09-cadencias.md) | Lo que vuelve cada mes se dicta una vez y el asistente abre su pendiente |
 
 ## Para desarrollo
 

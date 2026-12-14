@@ -53,11 +53,11 @@ DIAS = {
     10: "2026-09-01",
 }
 #: El tutorial de `tuku-pyme`: el lunes 10 de agosto (1 a 3), el martes 11 (4 y 5)
-#: y el miércoles 12 (6 a 8).
+#: y el miércoles 12 (6 a 9; el 9 salta al 4 de septiembre al editar `AGENTS.md`).
 DIAS_PYME = (
     {n: "2026-08-10" for n in (1, 2, 3)}
     | {n: "2026-08-11" for n in (4, 5)}
-    | {n: "2026-08-12" for n in (6, 7, 8)}
+    | {n: "2026-08-12" for n in (6, 7, 8, 9)}
 )
 
 
@@ -246,6 +246,10 @@ def siguiente_lunes(dia: str) -> str:
     return (d + timedelta(days=7 - d.weekday())).isoformat()
 
 
+#: Una edición de `AGENTS.md` que cambia el hoy de la simulación: `por "TUKU_NOW=AAAA-MM-DD"`.
+_DIA_EDITADO = re.compile(r'por "TUKU_NOW=(\d{4}-\d{2}-\d{2})"')
+
+
 class Reloj:
     """El `TUKU_NOW` de cada paso: el día del capítulo, y diez minutos más por paso."""
 
@@ -254,7 +258,11 @@ class Reloj:
         self.hora = datetime.strptime(HORA_INICIAL, "%H:%M")
 
     def ahora(self, paso: Paso) -> str:
-        if "lunes" in paso.titulo.lower():
+        nuevo = _DIA_EDITADO.search(paso.texto) if paso.tipo == "editar" else None
+        if nuevo and nuevo.group(1) != self.dia:
+            self.dia = nuevo.group(1)
+            self.hora = datetime.strptime(HORA_INICIAL, "%H:%M")
+        elif "lunes" in paso.titulo.lower():
             self.dia = siguiente_lunes(self.dia)
             self.hora = datetime.strptime(HORA_INICIAL, "%H:%M")
         else:

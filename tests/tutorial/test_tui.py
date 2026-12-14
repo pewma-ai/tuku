@@ -176,3 +176,15 @@ def test_una_barra_suelta_o_una_fecha_no_son_rutas(tmp_path: Path) -> None:
     assert agente.fuera_del_vault(_stream(CommandLine=cuerpo), v) == []
 
 
+def test_una_cadencia_escrita_a_mano_no_exige_comando_en_la_traza(tmp_path: Path) -> None:
+    plan = tui.Plan(tmp_path / "c.md", "c", "", ["x"], None, {}, [], literal=True)
+    base = {"codigo": 0, "escribe": [], "fuera": []}
+    cadencia = {**base, "delta": {"ambitos/personal/CADENCIAS.md": "nuevo"}}
+    otro = {**base, "delta": {"AHORA.md": "modificado"}}
+
+    def faltas(turno: dict[str, object]) -> list[str]:
+        chequeos = tui.evaluar(plan, [turno], (0, "ok")).chequeos
+        return [t for ok, t in chequeos if not ok and "sin un comando" in t]
+
+    assert not faltas(cadencia)
+    assert faltas(otro)
