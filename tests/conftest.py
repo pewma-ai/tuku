@@ -32,6 +32,8 @@ HABILITADOS = (
     "test_init.py",
     "test_valores.py",
     "test_note.py",
+    "test_fix_ciclo.py",
+    "test_fix_link.py",
 )
 
 

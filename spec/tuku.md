@@ -168,11 +168,11 @@ Lo que el agente necesita para decidir, sin abrir archivos. Solo lee. Sin tema t
 
 ```text
 tuku doctor [TEMA] [ARCHIVO]
-tuku fix TEMA
+tuku fix [TEMA]
 tuku regenerate [TEMA]
 ```
 
-Se distinguen por lo que escriben. `doctor` no escribe nada y verifica el vault entero o un tema; `doctor archive` revisa que cada bitácora semanal diga en `from` y `to` lo que dice su nombre y avisa de los días de `AHORA.md` anteriores a la ventana y de lo que dejaron los ciclos de un vault anterior; `doctor libro` avisa los capítulos y los valores del libro del template que le faltan al libro del vault, con su texto, y el agente del vault los incorpora. `fix` repara solo lo determinista y devuelve lo demás como decisiones. `regenerate` rehace solo lo derivado: las vistas de pendientes y la actividad de los ámbitos.
+Se distinguen por lo que escriben. `doctor` no escribe nada y verifica el vault entero o un tema; `doctor archive` revisa que cada bitácora semanal diga en `from` y `to` lo que dice su nombre y avisa de los días de `AHORA.md` anteriores a la ventana y de lo que dejaron los ciclos de un vault anterior; `doctor libro` avisa los capítulos y los valores del libro del template que le faltan al libro del vault, con su texto, y el agente del vault los incorpora. `fix TEMA` repara solo lo determinista y devuelve lo demás como decisiones. `fix` sin tema es el ciclo para un cron: aplica todos los `fix`, corre `doctor` y deja la salida del doctor con lo que pide un agente; sano y sin cambios son una línea y código 0, y con hallazgos sale por `stdout` con código 1. El cron y el agente que recibe los hallazgos son del autor: `tuku` solo pone el comando y los códigos. `regenerate` rehace solo lo derivado: las vistas de pendientes y la actividad de los ámbitos.
 
 ## La ayuda es la spec del detalle
 

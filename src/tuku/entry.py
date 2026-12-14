@@ -411,7 +411,7 @@ def actualizar_en_vault(
     """Corrige el cuerpo de un registro de `AHORA.md`, y lo que ese cuerpo sostiene.
 
     El caso de uso de `tuku entry update`. Un registro no es solo su línea: si
-    lleva `**pendiente**`, su cuerpo es también la fila de `PENDIENTES.md`, y las
+    lleva `**Pendiente:**`, su cuerpo es también la fila de `PENDIENTES.md`, y las
     dos tienen que decir lo mismo o el pendiente deja de poder cerrarse
     repitiendo su texto. La hora y el ámbito no se tocan; el ámbito lo cambia
     `tuku entry move`.
@@ -433,7 +433,7 @@ def actualizar_en_vault(
     r = ubicar(texto, match, dia=dia, hora=hour)
     if r is None:
         return _no_calza(match, relativa, dia, hour)
-    # La marca (`**pendiente**:`) es de la ontología cerrada y la corrección no la
+    # La marca (`**Pendiente:**`) es de la ontología cerrada y la corrección no la
     # cambia: `--body` dice el texto, y el registro conserva lo que es.
     marca = "" if todo_core.prefijo_de_marca(body) else todo_core.prefijo_de_marca(r.cuerpo)
     cuerpo = todo_core.canonizar(marca + body)

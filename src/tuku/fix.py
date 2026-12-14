@@ -1,4 +1,10 @@
-"""tuku fix TEMA: repara lo que `tuku doctor TEMA` reporta.
+"""tuku fix [TEMA]: repara lo que `tuku doctor TEMA` reporta.
+
+**Sin tema es el ciclo para un cron** (`ciclo`): aplica todos los `fix`, corre
+`tuku doctor` y deja en la salida solo lo que pide un agente. Con el vault sano
+es una línea y código 0; con hallazgos que `tuku` no puede resolver, sale por
+`stdout` con código 1, listo para pasárselo a un agente que arregle con el
+libro del vault.
 
 Verificar y reparar son operaciones distintas (`spec/cli.md`): el doctor informa
 y este módulo escribe. Cada tema tiene su `fix`, y un hallazgo del tema nombra
@@ -20,6 +26,7 @@ con la ruta calculada desde el archivo donde está.
 
 from __future__ import annotations
 
+import hashlib
 from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
@@ -86,7 +93,7 @@ def fix_todo(vault: Path, *, now: datetime) -> Resultado:
 
     Pasa la tabla anterior a `Creado` a la de cinco columnas, con el día de `now`
     en las filas que no lo tenían. Quita de `AHORA.md` los registros que abrieron
-    un pendiente cerrado el mismo día: queda solo el `(Hecho)`. Después regenera
+    un pendiente cerrado el mismo día: queda solo el cierre. Después regenera
     lo que se deriva. Una segunda corrida no cambia nada.
     """
     from tuku import regenerate, todo_core
@@ -124,6 +131,38 @@ TEMAS: dict[str, Callable[[Path, datetime], Resultado]] = {
     "link": lambda vault, now: fix_link(vault),
     "todo": lambda vault, now: fix_todo(vault, now=now),
 }
+
+
+def _huellas(vault: Path) -> dict[str, str]:
+    """El contenido de cada `.md` del vault, resumido, para ver qué cambió."""
+    return {
+        rel: hashlib.sha256(archivo.leer(vault / rel).encode()).hexdigest()
+        for rel in archivos_md(vault)
+    }
+
+
+def ciclo(vault: Path, *, now: datetime, comandos: frozenset[str] | None = None) -> Resultado:
+    """Aplica todos los `fix`, corre `doctor` y devuelve lo que queda para un agente.
+
+    Es el comando de un cron: `tuku fix` sin tema. Un `fix` que no puede correr
+    (falta `AHORA.md` o `PENDIENTES.md`) se salta, porque ese hallazgo es del
+    doctor. Lo que `tuku` reparó va en una línea con los archivos que cambió; lo
+    demás es la salida del doctor, tal cual. Sano y sin cambios, es una línea.
+    """
+    from tuku import doctor
+
+    antes = _huellas(vault)
+    TEMAS["link"](vault, now)
+    if (vault / "AHORA.md").is_file() and (vault / "PENDIENTES.md").is_file():
+        TEMAS["todo"](vault, now)
+    despues = _huellas(vault)
+    cambiados = sorted(r for r, h in despues.items() if antes.get(r) != h)
+
+    revision = doctor.revisar_vault(vault, comandos=comandos, hoy=now.date())
+    lineas = [f"tuku fix: reparó {', '.join(cambiados)}."] if cambiados else []
+    lineas.append(revision.mensaje)
+    texto = "\n".join(lineas)
+    return Resultado.hecho(texto) if revision.ok else Resultado.rechazo(texto, error=False)
 
 
 def corregir(vault: Path, tema: str, *, now: datetime) -> Resultado:

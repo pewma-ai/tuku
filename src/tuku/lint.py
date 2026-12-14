@@ -3,7 +3,7 @@
 Las dos ontologías de
 `spec/bitacora.md` se tratan distinto en la misma zona de la línea:
 
-- **Cerrada, de TUKU** (`**pendiente**`, `(Hecho)`, `**cadencia**`): estricta.
+- **Cerrada, de TUKU** (`**Pendiente:**`, `**cadencia**`): estricta.
   Una marca que solo difiere en mayúsculas o en una letra es un error, porque
   ningún comando la va a reconocer y el autor cree que sí.
 - **Abierta, del autor**: permisiva. Un tipo que no está en el libro de estilo
@@ -28,17 +28,8 @@ from tuku import link
 #: TUKU incorpora una consecuencia nueva, nunca por uso del autor.
 CERRADA = ("**Pendiente:**", "**cadencia**")
 
-#: La marca tachada en vez del cuerpo, que ya no es válida: se reporta con su corrección.
-TACHADA = "~~(Hecho)~~"
-
 _HORA = re.compile(rf"^- (?:{link.ENLACE}: )?\((\d{{2}}):(\d{{2}})\) ")
-_MARCA = re.compile(r"\*\*[^*\n]+\*\*|~~\([^)\n]+\)~~")
-
-#: `(Hecho)` no lleva delimitadores, así que su mala escritura se busca en la
-#: posición de la marca: tras la hora y el link del ámbito.
-_CIERRE = re.compile(
-    rf"^- (?:{link.ENLACE}: )?(?:\(\d{{2}}:\d{{2}}\) )?\((?P<texto>hecho)\)", re.IGNORECASE
-)
+_MARCA = re.compile(r"\*\*[^*\n]+\*\*")
 
 ERROR = "error"
 PREGUNTA = "pregunta"
@@ -73,7 +64,6 @@ def lint(ahora: str, *, abiertos: list[str]) -> list[Hallazgo]:
     """Los hallazgos de `AHORA.md`, en orden de aparición. No modifica nada."""
     hallazgos: list[Hallazgo] = []
     cerrada_plegada = {marca.casefold(): marca for marca in CERRADA}
-    cerrada_plegada[TACHADA.casefold()] = "(Hecho)"
     abiertos_plegados = {termino.casefold() for termino in abiertos}
     abiertos_normalizados = {_normalizar(t): t for t in abiertos if t.endswith(":")}
     en_dia = False
@@ -87,17 +77,6 @@ def lint(ahora: str, *, abiertos: list[str]) -> list[Hallazgo]:
         # Un registro sin hora es válido en un día pasado (`spec/bitacora.md`).
         if not (_HORA.match(linea) or (en_dia and linea.startswith("- "))):
             continue
-
-        cierre = _CIERRE.match(linea)
-        if cierre is not None and cierre.group("texto") != "Hecho":
-            hallazgos.append(
-                Hallazgo(
-                    n,
-                    ERROR,
-                    f"({cierre.group('texto')}) no es una marca de la ontología cerrada",
-                    "Escríbela exactamente (Hecho), o ningún comando la reconoce.",
-                )
-            )
 
         for marca in _MARCA.findall(linea):
             if marca in CERRADA:

@@ -498,7 +498,7 @@ class ConsecuenciaPendiente:
 
 @dataclass(frozen=True)
 class AperturaCerrada:
-    """Un `**pendiente**` cuyo `(Hecho)` está en el mismo día de `AHORA.md`."""
+    """Un `**Pendiente:**` cuyo cierre está en el mismo día de `AHORA.md`."""
 
     linea: int  #: 1-based, la del registro que abrió
     cuerpo: str
@@ -509,7 +509,7 @@ def cerrados_el_mismo_dia(ahora: str) -> list[AperturaCerrada]:
     """Los pendientes que se abrieron y se cerraron bajo el mismo día.
 
     De esos queda solo el cierre: el registro que abrió ya no dice nada que el
-    `(Hecho)` no diga. Un pendiente que se cerró otro día conserva los dos.
+    cierre no diga. Un pendiente que se cerró otro día conserva los dos.
     """
     hallados: list[AperturaCerrada] = []
     dia = ""
@@ -560,7 +560,7 @@ def sin_consecuencia(
     """Las marcas de `AHORA.md` que la tabla no refleja.
 
     Es el modo de falla más caro del sistema y el único que no deja señal: un
-    `**pendiente**` escrito a mano en `AHORA.md`, sin pasar por `tuku todo open`,
+    `**Pendiente:**` escrito a mano en `AHORA.md`, sin pasar por `tuku todo open`,
     deja un archivo perfectamente bien formado al que le falta la mitad. Nada lo
     delata al leerlo; solo cruzando los dos archivos aparece.
 
@@ -568,9 +568,9 @@ def sin_consecuencia(
     semana está en la tabla sin marca en `AHORA.md`, y eso es correcto. `hoy` fecha
     los días de `AHORA.md`.
 
-    1. Un `**pendiente**` que no está en la tabla, salvo que `AHORA.md` lo
+    1. Un `**Pendiente:**` que no está en la tabla, salvo que `AHORA.md` lo
        cierre después: abrir y cerrar el mismo día no deja fila, y está bien.
-    2. Un `(Hecho)` cuyo cuerpo sigue en la tabla.
+    2. Un cierre cuyo cuerpo sigue en la tabla.
     """
     from tuku.ahora import dias
 
@@ -597,7 +597,7 @@ def sin_consecuencia(
 
 
 def huerfanas(pendientes: str, registros: Iterable[str]) -> list[Fila]:
-    """Las filas de la tabla que ningún registro `**pendiente**` abrió.
+    """Las filas de la tabla que ningún registro `**Pendiente:**` abrió.
 
     `registros` son los textos donde puede estar la apertura: `AHORA.md` y las
     bitácoras, porque un pendiente de una semana archivada conserva su registro
@@ -666,7 +666,7 @@ def lint(
        escribiría; si difieren, la que está mal es la vista.
     4. Un pendiente abierto y cerrado el mismo día: sobra el registro que lo
        abrió, y lo quita `tuku fix todo`.
-    5. Una fila sin registro `**pendiente**` en `ahora` ni en `historia` (los
+    5. Una fila sin registro `**Pendiente:**` en `ahora` ni en `historia` (los
        textos de las bitácoras): `huerfanas`.
     """
     hallazgos = (

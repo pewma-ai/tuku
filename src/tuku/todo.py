@@ -279,7 +279,7 @@ def abrir_en_vault(
 
     Recibe los campos, no la línea del registro: abrir **es** el pendiente, y la
     marca la lleva implícita el verbo. Es la única vía: `tuku entry create` rechaza
-    un `**pendiente**` y manda acá. El registro en `AHORA.md` se escribe salvo que
+    un `**Pendiente:**` y manda acá. El registro en `AHORA.md` se escribe salvo que
     ya esté.
 
     Regenerar es parte de abrir: si la vista quedara para un segundo comando, el

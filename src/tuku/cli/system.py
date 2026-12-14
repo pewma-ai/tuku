@@ -101,10 +101,19 @@ def _crear_cmd_doctor(
     return _cmd_doctor
 
 
-def _cmd_fix(args: argparse.Namespace) -> int:
-    from tuku import fix
+def _crear_cmd_fix(comandos_fn: Callable[[], frozenset[str]]) -> Handler:
+    def _cmd_fix(args: argparse.Namespace) -> int:
+        from tuku import fix
 
-    return traducir(fix.corregir(args.vault, args.tema, now=args.now), f"tuku fix {args.tema}")
+        if args.tema is None:
+            return traducir(
+                fix.ciclo(args.vault, now=args.now, comandos=comandos_fn()), "tuku fix"
+            )
+        return traducir(
+            fix.corregir(args.vault, args.tema, now=args.now), f"tuku fix {args.tema}"
+        )
+
+    return _cmd_fix
 
 
 def _cmd_regenerate(args: argparse.Namespace) -> int:
@@ -239,16 +248,24 @@ def registrar(
 
     fix_p = sub.add_parser(
         "fix",
-        help="repara lo que tuku doctor TEMA reporta",
+        help="repara lo que tuku doctor reporta; sin tema, el ciclo para un cron",
         description=(
-            "Repara lo que `tuku doctor TEMA` reportó. Tema `link`: reemplaza cada "
-            "`[[nombre]]` por `[nombre](ruta/a/nombre.md)`, con la ruta relativa al "
-            "archivo que lo contiene. Tema `todo`: borra de `AHORA.md` el registro "
-            "`**pendiente**` de un pendiente cuyo `(Hecho)` está en el mismo día. Lo que "
+            "Sin tema es el ciclo para un cron: aplica todos los arreglos, corre "
+            "`tuku doctor` y deja solo lo que pide un agente (el vault sano es una línea "
+            "y código 0; con hallazgos, código 1). Con tema repara solo ese. Tema `link`: "
+            "reemplaza cada `[[nombre]]` por `[nombre](ruta/a/nombre.md)`, con la ruta "
+            "relativa al archivo que lo contiene. Tema `todo`: borra de `AHORA.md` el "
+            "registro `**Pendiente:**` que abrió un pendiente cerrado el mismo día. Lo que "
             "pide una decisión del autor no se escribe: sale listado, con código 1."
         ),
     )
-    fix_p.add_argument("tema", choices=tuple(TEMAS_FIX), help="el tema a reparar")
+    fix_p.add_argument(
+        "tema",
+        nargs="?",
+        choices=tuple(TEMAS_FIX),
+        default=None,
+        help="el tema a reparar; sin tema, todos y luego `tuku doctor`",
+    )
     Opciones(fix_p).vault("vault a reparar")
 
     regenerate_p = sub.add_parser(
@@ -279,7 +296,7 @@ def registrar(
         ("init", None): _cmd_init,
         ("process", None): _cmd_process,
         ("doctor", None): _crear_cmd_doctor(comandos_fn, doctor_p),
-        ("fix", None): _cmd_fix,
+        ("fix", None): _crear_cmd_fix(comandos_fn),
         ("regenerate", None): _cmd_regenerate,
         ("context", None): _crear_cmd_context(context_p),
     }
