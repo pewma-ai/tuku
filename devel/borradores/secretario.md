@@ -32,6 +32,7 @@ En TUKU esas piezas ya están separadas: los días en `AHORA.md`, que se actuali
 
 - **Las instrucciones de la operación no van en el `AGENTS.md` de la raíz**, porque entorpecerían el uso diario. Van en otro `AGENTS.md`.
 - **TUKU tiene archivos internos de su operación, dentro del repositorio del vault:** una bitácora interna, el TUKU del TUKU. Es el equivalente a la bitácora del secretario del autor, si fuera humano, y el análogo de `AGENT-log.md` de mac-jpgil, donde el agente avisa lo importante que no logra resolver.
+- **`APRENDIDO.md` se lee solo cuando se necesita, no en cada momento:** en temas estratégicos, o cuando el agente tiene una duda sobre qué puede pensar el usuario.
 - **La operación vive en la carpeta `asistente/` del vault.** Es el mismo nombre con que el `AGENTS.md` del vault define el rol del agente («Eres el asistente personal del usuario»), y no se confunde con el comando ni con el repositorio `tuku`.
 - **Su plan de trabajo son pendientes:** la ejecución de las cadencias y de las tareas rutinarias.
 - **Su bitácora dice qué ejecutó, cuándo, y si hubo una señal, una falla o algo que lo sorprendió.**
@@ -69,10 +70,11 @@ Una carpeta visible y versionada dentro del vault, `asistente/`:
 | `asistente/CADENCIAS.md` | Las cadencias de TUKU: archivar, el plan del período, el cierre, el trimestre, el año |
 | `asistente/PENDIENTES.md` | Su plan de trabajo: «redactar el cierre de la semana 50», «preguntar cuánto ponerse al día» |
 | `asistente/BITACORA.md` | Qué corrió, cuándo, qué falló o lo sorprendió. Lo que necesita al autor va con `- [ ]` hasta que el autor lo tacha, como `AGENT-log.md` |
-| `asistente/APRENDIDO.md` | Las inferencias sobre el autor y sus proyectos, cada una con los registros que la sostienen. `tuku context` las inyecta |
+| `asistente/APRENDIDO.md` | Las inferencias sobre el autor y sus proyectos, cada una con los registros que la sostienen. Se lee cuando hace falta, no en cada sesión |
 
 - **Mismos formatos que el vault del autor**, para reusar los planners de `entry` y `todo`.
 - **No empieza con `_`:** en los vaults de simulación `_` es del desarrollo y el agente del vault no lo lee.
+- **Cuándo se lee `APRENDIDO.md`:** `asistente/AGENTS.md` nombra los momentos concretos (al armar un plan o un reporte, antes de sugerir algo, ante una duda sobre qué pensaría el autor), porque un modelo barato no infiere solo cuándo «hace falta». Puede ser un tema de `tuku context` que entra solo si se pide, como `cadence`.
 - **De `APRENDIDO.md` al libro:** una inferencia que cambia el trato con el autor («revisa los planes el lunes temprano») se le ofrece como pregunta, y con su sí pasa al capítulo [El autor](../../template/vanilla/LIBRO-DE-ESTILO.md#el-autor).
 - **Hay precedentes:** el memory stream con reflexión de [Generative Agents](https://arxiv.org/pdf/2304.03442), que cita la evidencia de cada reflexión; el [sleep-time compute](https://letta.com/blog/sleep-time-compute) de Letta, que consolida la memoria en el tiempo muerto, como el tick de las 6:00. El riesgo conocido es que una inferencia equivocada se acumule ([survey](https://arxiv.org/pdf/2603.07670)): por eso cada una lleva su dato.
 
