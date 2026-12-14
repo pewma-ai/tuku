@@ -1,0 +1,128 @@
+# El secretario: tick diario, cadencias, períodos y reportes
+
+Conversación del 2026-12-14 sobre cómo traer desde mac-jpgil a TUKU dos capacidades: inyectar cadencias y generar el plan y el resultado de cada ciclo. Es el diseño del [hito 2](../roadmap.md#hito-2-estrategia). Nada de aquí es norma todavía; se separa lo que decidió el autor de lo que propuso el agente.
+
+## Por qué no se copia mac-jpgil
+
+En mac-jpgil el archivo de la semana (`actividad/2026-12-01 paranal.md`) lo contiene todo: el plan, las cajas de pendientes, los días y el TL;DR. La apertura (`procesos/apertura-semanal.MaC.md`) inyecta las cadencias leyendo las fechas de la semana contra `estrategia/Cadencias.md`, y el cierre (`procesos/cierre-semanal.MaC.md`) reconcilia las cajas, genera `actividad/Avance semana.md` (`procesos/avance-semana.MaC.md`) y escribe una línea por área en `actividad/actividad.md`.
+
+En TUKU esas piezas ya están separadas: los días en `AHORA.md`, que se actualiza a diario, y en `bitacoras/`; los pendientes en `PENDIENTES.md`, que sobrevive al ciclo; y la ventana de `window_days` hace de recordatorio. Tres consecuencias:
+
+- **No existe «escribir hacia atrás».** El problema de [cadencias.md](cadencias.md#dos-consecuencias-de-implementación) era modificar una semana ya abierta. Aquí una cadencia nueva emite desde hoy en adelante.
+- **Los pendientes no se heredan.** Al cerrar un período solo se revisan los atrasados.
+- **Las bitácoras de `archive.py` son semanas de lunes a domingo**, y los ciclos del autor no (turnos de martes a martes, descansos de miércoles a lunes). El reporte de un período lee un rango de fechas, nunca depende de los archivos de bitácora.
+
+## Decisiones del autor
+
+### El tick diario
+
+- **Un proceso automático corre cada día a las 6:00** y genera lo que corresponde porque empezó un día nuevo, por ejemplo recalcular las cadencias.
+- **TUKU puede quedar dormido meses.** El tick siempre ejecuta lo que corresponde ahora y pregunta cuántos de atrás ejecutar.
+
+### Cadencias
+
+- **Tres tipos:** las de TUKU, las del usuario y, más adelante, las entre agentes.
+- **Las cadencias de un proyecto mueren con él.** Viven en su ámbito, y cuando el proyecto termina dejan de existir.
+- **`tuku context cadence` las recopila todas:** las de todos los ámbitos y las de TUKU.
+
+### La operación de TUKU vive aparte
+
+- **Las instrucciones de la operación no van en el `AGENTS.md` de la raíz**, porque entorpecerían el uso diario. Van en otro `AGENTS.md`.
+- **TUKU tiene archivos internos de su operación, dentro del repositorio del vault:** una bitácora interna, el TUKU del TUKU. Es el equivalente a la bitácora del secretario del autor, si fuera humano, y el análogo de `AGENT-log.md` de mac-jpgil, donde el agente avisa lo importante que no logra resolver.
+- **Su plan de trabajo son pendientes:** la ejecución de las cadencias y de las tareas rutinarias.
+- **Su bitácora dice qué ejecutó, cuándo, y si hubo una señal, una falla o algo que lo sorprendió.**
+- **TUKU hace inferencias propias y las inyecta en su contexto:** el modo de trabajar del autor, la forma de operar de un proyecto que lo sorprende.
+
+### Marcar el tiempo
+
+- **El frontmatter de `AHORA.md` dice el período en curso:** turno, descanso, semana laboral, fin de semana, vacaciones, viaje de trabajo.
+- **Ese vocabulario lo controla el libro de estilo.**
+
+### Reportes y plan
+
+- **Los cierres van al revés:** primero se escribe el cierre y después queda un pendiente para que el usuario lo revise. Es lo que el autor hace hoy con mac-jpgil: pide el cierre de turno y lo edita a mano después.
+- **El reporte de cada ciclo (semanas, por ahora) junta el TL;DR, los Wins y las Señales de las bitácoras de mac-jpgil con el avance de semana.**
+- **La granularidad la decide el usuario**, de forma sencilla. También qué niveles hay (mes, trimestre, año), quizá en el libro de estilo. Los reportes enlazan con revisiones trimestrales y anuales.
+- **El plan siempre se genera automáticamente** y abre un pendiente para que se revise.
+- **TUKU aprende del usuario y sugiere.** Por ejemplo, le pregunta a la dueña de la pyme si quiere hacer el plan de la semana el viernes en la tarde o el lunes muy temprano.
+
+## Propuesta del agente
+
+### El tick
+
+- **`tuku day` es un comando, no un cron.** El cron (launchd, Task Scheduler, cron) solo lo llama, así que se puede correr a mano (principio 1) y su instalación se suma a la de `tuku` en los tres sistemas ([TODO.md](../../TODO.md)).
+- **Lleva cursor:** el último día procesado. Correrlo dos veces da un delta vacío. Cualquier comando que escribe puede correrlo primero, como hoy hace el archivado.
+- **Dos capas.** La determinista (archivar, emitir cadencias, rehacer las vistas, detectar que un período terminó) corre siempre y sin LLM. La agéntica (redactar el plan o el cierre) necesita lanzar un agente sin interfaz, con costo y credenciales: se deja para después, porque la determinista ya deja los pendientes que el agente atiende al abrir la sesión.
+- **Lo atrasado no se emite.** Si TUKU durmió tres meses, no abre noventa días de pagos ni redacta doce cierres: anota en su bitácora qué dejó de correr («12 cierres de semana, 3 de gastos comunes, el cierre del trimestre») y abre en su plan el pendiente de preguntar cuánto recuperar.
+
+### El rincón de TUKU
+
+Una carpeta visible y versionada dentro del vault, `tuku/` por ahora:
+
+| Archivo | Qué es |
+| --- | --- |
+| `tuku/AGENTS.md` | Cómo opera: el tick, ponerse al día, los reportes. El `AGENTS.md` de la raíz solo dice «si `tuku context` trae avisos de la operación, lee `tuku/AGENTS.md`» |
+| `tuku/CADENCIAS.md` | Las cadencias de TUKU: archivar, el plan del período, el cierre, el trimestre, el año |
+| `tuku/PENDIENTES.md` | Su plan de trabajo: «redactar el cierre de la semana 50», «preguntar cuánto ponerse al día» |
+| `tuku/BITACORA.md` | Qué corrió, cuándo, qué falló o lo sorprendió. Lo que necesita al autor va con `- [ ]` hasta que el autor lo tacha, como `AGENT-log.md` |
+| `tuku/APRENDIDO.md` | Las inferencias sobre el autor y sus proyectos, cada una con los registros que la sostienen. `tuku context` las inyecta |
+
+- **Mismos formatos que el vault del autor**, para reusar los planners de `entry` y `todo`.
+- **No empieza con `_`:** en los vaults de simulación `_` es del desarrollo y el agente del vault no lo lee.
+- **De `APRENDIDO.md` al libro:** una inferencia que cambia el trato con el autor («revisa los planes el lunes temprano») se le ofrece como pregunta, y con su sí pasa al capítulo [El autor](../../template/vanilla/LIBRO-DE-ESTILO.md#el-autor).
+- **Hay precedentes:** el memory stream con reflexión de [Generative Agents](https://arxiv.org/pdf/2304.03442), que cita la evidencia de cada reflexión; el [sleep-time compute](https://letta.com/blog/sleep-time-compute) de Letta, que consolida la memoria en el tiempo muerto, como el tick de las 6:00. El riesgo conocido es que una inferencia equivocada se acumule ([survey](https://arxiv.org/pdf/2603.07670)): por eso cada una lleva su dato.
+
+### Cadencias
+
+- **Dónde viven:** las de TUKU en `tuku/CADENCIAS.md`; las del usuario en `ambitos/<x>/CADENCIAS.md`, con el formato de [cadencias.md](cadencias.md) (`Cuándo`, `Emite`, `Texto`, `Procedimiento`, `Historia`). Archivar el ámbito en `ambitos/ARCHIVADOS/` apaga sus cadencias; un campo `Hasta:` opcional sirve para una cadencia temporal en un ámbito vivo.
+- **`Emite` las distingue:** una del usuario emite un pendiente con `--due`; una de TUKU emite una acción interna de un vocabulario cerrado que `tuku doctor` verifica.
+- **Emisión continua:** el tick convierte en pendiente cada ocurrencia que cae en el horizonte (al menos `window_days`). Un cursor visible en cada cadencia, `**Emitida hasta:** 2026-12-20`, evita reemitir lo que ya se cerró sin buscar en el historial, y se puede editar a mano.
+- **Gramática de calendario:** día exacto mensual, lista de meses, anual, día de la semana y rangos que cruzan el fin de mes («31 al 4»). Cubre 12 de las 16 cadencias de `estrategia/Cadencias.md`.
+- **Gramática de evento:** `al …`, por ejemplo «al entrar en descanso, el jueves del período» para el pasaje de bus.
+- **Las cadencias que requieren al agente** (reembolsos médicos) emiten un pendiente, y su `Procedimiento` dice qué hacer. `tuku` no corre scripts.
+
+### Períodos
+
+- **El frontmatter de `AHORA.md` dice `period: descanso`**, y `Valores` declara el vocabulario: `periods: [turno, descanso, vacaciones, viaje]` para el autor, `[semana laboral, fin de semana]` para Andrea.
+- **Lo cambia `tuku period set descanso`.** El agente lo propone al oír «bajé del cerro», o el tick lo sugiere cuando el ritmo aprendido lo anticipa.
+- **El pasado queda en `tuku/BITACORA.md`**, con cada cambio de período. **El futuro no necesita tabla:** las cadencias de evento emiten al entrar al período.
+- **Por revisar:** [`archive.py`](../../src/tuku/archive.py) tiene `without_cycle`, que borra a propósito `cycle`, `from` y `to` del frontmatter de `AHORA.md`. Hay que recordar por qué se quitaron antes de reponer el período. La diferencia probable: aquellos eran fechas fijas del ciclo, y `period` es solo el tipo del período en curso.
+
+### El reporte del período
+
+Un archivo por período, `reportes/2026-12-01-turno.md`, que junta el TL;DR del cierre semanal y los capítulos del avance de semana:
+
+1. **TL;DR:** Logros, Desviaciones y Aprendizajes.
+2. **Plan:** intención del ciclo, qué no entra, restricciones y señales a vigilar. Es el borrador generado al abrir el período, ya revisado.
+3. **Intenciones:** cada una con su veredicto y la siguiente acción (`success`, `info`, `warning`, `caution`).
+4. **Desglose por intención y ámbito:** estado, pendientes que siguen abiertos y actividad, conservando los enlaces.
+5. **Emergentes:** lo que no estaba en el plan.
+6. **Wins y Señales**, y una línea por ámbito que `tuku regenerate` copia a la página de cada ámbito. Eso reemplaza `actividad/actividad.md`.
+
+- **tuku, sin LLM**, junta los registros del rango agrupados por ámbito, y los pendientes abiertos, cerrados y atrasados del período: el esqueleto de los capítulos 4 y 5. Sería `tuku context period`.
+- **El agente** clasifica por intención, escribe los veredictos, el TL;DR, los Wins y las Señales, y abre el pendiente «revisar el reporte del turno».
+- **Los niveles superiores resumen al de abajo:** `reportes/2026-T4.md` se arma con los reportes del trimestre, y `reportes/2026.md` con los trimestrales.
+- **El diagrama Mermaid** del avance de semana queda opcional.
+
+Granularidad en `Valores`:
+
+```yaml
+periods: [turno, descanso, vacaciones, viaje]
+reports: [turno, descanso, trimestre, año]   # qué períodos llevan reporte
+```
+
+Andrea tendría `reports: [semana, mes, año]`. El momento del plan es una cadencia de TUKU: TUKU pregunta («¿el viernes en la tarde o el lunes temprano?») y la respuesta queda en el libro.
+
+### Orden de construcción
+
+1. **Cadencias de calendario, sin LLM:** formato, gramática con unitarios (el borde de mes, los meses, lo anual), emisión idempotente con cursor, `tuku context cadence`. Un capítulo de `tutorial-pyme` con Previred el día 10, y el traspaso de `estrategia/Cadencias.md` a tuku-jpgil como validación.
+2. **El tick y el rincón de TUKU:** `tuku day` con cursor, `tuku/` con su bitácora y su plan, la política de lo atrasado.
+3. **Períodos:** `period` en `AHORA.md`, el vocabulario en el libro, las cadencias de evento.
+4. **Plan y reporte:** `tuku context period`, el borrador del plan y del cierre con su pendiente de revisión, la línea por ámbito.
+5. **Niveles superiores y aprendizaje:** trimestre y año, `APRENDIDO.md`.
+
+Fuera por ahora: la capacidad (`estrategia/Capacidad.md`), la propagación a `org/` y limpiar los wikilinks para compartir un reporte.
+
+## Abierto
+
+Lo que este diseño no decide todavía está en la [lista única](README.md#decisiones-abiertas), bajo «El secretario».

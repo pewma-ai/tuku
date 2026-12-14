@@ -18,6 +18,8 @@ Una persona, un directorio local, y el agente escribe. Escribir a mano sigue sie
 
 ## Hito 2. Estrategia
 
+El diseño en curso, con las decisiones del autor del 2026-12-14, está en [secretario.md](borradores/secretario.md).
+
 La bitácora tiene el eje del tiempo; el reporte la gira al eje de los ámbitos, como `actividad/actividad.md` y el proceso `avance-semana` de mac-jpgil.
 
 - **El plan va con el reporte.** Las Desviaciones se leen contra el plan del ciclo (intención y lo que no entra), y el foco es parte de ese plan. Por eso el foco de `AHORA.md` pertenece a este hito y no al 1: en el hito 1 guía la ventana de pendientes.
