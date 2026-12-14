@@ -23,7 +23,8 @@ En TUKU esas piezas ya están separadas: los días en `AHORA.md`, que se actuali
 
 - **Tres tipos:** las de TUKU, las del usuario y, más adelante, las entre agentes.
 - **Las cadencias de un proyecto mueren con él.** Viven en su ámbito, y cuando el proyecto termina dejan de existir.
-- **Una cadencia nueva que viene a sumarse a otra la deja obsoleta, y la anterior se borra.** Por ejemplo, una cadencia nueva para comprar el pasaje de bus reemplaza a la que ya había.
+- **La cadencia es configuración, el pendiente es un acto.** La cadencia la dejó el autor alguna vez y no es un acto deliberado suyo. Emitir su pendiente sí es un acto deliberado del agente, que lee el archivo de instrucciones: queda en la bitácora del agente el momento en que decidió insertarlo, y el pendiente se ve en la lista del autor.
+- **El pendiente nuevo de una cadencia deja obsoleto al anterior si sigue abierto, y el anterior se borra.** Por ejemplo, el pendiente de comprar el pasaje de bus de esta semana reemplaza al de la semana pasada. En la bitácora del agente queda marcado que la ocurrencia anterior no se completó.
 - **`tuku context cadence` las recopila todas:** las de todos los ámbitos y las de TUKU.
 
 ### La operación de TUKU vive aparte
@@ -80,7 +81,9 @@ Una carpeta visible y versionada dentro del vault, `tuku/` por ahora:
 - **Emisión continua:** el tick convierte en pendiente cada ocurrencia que cae en el horizonte (al menos `window_days`). Un cursor visible en cada cadencia, `**Emitida hasta:** 2026-12-20`, evita reemitir lo que ya se cerró sin buscar en el historial, y se puede editar a mano.
 - **Gramática de calendario:** día exacto mensual, lista de meses, anual, día de la semana y rangos que cruzan el fin de mes («31 al 4»). Cubre 12 de las 16 cadencias de `estrategia/Cadencias.md`.
 - **Gramática de evento:** `al …`, por ejemplo «al entrar en descanso, el jueves del período» para el pasaje de bus.
-- **Reemplazar una cadencia:** el agente reconoce que la nueva trata de lo mismo que una vigente y lo pregunta («¿esta reemplaza a la de comprar el pasaje el día del viaje?»), porque es semántico. Con el sí, un comando (`tuku cadence create … --replaces "título"`) borra la anterior, cierra con motivo los pendientes que ya emitió y aún no vencen, y lleva a la `Historia` de la nueva una línea fechada con lo reemplazado y por qué. Así la regla aprendida no se pierde al borrar, y git guarda el texto completo.
+- **Quién emite y dónde queda.** Al emitir, el registro va a `tuku/BITACORA.md` y no a `AHORA.md`: hoy `tuku todo open` escribe un `**Pendiente:**` en el día del autor, y la emisión de una cadencia necesita otro destino.
+- **Ocurrencia obsoleta:** el pendiente anterior sale de `PENDIENTES.md`, y `tuku/BITACORA.md` anota «no se completó el pasaje del 2026-12-10». Ese dato alimenta `APRENDIDO.md` si se repite.
+- **No toda ocurrencia anterior es obsoleta.** El pasaje de un viaje que ya pasó sí; los gastos comunes de noviembre no, porque se siguen debiendo. Cada cadencia diría qué pasa con la ocurrencia que no se hizo, con un campo como `**Si no se hizo:** se reemplaza` o `se acumula`.
 - **Las cadencias que requieren al agente** (reembolsos médicos) emiten un pendiente, y su `Procedimiento` dice qué hacer. `tuku` no corre scripts.
 
 ### Períodos
