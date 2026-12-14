@@ -1,11 +1,11 @@
-# 6. Revisar
+# 8. Revisar
 
 > Qué revisa `tuku doctor` y qué pasa si editas a mano.
 
 Es el único comando de `tuku` que corres tú. Córrelo en `../pyme-replica` con el hoy de la simulación:
 
 ```bash
-TUKU_NOW=2026-08-11 tuku doctor
+TUKU_NOW=2026-08-12 tuku doctor
 ```
 
 > [!check] Qué debería pasar
@@ -37,7 +37,7 @@ El vault es tuyo y lo editas con lo que quieras. El formato lo cuida `tuku`, y c
 
 ## Lo que hiciste
 
-Dictaste dos días de Andrea y corriste un solo comando. Quedó su lunes con señales y pagos, un cliente con ámbito propio, un pendiente cerrado con su explicación y otro abierto para el jueves: el vault de `tuku-pyme`.
+Dictaste tres días de Andrea y corriste un solo comando. Quedó su lunes con señales y pagos, un cliente con ámbito propio, un pendiente cerrado con su explicación, tres abiertos para los próximos días y tres notas, una de ellas de un ámbito: el vault de `tuku-pyme`.
 
 > [!danger] TESTS FUNCIONAN HASTA AQUÍ
-> `test-tui.py tutorial-pyme 1-6` cubre todo el tutorial, «Hazlo enojar» incluido. Con Haiku (2026-12-14) cumplen los capítulos 1, 3, 5 y 6; el 2 y el 4 fallan por conducta del modelo. Falta correrlo con un modelo más capaz.
+> `test-tui.py tutorial-pyme 1-8` cubre todo el tutorial, «Hazlo enojar» incluido. Con agy y `gemini-4-hydrogen-low` (2026-12-14) cumplen los capítulos 3, 5 y 8; el 6 sale PARCIAL (junta hecho y señal en un registro), y el 1, el 2, el 4 y el 7 fallan por conducta del modelo, el 7 porque escribía `--scope personal` en notas sin ámbito (corregido en `notas/AGENTS.md`). Falta repetirlo con un modelo más capaz.

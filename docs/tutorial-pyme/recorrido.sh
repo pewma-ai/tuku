@@ -35,6 +35,21 @@ paso "2026-08-11 09:02" entry move 2026-08-10 --match "enviar la cotización" --
 # 5. Cerrar
 paso "2026-08-11 16:05" todo close "enviar la cotización a Colegio Los Robles" --reason "se la envié por correo"
 
-# 6. Revisar
-paso "2026-08-11 16:10" context todo
-paso "2026-08-11 16:10" doctor
+# 6. Un tercer día, el miércoles
+paso "2026-08-12 08:40" entry create --body "Le mandé todas las facturas y boletas del mes a Ximena Rojas para el F29."
+paso "2026-08-12 08:41" entry create --body "**Señal:** este mes sale IVA a pagar, como ciento ochenta mil."
+paso "2026-08-12 10:20" entry create --body "Llamé a la señora Patricia Lillo del Liceo Andes. Cambiaron de proveedor por precio y no quedaron contentos con los plazos de entrega; me pidió cotizar de nuevo."
+paso "2026-08-12 10:21" entry create --body "**Señal:** el Liceo Andes cambió de proveedor por precio y está disconforme con los plazos del nuevo."
+paso "2026-08-12 10:22" todo open --body "enviar la cotización al Liceo Andes" --due 2026-08-14
+paso "2026-08-12 15:40" entry create --body "Fui al banco por la línea de capital de trabajo para la compra de marzo; me atendió Felipe Correa y me pidió los últimos tres F29 y el balance del año pasado."
+paso "2026-08-12 15:41" todo open --body "llevar al banco los últimos tres F29 y el balance del año pasado" --due 2026-08-17
+paso "2026-08-12 11:00" entry create --at "2026-08-12 11:00" --body "El Vicente amaneció con fiebre y lo fui a buscar al colegio a las once; perdí toda la mañana."
+
+# 7. Notas
+paso "2026-08-12 16:00" note create "Cómo cotizo" --body "Cómo cotizo es la regla con que Andrea fija el precio de una cotización: parte del costo y suma 30 % a los cuadernos y 40 % al material de arte; a los colegios les da treinta días de pago."
+paso "2026-08-12 16:10" note create "Rodolfo Cifuentes" --alias "don Rodolfo" --scope colegio-los-robles --why "para saber con quién tratar las compras de Los Robles" --body "Rodolfo Cifuentes es el administrador del Colegio Los Robles: decide las compras de reposición y firma las recepciones."
+paso "2026-08-12 16:20" note create "Patricia Lillo" --body "Patricia Lillo es la encargada de adquisiciones del Liceo Andes. El 12 de agosto contó que cambiaron de proveedor por precio y que los plazos del nuevo no los dejan contentos."
+
+# 8. Revisar
+paso "2026-08-12 16:30" context todo
+paso "2026-08-12 16:30" doctor

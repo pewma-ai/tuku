@@ -40,7 +40,7 @@ Tu agente lo usa por debajo y tú casi nunca lo escribes. Tú corres solo dos: i
 
 ## Quién es Andrea
 
-Vende insumos escolares a colegios y trabaja sola. Sus clientes son Los Robles y el Liceo Andes, compra a la Importadora Andina y tiene una hija, la Emilia. Es el lunes 17 de agosto de 2026. Su lunes te da las frases para dictar, y cada capítulo sigue en el vault del anterior. El tutorial de [`tuku-pyme`](../tutorial-pyme/README.md) cuenta sus dos primeros días partiendo de un vault ya instalado; este parte de `tuku init` y sigue unas semanas.
+Vende insumos escolares a colegios y trabaja sola. Sus clientes son Los Robles y el Liceo Andes, compra a la Importadora Andina y tiene una hija, la Emilia. Es el lunes 17 de agosto de 2026. Su lunes te da las frases para dictar, y cada capítulo sigue en el vault del anterior. El tutorial de [`tuku-pyme`](../tutorial-pyme/README.md) cuenta sus tres primeros días partiendo de un vault ya instalado; este parte de `tuku init` y sigue unas semanas.
 
 ## Capítulos
 

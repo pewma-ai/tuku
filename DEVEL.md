@@ -79,7 +79,7 @@ Las reglas de los tests, el lenguaje de los escenarios y cómo se corre la suite
 El arnés ([`tests/tutorial/scripts/agente.py`](tests/tutorial/scripts/agente.py)) corre un capítulo con el agente que diga el entorno, y por diseño corre barato: modelo mínimo y esfuerzo `low`, porque un `AGENTS.md` que solo funciona con el modelo más caro no cumple lo que promete. Haiku entra en ese rango (`BARATOS` lo reconoce):
 
 ```bash
-TUKU_AGENTE=claude TUKU_AGENTE_MODELO=claude-haiku-5-5 uv run python tests/tutorial/scripts/test-tui.py tutorial-pyme 1-6
+TUKU_AGENTE=claude TUKU_AGENTE_MODELO=claude-haiku-5-5 uv run python tests/tutorial/scripts/test-tui.py tutorial-pyme 1-8
 ```
 
 `tutorial-pyme` corre [`docs/tutorial-pyme/`](docs/tutorial-pyme/README.md): el capítulo 1 parte de su `vault-inicial/` y cada capítulo del vault del anterior, archivado en `playground/011-NN-…/`. Con `--listar` muestra los pasos sin correr nada, y `tutorial` sin sufijo corre el de `docs/tutorial/`.

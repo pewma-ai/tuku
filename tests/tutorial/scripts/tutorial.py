@@ -52,10 +52,13 @@ DIAS = {
     9: "2026-08-21",
     10: "2026-09-01",
 }
-#: El tutorial de `tuku-pyme`: el lunes 10 de agosto (1 a 3) y el martes 11 (4 a 6).
-DIAS_PYME = {1: "2026-08-10", 2: "2026-08-10", 3: "2026-08-10"} | {
-    n: "2026-08-11" for n in (4, 5, 6)
-}
+#: El tutorial de `tuku-pyme`: el lunes 10 de agosto (1 a 3), el martes 11 (4 y 5)
+#: y el miércoles 12 (6 a 8).
+DIAS_PYME = (
+    {n: "2026-08-10" for n in (1, 2, 3)}
+    | {n: "2026-08-11" for n in (4, 5)}
+    | {n: "2026-08-12" for n in (6, 7, 8)}
+)
 
 
 def seleccionar(nombre: str) -> None:

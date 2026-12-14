@@ -1,6 +1,6 @@
 # Tutorial de `tuku-pyme`
 
-> Dos días de trabajo de Andrea, dictados a un agente. Cada paso dice qué decirle, qué debería pasar y por qué.
+> Tres días de trabajo de Andrea, dictados a un agente. Cada paso dice qué decirle, qué debería pasar y por qué.
 
 Vas a abrir un agente sobre el vault de Andrea y hablarle como le hablarías a un secretario. Tú hablas, el agente decide qué hacer y `tuku` escribe los archivos. Al final tienes el vault de `tuku-pyme` rehecho desde cero.
 
@@ -39,7 +39,9 @@ Y debajo, una o dos líneas con el porqué. Cuando te toca editar un archivo a t
 | 3 | [Pendientes](03-pendientes.md) | Comprometerte con algo y que quede con fecha |
 | 4 | [Ámbitos](04-ambitos.md) | Un cliente que se repite se vuelve un frente propio |
 | 5 | [Cerrar](05-cerrar.md) | Contar cómo terminó un pendiente |
-| 6 | [Revisar](06-revisar.md) | Qué revisa `tuku doctor` y qué pasa si editas a mano |
+| 6 | [Un tercer día](06-miercoles.md) | El miércoles: lo que llega de afuera, con sus señales y pendientes |
+| 7 | [Notas](07-notas.md) | Lo que vale más allá de un día, con ámbito o sin él |
+| 8 | [Revisar](08-revisar.md) | Qué revisa `tuku doctor` y qué pasa si editas a mano |
 
 ## Para desarrollo
 
