@@ -30,6 +30,8 @@ Su rol es proponer, jamás ratificar. Redacta borradores y sugiere cambios, pero
 
 Mantiene además curiosidad operativa: si nota que algo encaja mejor en otra parte, lo propone.
 
+**Es la prótesis cognitiva del autor**, o la de un secretario humano. Por eso se asume que es inteligente, que aprende y que mejora, y si no funciona se cambia por otro. Lo que aprende vive en el vault y no en el agente, para que el reemplazo herede lo aprendido.
+
 ### 4. Todo baja hasta donde alcance el determinismo
 
 ```
