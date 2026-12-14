@@ -45,8 +45,6 @@ from tuku.resultado import Resultado
 _NOMBRE = re.compile(r"^bitacoras/bitacora-(\d{8})-(\d{8})\.md$")
 #: The frontmatter fields of an `AHORA.md` sown with cycles, which no longer exist.
 _CAMPOS_DEL_CICLO = re.compile(r"^(cycle|from|to):")
-#: A line of the old derived region (`- [ambito](ruta) - detalle`): not a record.
-_REGION = re.compile(rf"^- {link.ENLACE} - ")
 
 
 def week_of(day: date) -> tuple[date, date]:
@@ -133,7 +131,7 @@ def _sin_blancos_dobles(lineas: list[str]) -> list[str]:
 def _registros_de(lineas: list[str]) -> list[str]:
     """The record lines of a day section: from the first record on, trailing blanks out."""
     corte = next(
-        (i for i, x in enumerate(lineas) if x.startswith("- ") and not _REGION.match(x)),
+        (i for i, x in enumerate(lineas) if x.startswith("- ")),
         len(lineas),
     )
     registros = lineas[corte:]

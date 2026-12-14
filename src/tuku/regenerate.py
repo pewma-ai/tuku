@@ -179,9 +179,8 @@ def rehacer(
 
 
 #: Un registro de bitácora, con hora o sin ella. Lo que un día trae antes del
-#: primero sale al regenerar: el callout de una versión anterior y sus líneas
-#: (`- [ámbito](ruta) - detalle`), que no son registros.
-_REGISTRO = re.compile(rf"^- (?!{link.ENLACE} - )")
+#: primero (un callout de una versión anterior) sale al regenerar.
+_REGISTRO = re.compile(r"^- ")
 
 ARCHIVO_AMBITOS = Path("ambitos") / "PENDIENTES-AMBITOS.md"
 
@@ -208,7 +207,6 @@ def primer_escalon(vault: Path) -> str:
 
 
 _VENTANA = re.compile(r"^> \[!todo\] Pendientes de ")
-_FOCO = re.compile(r"^> \[!abstract\] Foco")
 
 
 def en_la_ventana(
@@ -236,14 +234,14 @@ def linea_de_la_ventana(
     escalera: tuple[str, ...] = todo_core.ESCALERA,
     formato: str = FORMATO_FECHA,
 ) -> str:
-    """The row as a window line: `- <fecha> - [ambito](ruta) - detalle`, late ones marked."""
+    """The row as a window line: `- [ambito](ruta): (<fecha>) detalle`, late ones marked."""
     fecha = fila.dia
     cuando = ""
     if fecha is not None:
-        cuando = f"{fecha_corta(fecha, formato)}{f' {fila.hora}' if fila.hora else ''} - "
-    ambito = f"{link.enlace_ambito(fila.ambito, 'AHORA.md', rutas)} - " if fila.ambito else ""
+        cuando = f"({fecha_corta(fecha, formato)}{f' {fila.hora}' if fila.hora else ''}) "
+    ambito = f"{link.enlace_ambito(fila.ambito, 'AHORA.md', rutas)}: " if fila.ambito else ""
     atrasada = " (atrasado)" if todo_core.atrasada(fila, hoy, escalera) else ""
-    return f"- {cuando}{ambito}{fila.cuerpo}{atrasada}"
+    return f"- {ambito}{cuando}{fila.cuerpo}{atrasada}"
 
 
 def region_de_la_ventana(
@@ -281,8 +279,8 @@ def _con_la_ventana(lineas: list[str], titulo: int, bloque: list[str]) -> list[s
     """`lineas` con el bloque de la ventana en el preámbulo, bajo el título.
 
     Reemplaza el callout de pendientes que ya hubiera (el de la semana de un vault
-    anterior también) o, si no hay, lo pone después del foco. El foco y cualquier
-    otra línea del autor quedan como estaban.
+    anterior también) o, si no hay, lo pone al comienzo. Cualquier otra línea del
+    autor queda como estaba.
     """
     fin = _fin_de_seccion(lineas, titulo)
     pre = lineas[titulo + 1 : fin]
@@ -293,13 +291,7 @@ def _con_la_ventana(lineas: list[str], titulo: int, bloque: list[str]) -> list[s
             j += 1
         pre[i:j] = ["", *bloque, ""]
     elif bloque:
-        k = next((k for k, x in enumerate(pre) if _FOCO.match(x)), None)
-        pos = 0
-        if k is not None:
-            pos = k
-            while pos < len(pre) and pre[pos].startswith(">"):
-                pos += 1
-        pre[pos:pos] = ["", *bloque, ""]
+        pre[0:0] = ["", *bloque, ""]
     limpio: list[str] = []
     for x in pre:
         if x.strip() or (limpio and limpio[-1].strip()):
@@ -394,7 +386,7 @@ def _orden_en_el_ambito(fila: todo_core.Fila) -> tuple[int, str]:
 
 
 def linea_del_ambito(fila: todo_core.Fila, formato: str = FORMATO_FECHA) -> str:
-    """La fila, como línea del callout de su ámbito: `<fecha> - detalle`, o solo el detalle.
+    """La fila, como línea del callout de su ámbito: `(<fecha>) detalle`, o solo el detalle.
 
     La fecha va con el `date_format` del vault y el ámbito no va, porque el
     callout ya es el del ámbito. El detalle se escribió para `PENDIENTES.md`
@@ -405,7 +397,7 @@ def linea_del_ambito(fila: todo_core.Fila, formato: str = FORMATO_FECHA) -> str:
     vence = fecha_corta(fecha, formato) if fecha else fila.vence.strip()
     if fecha and fila.hora:
         vence = f"{vence} {fila.hora}"
-    return f"{vence} - {cuerpo}" if vence else cuerpo
+    return f"({vence}) {cuerpo}" if vence else cuerpo
 
 
 def documento_ambitos(

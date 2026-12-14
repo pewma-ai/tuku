@@ -44,6 +44,6 @@ def test_un_pendiente_con_fecha_va_solo_en_la_ventana_y_no_bajo_su_dia() -> None
     nuevo = vistas_en_ahora(ahora, pendientes, hoy=date(2026, 8, 10))
     assert "## Jueves 13 de agosto" not in nuevo
     assert "Pendientes del día" not in nuevo
-    assert "Ago/13 19:00 - asistir a la reunión" in nuevo
+    assert "(Ago/13 19:00) asistir a la reunión" in nuevo
     assert "## Lunes 10 de agosto\n- [personal](p.md): (09:40) Pagué en Previred." in nuevo
     assert vistas_en_ahora(nuevo, pendientes, hoy=date(2026, 8, 10)) == nuevo
