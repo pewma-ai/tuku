@@ -76,11 +76,6 @@ def campo(nota: str, nombre: str) -> str | None:
     return None
 
 
-def modificada(nota: str) -> str:
-    """Cuándo se tocó por última vez: `updated`, o `created` si no lo tiene, o vacío."""
-    return campo(nota, "updated") or campo(nota, "created") or ""
-
-
 def con_updated(nota: str, hoy: date) -> str:
     """La nota con `updated: hoy` en su frontmatter, que se crea si falta.
 

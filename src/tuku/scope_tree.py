@@ -154,13 +154,6 @@ def directorio_de(vault: Path, nombre: str) -> Path | None:
     return next((p for p in sorted(raiz.rglob("*")) if p.is_dir() and p.name == nombre), None)
 
 
-def rechazo_si_no_existe(vault: Path, nombre: str) -> Resultado | None:
-    """Rechaza un ámbito que no existe. Crearlo es decisión del autor, no del comando."""
-    if nombre in nombres(vault):
-        return None
-    return _missing_scope({a.nombre for a in leer(vault)}, nombre)
-
-
 def _missing_scope(scopes: Iterable[str], nombre: str) -> Resultado:
     existentes = ", ".join(sorted(scopes)) or "ninguno"
     return Resultado.rechazo(

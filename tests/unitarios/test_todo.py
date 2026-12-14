@@ -124,8 +124,8 @@ def test_filas_horizontes_y_duplicados() -> None:
 
 
 def test_el_horizonte_se_normaliza_y_la_escalera_es_la_del_autor() -> None:
-    assert todo.canonico("Esta Semana") == todo.ESTA_SEMANA
-    assert todo.canonico("  esta semana  ") == todo.ESTA_SEMANA
+    assert todo.canonico("Esta Semana") == "esta semana"
+    assert todo.canonico("  esta semana  ") == "esta semana"
     assert todo.canonico("algún día") == "algún día"
 
     assert todo.escalera_de(["esta quincena", "próxima quincena"]) == (
@@ -430,20 +430,3 @@ def test_el_plazo_se_calcula_sobre_el_texto_de_la_tabla() -> None:
         "larga",
         "fechada",
     ]
-
-
-def test_migrar_pasa_la_tabla_de_cuatro_columnas_a_cinco_y_es_idempotente() -> None:
-    antigua = (
-        "# Pendientes\n\n| Horizonte | Vence | Ámbito | Detalle |\n| --- | --- | --- | --- |\n"
-        f"| esta semana |  | {P} | una cosa |\n| con fecha | 2026-08-12 |  | otra |\n"
-    )
-    assert todo.sin_creado(antigua) and not todo.sin_creado(VACIA)
-    (hallazgo,) = todo.lint(antigua)
-    assert "`Creado`" in hallazgo and "tuku fix todo" in hallazgo
-
-    nueva = todo.migrar(antigua, HOY)
-    assert nueva.splitlines()[2] == todo.CABECERA
-    assert f"| esta semana |  | 2026-08-05 | {P} | una cosa |" in nueva
-    assert "| con fecha | 2026-08-12 | 2026-08-05 |  | otra |" in nueva
-    assert not todo.sin_creado(nueva) and todo.lint(nueva) == []
-    assert todo.migrar(nueva, date(2030, 1, 1)) == nueva

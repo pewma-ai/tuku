@@ -243,11 +243,6 @@ def leer_preferencias(vault: Path | None = None, *, texto: str | None = None) ->
     )
 
 
-def ventana_valida(valor: str) -> bool:
-    """Whether `valor` is a positive integer, as `window_days` and `archive_weeks` must be."""
-    return valor.isascii() and valor.isdigit() and int(valor) > 0
-
-
 def ventana_de_dias(vault: Path) -> int:
     """El `window_days` del libro, o 7 si falta o no es un entero positivo."""
     return leer_preferencias(vault).window_days

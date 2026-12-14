@@ -197,15 +197,6 @@ _ENCABEZADO_AMBITOS = (
 )
 
 
-def primer_escalon(vault: Path) -> str:
-    """The first rung of the ladder: the first of `horizons` in the book's values.
-
-    It is the rung that has no date yet (`esta semana`, `este turno`, whatever the
-    author calls it).
-    """
-    return escalera(vault)[0]
-
-
 _VENTANA = re.compile(r"^> \[!todo\] Pendientes de ")
 
 

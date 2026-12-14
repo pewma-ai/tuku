@@ -66,9 +66,6 @@ from tuku.todo_core import (
     ESCALERA as ESCALERA,
 )
 from tuku.todo_core import (
-    ESTA_SEMANA as ESTA_SEMANA,
-)
-from tuku.todo_core import (
     AperturaCerrada as AperturaCerrada,
 )
 from tuku.todo_core import (
@@ -135,9 +132,6 @@ from tuku.todo_core import (
     lint as lint,
 )
 from tuku.todo_core import (
-    migrar as migrar,
-)
-from tuku.todo_core import (
     parsear as parsear,
 )
 from tuku.todo_core import (
@@ -154,9 +148,6 @@ from tuku.todo_core import (
 )
 from tuku.todo_core import (
     sin_consecuencia as sin_consecuencia,
-)
-from tuku.todo_core import (
-    sin_creado as sin_creado,
 )
 from tuku.todo_core import (
     slug as slug,

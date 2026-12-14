@@ -91,8 +91,7 @@ def fix_link(vault: Path) -> Resultado:
 def fix_todo(vault: Path, *, now: datetime) -> Resultado:
     """Repara `PENDIENTES.md` y `AHORA.md`.
 
-    Pasa la tabla anterior a `Creado` a la de cinco columnas, con el día de `now`
-    en las filas que no lo tenían. Quita de `AHORA.md` los registros que abrieron
+    Quita de `AHORA.md` los registros que abrieron
     un pendiente cerrado el mismo día: queda solo el cierre. Después regenera
     lo que se deriva. Una segunda corrida no cambia nada.
     """
@@ -102,24 +101,13 @@ def fix_todo(vault: Path, *, now: datetime) -> Resultado:
     ruta = archivo_vault(vault, "AHORA.md")
     texto = archivo.leer(ruta)
     quitados = todo_core.cerrados_el_mismo_dia(texto)
-    ruta_tabla = archivo_vault(vault, "PENDIENTES.md")
-    tabla = archivo.leer(ruta_tabla)
-    migrada = todo_core.migrar(tabla, now.date()) if todo_core.sin_creado(tabla) else tabla
-    if not quitados and migrada == tabla:
+    if not quitados:
         return Resultado.hecho("fix todo: nada que reparar.")
-    if migrada != tabla:
-        archivo.escribir(ruta_tabla, migrada)
-    if quitados:
-        archivo.escribir(ruta, todo_core.quitar_aperturas_cerradas(texto))
+    archivo.escribir(ruta, todo_core.quitar_aperturas_cerradas(texto))
     regenerate.rehacer(vault, ["AHORA.md"], hoy=now.date())
     return Resultado.hecho(
         "\n".join(
             [
-                *(
-                    [f"PENDIENTES.md: columna `Creado` agregada, con {now.date().isoformat()}."]
-                    if migrada != tabla
-                    else []
-                ),
                 *(f"AHORA.md: quitado el que abrió {a.cuerpo!r} ({a.dia})." for a in quitados),
                 f"fix todo: {len(quitados)} registro(s) quitado(s).",
             ]

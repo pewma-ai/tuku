@@ -53,10 +53,6 @@ _FILA = re.compile(
 CABECERA = "| Horizonte | Vence | Creado | Ámbito | Detalle |"
 
 
-#: La cabecera de la tabla anterior a `Creado`, que `migrar` reconoce.
-_CABECERA_ANTERIOR = "| Horizonte | Vence | Ámbito | Detalle |"
-
-
 #: Cuántos días dan el primer y el segundo escalón de la escalera, contados desde
 #: `Creado`. Cualquier otro escalón llega a fin de mes.
 DIAS_PRIMER_ESCALON = 7
@@ -76,7 +72,6 @@ ESCALERA = (
 )
 
 
-ESTA_SEMANA = "esta semana"
 
 
 CON_FECHA = "con fecha"
@@ -410,42 +405,6 @@ def cambiar_ambito(
     return pendientes, False
 
 
-def migrar(pendientes: str, hoy: date) -> str:
-    """La tabla de cuatro columnas pasada a cinco, con `Creado` igual a `hoy`.
-
-    Cambia la cabecera, el separador y las filas sin `Creado`; una tabla que ya
-    tiene la columna vuelve igual.
-    """
-    lineas = pendientes.splitlines()
-    ini, fin = _rango_tabla(lineas)
-    cabecera = ini - 2
-    if cabecera < 0 or _compacta(lineas[cabecera]) != _compacta(_CABECERA_ANTERIOR):
-        return pendientes
-    lineas[cabecera] = CABECERA
-    lineas[ini - 1] = "| --------- | ------ | ------ | ------ | ------- |"
-    for i in range(ini, fin):
-        m = _FILA.match(lineas[i])
-        if m is not None and _parsear_fila(lineas[i]) is not None:
-            corte = m.end("vence") + 1
-            lineas[i] = f"{lineas[i][:corte]} {hoy.isoformat()} |{lineas[i][corte:]}"
-    texto = "\n".join(lineas)
-    return texto + "\n" if pendientes.endswith("\n") else texto
-
-
-def _compacta(linea: str) -> str:
-    return re.sub(r"\s+", " ", linea.strip())
-
-
-def sin_creado(pendientes: str) -> bool:
-    """Si la tabla es la anterior a `Creado`: su cabecera no tiene la columna."""
-    lineas = pendientes.splitlines()
-    try:
-        ini, _ = _rango_tabla(lineas)
-    except SinTabla:
-        return False
-    return ini >= 2 and _compacta(lineas[ini - 2]) == _compacta(_CABECERA_ANTERIOR)
-
-
 def horizontes(pendientes: str) -> list[str]:
     """Los horizontes que aparecen en la tabla, sin repetir, en el orden del archivo."""
     vistos: list[str] = []
@@ -655,9 +614,8 @@ def lint(
 ) -> list[str]:
     """Los hallazgos de `tuku doctor todo`, cada uno con su corrección. No lee disco.
 
-    Seis revisiones:
+    Cinco revisiones:
 
-    0. La tabla sin la columna `Creado` (`migrar`); la corrige `tuku fix todo`.
     1. Un detalle en más de una fila (regla 1).
     2. Una marca de `ahora` que la tabla no refleja (`sin_consecuencia`). La
        corrección es el comando original, que es idempotente.
@@ -669,12 +627,7 @@ def lint(
     5. Una fila sin registro `**Pendiente:**` en `ahora` ni en `historia` (los
        textos de las bitácoras): `huerfanas`.
     """
-    hallazgos = (
-        ["PENDIENTES.md: error: la tabla no tiene la columna `Creado`. Corre `tuku fix todo`."]
-        if sin_creado(pendientes)
-        else []
-    )
-    hallazgos += [
+    hallazgos = [
         f"PENDIENTES.md: error: {cuerpo!r} aparece en más de una fila. "
         f"Déjalo en una sola: un pendiente está en exactamente un horizonte."
         for cuerpo in duplicados(pendientes)

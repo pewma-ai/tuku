@@ -92,9 +92,6 @@ from tuku.scope_tree import (
     read_tree as read_tree,
 )
 from tuku.scope_tree import (
-    rechazo_si_no_existe as rechazo_si_no_existe,
-)
-from tuku.scope_tree import (
     reject_bad_keywords as reject_bad_keywords,
 )
 from tuku.scope_tree import (

@@ -47,9 +47,6 @@ MESES = [
     "diciembre",
 ]
 
-#: De dónde sale TUKU: se escribe en cada vault para saber dónde revisar cambios.
-ORIGEN = "https://github.com/pewma-ai/tuku"
-
 #: Archivo de `~/.tuku` con la versión de TUKU que lo escribió, en la primera
 #: línea, y la huella de lo que copió, en la segunda.
 SELLO = "tuku.version"
@@ -85,15 +82,6 @@ def version_de_tuku() -> str:
         return metadata.version("tuku")
     except metadata.PackageNotFoundError:
         return "desconocida"
-
-
-def version_del_home(home: Path) -> str | None:
-    """La versión que sella `home`, o `None` si no tiene sello (checkout, `TUKU_HOME`)."""
-    sello = home / SELLO
-    if not sello.is_file():
-        return None
-    lineas = sello.read_text(encoding="utf-8").split()
-    return lineas[0] if lineas else None
 
 
 def huella(arbol: Path) -> str:

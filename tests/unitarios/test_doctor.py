@@ -35,7 +35,7 @@ def test_el_reporte_solo_trae_hallazgos_y_avisos_sin_verbose() -> None:
         "libro: aviso: le falta un capítulo.\ndoctor: el vault está sano."
     )
 
-    salida = formatear([SANA, ROTA_LINK, AVISO], con_template=False)
+    salida = formatear([SANA, ROTA_LINK, AVISO])
     assert "values:" not in salida
     assert "AHORA.md:1: error: x." in salida and "libro: aviso" in salida
     assert "doctor: 1 revisión(es) con hallazgos: link." in salida
