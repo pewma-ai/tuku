@@ -26,7 +26,7 @@ Segundo corolario: **nada de lo que sirve para anticipar puede ser requisito par
 
 Un solo agente conversa con el autor y sostiene su contexto global. Detrás de él se organizan otros agentes y procesos deterministas para tareas específicas.
 
-Su rol es proponer, jamás ratificar. Redacta borradores y sugiere cambios, pero no modifica reglas ni ejecuta decisiones sin autorización. Opera bajo higiene estricta: silencio por defecto, contexto mínimo por sesión y sin interrupciones innecesarias.
+Sobre las reglas y el contenido del autor, su rol es proponer, jamás ratificar: redacta borradores y sugiere cambios, pero no modifica reglas ni ejecuta decisiones del autor sin autorización. Lo operativo lo decide él, como qué hacer con el pendiente de una cadencia que no se hizo, y pregunta cuando duda. Opera bajo higiene estricta: habla cuando trae algo útil, sin interrumpir, y con contexto mínimo por sesión.
 
 Mantiene además curiosidad operativa: si nota que algo encaja mejor en otra parte, lo propone.
 
