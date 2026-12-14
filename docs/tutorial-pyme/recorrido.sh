@@ -43,7 +43,7 @@ paso "2026-08-12 10:21" entry create --body "**Señal:** el Liceo Andes cambió 
 paso "2026-08-12 10:22" todo open --body "enviar la cotización al Liceo Andes" --due 2026-08-14
 paso "2026-08-12 15:40" entry create --body "Fui al banco por la línea de capital de trabajo para la compra de marzo; me atendió Felipe Correa y me pidió los últimos tres F29 y el balance del año pasado."
 paso "2026-08-12 15:41" todo open --body "llevar al banco los últimos tres F29 y el balance del año pasado" --due 2026-08-17
-paso "2026-08-12 11:00" entry create --at "2026-08-12 11:00" --body "El Vicente amaneció con fiebre y lo fui a buscar al colegio a las once; perdí toda la mañana."
+paso "2026-08-12 09:50" entry create --at "2026-08-12 09:00" --body "El Vicente amaneció con fiebre y lo fui a buscar al colegio a las nueve; perdí toda la mañana."
 
 # 7. Notas
 paso "2026-08-12 16:00" note create "Cómo cotizo" --body "Cómo cotizo es la regla con que Andrea fija el precio de una cotización: parte del costo y suma 30 % a los cuadernos y 40 % al material de arte; a los colegios les da treinta días de pago."

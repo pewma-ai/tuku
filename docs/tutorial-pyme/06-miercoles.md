@@ -74,10 +74,10 @@ El Liceo Andes aparece una sola vez: todavía no es un frente. Si el agente te p
 ## Lo que no es del negocio
 
 > [!tip] Dile a tu agente
-> El Vicente amaneció con fiebre y lo fui a buscar al colegio a las once. Perdí toda la mañana.
+> El Vicente amaneció con fiebre y lo fui a buscar al colegio a las nueve. Perdí toda la mañana.
 
 > [!check] Qué debería pasar
-> - Un registro en `personal`, con la hora de las once.
+> - Un registro en `personal`, con la hora de las nueve.
 > - Ningún pendiente nuevo.
 
 Un día mezcla negocio y casa, y `AHORA.md` los deja en orden de hora. El agente puede preguntarte si quieres mover algo del jueves; es una pregunta y no una escritura.
