@@ -65,17 +65,6 @@ def aliases(nota: str) -> list[str]:
     return []
 
 
-def campo(nota: str, nombre: str) -> str | None:
-    """Un campo de una línea del frontmatter, como `created` o `updated`."""
-    m = _FRONTMATTER.match(nota)
-    if m is None:
-        return None
-    for linea in m.group("cuerpo").splitlines():
-        if linea.startswith(f"{nombre}:"):
-            return linea.removeprefix(f"{nombre}:").strip() or None
-    return None
-
-
 def con_updated(nota: str, hoy: date) -> str:
     """La nota con `updated: hoy` en su frontmatter, que se crea si falta.
 
