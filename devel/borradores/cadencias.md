@@ -2,7 +2,7 @@
 
 > Una cadencia es una regla que emite algo con regularidad. Se justifica por el principio 7 de [`../../docs/principios.md`](../../docs/principios.md): vive donde aplica, no en un archivo central.
 
-> La conversación del 2026-12-14 ([secretario.md](secretario.md)) amplía este borrador: cadencias de TUKU y del usuario, emisión continua desde el tick diario con cursor `Emitida hasta`, y cadencias de evento ligadas al período en curso. Donde se contradigan, manda secretario.md.
+> La conversación del 2026-12-14 ([asistente.md](asistente.md)) amplía este borrador: cadencias de TUKU y del usuario, emisión continua desde el tick diario con cursor `Emitida hasta`, y cadencias de evento ligadas al período en curso. Donde se contradigan, manda asistente.md.
 
 Vive **donde aplica**: en el ámbito o subdirectorio al que pertenece. Una cadencia de conversaciones individuales vive en `jefatura`; una de pagos mensuales vive en `personal`.
 

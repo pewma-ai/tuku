@@ -18,7 +18,7 @@ Una persona, un directorio local, y el agente escribe. Escribir a mano sigue sie
 
 ## Hito 2. Estrategia
 
-El diseño en curso, con las decisiones del autor del 2026-12-14, está en [secretario.md](borradores/secretario.md).
+El diseño en curso, con las decisiones del autor del 2026-12-14, está en [asistente.md](borradores/asistente.md).
 
 La bitácora tiene el eje del tiempo; el reporte la gira al eje de los ámbitos, como `actividad/actividad.md` y el proceso `avance-semana` de mac-jpgil.
 

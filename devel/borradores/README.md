@@ -6,7 +6,7 @@ Diseño que todavía se está pensando. Nada de aquí es norma: el uso real lo m
 | --- | --- |
 | [cadencias.md](cadencias.md) | `CADENCIAS.md`: su ciclo de vida, qué emite una cadencia y su trigger |
 | [flujo-informacion.md](flujo-informacion.md) | Del dictado a los comandos, las entidades subordinadas y la ambigüedad |
-| [secretario.md](secretario.md) | El hito 2 desde mac-jpgil: tick diario, cadencias de TUKU y del usuario, el período en curso, la bitácora interna de TUKU y el reporte del período |
+| [asistente.md](asistente.md) | El hito 2 desde mac-jpgil: tick diario, cadencias de TUKU y del usuario, el período en curso, la bitácora interna de TUKU y el reporte del período |
 | [reenfoque-grafo.md](reenfoque-grafo.md) | El vault como grafo: nodos gratis, `AHORA.md` con vistas IA, ventanas coherentes con el ámbito |
 | [tuku-jpgil.md](tuku-jpgil.md) | TUKU desde el uso: tuku-jpgil como ejemplo vivo, spec retrospectiva, tutoriales como tests de integración |
 
@@ -14,7 +14,7 @@ Diseño que todavía se está pensando. Nada de aquí es norma: el uso real lo m
 
 Es la única lista de lo que el diseño no decide todavía.
 
-- **El secretario** ([secretario.md](secretario.md)):
+- **El asistente** ([asistente.md](asistente.md)):
   - **Por qué se quitó el ciclo del frontmatter de `AHORA.md`** (`archive.without_cycle` borra `cycle`, `from` y `to`), antes de reponer `period`.
 - **Por dónde se comunican el autor y las entidades subordinadas.** [flujo-informacion.md](flujo-informacion.md) dice qué devuelve cada entidad (alerta, reporte, propuesta) y que la respuesta del autor entra como una entrada más, pero no por dónde viaja nada:
   - **De la entidad al autor:** un archivo del vault, un mensaje en el canal de conversación, o ambos.

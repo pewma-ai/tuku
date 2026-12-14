@@ -1,4 +1,4 @@
-# El secretario: tick diario, cadencias, períodos y reportes
+# El asistente: tick diario, cadencias, períodos y reportes
 
 Conversación del 2026-12-14 sobre cómo traer desde mac-jpgil a TUKU dos capacidades: inyectar cadencias y generar el plan y el resultado de cada ciclo. Es el diseño del [hito 2](../roadmap.md#hito-2-estrategia). Nada de aquí es norma todavía; se separa lo que decidió el autor de lo que propuso el agente.
 
@@ -38,6 +38,10 @@ En TUKU esas piezas ya están separadas: los días en `AHORA.md`, que se actuali
 - **Su bitácora dice qué ejecutó, cuándo, y si hubo una señal, una falla o algo que lo sorprendió.**
 - **TUKU hace inferencias propias y las inyecta en su contexto:** el modo de trabajar del autor, la forma de operar de un proyecto que lo sorprende.
 
+### Todo se corre a mano
+
+- **Lo que hace el asistente son comandos que también se pueden correr a mano.** De otra forma no hay cómo testearlo.
+
 ### Sin git
 
 - **TUKU no usa git por defecto.** Nada del diseño puede depender de commits, `git status` ni del historial de git.
@@ -63,6 +67,22 @@ En TUKU esas piezas ya están separadas: los días en `AHORA.md`, que se actuali
 - **Lleva cursor:** el último día procesado. Correrlo dos veces da un delta vacío. Cualquier comando que escribe puede correrlo primero, como hoy hace el archivado.
 - **Dos capas.** La determinista (archivar, emitir cadencias, rehacer las vistas, detectar que un período terminó) corre siempre y sin LLM. La agéntica (redactar el plan o el cierre) necesita lanzar un agente sin interfaz, con costo y credenciales: se deja para después, porque la determinista ya deja los pendientes que el agente atiende al abrir la sesión.
 - **Lo atrasado no se emite.** Si TUKU durmió tres meses, no abre noventa días de pagos ni redacta doce cierres: anota en su bitácora qué dejó de correr («12 cierres de semana, 3 de gastos comunes, el cierre del trimestre») y abre en su plan el pendiente de preguntar cuánto recuperar.
+
+### Los comandos
+
+Cada pieza del asistente es un comando que el cron llama y que también se corre a mano. `TUKU_NOW` fija el hoy, así que un test simula días, semanas o meses dormido sin esperar al reloj.
+
+| Pieza | Comando | Qué hace |
+| --- | --- | --- |
+| El tick | `tuku day` | Archiva, emite las cadencias, rehace las vistas y abre las tareas del día; sin LLM |
+| Las cadencias | `tuku context cadence` | Todas las cadencias, de `asistente/` y de cada ámbito vivo, con su origen |
+| Las tareas | `tuku task open`, `tuku task close`, `tuku task list` | Las del asistente en `asistente/TAREAS.md` |
+| El chequeo del cron | `tuku task next` | Dice si hay una tarea abierta y vencida, y cuál; el código de salida le dice al cron si lanzar el modo agéntico |
+| El período | `tuku period set descanso` | Cambia `period` en `AHORA.md` y lo anota en `asistente/BITACORA.md` |
+| El esqueleto del reporte | `tuku context period` | Los registros y pendientes del período agrupados por ámbito |
+| El modo agéntico | abrir el agente en el vault y pedirle «corre tus tareas» | Lee `asistente/AGENTS.md` y ejecuta lo que `tuku task next` señala; el cron hace lo mismo sin interfaz |
+
+Lo determinista se prueba con unitarios; el modo agéntico, con el arnés de los tutoriales, que ya corre un agente sobre un vault.
 
 ### El rincón de TUKU
 
@@ -168,4 +188,4 @@ Encaja con los principios 3 (detrás del agente que conversa se organizan otros 
 
 ## Abierto
 
-Lo que este diseño no decide todavía está en la [lista única](README.md#decisiones-abiertas), bajo «El secretario».
+Lo que este diseño no decide todavía está en la [lista única](README.md#decisiones-abiertas), bajo «El asistente».
