@@ -56,13 +56,14 @@ addopts = [
   "--strict-markers",
   "--strict-config",
   "-ra",
-  # Por defecto NO se corren los tests que gastan tokens.
-  "-m", "not agentic",
+  # Por defecto NO se corren los tests que gastan tokens ni los lentos.
+  "-m", "not agentic and not lento",
 ]
 markers = [
   "agentic: invoca un modelo. Gasta tokens. Excluido salvo `-m agentic`",
   "unitario: test unitario en memoria, aislado del vault",
   "unit: alias de unitario",
+  "lento: espera procesos reales (más de un segundo). Excluido salvo `-m lento`",
 ]
 filterwarnings = ["error"]
 

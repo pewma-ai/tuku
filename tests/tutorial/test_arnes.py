@@ -240,6 +240,7 @@ def test_la_traduccion_cuenta_todo_lo_que_no_es_lectura() -> None:
     ]
 
 
+@pytest.mark.lento
 def test_el_turno_entrega_cada_evento_cuando_llega(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -274,6 +275,7 @@ def test_el_turno_entrega_cada_evento_cuando_llega(
     assert t.stdout == "Listo."
 
 
+@pytest.mark.lento
 def test_el_stderr_del_arnes_llega_a_en_error(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -295,6 +297,7 @@ def test_el_stderr_del_arnes_llega_a_en_error(
     assert "aviso del arnés" in t.stderr
 
 
+@pytest.mark.lento
 def test_si_el_turno_se_interrumpe_el_arnes_no_queda_corriendo(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
