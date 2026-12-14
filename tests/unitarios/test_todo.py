@@ -103,8 +103,8 @@ def test_cerrar_borra_la_fila_y_solo_si_hay_pareja_literal() -> None:
 
 def test_filas_horizontes_y_duplicados() -> None:
     texto = _con(
-        "| esta semana |  |  | una cosa |",
-        "| con fecha | 2026-08-12 |  | otra cosa |",
+        "| esta semana |  |  |  | una cosa |",
+        "| con fecha | 2026-08-12 |  |  | otra cosa |",
     )
     assert todo.horizontes(texto) == ["esta semana", "con fecha"]
     assert [f.cuerpo for f in todo.filas(texto)] == ["una cosa", "otra cosa"]
@@ -112,8 +112,8 @@ def test_filas_horizontes_y_duplicados() -> None:
     assert todo.duplicados(texto) == []
 
     repetido = _con(
-        "| esta semana |  |  | avisar de los GGCC |",
-        "| con fecha | 2026-08-12 |  | avisar de los GGCC |",
+        "| esta semana |  |  |  | avisar de los GGCC |",
+        "| con fecha | 2026-08-12 |  |  | avisar de los GGCC |",
     )
     assert todo.duplicados(repetido) == ["avisar de los GGCC"]
 
@@ -272,13 +272,13 @@ DIA_CERRADO = (
 
 
 def test_lint_de_la_tabla_sana_y_de_duplicados() -> None:
-    assert todo.lint(_con("| esta semana |  |  | una cosa |")) == []
+    assert todo.lint(_con("| esta semana |  |  |  | una cosa |")) == []
     assert todo.lint(VACIA, None) == []
 
     (hallazgo,) = todo.lint(
         _con(
-            "| esta semana |  |  | avisar de los GGCC |",
-            "| con fecha | 2026-08-12 |  | avisar de los GGCC |",
+            "| esta semana |  |  |  | avisar de los GGCC |",
+            "| con fecha | 2026-08-12 |  |  | avisar de los GGCC |",
         )
     )
     assert hallazgo.startswith("PENDIENTES.md: error:") and "una sola" in hallazgo
@@ -365,15 +365,10 @@ def _fila(horizonte: str, creado: str, vence: str = "") -> todo.Fila:
     return todo.Fila(horizonte, vence, creado, None, "algo")
 
 
-def test_la_fila_sin_creado_es_la_de_un_vault_anterior_y_se_lee_creada_hoy() -> None:
-    antigua = "| esta semana |  | [[personal]] | una cosa |"
-    (fila,) = todo.filas(_con(antigua))
-    assert (fila.creado, fila.creado_dia, fila.cuerpo) == ("", None, "una cosa")
-    assert todo.plazo(fila, HOY) == HOY + timedelta(days=7)
+def test_la_fila_sin_creado_se_lee_creada_hoy() -> None:
+    (fila,) = todo.filas(_con("| esta semana |  |  | [[personal]] | una cosa |"))
+    assert fila.creado_dia is None and todo.plazo(fila, HOY) == HOY + timedelta(days=7)
     assert not todo.atrasada(fila, HOY + timedelta(days=30)), "sin Creado siempre es de hoy"
-
-    (vacia,) = todo.filas(_con("| esta semana |  |  | [[personal]] | una cosa |"))
-    assert vacia.creado_dia is None and todo.plazo(vacia, HOY) == HOY + timedelta(days=7)
 
 
 def test_cada_escalon_vence_por_su_posicion_y_no_por_su_texto() -> None:

@@ -42,10 +42,10 @@ _CIERRE = re.compile(r"^~~(?P<texto>.+?)~~(?: (?P<explicacion>.+))?$")
 _CELDA = r"(?:[^|\n\\]|\\.)*"
 
 
-#: Una fila de la tabla: cinco celdas, o cuatro si viene de un vault anterior a
-#: `Creado`. La cabecera y el separador tienen la misma forma y se descartan aparte.
+#: Una fila de la tabla: cinco celdas. La cabecera y el separador tienen la misma
+#: forma y se descartan aparte.
 _FILA = re.compile(
-    rf"^\|(?P<horizonte>{_CELDA})\|(?P<vence>{_CELDA})\|(?:(?P<creado>{_CELDA})\|)?"
+    rf"^\|(?P<horizonte>{_CELDA})\|(?P<vence>{_CELDA})\|(?P<creado>{_CELDA})\|"
     rf"(?P<ambito>{_CELDA})\|(?P<cuerpo>{_CELDA})\|\s*$"
 )
 
@@ -173,7 +173,7 @@ def plazo(fila: Fila, hoy: date, escalera: tuple[str, ...] = ESCALERA) -> date |
     cualquier otro (el tercero, o el de una escalera de otro largo) llega al día
     anterior al último de ese mes, nunca antes de `Creado`. `con fecha` y un
     horizonte que no está en la escalera no tienen plazo sin `Vence`. Una fila sin
-    `Creado` (vault anterior) se toma como creada `hoy`.
+    `Creado` se toma como creada `hoy`.
     """
     if (vence := fila.dia) is not None:
         return vence
@@ -266,7 +266,7 @@ def _parsear_fila(linea: str) -> Fila | None:
     return Fila(
         horizonte,
         m.group("vence").strip(),
-        (m.group("creado") or "").strip(),
+        m.group("creado").strip(),
         link.nombre_de(ambito) if ambito else None,
         m.group("cuerpo").strip().replace(r"\|", "|"),
     )
