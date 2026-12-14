@@ -20,6 +20,9 @@ nombre. Responde el agente del arnés
 (`TUKU_AGENTE`, `agy` por defecto). Al terminar deja el vault y el
 `conversation-log.md` en `playground/`, como la conversación a mano.
 
+`tutorial-pyme` hace lo mismo con `docs/tutorial-pyme/`: el capítulo 1 parte de su
+`vault-inicial/` y la carpeta de cada capítulo en `playground/` es `011-NN-…`.
+
 `tutorial` corre `docs/tutorial/` como prueba: las frases son los `> [!tip]` de cada
 capítulo y cada `> [!check]` lo juzga Claude contra lo que cambió en el vault
 (`--sin-juez` los deja para leer). Cada capítulo parte del vault del anterior,
@@ -48,7 +51,9 @@ def main(argv: list[str]) -> int:
     p = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawTextHelpFormatter
     )
-    p.add_argument("id", help="el escenario, por ejemplo 004-03 o 005-06, o `tutorial`")
+    p.add_argument(
+        "id", help="el escenario (004-03, 005-06), o `tutorial` o `tutorial-pyme`"
+    )
     p.add_argument(
         "capitulos", nargs="?", default="", help="con `tutorial`: 6, 3-6 o 1,4,7; sin él, todos"
     )
@@ -67,7 +72,12 @@ def main(argv: list[str]) -> int:
     p.add_argument("--esfuerzo-damian", default="low")
     args = p.parse_args(argv)
 
-    if args.id == "tutorial":
+    if args.id in ("tutorial", "tutorial-pyme"):
+        try:
+            tutorial.seleccionar(args.id)
+        except tutorial.CapituloNoEncontrado as e:
+            print(f"test-tui: {e}", file=sys.stderr)
+            return 1
         return _tutorial(args)
     motivo = agente.motivo_no_disponible()
     if motivo is not None:
@@ -137,7 +147,11 @@ def _tutorial(args: argparse.Namespace) -> int:
     ) as e:
         print(f"test-tui: {e}", file=sys.stderr)
         return 1
-    vista.resumen([(f"{r.capitulo.numero}. {r.capitulo.titulo}", r.ok) for r in resultados])
+    vista._linea()
+    vista._linea("━━ Resumen ━━", "negrita")
+    for r in resultados:
+        marca, color = tutorial._MARCA[r.grado]
+        vista._linea(f"  {marca} {r.capitulo.numero}. {r.capitulo.titulo}: {r.grado}", color)
     return 0 if all(r.ok for r in resultados) else 2
 
 

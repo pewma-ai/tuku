@@ -14,7 +14,14 @@ Dicta ahora seguido, como al final de una jornada. El agente atiende cada cosa e
 > Y el Vicente amaneció con fiebre, lo tuve que ir a buscar al colegio a las once. Perdí toda la mañana.
 
 > [!check] Qué debería pasar
-> `AHORA.md` tiene ocho líneas nuevas, cuatro hechos y cuatro compromisos, y `PENDIENTES.md` cuatro filas nuevas:
+> - `AHORA.md` tiene los cuatro hechos, cada uno en su ámbito.
+> - El agente te propone los compromisos como pendientes, todos juntos, y espera.
+
+> [!tip] Respóndele
+> Sí, ábrelos todos.
+
+> [!check] Qué debería pasar
+> `PENDIENTES.md` tiene cuatro filas nuevas y `AHORA.md` sus registros `**Pendiente:**`:
 >
 > | Frase | Hecho | Ámbito | Pendientes |
 > | --- | --- | --- | --- |
@@ -23,7 +30,7 @@ Dicta ahora seguido, como al final de una jornada. El agente atiende cada cosa e
 > | Banco | La visita y lo que te pidió Felipe Correa | `personal` | Llevar al banco los tres F29 y el balance, en `esta semana` |
 > | Vicente | La fiebre y la mañana perdida | `personal` | Ninguno: ya pasó |
 
-Una sola frase de las tuyas puede traer varios hechos, y el agente los separa en orden. Lo que no es un compromiso queda como registro y nada más.
+Una sola frase de las tuyas puede traer varios hechos, y el agente los separa en orden. Lo que no es un compromiso queda como registro y nada más. Un compromiso en prosa se abre con tu sí.
 
 Corre `tuku doctor`: el vault termina sano. Si no, el defecto no es tuyo.
 

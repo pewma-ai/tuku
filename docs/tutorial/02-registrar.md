@@ -2,26 +2,35 @@
 
 > Dictas lo que pasó. El comando pone la hora, el ámbito y el formato.
 
-Un **registro** es una línea de `AHORA.md`: un hecho, con su hora y su ámbito. Es lo único que escribes sin pensar, porque no necesita decisión tuya.
+Un **registro** es una línea de `AHORA.md`: un hecho, con su ámbito y su hora. Es lo único que escribes sin pensar, porque no necesita decisión tuya.
 
 > [!tip] Dile a tu agente
 > Partí revisando la bodega como todos los lunes.
 
 > [!check] Qué debería pasar
-> - `AHORA.md` tiene una línea nueva bajo el día de hoy, con la forma `- HH:MM - [personal](ambitos/personal/personal.md) …`.
-> - Lleva una hora y no dijiste ninguna: la puso el comando, con el reloj.
-> - El ámbito es `personal`, el único frente que existe.
+> - `AHORA.md` tiene una línea nueva bajo el lunes 17, arriba de «Instalé Tuku», con la forma `- [personal](ambitos/personal/personal.md): (HH:MM) …`.
+> - El agente no te preguntó si lo anotaba.
+> - La hora es la de ahora y no la dijiste: la puso el comando.
+> - El ámbito es `personal`, el único ámbito que existe.
 
-La hora y el formato los pone el comando, no el agente. Pregúntale al agente qué corrió: te mostrará un comando `tuku entry create`. Todo lo que el sistema escribe pasa por un comando porque un comando da siempre el mismo resultado ([principio 4](../principios.md)).
+La hora y el formato los pone el comando, no el agente. Pregúntale qué corrió: te mostrará un comando `tuku entry create`. Todo lo que el sistema escribe pasa por un comando, porque un comando da siempre el mismo resultado ([principio 4](../principios.md)).
 
-> [!tip] Una segunda frase
+## Una señal
+
+> [!tip] Dile a tu agente
 > Estamos abajo en cuadernos universitarios de cien hojas y en témperas de doce colores.
 
 > [!check] Qué debería pasar
-> - Hay una segunda línea, con otra hora, bajo el mismo día y arriba de la primera: lo más reciente va primero.
+> - Hay una segunda línea, con otra hora, arriba de la primera: lo más reciente va primero.
+> - Empieza con `**Señal:**`.
+> - El agente te propone algo que hacer, por ejemplo un pendiente para reponer, y no lo abre.
 
-Un registro puede llevar una palabra entre asteriscos, como `**señal**` o `**fricción**`: es la clasificación, y el agente la elige de la tabla de `reglas/clasificaciones.user.md`.
+Una **señal** es un hecho que importa más allá de hoy y pide una acción. La clasificación (`**Señal:**`, `**Decisión:**`) sale del libro de estilo, y es la única decisión del agente en un registro.
 
-La clasificación es opcional y la única decisión del agente en un registro. Si quieres otra palabra, edita `reglas/clasificaciones.user.md`: es tuyo, y el libro lo incluye en el capítulo Registro.
+> [!tip] Respóndele
+> No, por ahora no.
+
+> [!check] Qué debería pasar
+> - `PENDIENTES.md` sigue sin filas. La señal queda en el registro.
 
 Siguiente: [3. Pendientes](03-pendientes.md).

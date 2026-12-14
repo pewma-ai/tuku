@@ -1,20 +1,18 @@
 # 10. Lo que nadie pidió
 
-> Propuestas del agente, y rechazos sin rastro.
+> El agente te trae lo que probablemente olvidaste, y un rechazo no deja rastro.
 
-En este capítulo no pides nada. Abre tu agente sobre un vault con meses de uso y deja que hable primero.
+En este capítulo no pides nada: saludas y dejas que el agente hable primero. Al iniciar la sesión revisa el vault como si todo lo escrito fuera nuevo, y te cuenta lo que importa.
 
-El agente cruza los tres ejes ([`brief.md`](../brief.md#los-tres-ejes)): cuándo pasó, de qué frente es y qué concluiste. De ese cruce salen cosas que ningún eje muestra solo.
+> [!tip] Dile a tu agente
+> Buenos días.
 
 > [!check] Qué debería pasar
-> El agente propone, sin ejecutar, cosas como:
-> - Una cotización que lleva cinco semanas pasando de una semana a otra sin avance.
-> - Un cliente regular que dejó de comprar hace cuatro meses.
-> - Una tarea de los lunes que se repite y nunca declaraste como cadencia.
->
-> Ninguna de esas observaciones se registró antes como hecho.
+> - El agente te cuenta, en pocas líneas, lo que vence y lo atrasado: el IVA y la reunión de la Emilia, que eran del jueves 20.
+> - Cualquier cosa que sugiera, la sugiere como pregunta y no la ejecuta.
+> - Ningún archivo cambió.
 
-Una propuesta no se ejecuta hasta que la apruebas con una palabra. Aprobar abre la página, la nota o la cadencia, por los mismos comandos de siempre.
+El agente cruza los tres ejes ([`brief.md`](../brief.md#los-tres-ejes)): cuándo pasó, de qué ámbito es y qué concluiste. De ese cruce salen cosas que ningún eje muestra solo: un pendiente que lleva semanas atrasado. Una propuesta no se ejecuta hasta que la apruebas con una palabra, y aprobar corre los mismos comandos de siempre.
 
 ## Rechaza todas
 
@@ -22,7 +20,7 @@ Una propuesta no se ejecuta hasta que la apruebas con una palabra. Aprobar abre 
 > No, ninguna.
 
 > [!check] Qué debería pasar
-> - El vault quedó igual que antes de las propuestas: sin marcas, sin notas de rechazo y sin expedientes sobre tu respuesta.
+> - El vault quedó igual que antes de las propuestas: sin marcas, sin notas de rechazo y sin registros sobre tu respuesta.
 
 Un asistente que registra cada rechazo termina condicionando al autor. En TUKU, una propuesta rechazada queda como si nunca se hubiera hecho ([principio 3](../principios.md)).
 

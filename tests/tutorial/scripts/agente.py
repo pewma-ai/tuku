@@ -192,6 +192,8 @@ ARNESES: dict[str, dict[str, list[str]]] = {
         "modelo": ["--model", "{modelo}"],
         "esfuerzo": ["--effort", "{esfuerzo}"],
         "preambulo": [PREAMBULO],
+        "continuar": ["--resume", "{id}"],
+        "json": ["--output-format", "stream-json", "--verbose"],
     },
 }
 
@@ -357,10 +359,15 @@ def leer_sesion(stdout: str, sesion: Sesion) -> str:
     for evento in _eventos(stdout):
         interno = evento.get("result")
         dato: dict[str, Any] = interno if isinstance(interno, dict) else evento
-        if isinstance(dato.get("conversation_id"), str):
-            sesion.id = dato["conversation_id"]
+        # `agy` entrega `conversation_id` y `response`; `claude`, `session_id` y un
+        # evento `result` con el texto.
+        for clave in ("conversation_id", "session_id"):
+            if isinstance(dato.get(clave), str):
+                sesion.id = dato[clave]
         if isinstance(dato.get("response"), str):
             respuesta = dato["response"]
+        if evento.get("type") == "result" and isinstance(evento.get("result"), str):
+            respuesta = evento["result"]
     return respuesta if isinstance(respuesta, str) else stdout
 
 

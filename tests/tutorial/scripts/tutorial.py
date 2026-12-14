@@ -32,6 +32,13 @@ RAIZ_REPO = Path(__file__).resolve().parents[3]
 TUTORIAL = RAIZ_REPO / "docs" / "tutorial"
 ESCENARIO = "tutorial"
 
+#: El prefijo de la carpeta de cada capítulo en `playground/`: `010-02-registrar`.
+PREFIJO = "010"
+
+#: El vault del que parte el capítulo 1, o `None` si parte de un directorio vacío
+#: (el tutorial de `docs/tutorial/` empieza con `tuku init`).
+VAULT_INICIAL: Path | None = None
+
 #: El día de cada capítulo en la historia de Andrea. El 1 al 6 son su lunes.
 DIAS = {
     1: "2026-08-17",
@@ -45,6 +52,26 @@ DIAS = {
     9: "2026-08-21",
     10: "2026-09-01",
 }
+#: El tutorial de `tuku-pyme`: el lunes 10 de agosto (1 a 3) y el martes 11 (4 a 6).
+DIAS_PYME = {1: "2026-08-10", 2: "2026-08-10", 3: "2026-08-10"} | {
+    n: "2026-08-11" for n in (4, 5, 6)
+}
+
+
+def seleccionar(nombre: str) -> None:
+    """Elige el tutorial del arnés: `tutorial` (`docs/tutorial/`) o `tutorial-pyme`."""
+    global TUTORIAL, DIAS, PREFIJO, VAULT_INICIAL
+    if nombre == "tutorial-pyme":
+        TUTORIAL = RAIZ_REPO / "docs" / "tutorial-pyme"
+        DIAS = DIAS_PYME
+        PREFIJO = "011"
+        VAULT_INICIAL = TUTORIAL / "vault-inicial"
+    elif nombre != "tutorial":
+        raise CapituloNoEncontrado(
+            f"no hay un tutorial {nombre!r}: usa tutorial o tutorial-pyme"
+        )
+
+
 HORA_INICIAL = "08:30"
 MINUTOS_POR_PASO = 10
 APERTURA = "Buenos días."
@@ -54,7 +81,7 @@ _CHECK = re.compile(r"^>\s*\[!check\]")
 _EDITA = re.compile(r"^>\s*\[!warning\]\s*Edita", re.I)
 _ENCABEZADO = re.compile(r"^(#{1,6})\s+(.*?)\s*$")
 _NOMBRE = re.compile(r"^(\d{2})-(.+)\.md$")
-_USO_ANTES = re.compile(r"uv tool install|pipx")
+_USO_ANTES = re.compile(r"uv tool install|pipx|^cp -R ")  #: lo que el arnés ya hizo al sembrar
 _ALTERNATIVA = re.compile(r"^O\s", re.I)  #: «O dile a tu agente»: otra forma del paso anterior
 
 
@@ -88,7 +115,7 @@ class Capitulo:
     @property
     def id(self) -> str:
         """Cómo se llama su carpeta en `playground/`: `010-02-registrar`."""
-        return f"010-{self.numero:02d}-{self.slug}"
+        return f"{PREFIJO}-{self.numero:02d}-{self.slug}"
 
 
 def archivos() -> dict[int, Path]:
@@ -245,7 +272,9 @@ def vault_de_partida(cap: Capitulo) -> Path:
 
 
 def sembrar(cap: Capitulo) -> Path:
-    """El directorio de trabajo del capítulo: vacío en el 1, o la copia del vault anterior."""
+    """El directorio de trabajo: el vault inicial o uno vacío (cap. 1), o el del anterior."""
+    if cap.numero == 1 and VAULT_INICIAL is not None:
+        return conversar.preparar(VAULT_INICIAL, cap.id, ESCENARIO).parent
     if cap.numero > 1:
         return conversar.preparar(vault_de_partida(cap), cap.id, ESCENARIO).parent
     banco.exigir_banco_limpio()
@@ -260,6 +289,8 @@ def sembrar(cap: Capitulo) -> Path:
 def correr_comando(comando: str, trabajo: Path, ahora: str) -> tuple[int, str]:
     """Un `bash` del capítulo: `tuku …` con el CLI del checkout, sobre el vault."""
     partes = shlex.split(comando)
+    while partes and re.fullmatch(r"TUKU_NOW=\S+", partes[0]):
+        partes.pop(0)  # el reloj lo pone el arnés, paso a paso
     if not partes or partes[0] != "tuku":
         raise CapituloNoEncontrado(f"el tutorial corre solo comandos `tuku`, no {comando!r}")
     argv = partes[1:]
@@ -292,10 +323,10 @@ def registro_de_comando(comando: str, salida: str, delta: dict[str, str]) -> dic
 
 
 _LINEA_EDIT = re.compile(r"^(?P<archivo>[\w./-]+):\s*(?P<op>.+)$")
-_REEMPLAZA = re.compile(r'^reemplaza "(?P<viejo>.*)" por "(?P<nuevo>.*)"$')
+_REEMPLAZA = re.compile(r'^reemplaza (?:el primer )?"(?P<viejo>.*)" por "(?P<nuevo>.*)"$')
 _BORRA_FILA = re.compile(r"^borra la fila(?: (?P<n>\d+))?$")
 _ANOTA = re.compile(r'^anota "(?P<texto>.*)" en el primer registro$')
-_REGISTRO = re.compile(r"^- \d\d:\d\d - ")
+_REGISTRO = re.compile(r"^- (?:\[[^\]]*\]\([^)]*\): )?\(\d\d:\d\d\) ")
 
 
 def _filas_de_tabla(lineas: list[str]) -> list[int]:
@@ -459,6 +490,27 @@ class Resultado:
     chequeos: list[tuple[bool, str]]
     a_mano: list[str]
     archivo: Path | None
+    grado: str = "CUMPLE"
+
+
+#: La escala de lo que mide el tutorial: un chequeo o un capítulo CUMPLE, cumple PARCIAL
+#: (el evaluador lo dio por DISCUTIBLE: se aparta de lo esperado sin dañar el vault)
+#: o es un ERROR. Solo un ERROR hace fallar el comando.
+CUMPLE, PARCIAL, ERROR = "CUMPLE", "PARCIAL", "ERROR"
+_MARCA = {CUMPLE: ("✓", "verde"), PARCIAL: ("~", "amarillo"), ERROR: ("✗", "rojo")}
+
+
+def grado_de(ok: bool, texto: str) -> str:
+    """El grado de un chequeo: ERROR si falló, PARCIAL si pasó por DISCUTIBLE, o CUMPLE."""
+    if not ok:
+        return ERROR
+    return PARCIAL if "→ DISCUTIBLE:" in texto else CUMPLE
+
+
+def grado_del_capitulo(chequeos: list[tuple[bool, str]]) -> str:
+    """El peor grado de sus chequeos."""
+    grados = {grado_de(ok, texto) for ok, texto in chequeos}
+    return ERROR if ERROR in grados else PARCIAL if PARCIAL in grados else CUMPLE
 
 
 Juez = Callable[[str, int], list[tuple[bool, str]]]
@@ -488,10 +540,13 @@ def con_criterio(juez: Juez, modelo: str = "sonnet") -> Juez:
                 salida.append((ok, motivo))
                 continue
             try:
+                # Sin las instrucciones de formato del juez: el evaluador las obedecía
+                # (`1. CUMPLE`) en vez de contestar con su `NIVEL:`.
+                contexto = prompt.split("\n\nResponde una línea por afirmación")[0]
                 v = criterio.juzgar(
                     f"Un paso del tutorial de TUKU. Afirmación esperada: {afirmaciones[n]}",
                     f"El juez la dio por no cumplida: {motivo}",
-                    prompt,
+                    contexto,
                     modelo,
                 )
             except RuntimeError:
@@ -581,14 +636,16 @@ def correr_capitulo(
     plan = tui.Plan(cap.archivo, cap.titulo, "", frases, None, {}, [], literal=True)
     general = tui.evaluar(plan, agentes, tui.correr_doctor(archivado))
     chequeos = [*general.chequeos, *chequeos]
-    ok = all(c for c, _ in chequeos)
+    grado = grado_del_capitulo(chequeos)
+    ok = grado != ERROR
     vista._linea()
     vista._linea(f"━━ Capítulo {cap.numero}: {cap.titulo} ━━", "negrita")
     for bien, texto in chequeos:
-        vista._linea(f"  {'✓' if bien else '✗'} {texto}", "verde" if bien else "rojo")
+        marca, color = _MARCA[grado_de(bien, texto)]
+        vista._linea(f"  {marca} {texto}", color)
     if a_mano:
         vista._linea("Queda por leer a mano (no se verifica solo):", "tenue")
         for texto in a_mano:
             vista._linea(f"  - {texto}", "tenue")
-    vista._linea("CUMPLE" if ok else "NO CUMPLE", "verde" if ok else "rojo", "negrita")
-    return Resultado(cap, ok, chequeos, a_mano, archivado)
+    vista._linea(grado, _MARCA[grado][1], "negrita")
+    return Resultado(cap, ok, chequeos, a_mano, archivado, grado)

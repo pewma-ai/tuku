@@ -74,6 +74,22 @@ El template es el vault de simulación `tuku-pyme` recién instalado ([`template
 
 Las reglas de los tests, el lenguaje de los escenarios y cómo se corre la suite viven en [`tests/AGENTS.md`](tests/AGENTS.md).
 
+### Modelo de los tutoriales con agente
+
+El arnés ([`tests/tutorial/scripts/agente.py`](tests/tutorial/scripts/agente.py)) corre un capítulo con el agente que diga el entorno, y por diseño corre barato: modelo mínimo y esfuerzo `low`, porque un `AGENTS.md` que solo funciona con el modelo más caro no cumple lo que promete. Haiku entra en ese rango (`BARATOS` lo reconoce):
+
+```bash
+TUKU_AGENTE=claude TUKU_AGENTE_MODELO=claude-haiku-5-5 uv run python tests/tutorial/scripts/test-tui.py tutorial-pyme 1-6
+```
+
+`tutorial-pyme` corre [`docs/tutorial-pyme/`](docs/tutorial-pyme/README.md): el capítulo 1 parte de su `vault-inicial/` y cada capítulo del vault del anterior, archivado en `playground/011-NN-…/`. Con `--listar` muestra los pasos sin correr nada, y `tutorial` sin sufijo corre el de `docs/tutorial/`.
+
+- Sin `TUKU_AGENTE_MODELO` el arnés le pregunta al CLI cuál es su modelo más barato y usa ese.
+- `TUKU_AGENTE_ESFUERZO` sube el esfuerzo cuando lo que se mide es el techo.
+- **La medición es CUMPLE, PARCIAL o ERROR**, por chequeo y por capítulo (el peor de sus chequeos). PARCIAL es lo que el evaluador da por DISCUTIBLE: se aparta de lo esperado sin dañar el vault, y se ve con `~`. Solo un ERROR hace fallar el comando (código 2).
+- **Tutorial antiguo reescrito (`tutorial`, 2026-12-14):** con Haiku cumplen 1 a 3, y 4, 8, 9 y 10 salen PARCIAL; 5 a 7 fallan por conducta del modelo. Con Sonnet, 5 sale PARCIAL, 6 CUMPLE y 7 PARCIAL: lo que falla con Haiku es el modelo, no las reglas del `AGENTS.md`.
+- **Corrida con Haiku (2026-12-14), capítulos 1 a 6 de pyme, medida antes con CUMPLE o NO CUMPLE:** pasan 1, 3, 5 y 6. Fallan 2 y 4, y los dos son del modelo: en el 2 reescribió el dictado («como todos los lunes» se perdió) y registró dos `**Señal:**` donde el capítulo espera una; en el 4 abrió el ámbito `colegio-los-robles` el lunes, por su cuenta, y el martes ya existía. Son las reglas del `AGENTS.md` que un modelo barato no sigue: el siguiente paso es ajustarlas, no subir de modelo.
+
 ## Entorno e higiene técnica
 
 - **Entorno:** Python 3.14 gestionado mediante `uv`. Detalles de determinismo en [`devel/entorno-devel.md`](devel/entorno-devel.md).

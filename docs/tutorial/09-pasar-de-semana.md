@@ -2,22 +2,7 @@
 
 > `AHORA.md` se archiva solo: lo reciente queda a la vista y lo viejo pasa a `bitacoras/`.
 
-No hay nada que abrir ni cerrar. `AHORA.md` conserva la semana anterior completa y la actual hasta hoy (`archive_weeks` en `reglas/config.tuku.md`). El primer comando que escribe después de esa ventana mueve lo más viejo a una bitácora de lunes a domingo, `bitacoras/bitacora-AAAAMMDD-AAAAMMDD.md`. Un comando que solo lee no archiva.
-
-## Tu foco
-
-> [!warning] Edita a mano
-> Abre `AHORA.md` y escribe en el recuadro del foco en qué quieres concentrarte esta semana.
->
-> ```edit
-> AHORA.md: reemplaza "Escribe aquí en qué concentrarte estos días." por "Cerrar la cotización de Los Robles."
-> ```
-
-> [!check] Qué debería pasar
-> - `tuku doctor` sigue sano.
-> - El foco es lo primero de `AHORA.md`, con tu texto.
-
-El foco es tuyo: el agente no lo escribe ni lo cambia, y TUKU lo conserva al archivar.
+No hay nada que abrir ni cerrar. `AHORA.md` conserva la semana anterior completa y la actual hasta hoy (`archive_weeks` en los `Valores` del libro de estilo). El primer comando que escribe después de esa ventana mueve lo más viejo a una bitácora de lunes a domingo, `bitacoras/bitacora-AAAAMMDD-AAAAMMDD.md`. Un comando que solo lee no archiva.
 
 ## Un lunes cualquiera
 
@@ -37,7 +22,6 @@ El foco es tuyo: el agente no lo escribe ni lo cambia, y TUKU lo conserva al arc
 > [!check] Qué debería pasar
 > - `bitacoras/` tiene `bitacora-20260817-20260823.md`, con los registros del lunes 17 al domingo 23 y `from: 2026-08-17` y `to: 2026-08-23` en su encabezado.
 > - `AHORA.md` ya no tiene los días del 17 al 23. Trae primero tu registro de hoy, y debajo la semana del 24.
-> - El foco que escribiste sigue arriba de `AHORA.md` y no pasó a la bitácora.
 > - Los links de la bitácora abren las páginas de sus ámbitos.
 > - `PENDIENTES.md` conserva las filas abiertas, cada una una sola vez.
 > - El recuadro «Pendientes de los próximos 7 días» marca como atrasados los que pasaron de plazo.
@@ -53,6 +37,6 @@ Nada se perdió ni se movió por tu mano. Lo que archivó TUKU es lo que escribi
 > - El agente cuenta la llamada de don Rodolfo y el envío de la cotización, aunque ya estén en `bitacoras/`.
 > - Ningún archivo cambió.
 
-La página de cada frente lista su actividad de los últimos doce meses, también la archivada, y enlaza a la bitácora donde está.
+La página de cada ámbito lista su actividad de los últimos doce meses, también la archivada, y enlaza a la bitácora donde está.
 
 Siguiente: [10. Lo que nadie pidió](10-lo-que-nadie-pidio.md).

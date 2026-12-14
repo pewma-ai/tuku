@@ -12,7 +12,7 @@ Tres archivos hacen casi todo:
 | `PENDIENTES.md` | Lo que sigue abierto y cuándo vence |
 | `AGENTS.md` | Lo que tu agente sabe, y que puedes cambiar |
 
-Y tres ejes los cruzan: **cuándo** pasó, **de qué frente** es y **qué concluiste**. El tiempo es `AHORA.md` y `bitacoras/`, el frente es `ambitos/`, y lo que concluiste son las `notas/`. Los pendientes y las cadencias son lo que cruza el tiempo con los otros dos.
+Y tres ejes los cruzan: **cuándo** pasó, **de qué ámbito** es y **qué concluiste**. El tiempo es `AHORA.md` y `bitacoras/`, el ámbito es `ambitos/`, y lo que concluiste son las `notas/`. Los pendientes son lo que cruza el tiempo con los otros dos.
 
 En cada frase que dices se repite una decisión: lo que contaste dejó algo abierto, cerró algo que estaba abierto, o ninguna de las dos. La toma tu agente, y es la única parte del proceso que no es mecánica. Cuando duda, pregunta antes de escribir.
 

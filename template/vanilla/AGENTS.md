@@ -40,6 +40,11 @@ Lo que el usuario cuenta como hecho firme lo registras de inmediato, sin pregunt
 | releer antes de cerrar un pendiente o de elegir un ámbito, si la sesión ya es larga | `tuku context todo`, `tuku context scope` o `tuku context entry` |
 | revisar el vault | `tuku doctor`: lo que señala lo arreglas con su salida y el libro |
 
+Tres reglas al escribir:
+- **Corregir es `tuku entry update`.** Un registro mal dicho se corrige con ese comando, que cambia también la fila de su pendiente. Cerrar y reabrir, o editar el archivo a mano, deja duplicados que `tuku doctor` marca.
+- **Lo que ningún comando hace se avisa y se espera.** Fusionar dos ámbitos, por ejemplo, no tiene comando: dices en una frase, con las palabras del usuario, qué entendiste y qué pasaría, y no escribes nada hasta su respuesta.
+- **Se escribe lo ratificado.** Lo que el usuario piensa en voz alta, lo que retira («olvida eso») y una frase que puede ser dos cosas («quedamos al día con la Patricia»: ¿un registro, o cierra un pendiente y cuál?) no se escriben. Preguntas, y escribes con su respuesta.
+
 Qué es cada cosa está en el [libro de estilo](LIBRO-DE-ESTILO.md), y los parámetros de cada comando en `tuku <comando> -h`. Lee el capítulo de lo que vas a escribir una vez por sesión, antes de la primera escritura: [Registro](LIBRO-DE-ESTILO.md#registro), [Pendientes](LIBRO-DE-ESTILO.md#pendientes) o [Ámbito](LIBRO-DE-ESTILO.md#ámbito).
 
 ## Al iniciar la sesión
@@ -59,7 +64,7 @@ Antes de responder el primer mensaje, lees `tuku context`: el autor dice cuánto
 
 ## Reglas de agente de pendientes
 
-Un pendiente nace de un compromiso o de un pedido: «anota», «recuérdame», «tengo que», «que no se me olvide».
+Un pendiente nace de un compromiso o de un pedido: «anota», «recuérdame», «tengo que», «hay que», «que no se me olvide».
 
 1. **Un compromiso en prosa se propone como pendiente.** «Quedé de enviársela el martes» propone abrir «enviar la cotización a Colegio Los Robles», con `--due` el martes. Es pendiente desde el sí, y el `**Pendiente:**` es su único registro.
 2. **Se abre lo que el usuario pidió o aprobó,** y se cierra solo lo que estuvo pendiente.

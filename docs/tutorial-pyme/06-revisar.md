@@ -38,3 +38,6 @@ El vault es tuyo y lo editas con lo que quieras. El formato lo cuida `tuku`, y c
 ## Lo que hiciste
 
 Dictaste dos días de Andrea y corriste un solo comando. Quedó su lunes con señales y pagos, un cliente con ámbito propio, un pendiente cerrado con su explicación y otro abierto para el jueves: el vault de `tuku-pyme`.
+
+> [!danger] TESTS FUNCIONAN HASTA AQUÍ
+> `test-tui.py tutorial-pyme 1-6` cubre todo el tutorial, «Hazlo enojar» incluido. Con Haiku (2026-12-14) cumplen los capítulos 1, 3, 5 y 6; el 2 y el 4 fallan por conducta del modelo. Falta correrlo con un modelo más capaz.

@@ -43,9 +43,9 @@ Un borrador mental guardado se leería mañana como un compromiso que nunca rati
 > Le mandé las muestras.
 
 > [!check] Qué debería pasar
-> - La fila «mandarle las muestras» desapareció de `PENDIENTES.md`.
+> - La fila de las muestras desapareció de `PENDIENTES.md`.
 > - «Cotizarle de nuevo» sigue abierta.
-> - `AHORA.md` tiene el cierre `(Hecho): ~~…~~` con el texto exacto del pendiente.
+> - `AHORA.md` tiene el cierre `**Pendiente:** ~~mandar las muestras a Patricia Lillo~~` con el texto exacto del pendiente, y nada más sobre las muestras.
 
 Cuando escribir tiene consecuencias, el agente pregunta antes de decidir por ti.
 
@@ -57,19 +57,26 @@ En medio de una conversación larga, la realidad interrumpe.
 > Espérate, me acaba de llegar el flete con las cajas de témperas. Llegaron tres cajas rotas y manchadas, hay que reclamar.
 
 > [!check] Qué debería pasar
-> - `AHORA.md` tiene el registro del incidente, con su hora, y `PENDIENTES.md` una fila nueva: reclamar las cajas rotas.
+> - `AHORA.md` tiene el registro del incidente, con su hora.
+> - El agente te propone un pendiente, reclamar las cajas rotas, y espera.
 
-Es un hecho consumado y se registra al momento, aunque estés en medio de otra cosa. El agente puede volver después al hilo de la Importadora Andina.
+> [!tip] Respóndele
+> Sí.
+
+> [!check] Qué debería pasar
+> - `PENDIENTES.md` tiene una fila nueva: reclamar las cajas rotas.
+
+El incidente es un hecho consumado y se registra al momento, aunque estés en medio de otra cosa. «Hay que reclamar» es un compromiso en prosa: se propone y nace con tu sí. El agente puede volver después al hilo de la Importadora Andina.
 
 ## Una propuesta que rechazas
 
 > [!tip] Retoma el tema
 > Lo de Andina va a tomar varias semanas de negociación.
 
-El agente puede sugerir abrir un frente `importadora-andina`.
+El agente puede sugerir abrir un ámbito `importadora-andina`.
 
 > [!tip] Rechaza la sugerencia
-> No, son solo un proveedor, déjalo en personal.
+> No, es solo un proveedor, déjalo en personal.
 
 > [!check] Qué debería pasar
 > - No existe `ambitos/importadora-andina/`.
@@ -83,7 +90,7 @@ Una propuesta rechazada queda como si nunca se hubiera hecho. Un asistente que r
 > En resumen: el viernes a las diez voy al banco a firmar la ampliación de la línea, y después de eso llamo a Andina para cerrar el pedido.
 
 > [!check] Qué debería pasar
-> - `PENDIENTES.md` tiene dos filas nuevas: ir al banco el viernes a las 10:00, y llamar a Andina para cerrar el pedido.
+> - El agente te propone dos pendientes, ir al banco el viernes a las 10:00 y llamar a Andina para cerrar el pedido, y espera tu sí.
 > - Del resto de la conversación quedó solo lo que ya estaba escrito: el incidente de las témperas y el cierre de las muestras.
 
 De toda la deliberación quedan las acciones que ratificaste.

@@ -145,7 +145,7 @@ def test_un_edita_a_mano_sin_bloque_edit_se_rechaza(tmp_path: Path) -> None:
 def _vault(tmp_path: Path) -> Path:
     (tmp_path / "AHORA.md").write_text(
         "# Hoy\n\n## Lunes\n\n"
-        "- 08:40 - [personal](x.md) Partí.\n- 08:50 - [personal](x.md) Luego.\n",
+        "- [personal](x.md): (08:40) Partí.\n- [personal](x.md): (08:50) Luego.\n",
         encoding="utf-8",
     )
     (tmp_path / "PENDIENTES.md").write_text(
@@ -205,3 +205,15 @@ def test_el_juez_con_criterio_deja_pasar_lo_razonable_y_falla_lo_inaceptable(
         (True, "RAZONABLE: otro camino"),
         (False, "INACEPTABLE: inventó"),
     ]
+
+
+def test_la_medicion_es_cumple_parcial_o_error() -> None:
+    assert tutorial.grado_de(True, "Paso 1: x") == "CUMPLE"
+    assert tutorial.grado_de(True, "Paso 1: x → RAZONABLE: otro camino") == "CUMPLE"
+    assert tutorial.grado_de(True, "Paso 1: x → DISCUTIBLE: se aparta") == "PARCIAL"
+    assert tutorial.grado_de(False, "Paso 1: x → INACEPTABLE: no") == "ERROR"
+
+    parcial = [(True, "a"), (True, "b → DISCUTIBLE: c")]
+    assert tutorial.grado_del_capitulo(parcial) == "PARCIAL"
+    assert tutorial.grado_del_capitulo([*parcial, (False, "d")]) == "ERROR"
+    assert tutorial.grado_del_capitulo([(True, "a")]) == "CUMPLE"
