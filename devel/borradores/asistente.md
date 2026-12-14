@@ -43,7 +43,6 @@ En TUKU esas piezas ya están separadas: los días en `AHORA.md`, que se actuali
 - **Lo que hace el asistente son comandos que también se pueden correr a mano.** De otra forma no hay cómo testearlo.
 - **La lógica del asistente se esconde dentro de `tuku assistant XXX YYY`.**
 - **Todo cambio del libro de estilo es `tuku assistant stylebook XXX YYY`**, por ejemplo el vocabulario de períodos.
-- **Saber que el autor está en el cerro, en fin de semana o de vacaciones es un registro**: el frontmatter de `AHORA.md` se escribe con un registro, no con mantención.
 - **Toda tarea de mantención pasa por `tuku assistant`, aunque la dicte el usuario**, para poder configurarle hooks si hace falta.
 
 ### Sin git
@@ -54,6 +53,9 @@ En TUKU esas piezas ya están separadas: los días en `AHORA.md`, que se actuali
 
 - **El frontmatter de `AHORA.md` dice el período en curso:** turno, descanso, semana laboral, fin de semana, vacaciones, viaje de trabajo.
 - **Ese vocabulario lo controla el libro de estilo.**
+- **El período en curso no se escribe con un registro ni sale de un YAML determinista.** Las cosas se complican: los turnos cambian, hay feriados entre medio. Arriba, en el capítulo El autor del libro, una sección dice aproximadamente cómo trabaja el autor.
+- **A las 6:00 el asistente lee esa sección y decide qué período es hoy**, con `tuku assistant day`, y deja marcada la tarea del día siguiente con el período que será.
+- **El autor puede avisar el cambio:** «mañana parto mi descanso hasta dentro de 8 días». El asistente marca las tareas y así sabe cuándo cambiar de modo.
 
 ### Reportes y plan
 
@@ -69,7 +71,7 @@ En TUKU esas piezas ya están separadas: los días en `AHORA.md`, que se actuali
 
 - **`tuku assistant day` es un comando, no un cron.** El cron (launchd, Task Scheduler, cron) solo lo llama, así que se puede correr a mano (principio 1) y su instalación se suma a la de `tuku` en los tres sistemas ([TODO.md](../../TODO.md)).
 - **Lleva cursor:** el último día procesado. Correrlo dos veces da un delta vacío. Cualquier comando que escribe puede correrlo primero, como hoy hace el archivado.
-- **Dos capas.** La determinista (archivar, emitir cadencias, rehacer las vistas, detectar que un período terminó) corre siempre y sin LLM. La agéntica (redactar el plan o el cierre) necesita lanzar un agente sin interfaz, con costo y credenciales: se deja para después, porque la determinista ya deja los pendientes que el agente atiende al abrir la sesión.
+- **Dos capas.** La determinista (archivar, emitir cadencias, aplicar el período, rehacer las vistas, detectar que un período terminó) corre siempre y sin LLM. La agéntica (decidir el período de mañana, redactar el plan o el cierre) necesita lanzar un agente sin interfaz, con costo y credenciales; decidir el período la vuelve diaria.
 - **Lo atrasado no se emite.** Si TUKU durmió tres meses, no abre noventa días de pagos ni redacta doce cierres: anota en su bitácora qué dejó de correr («12 cierres de semana, 3 de gastos comunes, el cierre del trimestre») y abre en su plan el pendiente de preguntar cuánto recuperar.
 
 ### Los comandos
@@ -82,7 +84,7 @@ Cada pieza del asistente es un comando que el cron llama y que también se corre
 | Las cadencias | `tuku context cadence` | Todas las cadencias, de `asistente/` y de cada ámbito vivo, con su origen |
 | Las tareas | `tuku assistant task open`, `tuku assistant task close`, `tuku assistant task list` | Las del asistente en `asistente/TAREAS.md` |
 | El chequeo del cron | `tuku assistant task next` | Dice si hay una tarea abierta y vencida, y cuál; el código de salida le dice al cron si lanzar el modo agéntico |
-| El período en curso | `tuku entry create --body "subí a Paranal" --period turno` | Registra el hecho en el día y cambia `period` en el frontmatter de `AHORA.md` |
+| El período en curso | `tuku assistant day` | Aplica la tarea de período que vence hoy al frontmatter de `AHORA.md` |
 | El vocabulario de períodos | `tuku assistant stylebook …` | Cambia `periods` en los `Valores` del libro |
 | El esqueleto del reporte | `tuku assistant report` | Los registros y pendientes del período agrupados por ámbito |
 | El modo agéntico | abrir el agente en el vault y pedirle «corre tus tareas» | Lee `asistente/AGENTS.md` y ejecuta lo que `tuku assistant task next` señala; el cron hace lo mismo sin interfaz |
@@ -122,8 +124,13 @@ Una carpeta visible y versionada dentro del vault, `asistente/`:
 ### Períodos
 
 - **El frontmatter de `AHORA.md` dice `period: descanso`**, y `Valores` declara el vocabulario: `periods: [turno, descanso, vacaciones, viaje]` para el autor, `[semana laboral, fin de semana]` para Andrea.
-- **Lo cambia un registro:** `tuku entry create --body "bajé del cerro" --period descanso`. Un hecho, un comando: el registro queda en el día y el frontmatter cambia con él. El agente lo propone al oír «bajé del cerro», o el tick lo sugiere cuando el ritmo aprendido lo anticipa.
-- **El pasado queda en los registros del día** que cambiaron el período. **El futuro no necesita tabla:** las cadencias de evento emiten al entrar al período.
+- **El ritmo se describe en prosa**, arriba en [El autor](../../template/vanilla/LIBRO-DE-ESTILO.md#el-autor): «turnos de martes a martes en Paranal, descansos de miércoles a lunes; a veces se corren; los feriados cuentan». `Valores` solo declara el vocabulario.
+- **Lo determinista aplica, lo agéntico decide.** A las 6:00, `tuku assistant day` busca la tarea de período que vence hoy («hoy: descanso»), la aplica al frontmatter de `AHORA.md` y anota el cambio en `asistente/BITACORA.md`. Después el modo agéntico lee El autor, lo reciente y lo dictado, decide el período de mañana y deja su tarea con vencimiento mañana. Cada día deja preparado el siguiente.
+- **Un dictado ajusta la cadena.** «Mañana parto mi descanso hasta el 22» deja una tarea «descanso» para mañana y una «turno» para el 23; el 23 a las 6:00 el tick la aplica sin decidir nada.
+- **La tarea de período lleva un campo de máquina** (`período: descanso`) además del texto, para que el tick no interprete prosa.
+- **El modo agéntico pasa a ser diario**, con el modelo más barato (nivel janitor). Deja de ser opcional.
+- **Si la cadena se corta** (laptop apagado, agente fallido), no hay tarea para hoy: el tick conserva el período de ayer y abre la tarea «decidir el período de hoy». Lo peor es un período atrasado un día, nunca vacío.
+- **El pasado queda en `asistente/BITACORA.md`**, con cada cambio aplicado; de ahí el reporte saca dónde empezó y terminó cada período. **El futuro no necesita tabla:** las cadencias de evento emiten al entrar al período.
 - **Por revisar:** [`archive.py`](../../src/tuku/archive.py) tiene `without_cycle`, que borra a propósito `cycle`, `from` y `to` del frontmatter de `AHORA.md`. Hay que recordar por qué se quitaron antes de reponer el período. La diferencia probable: aquellos eran fechas fijas del ciclo, y `period` es solo el tipo del período en curso.
 
 ### El reporte del período
@@ -155,7 +162,7 @@ Andrea tendría `reports: [semana, mes, año]`. El momento del plan es una caden
 
 1. **Cadencias de calendario, sin LLM:** formato, gramática con unitarios (el borde de mes, los meses, lo anual), emisión idempotente con cursor, `tuku context cadence`. Un capítulo de `tutorial-pyme` con Previred el día 10, y el traspaso de `estrategia/Cadencias.md` a tuku-jpgil como validación.
 2. **El tick y el rincón de TUKU:** `tuku assistant day` con cursor, `asistente/` con su bitácora y su plan, la política de lo atrasado.
-3. **Períodos:** `period` en `AHORA.md`, el vocabulario en el libro, las cadencias de evento.
+3. **Períodos:** el ritmo en El autor, las tareas de período, `period` en `AHORA.md`, el vocabulario en el libro, las cadencias de evento.
 4. **Plan y reporte:** `tuku assistant report`, el borrador del plan y del cierre con su pendiente de revisión, la línea por ámbito.
 5. **Niveles superiores y aprendizaje:** trimestre y año, `APRENDIDO.md`.
 
