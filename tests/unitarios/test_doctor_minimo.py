@@ -33,3 +33,26 @@ def test_una_clasificacion_del_libro_mal_escrita_es_error() -> None:
     ahora = "## Lunes 10 de agosto\n- [personal](p.md): **señal** pierdo ventas\n"
     (hallazgo,) = lint(ahora, abiertos=["Señal:"])
     assert hallazgo.grado == ERROR and "**Señal:**" in hallazgo.correccion
+
+
+def test_el_libro_avisa_lo_que_le_falta_del_template_con_su_texto() -> None:
+    from tuku.doctor import revisar_libro
+
+    template = (
+        "# Libro\n\n## El autor\n\nPor escribir.\n\n## Nota\n\nUna idea en `notas/`.\n\n"
+        "## Valores\n\n```yaml\nscope_default: personal\nwindow_days: 7\n```\n"
+    )
+    vault = (
+        "# Libro\n\n## El autor\n\nAndrea.\n\n"
+        "## Valores\n\n```yaml\nscope_default: ventas\n```\n"
+    )
+    revision = revisar_libro(vault, template)
+    assert revision.sano and revision.aviso
+    assert "falta el capítulo `## Nota`" in revision.salida
+    assert "Una idea en `notas/`." in revision.salida
+    assert "`window_days`" in revision.salida
+    assert "capítulo `## El autor`" not in revision.salida
+
+    al_dia = revisar_libro(template, template)
+    assert al_dia.sano and not al_dia.aviso
+    assert not revisar_libro(vault, None).aviso

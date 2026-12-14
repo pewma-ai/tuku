@@ -172,7 +172,7 @@ tuku fix TEMA
 tuku regenerate [TEMA]
 ```
 
-Se distinguen por lo que escriben. `doctor` no escribe nada y verifica el vault entero o un tema; `doctor archive` revisa que cada bitácora semanal diga en `from` y `to` lo que dice su nombre y avisa de los días de `AHORA.md` anteriores a la ventana y de lo que dejaron los ciclos de un vault anterior. `fix` repara solo lo determinista y devuelve lo demás como decisiones. `regenerate` rehace solo lo derivado: las vistas de pendientes y la actividad de los ámbitos.
+Se distinguen por lo que escriben. `doctor` no escribe nada y verifica el vault entero o un tema; `doctor archive` revisa que cada bitácora semanal diga en `from` y `to` lo que dice su nombre y avisa de los días de `AHORA.md` anteriores a la ventana y de lo que dejaron los ciclos de un vault anterior; `doctor libro` avisa los capítulos y los valores del libro del template que le faltan al libro del vault, con su texto, y el agente del vault los incorpora. `fix` repara solo lo determinista y devuelve lo demás como decisiones. `regenerate` rehace solo lo derivado: las vistas de pendientes y la actividad de los ámbitos.
 
 ## La ayuda es la spec del detalle
 

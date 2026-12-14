@@ -416,6 +416,52 @@ class _Check:
         return archivo_opcional(self.vault, relative)
 
 
+def revisar_libro(libro: str | None, del_template: str | None) -> Revision:
+    """Los capítulos y los Valores del libro del template que al libro del vault le faltan.
+
+    Es un aviso, nunca un error: el libro es del autor y puede haber quitado un
+    capítulo a propósito. Cada faltante sale con el texto del template, para que
+    quien lo lea (el agente del vault) lo incorpore sin abrir otro archivo y deje
+    intactos `El autor` y `Valores`, que son del vault.
+    """
+    from tuku.config import ValoresInvalidos, valores_del_libro
+
+    if libro is None or del_template is None:
+        return Revision("libro", "libro: sin template con el que comparar.", True)
+    propios = {c.nombre for c in capitulos.separar(libro)}
+    avisos = []
+    for cap in capitulos.separar(del_template):
+        if cap.nombre in propios:
+            continue
+        texto = "\n".join(cap.cuerpo).strip("\n")
+        avisos.append(
+            f"LIBRO-DE-ESTILO.md:{cap.linea}: aviso: al libro del vault le falta el capítulo "
+            f"`## {cap.nombre}` del template. Agrégalo, adaptado a este vault si hace falta, "
+            f"y conserva lo propio (`El autor`, `Valores`). Texto del template:\n"
+            f"## {cap.nombre}\n{texto}"
+        )
+    try:
+        faltan = sorted(set(valores_del_libro(del_template)) - set(valores_del_libro(libro)))
+    except ValoresInvalidos:
+        faltan = []
+    if faltan:
+        claves = ", ".join(f"`{k}`" for k in faltan)
+        avisos.append(
+            f"LIBRO-DE-ESTILO.md: aviso: en `## Valores` faltan las claves {claves} del "
+            "template. Cópialas con su valor, o déjalas: `tuku` usa su valor de fábrica."
+        )
+    if not avisos:
+        return Revision("libro", "libro: al día con el template.", True)
+    salida = "\n".join([*avisos, f"libro: {len(avisos)} aviso(s)."])
+    return Revision("libro", salida, True, aviso=True)
+
+
+def _check_libro(c: _Check) -> list[Revision]:
+    fuente = fuente_de_referencia()
+    template = archivo_opcional(fuente, "LIBRO-DE-ESTILO.md") if fuente else None
+    return [revisar_libro(c.read("LIBRO-DE-ESTILO.md"), template)]
+
+
 def _check_values(c: _Check) -> list[Revision]:
     return [revisar_valores(c.read("LIBRO-DE-ESTILO.md"), c.vault)]
 
@@ -520,6 +566,7 @@ def _check_note(c: _Check) -> list[Revision]:
 #: names `tuku fix` and `tuku regenerate` use.
 _CHECKS: tuple[tuple[tuple[str, ...], Callable[[_Check], list[Revision]]], ...] = (
     (("values",), _check_values),
+    (("libro",), _check_libro),
     (("files",), _check_files),
     (("frontmatter",), _check_frontmatter),
     (("dispatch",), _check_dispatch),
