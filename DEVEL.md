@@ -17,7 +17,7 @@ Las reglas del workspace (alcance, worktrees como hermanos, sesiones de trabajo)
 |---|---|---|
 | [`docs/`](docs/README.md) | Marco rector: brief, principios, glosario y libro de estilo | Fundacional |
 | [`spec/`](spec/README.md) | [`tuku.md`](spec/tuku.md): la superficie del comando `tuku`. Qué se escribe en el vault lo dice el [libro de estilo](template/vanilla/LIBRO-DE-ESTILO.md) | Normativo |
-| [`devel/`](devel/roadmap.md) | [Roadmap](devel/roadmap.md) por hitos, entorno, diario de [iteraciones](devel/iteraciones/README.md) y [borradores](devel/borradores/README.md) de diseño | Planificación |
+| [`devel/`](devel/roadmap.md) | [Roadmap](devel/roadmap.md) por hitos, entorno y [borradores](devel/borradores/README.md) de diseño | Planificación |
 | [`template/`](template/README.md) | Estructuras Markdown iniciales que se siembran en un nuevo vault | Producto |
 | [`src`](src) | Código fuente del paquete Python `tuku` | Implementación |
 | [`corpus/`](corpus/README.md) | Dictados de referencia reales y ficticios para pruebas de proceso | Datos |
@@ -58,7 +58,7 @@ El template es el vault de simulación `tuku-pyme` recién instalado ([`template
 
 1. **El tutorial guía:** cada capacidad nueva se abre escribiendo el capítulo que se le promete al autor, y ese capítulo es su test de integración. Se construye de lo determinista a lo agéntico, de lo simple a lo complejo, y del caso feliz a los casos borde.
 2. **Idempotencia:** toda operación sobre el vault da un delta vacío en su segunda corrida.
-3. **Registro obligatorio de sesión:** Toda sesión de trabajo inicia leyendo la última sesión de `tuku` y finaliza actualizándola en [`../work_sessions/`](../work_sessions/AGENTS.md), según [`../AGENTS.md`](../AGENTS.md). Se registran las decisiones del autor, el trabajo verificado, los pendientes y el estado de la suite de pruebas. Las decisiones que quedan en el chat se pierden. [`devel/iteraciones/`](devel/iteraciones/README.md) es el diario anterior, solo lectura.
+3. **Registro obligatorio de sesión:** Toda sesión de trabajo inicia leyendo la última sesión de `tuku` y finaliza actualizándola en [`../work_sessions/`](../work_sessions/AGENTS.md), según [`../AGENTS.md`](../AGENTS.md). Se registran las decisiones del autor, el trabajo verificado, los pendientes y el estado de la suite de pruebas. Las decisiones que quedan en el chat se pierden.
 4. **Decisiones abiertas:** Lo que el diseño todavía no decide vive en una sola lista, [Decisiones abiertas](devel/borradores/README.md#decisiones-abiertas), y se lee al iniciar la sesión junto con la última iteración. Lo que el uso decide se escribe en el libro de estilo o en el CLI y sale de la lista.
 
 ## Reglas de implementación (`src/`)

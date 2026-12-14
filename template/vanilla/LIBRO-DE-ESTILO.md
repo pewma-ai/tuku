@@ -43,7 +43,7 @@ Un compromiso abierto, en infinitivo. Lo abre `tuku todo open` y lo cierra `tuku
 
 ## Cadencias
 
-Lo que vuelve cada cierto tiempo: el pago del día 10, la reunión de cada jueves. Se escribe como un capítulo de `CADENCIAS.md`, en la carpeta del ámbito al que pertenece (`ambitos/personal/CADENCIAS.md`), y cuando ese ámbito se archiva en `ambitos/ARCHIVADOS/` sus cadencias dejan de existir. El asistente abre su pendiente con fecha cuando el día entra en la ventana de `window_days`, y deja en `Emitida hasta` hasta dónde ya lo hizo; no abre nada hacia atrás.
+Lo que vuelve cada cierto tiempo: el pago del día 10, la reunión de cada jueves. Se escribe como un capítulo de `CADENCIAS.md`, en la carpeta del ámbito al que pertenece (`ambitos/personal/CADENCIAS.md`), y cuando ese ámbito se archiva en `ambitos/ARCHIVADOS/` sus cadencias dejan de existir. El asistente abre su pendiente con fecha cuando el día entra en la ventana de `window_days`, y deja en `Emitida hasta` hasta dónde ya lo hizo, y ese campo lo escribe solo él; no abre nada hacia atrás.
 
 > [!example] Ejemplo
 > ```markdown
@@ -57,7 +57,7 @@ Lo que vuelve cada cierto tiempo: el pago del día 10, la reunión de cada jueve
 > **Cuándo:** el día 10 de cada mes
 > **Emite:** pendiente con fecha
 > **Texto:** pagar los gastos comunes y enviar el comprobante
-> **Emitida hasta:** 2026-09-10
+> **Emitida hasta:** 2026-09-11
 >
 > ### Procedimiento
 > El comprobante está pagado en el portal y enviado el mismo día.
