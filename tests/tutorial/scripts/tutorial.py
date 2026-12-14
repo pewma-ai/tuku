@@ -281,7 +281,6 @@ def sembrar(cap: Capitulo) -> Path:
     if cap.numero > 1:
         return conversar.preparar(vault_de_partida(cap), cap.id, ESCENARIO).parent
     banco.exigir_banco_limpio()
-    banco.enlazar_fixtures()
     trabajo = banco.BANCO / cap.id / ESCENARIO
     if trabajo.exists():
         shutil.rmtree(trabajo)

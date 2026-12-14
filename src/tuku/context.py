@@ -162,9 +162,9 @@ def _libro(vault: Path, capitulo: str | None) -> Resultado:
 def _cadence(vault: Path) -> str:
     """Las cadencias de todo el árbol, cada una con el `CADENCIAS.md` de donde viene.
 
-    Se acumulan en cascada (`spec/cadencias.md`): las de una carpeta valen para todo lo
-    que cuelga de ella, así que cada cadencia dice su origen y su alcance, que es la
-    carpeta de su archivo. El orden es el del árbol: de lo más general a lo más hondo.
+    Se acumulan en cascada (`devel/borradores/cadencias.md`): las de una carpeta valen
+    para todo lo que cuelga de ella, así que cada cadencia dice su origen y su alcance,
+    que es la carpeta de su archivo. El orden es el del árbol: de lo más general a lo más hondo.
     """
     raiz = vault / "ambitos"
     archivos = sorted(

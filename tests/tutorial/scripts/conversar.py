@@ -1,26 +1,19 @@
-"""Una conversación a mano: quien hace de autor manda una frase por vez al agente.
+"""Una conversación por turnos: quien hace de autor manda una frase por vez al agente.
 
-El autor simulado no es otro modelo del arnés: lo interpreta quien conduce la
-prueba. Responde el agente del arnés con `tuku`. Cada turno retoma la misma
+Responde el agente del arnés con `tuku`. Cada turno retoma la misma
 conversación (`agente.Sesion`), anota los comandos que escriben y el delta del
 vault, y al cerrar deja `notas/conversation-log.md` en el vault.
 
 El estado vive junto al vault y no dentro, así el agente no lo ve mientras
 conversa.
 
-    uv run python tests/tutorial/scripts/conversar.py preparar BASE SLUG ESCENARIO
-    uv run python tests/tutorial/scripts/conversar.py turno VAULT \
-        --ahora "AAAA-MM-DD HH:MM" "frase"
-    uv run python tests/tutorial/scripts/conversar.py cerrar VAULT SLUG --titulo "..."
 """
 
 from __future__ import annotations
 
-import argparse
 import json
 import shlex
 import shutil
-import sys
 from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
@@ -148,7 +141,6 @@ def escribir_log(v: Path, estado: dict[str, Any], titulo: str) -> Path:
 def preparar(base: Path, slug: str, escenario: str) -> Path:
     """Copia el vault de partida al banco, donde corre el agente."""
     vault.exigir_banco_limpio()
-    vault.enlazar_fixtures()
     destino = vault.BANCO / slug / escenario
     if destino.exists():
         shutil.rmtree(destino)
@@ -213,38 +205,5 @@ def cerrar(v: Path, slug: str, titulo: str) -> Path | None:
     return vault.archivar(slug)
 
 
-def main(argv: list[str]) -> int:
-    p = argparse.ArgumentParser(
-        description=__doc__, formatter_class=argparse.RawTextHelpFormatter
-    )
-    sub = p.add_subparsers(dest="orden", required=True)
-    a = sub.add_parser("preparar")
-    a.add_argument("base", type=Path)
-    a.add_argument("slug")
-    a.add_argument("escenario")
-    b = sub.add_parser("turno")
-    b.add_argument("vault", type=Path)
-    b.add_argument("--ahora", required=True)
-    b.add_argument("frase")
-    c = sub.add_parser("cerrar")
-    c.add_argument("vault", type=Path)
-    c.add_argument("slug")
-    c.add_argument("--titulo", required=True)
-    args = p.parse_args(argv)
-
-    if args.orden == "preparar":
-        print(preparar(args.base, args.slug, args.escenario))
-    elif args.orden == "turno":
-        r = turno(args.vault, args.frase, args.ahora)
-        print(r["agente"])
-        print("\n--- escribe:", r["escribe"] or "ninguno")
-        print("--- delta:", r["delta"] or "vacío")
-        if r["delta"] and not r["escribe"]:
-            print("--- AVISO: el vault cambió sin un comando tuku en la traza")
-    else:
-        print(cerrar(args.vault, args.slug, args.titulo))
-    return 0
 
 
-if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))

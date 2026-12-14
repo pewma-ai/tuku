@@ -1,10 +1,9 @@
-"""El ayudante de la conversación a mano, sin invocar ningún modelo."""
+"""El registro de una conversación por turnos, sin invocar ningún modelo."""
 
 from __future__ import annotations
 
 import sys
 from pathlib import Path
-from typing import Any
 
 import pytest
 
@@ -12,7 +11,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "scripts"))
 
 import agente
 import conversar
-import gherkin
 
 from tuku import init
 from tuku.cli import EXITO, main
@@ -102,43 +100,6 @@ def test_el_log_es_una_nota_que_el_doctor_acepta(tmp_path: Path) -> None:
         conversar.renderizar(estado, "Conversación"), encoding="utf-8"
     )
     assert main(["doctor", "--vault", str(v)]) == EXITO
-
-
-def test_un_escenario_agentico_deja_su_conversacion_en_el_vault(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    v = init.init(tmp_path / "mi-vault", home=RAIZ_REPO)
-
-    def _turno(vault: Path, prompt: str, **_: object) -> agente.Turno:
-        (vault / "borrador.txt").write_text("x\n", encoding="utf-8")
-        return _turno_falso([["entry", "create", "--body", "x"]], "Anotado.")
-
-    monkeypatch.setattr(agente, "turno", _turno)
-    monkeypatch.setattr(
-        agente, "configurado", lambda: agente.Arnes(nombre="agy", ejecutable="agy", modelo="m")
-    )
-    conversacion: dict[str, Any] = {
-        "ahora": None,
-        "turnos": [],
-        "autor": "Autor",
-        "presenta": "El autor es el texto del escenario.",
-    }
-    paso = gherkin.Paso("Cuando", "dicta", agente=["Pagué."], ahora="2026-08-12 21:00")
-    gherkin._correr_agente(paso, tmp_path, conversacion)
-    gherkin._dejar_la_conversacion(tmp_path, conversacion, "dicta")
-
-    texto = (v / conversar.LOG).read_text(encoding="utf-8")
-    assert "El autor es el texto del escenario." in texto
-    assert "> [!question] Autor (" in texto
-    assert "- `tuku entry create --body x`" in texto
-    assert "- `borrador.txt`: nuevo" in texto
-    assert main(["doctor", "--vault", str(v)]) == EXITO
-
-
-def test_sin_turnos_el_escenario_no_deja_log(tmp_path: Path) -> None:
-    v = init.init(tmp_path / "mi-vault", home=RAIZ_REPO)
-    gherkin._dejar_la_conversacion(tmp_path, {"ahora": None, "turnos": []}, "dicta")
-    assert not (v / conversar.LOG).exists()
 
 
 def test_el_log_no_deja_links_de_la_respuesta_que_el_doctor_lea(tmp_path: Path) -> None:

@@ -1,7 +1,6 @@
-"""La pantalla de `test-tui.py`: lo que se muestra y cómo se lee el escenario.
+"""La pantalla de `test-tui.py`: lo que se muestra mientras corre el agente.
 
-Nada de esto llama a un modelo. Lo caro (Damián según Claude, el agente del
-arnés) se probó a mano antes de escribir el módulo.
+Nada de esto llama a un modelo.
 """
 
 from __future__ import annotations
@@ -10,8 +9,6 @@ import io
 import json
 import sys
 from pathlib import Path
-
-import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "scripts"))
 
@@ -91,17 +88,6 @@ def test_una_linea_que_no_es_json_no_rompe_la_pantalla() -> None:
     v, salida = _vista()
     v.evento("warning: algo")
     assert salida.getvalue() == "warning: algo\n"
-
-
-def test_un_id_que_no_existe_se_dice() -> None:
-    with pytest.raises(tui.EscenarioNoEncontrado):
-        tui.leer_plan("999-99")
-
-
-def test_la_frase_de_damian_sale_de_las_etiquetas() -> None:
-    sucio = "Ojo, lo que me pides es otra cosa:\n<damian>Mejor el viernes.</damian>"
-    assert tui.extraer_frase(sucio) == "Mejor el viernes."
-    assert tui.extraer_frase("Mejor el viernes.\n") == "Mejor el viernes."
 
 
 def test_el_cierre_de_la_respuesta_no_deja_una_linea_en_blanco() -> None:

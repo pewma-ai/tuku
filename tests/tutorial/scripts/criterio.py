@@ -1,9 +1,9 @@
-"""El criterio de un evaluador cuando falla un test agéntico.
+"""El criterio de un evaluador cuando falla un chequeo agéntico.
 
-Un test agéntico compara lo que hizo un agente con lo que el escenario esperaba, y
+Un chequeo agéntico compara lo que hizo un agente con lo que el capítulo esperaba, y
 el agente puede tomar un camino equivalente que el test no previó. Pasar o fallar no
-distingue eso de un defecto. Cuando un test agéntico falla, un evaluador (Claude, sin
-herramientas) lee el escenario, la falla y lo que quedó, y responde con un nivel:
+distingue eso de un defecto. Cuando falla, un evaluador (Claude, sin
+herramientas) lee el capítulo, la falla y lo que quedó, y responde con un nivel:
 
 - **RAZONABLE**: otro camino que cumple la intención del escenario y no rompe ninguna
   regla del vault. El test pasa.
@@ -24,7 +24,6 @@ from pathlib import Path
 
 import tutorial
 
-RAIZ = Path(__file__).resolve().parents[3]
 NIVELES = ("RAZONABLE", "DISCUTIBLE", "INACEPTABLE")
 _NIVEL = re.compile(r"^\s*NIVEL:\s*(RAZONABLE|DISCUTIBLE|INACEPTABLE)\b", re.M)
 _RAZON = re.compile(r"^\s*RAZÓN:\s*(.+?)\s*\Z", re.M | re.S)
@@ -72,27 +71,6 @@ def armar_prompt(escenario: str, falla: str, estado: str) -> str:
         f"## Cómo falló el test\n\n{falla[:_TOPE]}\n\n"
         f"## Lo que quedó\n\n{estado[:_TOPE]}\n"
     )
-
-
-def estado_de(slug: str) -> str:
-    """Lo que dejó la última corrida de `slug` en `playground/`: el log y los archivos vivos."""
-    base = RAIZ / "playground" / slug
-    partes: list[str] = []
-    for vault in sorted(base.glob("*/mi-vault")) if base.is_dir() else []:
-        for nombre in ("notas/conversation-log.md", "AHORA.md", "PENDIENTES.md"):
-            ruta = vault / nombre
-            if ruta.is_file():
-                partes.append(f"### {nombre}\n\n{ruta.read_text(encoding='utf-8')[-_TOPE:]}")
-    return "\n\n".join(partes) or "(la corrida no dejó archivos que mostrar)"
-
-
-def escenario_de(modulo_doc: str | None) -> tuple[str, str]:
-    """El slug y el texto del `.md` que nombra la línea `Escenario: SLUG.md` del módulo."""
-    m = re.search(r"^Escenario:\s*(\S+?)\.md\s*$", modulo_doc or "", re.M)
-    if m is None:
-        return "", "(el test no declara su escenario)"
-    ruta = RAIZ / "tests" / "escenarios" / f"{m.group(1)}.md"
-    return m.group(1), ruta.read_text(encoding="utf-8") if ruta.is_file() else ""
 
 
 def juzgar(escenario: str, falla: str, estado: str, modelo: str = "sonnet") -> Veredicto:

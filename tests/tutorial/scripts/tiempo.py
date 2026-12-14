@@ -1,7 +1,7 @@
-"""El reloj de los escenarios: `TUKU_NOW` fija el `now` que recibe `cli.main`.
+"""El reloj de los capítulos: `TUKU_NOW` fija el `now` que recibe `cli.main`.
 
-Lo usan el arnés (`gherkin.py`, para los comandos en proceso) y el shim del
-agente (`agente.py`), de modo que el agente y el escenario viven en el mismo día.
+Lo usa el shim del agente (`agente.py`), de modo que el agente y el capítulo viven
+en el mismo día.
 El código de producción no lee `TUKU_NOW`: `main` recibe el instante.
 """
 

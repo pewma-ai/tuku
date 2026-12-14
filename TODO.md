@@ -9,7 +9,6 @@ Lo que hay que hacer y no bloquea a nadie. Desde el 2026-12-13 TUKU se construye
 ## Tutoriales
 
 - **Tutoriales realistas desde el [corpus](corpus/README.md)**, además del simple de hoy. Cada uno lleva la idea de un epic: qué se promete, a quién y desde qué estado del vault.
-- **Podar el arnés.** [`tests/tutorial/scripts/`](tests/tutorial/scripts/README.md) todavía trae el corredor de escenarios Gherkin (`gherkin.py`, y el modo de `tui.py` que recibe un id como `004-03`), que se quedó sin escenarios. Se poda o se reusa cuando se rehagan los tests de tutorial.
 
 ## CLI
 

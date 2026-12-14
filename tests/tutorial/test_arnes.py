@@ -1,19 +1,17 @@
 """Que el instrumento mida, comprobado antes de medir con él.
 
-Un escenario agéntico cuesta tokens y minutos, y cuando falla no distingue solo
+Un capítulo con agente cuesta tokens y minutos, y cuando falla no distingue solo
 con mirarlo entre un agente que se equivocó y un arnés roto. Este archivo separa
 esa pregunta y la contesta gratis: **sin invocar ningún modelo**, comprueba las
-propiedades del arnés de las que depende cualquier afirmación del epic 003.
+propiedades del arnés de las que depende cualquier afirmación de un capítulo.
 
-Las tres salieron de fallos reales, no de una lista escrita de antemano. Las dos
-primeras están en el método del [`003-00`](escenarios/003-00-el-dia-uno-dictado.md).
+Salieron de fallos reales, no de una lista escrita de antemano.
 """
 
 from __future__ import annotations
 
 import json
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -26,7 +24,6 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent / "scripts"))
 
 import agente
-import gherkin
 import vault
 
 #: Sembrar el vault con el CLI del checkout, sin depender de que TUKU esté
@@ -104,42 +101,6 @@ def test_el_modelo_barato_de_agy_es_flash_en_esfuerzo_bajo(
         lambda *a, **k: subprocess.CompletedProcess(a, 0, stdout=lista, stderr=""),
     )
     assert agente.modelo_barato("agy", "agy") == "gemini-3.8-flash-low"
-
-
-@pytest.mark.parametrize(
-    ("titulo", "prepara"),
-    [("preparar el ambiente del epic", True), ("el vault de partida", False)],
-)
-def test_el_00_solo_prepara_el_epic_si_su_escenario_lo_dice(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, titulo: str, prepara: bool
-) -> None:
-    (tmp_path / "999-00-prueba.md").write_text(
-        f"# Epic 999\n\n## Escenario: {titulo}\n\nCuando se corre\n```bash\ntrue\n```\n",
-        encoding="utf-8",
-    )
-    monkeypatch.setattr(gherkin, "ESCENARIOS", tmp_path)
-    assert (gherkin._escenario_de_preparacion("999") is not None) is prepara
-
-
-def test_export_fija_el_reloj_de_los_comandos_que_siguen(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
-    """`export TUKU_NOW=…` es el hoy del escenario, también para el shell."""
-    (tmp_path / "999-01-reloj.md").write_text(
-        "# 999-01\n\n## Escenario: reloj\n\nCuando se fija el reloj\n```bash\n"
-        'export TUKU_NOW="2026-08-11 08:00"\ntuku init mi-vault\ncd mi-vault\n'
-        'tuku entry create --at "2026-08-11 09:00" --body hola\necho $TUKU_NOW\n```\n',
-        encoding="utf-8",
-    )
-    monkeypatch.setattr(gherkin, "ESCENARIOS", tmp_path)
-    try:
-        corrida = gherkin.correr("999-01-reloj", "reloj")
-        ahora = corrida.ruta("mi-vault", "AHORA.md").read_text(encoding="utf-8")
-        assert "## Martes 11 de agosto" in ahora, "el registro se archivó: no hubo reloj"
-        assert corrida.stdout.strip() == "2026-08-11 08:00"
-    finally:
-        for raiz in (vault.BANCO, vault.ARCHIVO):
-            shutil.rmtree(raiz / "999-01-reloj", ignore_errors=True)
 
 
 def _agy() -> agente.Arnes:
