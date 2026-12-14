@@ -76,3 +76,19 @@ def test_doctor_revisa_el_formato_de_cada_valor_y_las_claves(tmp_path: Path) -> 
     assert "`scope_suggestion` debe ser" in salida
     bien = "## Valores\n\n```yaml\nscope_default: personal\nwindow_days: 7\n```\n"
     assert revisar_valores(bien, vault).sano
+
+
+def test_se_exige_un_vault_y_se_nombra_lo_que_falta(tmp_path: Path) -> None:
+    from tuku.config import VaultInvalido, archivo_vault, exigir_vault
+
+    with pytest.raises(VaultInvalido) as exc:
+        archivo_vault(tmp_path, "LIBRO-DE-ESTILO.md")
+    assert "no parece un vault de TUKU" in str(exc.value)
+
+    with pytest.raises(VaultInvalido, match="no es un vault de TUKU"):
+        exigir_vault(tmp_path)
+    with pytest.raises(VaultInvalido):
+        exigir_vault(tmp_path / "no-existe")
+
+    (tmp_path / "AHORA.md").write_text("", encoding="utf-8")
+    exigir_vault(tmp_path)  # un vault incompleto se acepta

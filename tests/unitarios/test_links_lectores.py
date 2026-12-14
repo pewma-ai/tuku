@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import date
 from pathlib import Path
 
 from tuku import entry, regenerate, scope, todo
@@ -9,24 +10,19 @@ from tuku import entry, regenerate, scope, todo
 MD = "[personal](ambitos/personal/personal.md)"
 
 
-def test_los_lectores_aceptan_wikilink_y_link_markdown() -> None:
-    wiki = todo.parsear("- 14:20 - [[personal]] **pendiente**: comprar pan")
-    md = todo.parsear(f"- 14:20 - {MD} **pendiente**: comprar pan")
-    assert wiki is not None and md is not None
-    assert wiki == md and md.ambito == "personal"
+def test_los_lectores_leen_el_link_markdown_y_sacan_el_ambito_de_su_nombre() -> None:
+    md = todo.parsear(f"- {MD}: (14:20) **Pendiente:** comprar pan")
+    assert md is not None and md.ambito == "personal"
 
-    anidado = todo.parsear("- 14:20 - [pewma](ambitos/trabajo/pewma/pewma.md) **pendiente**: x")
+    anidado = todo.parsear(
+        "- [pewma](ambitos/trabajo/pewma/pewma.md): (14:20) **Pendiente:** x"
+    )
     assert anidado is not None and anidado.ambito == "pewma"
 
-    ahora = f"## Lunes 7 de septiembre\n- 09:00 - {MD} **señal**: algo\n"
+    ahora = f"## Lunes 7 de septiembre\n- {MD}: (09:00) **Señal:** algo\n"
     assert [(r.hora, r.ambito, r.cuerpo) for r in entry.registros(ahora)] == [
-        ("09:00", "personal", "**señal**: algo")
+        ("09:00", "personal", "**Señal:** algo")
     ]
-
-    wiki_ahora = "## Lunes 7\n\n- 09:00 - [[personal]] **señal**: algo\n"
-    assert scope.extraer_actividad_ambito(wiki_ahora, "personal") == {
-        "## Lunes 7": ["- **señal**: algo"]
-    }
 
 
 def test_los_escritores_producen_markdown_con_la_ruta_completa() -> None:
@@ -35,14 +31,12 @@ def test_los_escritores_producen_markdown_con_la_ruta_completa() -> None:
     cabecera = "| Horizonte | Vence | Creado | Ámbito | Detalle |\n| - | - | - | - | - |"
     tabla = f"{cabecera}\n{fila.linea()}\n"
     assert todo.filas(tabla) == [fila]
-    assert todo.filas(tabla.replace(MD, "[[personal]]")) == [fila]
 
     rutas = {"pewma": "ambitos/trabajo/pewma/pewma.md"}
     anidada = todo.Fila("con fecha", "2026-09-08", "2026-09-01", "pewma", "x")
     assert "[pewma](ambitos/trabajo/pewma/pewma.md)" in anidada.linea(rutas)
-    assert (
-        regenerate.linea_del_dia(anidada, rutas)
-        == "- [pewma](ambitos/trabajo/pewma/pewma.md) - x"
+    assert regenerate.linea_de_la_ventana(anidada, date(2026, 9, 1), rutas) == (
+        "- [pewma](ambitos/trabajo/pewma/pewma.md): (Sep/08) x"
     )
 
 
@@ -50,11 +44,11 @@ def test_la_actividad_del_ambito_reescribe_las_rutas_de_los_otros_links() -> Non
     ahora = (
         "---\ntype: Logbook\nfrom: 2026-09-07\nto: 2026-09-13\n---\n\n"
         "## Lunes 7 de septiembre\n\n"
-        f"- 09:00 - {MD} **nota**: escribí [n](notas/n.md) con [otro](ambitos/otro/otro.md)\n\n"
+        f"- {MD}: (09:00) Escribí [n](notas/n.md) con [otro](ambitos/otro/otro.md)\n\n"
         "---\n"
     )
     [linea] = scope.extraer_actividad_ambito(ahora, "personal")["## Lunes 7 de septiembre"]
-    assert linea == "- **nota**: escribí [n](../../notas/n.md) con [otro](../otro/otro.md)"
+    assert linea == "- Escribí [n](../../notas/n.md) con [otro](../otro/otro.md)"
 
 
 def test_rutas_trae_ambitos_anidados_actividades_y_categorias(tmp_path: Path) -> None:

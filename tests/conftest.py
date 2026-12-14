@@ -21,30 +21,6 @@ def pytest_addoption(parser: pytest.Parser) -> None:
     )
 
 
-#: Los archivos de test que corren. El resto está pausado mientras `tuku` adopta el
-#: formato del libro de `tuku-pyme`; cada uno se agrega acá al traer su funcionalidad.
-HABILITADOS = (
-    "test_entry.py",
-    "test_entry_corregir.py",
-    "test_todo_formato.py",
-    "test_doctor_minimo.py",
-    "test_tuku_now.py",
-    "test_init.py",
-    "test_valores.py",
-    "test_note.py",
-    "test_fix_ciclo.py",
-    "test_fix_link.py",
-)
-
-
-def pytest_ignore_collect(collection_path: Path, config: pytest.Config) -> bool | None:
-    """A paused test file is not even imported: it may name code that no longer exists."""
-    nombre = collection_path.name
-    if nombre.startswith("test_") and nombre.endswith(".py") and nombre not in HABILITADOS:
-        return True
-    return None
-
-
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
     for item in items:
         item_path = str(getattr(item, "path", getattr(item, "fspath", "")))

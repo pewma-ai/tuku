@@ -8,7 +8,7 @@ from pathlib import Path
 from tuku import init, scope
 
 RAIZ_REPO = Path(__file__).resolve().parent.parent.parent
-ENLACE = "[colegio-los-robles](../ambitos/colegio-los-robles/colegio-los-robles.md)"
+ENLACE = "[colegio-los-robles](ambitos/colegio-los-robles/colegio-los-robles.md)"
 
 
 def _bitacora(desde: str, hasta: str, dias: str) -> str:
@@ -24,14 +24,14 @@ def test_agrupa_por_mes_del_mas_reciente_al_mas_antiguo_y_deja_fuera_lo_de_hace_
     reciente = _bitacora(
         "2026-09-28",
         "2026-10-04",
-        f"## Jueves 1 de octubre\n\n- 10:00 - {ENLACE} entregué 40 cuadernos\n\n"
-        f"## Martes 29 de septiembre\n\n- 09:00 - {ENLACE} cotizé la reposición\n\n"
-        f"## Lunes 28 de septiembre\n\n- 09:00 - {ENLACE} pedí la factura\n",
+        f"## Jueves 1 de octubre\n\n- {ENLACE}: (10:00) entregué 40 cuadernos\n\n"
+        f"## Martes 29 de septiembre\n\n- {ENLACE}: (09:00) cotizé la reposición\n\n"
+        f"## Lunes 28 de septiembre\n\n- {ENLACE}: (09:00) pedí la factura\n",
     )
     vieja = _bitacora(
         "2025-08-04",
         "2025-08-10",
-        f"## Lunes 4 de agosto\n\n- 09:00 - {ENLACE} esto ya no cuenta\n",
+        f"## Lunes 4 de agosto\n\n- {ENLACE}: (09:00) esto ya no cuenta\n",
     )
     (v / "bitacoras" / "bitacora-2026-09-28-2026-10-04.md").write_text(
         reciente, encoding="utf-8"

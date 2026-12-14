@@ -7,7 +7,10 @@ from datetime import date
 from tuku import scope
 
 HOY = date(2026, 8, 12)
-AHORA_EJEMPLO = """---
+P = "[personal](ambitos/personal/personal.md)"
+D = "[depto-centro](ambitos/depto-centro/depto-centro.md)"
+T = "[trabajo](ambitos/trabajo/trabajo.md)"
+AHORA_EJEMPLO = f"""---
 type: Logbook
 status: draft
 ---
@@ -15,15 +18,15 @@ status: draft
 # Actividad diaria
 
 ## Martes 11 de agosto
-- 09:12 - [[personal]] **señal**: la administradora responde con retraso
-- 11:30 - hice la consulta presencial por el standing desk
-- 14:20 - [[personal]] **pendiente**: avisar de los GGCC
-- 18:40 - le mandé la boleta de gastos comunes del [[depto-centro]] a la administradora
-- 21:15 - [[depto-centro]] **nota**: escribí la nota [[como-funciona-el-cobro]]
+- {P}: (09:12) **Señal:** la administradora responde con retraso
+- (11:30) hice la consulta presencial por el standing desk
+- {P}: (14:20) **Pendiente:** avisar de los GGCC
+- (18:40) le mandé la boleta de gastos comunes del {D} a la administradora
+- {D}: (21:15) Escribí la nota [como-funciona-el-cobro](notas/como-funciona-el-cobro.md)
 
 ## Miércoles 12 de agosto
-- 09:00 - [[personal]] **pendiente**: pagar sesión
-- 16:00 - [[trabajo]] reunión de equipo
+- {P}: (09:00) **Pendiente:** pagar sesión
+- {T}: (16:00) reunión de equipo
 
 ---
 """
@@ -34,12 +37,12 @@ def test_extraer_actividad_ambito_omite_hora_y_agrupa_por_dia() -> None:
     assert list(act_depto.keys()) == ["## Martes 11 de agosto"]
     assert act_depto["## Martes 11 de agosto"] == [
         "- le mandé la boleta de gastos comunes del depto-centro a la administradora",
-        "- **nota**: escribí la nota [[como-funciona-el-cobro]]",
+        "- Escribí la nota [como-funciona-el-cobro](../../notas/como-funciona-el-cobro.md)",
     ]
 
     act_personal = scope.extraer_actividad_ambito(AHORA_EJEMPLO, "personal")
     assert len(act_personal["## Martes 11 de agosto"]) == 2
-    assert act_personal["## Miércoles 12 de agosto"] == ["- **pendiente**: pagar sesión"]
+    assert act_personal["## Miércoles 12 de agosto"] == ["- **Pendiente:** pagar sesión"]
 
     assert scope.extraer_actividad_ambito(AHORA_EJEMPLO, "no-existe") == {}
 
@@ -96,3 +99,13 @@ def test_esta_semana_vacia_y_categorias_en_memoria() -> None:
     assert "clientes es una categoría" in hallazgo
     assert "no puede apuntar a una" in hallazgo
     assert scope.lint_categorias(texto, categorias=[]) == []
+
+
+def test_una_pagina_con_secciones_propias_antes_no_crece_al_regenerarse() -> None:
+    base = (
+        "---\ntype: Scope\nkeywords: [depto-centro]\n---\n# depto-centro\n\n"
+        "## Actividad reciente\n- Nada por ahora\n\n## Histórico\n- Nada por ahora\n"
+    )
+    una = scope.actualizar_contenido_pagina(base, AHORA_EJEMPLO, "depto-centro", hoy=HOY)
+    otra = scope.actualizar_contenido_pagina(una, AHORA_EJEMPLO, "depto-centro", hoy=HOY)
+    assert otra == una

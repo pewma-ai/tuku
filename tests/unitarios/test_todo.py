@@ -30,7 +30,7 @@ def _con(*lineas: str) -> str:
 
 
 def test_parsear_reconoce_aperturas_y_cierres_y_es_estricto_con_la_ontologia_cerrada() -> None:
-    marca = todo.parsear("- 14:20 - [[personal]] **pendiente**: comprar una maleta")
+    marca = todo.parsear(f"- {P}: (14:20) **Pendiente:** comprar una maleta")
     assert marca is not None
     assert (marca.marca, marca.ambito, marca.cuerpo) == (
         todo.ABRE,
@@ -38,10 +38,11 @@ def test_parsear_reconoce_aperturas_y_cierres_y_es_estricto_con_la_ontologia_cer
         "comprar una maleta",
     )
 
-    marca = todo.parsear("- 19:05 - (Hecho): ~~comprar una maleta~~")
+    marca = todo.parsear("- (19:05) **Pendiente:** ~~comprar una maleta~~ ya la compré")
     assert marca is not None and marca.marca == todo.CIERRA and marca.ambito is None
+    assert (marca.cuerpo, marca.explicacion) == ("comprar una maleta", "ya la compré")
 
-    marca = todo.parsear(f"- 19:05 - {P} (Hecho): ~~avisar de los GGCC~~")
+    marca = todo.parsear(f"- {P}: **Pendiente:** ~~avisar de los GGCC~~")
     assert marca is not None
     assert (marca.marca, marca.ambito, marca.cuerpo) == (
         todo.CIERRA,
@@ -49,23 +50,19 @@ def test_parsear_reconoce_aperturas_y_cierres_y_es_estricto_con_la_ontologia_cer
         "avisar de los GGCC",
     )
 
-    marca = todo.parsear("- 19:05 - (Hecho) **hito**: ~~avisar de los GGCC~~")
-    assert marca is not None and marca.cuerpo == "avisar de los GGCC"
-
     for linea in [
         "",
         "no es una línea de registro",
-        "- 14:20 - un registro cualquiera sin marca",
-        "- 14:20 - **pendiente** sin dos puntos",
-        "- 13:00 - [[personal]] **Pendiente**: comprar una maleta",
-        "- 19:05 - ~~(Hecho)~~: avisar de los GGCC",
-        "- 19:05 - (hecho): ~~avisar~~",
+        "- (14:20) un registro cualquiera sin marca",
+        "- (14:20) **pendiente:** comprar una maleta",
+        "- (14:20) **Pendiente** sin dos puntos",
+        "- (19:05) (Hecho): ~~avisar de los GGCC~~",
     ]:
         assert todo.parsear(linea) is None, linea
 
 
 def test_abrir_copia_el_cuerpo_literal_es_idempotente_y_con_fecha_va_a_vence() -> None:
-    marca = todo.parsear("- 14:20 - [[personal]] **pendiente**: avisar de los GGCC")
+    marca = todo.parsear(f"- {P}: (14:20) **Pendiente:** avisar de los GGCC")
     assert marca is not None
 
     una = todo.abrir(VACIA, marca, created=HOY)
@@ -106,7 +103,7 @@ def test_cerrar_borra_la_fila_y_solo_si_hay_pareja_literal() -> None:
 
 def test_filas_horizontes_y_duplicados() -> None:
     texto = _con(
-        "| esta semana |  | [[personal]] | una cosa |",
+        "| esta semana |  |  | una cosa |",
         "| con fecha | 2026-08-12 |  | otra cosa |",
     )
     assert todo.horizontes(texto) == ["esta semana", "con fecha"]
@@ -142,7 +139,7 @@ def test_el_horizonte_se_normaliza_y_la_escalera_es_la_del_autor() -> None:
     escalera = todo.escalera_de(["esta quincena", "fin de temporada"])
     tabla = todo.abrir(
         VACIA,
-        todo.Marca("**pendiente**", "[[personal]]", "pagar la patente"),
+        todo.Marca(todo.ABRE, "personal", "pagar la patente"),
         horizon="con fecha",
         due="2026-08-20",
         created=HOY,
@@ -150,7 +147,7 @@ def test_el_horizonte_se_normaliza_y_la_escalera_es_la_del_autor() -> None:
     )
     tabla = todo.abrir(
         tabla,
-        todo.Marca("**pendiente**", "[[personal]]", "llamar al fletero"),
+        todo.Marca(todo.ABRE, "personal", "llamar al fletero"),
         horizon="esta quincena",
         created=HOY,
         escalera=escalera,
@@ -162,14 +159,14 @@ def test_el_horizonte_se_normaliza_y_la_escalera_es_la_del_autor() -> None:
 
 AHORA_CON_MARCAS = (
     "## Martes 11 de agosto\n"
-    "- 10:25 - [[personal]] **pendiente**: enviar la cotización a Los Robles\n"
-    "- 11:00 - [[personal]] **pendiente**: llamar al banco\n"
-    "- 12:00 - [[personal]] (Hecho): ~~llamar al banco~~\n"
+    f"- {P}: (10:25) **Pendiente:** enviar la cotización a Los Robles\n"
+    f"- {P}: (11:00) **Pendiente:** llamar al banco\n"
+    f"- {P}: (12:00) **Pendiente:** ~~llamar al banco~~ ya hablé\n"
 )
 
 
 def _tabla(*cuerpos: str) -> str:
-    filas = "".join(f"| esta semana |  | 2026-08-05 | [[personal]] | {c} |\n" for c in cuerpos)
+    filas = "".join(f"| esta semana |  | 2026-08-05 | {P} | {c} |\n" for c in cuerpos)
     return f"{todo.CABECERA}\n| --- | --- | --- | --- | --- |\n{filas}"
 
 
@@ -193,22 +190,12 @@ def test_sin_consecuencia_encuentra_aperturas_y_cierres_sin_aplicar() -> None:
 # --- el cierre: la marca a la vista y el cuerpo tachado ----------------------
 
 
-def test_el_cierre_deja_la_marca_a_la_vista_y_canonizar_lo_escribe_siempre_igual() -> None:
-    assert todo.cierre("avisar de los GGCC") == "(Hecho): ~~avisar de los GGCC~~"
-    for entrada in [
-        "(Hecho): avisar de los GGCC",
-        "(Hecho): ~~avisar de los GGCC~~",
-        "  (Hecho): avisar de los GGCC  ",
-    ]:
-        assert todo.canonizar(entrada) == "(Hecho): ~~avisar de los GGCC~~"
-    assert todo.canonizar("(Hecho) **hito**: x") == "(Hecho) **hito**: ~~x~~"
-    for cuerpo in [
-        "**pendiente**: avisar",
-        "**señal**: la administradora responde",
-        "",
-        "(Hecho)",
-    ]:
-        assert todo.canonizar(cuerpo) == cuerpo
+def test_el_cierre_es_el_pendiente_tachado_con_su_explicacion() -> None:
+    assert todo.cierre("avisar de los GGCC") == "**Pendiente:** ~~avisar de los GGCC~~"
+    assert todo.cierre("avisar de los GGCC", "  lo hizo Carmen ") == (
+        "**Pendiente:** ~~avisar de los GGCC~~ lo hizo Carmen"
+    )
+    assert todo.canonizar("  **Pendiente:** avisar  ") == "**Pendiente:** avisar"
 
 
 # --- los links y los espacios no cuentan al buscar un pendiente --------------
@@ -238,9 +225,11 @@ def test_los_links_y_los_espacios_no_cuentan_al_buscar_un_pendiente() -> None:
 
     assert todo.duplicados(_tabla(CON_LINK, SIN_LINK)) == [SIN_LINK]
 
-    ahora = f"- 10:00 - {P} **pendiente**: {CON_LINK}\n"
+    ahora = f"- {P}: (10:00) **Pendiente:** {CON_LINK}\n"
     assert todo.sin_consecuencia(ahora, _tabla(SIN_LINK)) == []
-    faltan = todo.sin_consecuencia(f"- 11:00 - {P} (Hecho): ~~{SIN_LINK}~~\n", _tabla(CON_LINK))
+    faltan = todo.sin_consecuencia(
+        f"- {P}: (11:00) **Pendiente:** ~~{SIN_LINK}~~\n", _tabla(CON_LINK)
+    )
     assert [(c.cuerpo, c.marca) for c in faltan] == [(SIN_LINK, todo.CIERRA)]
 
     con_espacios = todo.Marca(todo.ABRE, "personal", "pagar  la\tluz ")
@@ -255,7 +244,7 @@ def test_los_links_y_los_espacios_no_cuentan_al_buscar_un_pendiente() -> None:
     nueva, hubo = todo.reemplazar_cuerpo(tabla, CON_LINK, "avisar a Carmen mañana")
     assert hubo
     assert todo.cuerpos(nueva) == ["avisar a Carmen mañana"]
-    assert "| esta semana |  | 2026-08-05 | [[personal]] |" in nueva
+    assert f"| esta semana |  | 2026-08-05 | {P} |" in nueva
     assert todo.reemplazar_cuerpo(tabla, "otra cosa", "x") == (tabla, False)
 
 
@@ -273,12 +262,12 @@ def test_un_pipe_en_el_cuerpo_no_rompe_la_tabla() -> None:
 
 DIA_CERRADO = (
     "## Martes 11 de agosto\n"
-    "- 13:00 - **pendiente**: comprar una maleta\n"
-    "- 14:20 - **pendiente**: avisar a [Carmen](notas/carmen.md)\n"
-    "- 19:10 - (Hecho): ~~comprar una maleta~~\n"
+    "- (13:00) **Pendiente:** comprar una maleta\n"
+    "- (14:20) **Pendiente:** avisar a [Carmen](notas/carmen.md)\n"
+    "- (19:10) **Pendiente:** ~~comprar una maleta~~ listo\n"
     "\n"
     "## Miércoles 12 de agosto\n"
-    "- 09:00 - (Hecho): ~~avisar a Carmen~~\n"
+    "- (09:00) **Pendiente:** ~~avisar a Carmen~~ ya le avisé\n"
 )
 
 
@@ -297,10 +286,8 @@ def test_lint_de_la_tabla_sana_y_de_duplicados() -> None:
 
 def test_huerfanas_son_las_filas_sin_registro_pendiente_en_ahora_ni_en_la_historia() -> None:
     tabla = _tabla("enviar la cotización", "avisar de los GGCC", "pagar la patente")
-    ahora = "## Martes 11 de agosto\n- 09:00 - **pendiente**: enviar la cotización\n"
-    bitacora = (
-        "## Lunes 3 de agosto\n- 08:00 - [[personal]] **pendiente**: avisar de los GGCC\n"
-    )
+    ahora = "## Martes 11 de agosto\n- (09:00) **Pendiente:** enviar la cotización\n"
+    bitacora = f"## Lunes 3 de agosto\n- {P}: (08:00) **Pendiente:** avisar de los GGCC\n"
 
     assert [f.cuerpo for f in todo.huerfanas(tabla, [ahora])] == [
         "avisar de los GGCC",
@@ -313,7 +300,7 @@ def test_huerfanas_son_las_filas_sin_registro_pendiente_en_ahora_ni_en_la_histor
 def test_lint_nombra_el_comando_que_corrige_cada_hallazgo() -> None:
     ahora = (
         "---\nfrom: 2026-08-10\nto: 2026-08-16\n---\n"
-        "## Martes 11 de agosto\n\n- 09:00 - llamar\n"
+        "## Martes 11 de agosto\n\n- (09:00) llamar\n"
     )
     (hallazgo,) = todo.lint(_tabla("llamar a la administradora"), ahora)
     assert hallazgo.startswith("PENDIENTES.md: error:")
@@ -323,14 +310,14 @@ def test_lint_nombra_el_comando_que_corrige_cada_hallazgo() -> None:
         todo.lint(
             _tabla("llamar a la administradora"),
             ahora,
-            historia=["- 09:00 - **pendiente**: llamar a la administradora\n"],
+            historia=["- (09:00) **Pendiente:** llamar a la administradora\n"],
         )
         == []
     )
 
     ahora = (
         "---\nfrom: 2026-08-10\nto: 2026-08-16\n---\n"
-        f"## Martes 11 de agosto\n\n- 14:20 - {P} **pendiente**: avisar de los GGCC\n"
+        f"## Martes 11 de agosto\n\n- {P}: (14:20) **Pendiente:** avisar de los GGCC\n"
     )
     (hallazgo,) = todo.lint(VACIA, ahora)
     assert hallazgo.startswith("AHORA.md: error:")
@@ -362,9 +349,9 @@ def test_las_aperturas_cerradas_el_mismo_dia_se_detectan_y_se_quitan() -> None:
     ]
 
     texto = todo.quitar_aperturas_cerradas(DIA_CERRADO)
-    assert "**pendiente**: comprar una maleta" not in texto
-    assert "(Hecho): ~~comprar una maleta~~" in texto
-    assert "**pendiente**: avisar a [Carmen](notas/carmen.md)" in texto
+    assert "**Pendiente:** comprar una maleta" not in texto
+    assert "**Pendiente:** ~~comprar una maleta~~ listo" in texto
+    assert "**Pendiente:** avisar a [Carmen](notas/carmen.md)" in texto
     assert todo.quitar_aperturas_cerradas(texto) == texto
     assert todo.quitar_aperturas_cerradas(DIA_CERRADO, "otro") == DIA_CERRADO
 

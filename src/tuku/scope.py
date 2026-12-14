@@ -560,14 +560,17 @@ def actualizar_contenido_pagina(
 
     partes_semana = contenido_actual.split("## Esta semana", 1)
     base = partes_semana[0].rstrip()
+    # Lo generado va tras `## Esta semana`: una página con secciones propias antes
+    # (el template trae `## Actividad reciente`) no se confunde con él.
+    generado = partes_semana[1] if len(partes_semana) > 1 else ""
 
     if cerradas is not None and fecha_ref is not None:
         destino = pagina or f"ambitos/{nombre_ambito}/{nombre_ambito}.md"
         seccion_reciente = actividad_reciente(
             cerradas, nombre_ambito, pagina=destino, hoy=hoy or fecha_ref
         )
-    elif "## Actividad reciente" in contenido_actual:
-        parte_reciente = contenido_actual.split("## Actividad reciente", 1)[1].rstrip()
+    elif "## Actividad reciente" in generado:
+        parte_reciente = generado.split("## Actividad reciente", 1)[1].rstrip()
         if not parte_reciente.strip():
             seccion_reciente = vacia
         else:

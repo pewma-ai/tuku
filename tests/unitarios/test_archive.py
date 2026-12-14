@@ -225,13 +225,13 @@ def test_un_comando_que_escribe_archiva_primero_y_repetirlo_no_cambia_nada(vault
     assert "reunión del lunes siguiente" in ahora and "reunión del miércoles" not in ahora
     semana = _leer(vault, DOMINGO_1)
     assert (
-        "- 10:00 - [personal](../ambitos/personal/personal.md) reunión del miércoles" in semana
+        "- [personal](../ambitos/personal/personal.md): (10:00) reunión del miércoles" in semana
     )
     assert "status: stable" in semana
     pagina = _leer(vault, "ambitos/personal/personal.md")
-    reciente = pagina.split("## Actividad reciente")[1]
+    antes, reciente = pagina.rsplit("## Actividad reciente", 1)
     assert "- 28 - reunión del miércoles" in reciente, "sale de la bitácora"
-    assert "reunión del lunes siguiente" in pagina.split("## Actividad reciente")[0]
+    assert "reunión del lunes siguiente" in antes
 
     foto = _foto(vault)
     assert _tuku(vault, LUNES_2, "regenerate", "todo") == EXITO
@@ -282,7 +282,7 @@ def test_un_registro_antiguo_va_a_su_bitacora_y_entry_update_y_move_lo_encuentra
 
     crear = ("entry", "create", "--scope", "personal", "--at", "2026-10-21 09:00")
     assert _tuku(vault, LUNES_2, *crear, "--body", "llamé a Rodolfo") == EXITO
-    registro = "- 09:00 - [personal](../ambitos/personal/personal.md) llamé a Rodolfo"
+    registro = "- [personal](../ambitos/personal/personal.md): (09:00) llamé a Rodolfo"
     assert registro in _leer(vault, semana)
     assert "Rodolfo" not in _leer(vault, "AHORA.md")
     assert "from: 2026-10-19\nto: 2026-10-25" in _leer(vault, semana)
@@ -296,7 +296,7 @@ def test_un_registro_antiguo_va_a_su_bitacora_y_entry_update_y_move_lo_encuentra
     assert _tuku(vault, LUNES_2, *actualizar, "--body", "llamé a don Rodolfo") == EXITO
     mover = ("entry", "move", "2026-10-21", "--match", "Rodolfo", "--scope", "casa")
     assert _tuku(vault, LUNES_2, *mover) == EXITO
-    assert "- 09:00 - [casa](../ambitos/casa/casa.md) llamé a don Rodolfo" in _leer(
+    assert "- [casa](../ambitos/casa/casa.md): (09:00) llamé a don Rodolfo" in _leer(
         vault, semana
     )
 
@@ -331,12 +331,10 @@ def test_un_vault_sembrado_con_ciclos_funciona_y_doctor_avisa_sin_fallar(
         ),
         encoding="utf-8",
     )
-    (vault / "reglas" / "ciclo.user.md").write_text("| Ciclo | Días |\n|---|---|\n", "utf-8")
     capsys.readouterr()
     assert _tuku(vault, SEMANA_1, "doctor", "archive") == EXITO
     salida = capsys.readouterr()
     assert "`cycle`, `from` o `to`" in salida.out + salida.err
-    assert "reglas/ciclo.user.md: aviso" in salida.out + salida.err
 
     assert _tuku(vault, SEMANA_1, "entry", "create", "--body", "hoy") == EXITO
     assert "cycle:" not in _leer(vault, "AHORA.md") and "hoy" in _leer(vault, "AHORA.md")

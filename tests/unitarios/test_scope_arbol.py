@@ -17,7 +17,7 @@ CUERPO = "presentar el marco"
 
 @pytest.fixture
 def vault(tmp_path: Path) -> Path:
-    return init.init(tmp_path / "v", home=RAIZ_REPO)
+    return init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
 
 
 def _tuku(vault: Path, *argv: str) -> int:
@@ -91,17 +91,15 @@ def _colgando(vault: Path, viejo: str) -> list[str]:
     ]
 
 
-def test_un_ambito_nuevo_lleva_solo_su_pagina_y_el_template_no_siembra_reglas_vacias(
+def test_un_ambito_nuevo_lleva_solo_su_pagina(
     vault: Path,
 ) -> None:
     assert _crear(vault, "depto-centro") == EXITO
     nombres = sorted(p.name for p in (vault / "ambitos" / "depto-centro").iterdir())
     assert nombres == ["depto-centro.md"]
 
-    assert "Apertura de la semana" in _leer(vault, "ambitos", "CADENCIAS.md")
     assert sorted(p.name for p in (vault / "ambitos" / "personal").iterdir()) == [
-        "CAPACIDAD.md",
-        "personal.md",
+        "personal.md"
     ]
     assert (vault / "ambitos" / "AGENTS.md").is_file()
 
@@ -113,14 +111,15 @@ def test_un_ambito_bajo_otro_vive_en_su_carpeta_y_se_enlaza_con_su_ruta_completa
     pagina = vault / "ambitos" / "faena" / "faena-ai" / "faena-ai.md"
     assert "![[../../PENDIENTES-AMBITOS.md#^faena-ai]]" in pagina.read_text(encoding="utf-8")
     constancia = (
-        "[faena-ai](ambitos/faena/faena-ai/faena-ai.md) "
-        "**nota**: abrí el ámbito bajo [faena](ambitos/faena/faena.md)"
+        "[faena-ai](ambitos/faena/faena-ai/faena-ai.md): (18:45) "
+        "**Decisión:** abrí el ámbito bajo [faena](ambitos/faena/faena.md)"
     )
     assert constancia in _leer(vault, "AHORA.md")
 
     argv = ("entry", "create", "--scope", "faena-ai", "--at", f"{HOY} 19:00", "--body", "x")
     assert _tuku(vault, *argv) == EXITO
-    assert "[faena-ai](ambitos/faena/faena-ai/faena-ai.md) x" in _leer(vault, "AHORA.md")
+    registro = "[faena-ai](ambitos/faena/faena-ai/faena-ai.md): (19:00) x"
+    assert registro in _leer(vault, "AHORA.md")
     assert _tuku(vault, "doctor", "scope") == EXITO
     assert _tuku(vault, "doctor") == EXITO
 
@@ -432,12 +431,12 @@ def test_la_constancia_enlaza_al_ambito_padre_y_nombra_las_categorias_del_camino
 
     lineas = _leer(vault, "AHORA.md").splitlines()
     negocio = "[negocio](ambitos/negocio/negocio.md)"
-    nota = "**nota**: abrí el ámbito"
+    nota = "**Decisión:** abrí el ámbito"
     esperadas = [
-        "[colegio](ambitos/negocio/clientes/colegio/colegio.md) "
+        "[colegio](ambitos/negocio/clientes/colegio/colegio.md): (18:45) "
         f"{nota} bajo {negocio}, en clientes",
-        f"[bodega](ambitos/negocio/bodega/bodega.md) {nota} bajo {negocio}",
-        f"[huerfano](ambitos/suelta/huerfano/huerfano.md) {nota} bajo suelta",
+        f"[bodega](ambitos/negocio/bodega/bodega.md): (18:45) {nota} bajo {negocio}",
+        f"[huerfano](ambitos/suelta/huerfano/huerfano.md): (18:45) {nota} bajo suelta",
     ]
     for esperada in esperadas:
         assert any(x.endswith(esperada) for x in lineas), esperada
@@ -457,7 +456,8 @@ def test_parent_acepta_la_ruta_y_la_exige_si_el_nombre_es_ambiguo(
     assert "> > [!abstract]+ Clientes" in _leer(vault, "ambitos", "negocio", "negocio.md")
     assert any(
         x.endswith(
-            "**nota**: abrí el ámbito bajo [negocio](ambitos/negocio/negocio.md), en clientes"
+            "**Decisión:** abrí el ámbito bajo [negocio](ambitos/negocio/negocio.md), "
+            "en clientes"
         )
         for x in _leer(vault, "AHORA.md").splitlines()
     )

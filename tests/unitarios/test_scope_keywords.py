@@ -16,7 +16,7 @@ HOY = "2026-08-11"
 
 @pytest.fixture
 def vault(tmp_path: Path) -> Path:
-    return init.init(tmp_path / "v", home=RAIZ_REPO)
+    return init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
 
 
 def _tuku(vault: Path, *argv: str) -> int:
@@ -100,7 +100,7 @@ def test_una_keyword_no_modifica_ni_enlaza_lo_ya_escrito(vault: Path) -> None:
     assert (
         _tuku(vault, "scope", "update", "depto-centro", "--keyword", "gastos comunes") == EXITO
     )
-    assert "**pendiente**: pagar los gastos comunes del depto centro" in _ahora(vault)
+    assert "**Pendiente:** pagar los gastos comunes del depto centro" in _ahora(vault)
     assert _tuku(vault, "doctor", "todo") == EXITO
     assert _tuku(vault, "doctor") == EXITO
 

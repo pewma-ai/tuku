@@ -16,7 +16,7 @@ HOY = "2026-08-11"
 
 @pytest.fixture
 def vault(tmp_path: Path) -> Path:
-    return init.init(tmp_path / "v", home=RAIZ_REPO)
+    return init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
 
 
 def _tuku(vault: Path, *argv: str) -> int:
@@ -98,8 +98,8 @@ def test_el_nombre_de_un_ambito_va_en_kebab_case_y_no_distingue_mayusculas(vault
         argv = ("entry", "create", "--scope", nombre, "--body", cuerpo, "--at", f"{HOY} {hora}")
         assert _tuku(vault, *argv) == EXITO
     ahora = _leer(vault, "AHORA.md")
-    assert "[ñandú-rojo](ambitos/ñandú-rojo/ñandú-rojo.md) uno" in ahora
-    assert "[personal](ambitos/personal/personal.md) dos" in ahora
+    assert "[ñandú-rojo](ambitos/ñandú-rojo/ñandú-rojo.md): (11:00) uno" in ahora
+    assert "[personal](ambitos/personal/personal.md): (12:00) dos" in ahora
 
 
 def test_scope_rename_arrastra_carpeta_links_y_ancla(
@@ -148,13 +148,13 @@ def test_scope_rename_arrastra_carpeta_links_y_ancla(
 def test_entry_update_corrige_tambien_la_fila_del_pendiente(vault: Path) -> None:
     abrir = ("todo", "open", "--at", "2026-08-12 09:00", "--scope", "personal")
     assert _tuku(vault, *abrir, "--body", "pagar la sesión con el psicólogo") == EXITO
-    corregir = ("entry", "update", "2026-08-12", "--match", "psicólogo")
+    corregir = ("entry", "update", "--match", "psicólogo")
     assert (
-        _tuku(vault, *corregir, "--body", "**pendiente**: pagar la sesión de terapia") == EXITO
+        _tuku(vault, *corregir, "--body", "**Pendiente:** pagar la sesión de terapia") == EXITO
     )
 
-    linea = next(x for x in _leer(vault, "AHORA.md").splitlines() if x.startswith("- 09:00 - "))
-    assert linea.endswith(" **pendiente**: pagar la sesión de terapia"), linea
+    linea = next(x for x in _leer(vault, "AHORA.md").splitlines() if "(09:00)" in x)
+    assert linea.endswith(" (09:00) **Pendiente:** pagar la sesión de terapia"), linea
     pendientes = _leer(vault, "PENDIENTES.md")
     assert "pagar la sesión de terapia" in pendientes
     assert "psicólogo" not in pendientes

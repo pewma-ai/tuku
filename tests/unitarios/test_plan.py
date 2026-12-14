@@ -38,7 +38,7 @@ LOGBOOK = (
 )
 TODO = (
     "---\ntype: Todo\n---\n\n"
-    "| Horizonte | Vence | Ámbito | Detalle |\n| --- | --- | --- | --- |\n"
+    "| Horizonte | Vence | Creado | Ámbito | Detalle |\n| --- | --- | --- | --- | --- |\n"
 )
 TREE = Tree(
     Path("/v"),
@@ -128,7 +128,7 @@ def rows(table: str) -> list[str]:
 def test_open_writes_the_record_and_the_row_at_the_first_horizon() -> None:
     plan = change(plan_open())
     assert records(plan.files["AHORA.md"], "Martes 11 de agosto") == [
-        f"- 14:20 - {PERSONAL} **pendiente**: pagar la patente"
+        f"- {PERSONAL}: (14:20) **Pendiente:** pagar la patente"
     ]
     assert rows(plan.files["PENDIENTES.md"]) == [
         f"| esta semana |  | 2026-08-11 | {PERSONAL} | pagar la patente |"
@@ -144,7 +144,7 @@ def test_open_writes_the_record_and_the_row_at_the_first_horizon() -> None:
 def test_open_without_day_or_hour_is_now_and_due_sets_the_date_horizon() -> None:
     plan = change(plan_open(day=None, hour=None))
     assert records(plan.files["AHORA.md"], "Miércoles 12 de agosto") == [
-        f"- 09:00 - {PERSONAL} **pendiente**: pagar la patente"
+        f"- {PERSONAL}: (09:00) **Pendiente:** pagar la patente"
     ]
     assert rows(plan.files["PENDIENTES.md"]) == [
         f"| esta semana |  | 2026-08-12 | {PERSONAL} | pagar la patente |"
@@ -152,7 +152,7 @@ def test_open_without_day_or_hour_is_now_and_due_sets_the_date_horizon() -> None
 
     con_fecha = change(plan_open(hour="21:30", due="2026-08-13"))
     assert records(con_fecha.files["AHORA.md"], "Martes 11 de agosto") == [
-        f"- 21:30 - {PERSONAL} **pendiente**: pagar la patente"
+        f"- {PERSONAL}: (21:30) **Pendiente:** pagar la patente"
     ]
     assert rows(con_fecha.files["PENDIENTES.md"]) == [
         f"| con fecha | 2026-08-13 | 2026-08-11 | {PERSONAL} | pagar la patente |"
@@ -202,12 +202,13 @@ def test_close_lands_in_the_scope_of_the_row_then_the_default_then_the_given_one
         abierto = change(plan_open(body="contar el stock", scope=scope))
         return state(rows=abierto.files["PENDIENTES.md"], default_scope=default_scope)
 
-    assert cierre(con_fila("bodega")) == f"- 19:05 - {BODEGA} (Hecho): ~~contar el stock~~"
+    esperado = f"- {BODEGA}: (19:05) **Pendiente:** ~~contar el stock~~"
+    assert cierre(con_fila("bodega")) == esperado
     en_personal = cierre(con_fila("bodega"), "personal")
-    assert en_personal == f"- 19:05 - {PERSONAL} (Hecho): ~~contar el stock~~"
-    assert cierre(con_fila(None)) == "- 19:05 - (Hecho): ~~contar el stock~~"
+    assert en_personal == f"- {PERSONAL}: (19:05) **Pendiente:** ~~contar el stock~~"
+    assert cierre(con_fila(None)) == "- (19:05) **Pendiente:** ~~contar el stock~~"
     por_defecto = cierre(con_fila(None, "personal"))
-    assert por_defecto == f"- 19:05 - {PERSONAL} (Hecho): ~~contar el stock~~"
+    assert por_defecto == f"- {PERSONAL}: (19:05) **Pendiente:** ~~contar el stock~~"
     sin_crear = plan_close(con_fila(None, "casa"), body="contar el stock")
     assert "tuku scope create casa" in rejection(sin_crear)
 
@@ -218,7 +219,7 @@ def test_close_without_a_row_reports_it_and_leaves_the_table() -> None:
     assert "palabra por palabra" in plan.warnings[0]
     assert plan.files["PENDIENTES.md"] == TODO
     assert records(plan.files["AHORA.md"], "Martes 11 de agosto") == [
-        "- 19:05 - (Hecho): ~~algo que nunca se abrió~~"
+        "- (19:05) **Pendiente:** ~~algo que nunca se abrió~~"
     ]
 
 
@@ -230,7 +231,7 @@ def test_close_matches_ignoring_links_removes_the_same_day_opening_and_is_idempo
     cierre = change(plan_close(st, body=con_link))
     assert rows(cierre.files["PENDIENTES.md"]) == []
     assert records(cierre.files["AHORA.md"], "Martes 11 de agosto") == [
-        f"- 19:05 - {PERSONAL} (Hecho): ~~{con_link}~~"
+        f"- {PERSONAL}: (19:05) **Pendiente:** ~~{con_link}~~"
     ]
 
     cerrado = state(cierre.files["AHORA.md"], cierre.files["PENDIENTES.md"])
@@ -243,13 +244,13 @@ def test_close_matches_ignoring_links_removes_the_same_day_opening_and_is_idempo
 def test_add_takes_the_hour_from_now_only_when_the_day_is_today() -> None:
     plan = change(plan_add(day=None, hour=None))
     assert records(plan.files["AHORA.md"], "Miércoles 12 de agosto") == [
-        f"- 09:00 - {PERSONAL} llamé a Rodolfo"
+        f"- {PERSONAL}: (09:00) llamé a Rodolfo"
     ]
     assert plan.regenerate == ("AHORA.md",)
 
     pasado = change(plan_add(hour=None))
     assert records(pasado.files["AHORA.md"], "Martes 11 de agosto") == [
-        f"- {PERSONAL} llamé a Rodolfo"
+        f"- {PERSONAL}: llamé a Rodolfo"
     ]
 
 
@@ -260,10 +261,12 @@ def test_add_rejects_a_future_day_and_an_unknown_scope() -> None:
 
 def test_add_sends_open_and_close_marks_to_their_command() -> None:
     sin_link = "avisar a Carmen de los GGCC"
-    abre = rejection(plan_add(body=f"**pendiente**: {sin_link}", hour="14:20"))
+    abre = rejection(plan_add(body=f"**Pendiente:** {sin_link}", hour="14:20"))
     comando = f"tuku todo open --scope personal --at '2026-08-11 14:20' --body '{sin_link}'"
     assert comando in abre
-    cierra = rejection(plan_add(body=f"(Hecho): ~~{sin_link}~~", scope=None, hour="19:05"))
+    cierra = rejection(
+        plan_add(body=f"**Pendiente:** ~~{sin_link}~~", scope=None, hour="19:05")
+    )
     assert f"tuku todo close --at '2026-08-11 19:05' '{sin_link}'" in cierra
 
 
@@ -277,12 +280,10 @@ def plan_note(
     day: date | None = DIA,
     hour: str | None = "10:00",
     record: bool = True,
-    subtype: str | None = None,
     logbook: str | None = LOGBOOK,
     notes: frozenset[str] = frozenset(),
-    note_types: tuple[str, ...] = ("persona",),
 ) -> Change | Resultado:
-    st = note.NoteState(TREE, logbook=logbook, notes=notes, note_types=note_types)
+    st = note.NoteState(TREE, logbook=logbook, notes=notes)
     return note.plan_create(
         st,
         title=title,
@@ -291,7 +292,6 @@ def plan_note(
         day=day,
         hour=hour,
         record=record,
-        subtype=subtype,
         now=AHORA,
     )
 
@@ -300,17 +300,16 @@ def test_note_writes_the_file_its_record_and_asks_for_the_scope_page() -> None:
     plan = change(plan_note())
     texto = plan.files["notas/contrato-del-colegio.md"]
     assert texto.startswith("---\ntype: Note\ncreated: 2026-08-11\nupdated: 2026-08-11\n---")
-    assert "* [don Rodolfo](rodolfo-cifuentes.md) — mencionada en el cuerpo." in texto
+    assert "* [don Rodolfo](rodolfo-cifuentes.md): mencionada en el cuerpo." in texto
     assert records(plan.files["AHORA.md"], "Martes 11 de agosto") == [
-        f"- 10:00 - {PERSONAL} **nota**: escribí la nota "
+        f"- {PERSONAL}: (10:00) Escribí la nota "
         "[contrato-del-colegio](notas/contrato-del-colegio.md)"
     ]
     assert plan.pages == ("personal",)
     assert plan.message == "nota creada en /v/notas/contrato-del-colegio.md."
 
-    tipada = change(plan_note(subtype=" Persona ", record=False))
-    assert "subtype: persona\n" in tipada.files["notas/contrato-del-colegio.md"]
-    assert "AHORA.md" not in tipada.files and tipada.pages == ()
+    sin_constancia = change(plan_note(record=False))
+    assert "AHORA.md" not in sin_constancia.files and sin_constancia.pages == ()
 
 
 def test_note_keeps_an_existing_note_and_does_not_repeat_the_record() -> None:
@@ -323,10 +322,8 @@ def test_note_keeps_an_existing_note_and_does_not_repeat_the_record() -> None:
     assert list(sin_ahora.files) == ["notas/contrato-del-colegio.md"]
 
 
-def test_note_rejects_a_bad_title_subtype_scope_or_future_day() -> None:
+def test_note_rejects_a_bad_title_scope_or_future_day() -> None:
     assert "sin letras ni números" in rejection(plan_note(title="¿?"))
-    sin_tipo = rejection(plan_note(subtype="cliente"))
-    assert "no es un tipo de nota" in sin_tipo and "`persona`" in sin_tipo
     assert "tuku scope create casa" in rejection(plan_note(scope="casa"))
     assert "todavía no llega" in rejection(plan_note(day=date(2026, 8, 13)))
 
@@ -337,7 +334,7 @@ ANTIGUO = date(2026, 7, 1)
 SEMANA = "bitacoras/bitacora-20260629-20260705.md"
 BITACORA = (
     "---\ntype: Logbook\nstatus: stable\nfrom: 2026-06-29\nto: 2026-07-05\n---\n"
-    "# Actividad diaria\n\n## Miércoles 1 de julio\n\n- 08:00 - desayuno\n"
+    "# Actividad diaria\n\n## Miércoles 1 de julio\n\n- (08:00) desayuno\n"
 )
 
 
@@ -349,7 +346,7 @@ def test_a_record_before_the_window_goes_to_the_logbook_of_its_week_with_its_lin
         "---\ntype: Logbook\nstatus: stable\nfrom: 2026-06-29\nto: 2026-07-05\n---\n"
     )
     assert records(plan.files[SEMANA], "Miércoles 1 de julio") == [
-        "- 14:20 - [personal](../ambitos/personal/personal.md) **pendiente**: pagar la patente"
+        "- [personal](../ambitos/personal/personal.md): (14:20) **Pendiente:** pagar la patente"
     ]
     assert rows(plan.files["PENDIENTES.md"]) == [
         f"| esta semana |  | 2026-07-01 | {PERSONAL} | pagar la patente |"
@@ -360,8 +357,8 @@ def test_a_record_before_the_window_goes_to_the_logbook_of_its_week_with_its_lin
         st, body="llamé a Rodolfo", scope=None, day=ANTIGUO, hour="09:00", now=AHORA
     )
     assert records(change(completada).files[SEMANA], "Miércoles 1 de julio") == [
-        "- 09:00 - llamé a Rodolfo",
-        "- 08:00 - desayuno",
+        "- (09:00) llamé a Rodolfo",
+        "- (08:00) desayuno",
     ]
 
     una_vez = State(TREE, logbook=LOGBOOK, history={SEMANA: change(completada).files[SEMANA]})
@@ -379,7 +376,6 @@ def test_a_record_before_the_window_goes_to_the_logbook_of_its_week_with_its_lin
         day=ANTIGUO,
         hour="10:00",
         record=True,
-        subtype=None,
         now=AHORA,
     )
     assert "AHORA.md" not in change(creada).files
@@ -409,7 +405,7 @@ def test_apply_writes_only_what_differs_and_regenerates(tmp_path: Path) -> None:
     r = abrir()
     assert r.ok and r.mensaje == "pendiente abierto en «esta semana»: pagar la patente"
     ahora = vault / "AHORA.md"
-    assert "**pendiente**: pagar la patente" in ahora.read_text(encoding="utf-8")
+    assert "**Pendiente:** pagar la patente" in ahora.read_text(encoding="utf-8")
     assert "pagar la patente" in (vault / "PENDIENTES.md").read_text(encoding="utf-8")
 
     os.utime(ahora, ns=(1, 1))
@@ -422,7 +418,7 @@ def test_apply_writes_only_what_differs_and_regenerates(tmp_path: Path) -> None:
     assert vista.read_bytes() == antes, "--no-regenerate deja las vistas como estaban"
 
     assert abrir("con hora", due="2026-08-13 09:00").ok
-    assert "> - Ago/13 09:00 - con hora" in vista.read_text(encoding="utf-8")
+    assert "> - (Ago/13 09:00) con hora" in vista.read_text(encoding="utf-8")
     assert todo.cerrar_en_vault(vault, body="otro", day=DIA, hour="19:05", now=AHORA).ok
     assert entry.add_al_vault(vault, body="comí", day=DIA, hour="20:00", now=AHORA).ok
 

@@ -2,7 +2,7 @@
 
 Lo que decide argparse (alias, tipos, valores por defecto) se prueba en memoria.
 En disco va solo lo que necesita un vault: la forma abreviada, que corre dentro
-del vault y sin `--scope`, y lo que lee `reglas/config.tuku.md`.
+del vault y sin `--scope`, y los `Valores` del libro de estilo.
 """
 
 from __future__ import annotations
@@ -89,7 +89,7 @@ def test_los_errores_de_uso_salen_con_el_codigo_de_uso(
     parser = cli._construir_parser()
     for argv in (
         *([noun] for noun in ("entry", "todo", "scope", "note")),
-        ["fix"],
+        ["fix", "inexistente"],
         ["doctor", "inexistente"],
         ["inexistente"],
     ):
@@ -142,41 +142,35 @@ def _registros(vault: Path, dia: str = MARTES) -> list[str]:
     return [linea for linea in region.splitlines() if linea.startswith("- ")]
 
 
-def _config(vault: Path, cambiar: Callable[[str], str]) -> None:
-    ruta = vault / "reglas" / "config.tuku.md"
+def _libro(vault: Path, cambiar: Callable[[str], str]) -> None:
+    ruta = vault / "LIBRO-DE-ESTILO.md"
     ruta.write_text(cambiar(ruta.read_text(encoding="utf-8")), encoding="utf-8")
 
 
-def test_sin_at_es_el_instante_de_main_y_el_scope_default_viene_de_la_config(
+def test_sin_at_es_el_instante_de_main_y_el_scope_default_viene_del_libro(
     vault: Path,
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     assert _correr() == EXITO
-    assert _registros(vault, MIERCOLES) == [f"- 09:00 - {PERSONAL} {CUERPO}"]
+    assert _registros(vault, MIERCOLES) == [f"- {PERSONAL}: (09:00) {CUERPO}"]
     assert (
         main(["todo", "open", "--body", "pagar", "--at", "2026-08-10 08:00"], now=AHORA)
         == EXITO
     )
     assert main(["todo", "close", "pagar"], now=AHORA) == EXITO
-    assert _registros(vault, MIERCOLES)[0] == f"- 09:00 - {PERSONAL} (Hecho): ~~pagar~~", (
-        "lo más reciente arriba"
-    )
+    cierre = f"- {PERSONAL}: (09:00) **Pendiente:** ~~pagar~~"
+    assert _registros(vault, MIERCOLES)[0] == cierre, "lo más reciente arriba"
 
-    config = (vault / "reglas" / "config.tuku.md").read_text(encoding="utf-8")
     monkeypatch.chdir(tmp_path)
     assert _correr("--vault", str(vault), "--at", f"{HOY} 09:12") == EXITO
-    assert _registros(vault) == [f"- 09:12 - {PERSONAL} {CUERPO}"], (
+    assert _registros(vault) == [f"- {PERSONAL}: (09:12) {CUERPO}"], (
         "el vault viene de la opción"
     )
 
-    _config(vault, lambda t: "\n".join(x for x in t.splitlines() if "`scope_default`" not in x))
-    assert _correr("--vault", str(vault), "--at", f"{HOY} 10:00") == EXITO
-    assert _registros(vault)[0] == f"- 10:00 - {CUERPO}", "sin scope_default no lleva ámbito"
-
     antes = _registros(vault)
-    _config(vault, lambda _t: config.replace("| `personal` ", "| `casa`     "))
+    _libro(vault, lambda t: t.replace("scope_default: personal", "scope_default: casa"))
     assert _correr("--vault", str(vault), "--at", f"{HOY} 11:00") == RECHAZO
     assert "tuku scope create casa" in capsys.readouterr().err
     assert _registros(vault) == antes
