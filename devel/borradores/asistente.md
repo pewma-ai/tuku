@@ -166,7 +166,7 @@ Andrea tendría `reports: [período, mes, año]`. `reports` mezcla a propósito 
 
 Se implementa con subagentes, una fase por vez, con commit y push al cerrar cada fase y cada capítulo de tutorial. Los tests no configuran cron: corren `tuku assistant day` con `TUKU_NOW` e invocan al agente con el mensaje del modo asistente. Los tutoriales `tutorial` y `tutorial-pyme` ganan los capítulos que muestran cada fase.
 
-0. **El router:** el `AGENTS.md` de la raíz del template se parte en el router, la conducta de cara al usuario y `asistente/AGENTS.md`.
+0. **El router (hecho):** el `AGENTS.md` de la raíz del template abre con la sección Modo: conversación por defecto, y `asistente/AGENTS.md` solo si la invocación pide explícitamente el modo asistente. La conducta de cara al usuario se queda en la raíz, sin salto extra, para que un modelo barato no pierda el hilo.
 1. **Cadencias de calendario, sin LLM:** formato, gramática con unitarios (el borde de mes, los meses, lo anual), emisión idempotente con cursor, `tuku context cadence`. Un capítulo de `tutorial-pyme` con Previred el día 10, y el traspaso de `estrategia/Cadencias.md` a tuku-jpgil como validación.
 2. **El tick y el rincón de TUKU:** `tuku assistant day` con cursor y `day_starts`, `asistente/` con `TAREAS.md` y `BITACORA.md`, `tuku assistant task …`, la política de lo atrasado.
 3. **Períodos:** el ritmo en El autor, las tareas de período, `period` en `AHORA.md`, el vocabulario en el libro, las cadencias de evento.
