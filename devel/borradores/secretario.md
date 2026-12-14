@@ -38,6 +38,10 @@ En TUKU esas piezas ya están separadas: los días en `AHORA.md`, que se actuali
 - **Su bitácora dice qué ejecutó, cuándo, y si hubo una señal, una falla o algo que lo sorprendió.**
 - **TUKU hace inferencias propias y las inyecta en su contexto:** el modo de trabajar del autor, la forma de operar de un proyecto que lo sorprende.
 
+### Sin git
+
+- **TUKU no usa git por defecto.** Nada del diseño puede depender de commits, `git status` ni del historial de git.
+
 ### Marcar el tiempo
 
 - **El frontmatter de `AHORA.md` dice el período en curso:** turno, descanso, semana laboral, fin de semana, vacaciones, viaje de trabajo.
@@ -68,7 +72,7 @@ Una carpeta visible y versionada dentro del vault, `asistente/`:
 | --- | --- |
 | `asistente/AGENTS.md` | Cómo opera: el tick, ponerse al día, los reportes. El `AGENTS.md` de la raíz solo dice «si `tuku context` trae avisos de la operación, lee `asistente/AGENTS.md`» |
 | `asistente/CADENCIAS.md` | Las cadencias de TUKU: archivar, el plan del período, el cierre, el trimestre, el año |
-| `asistente/PENDIENTES.md` | Su plan de trabajo: «redactar el cierre de la semana 50», «preguntar cuánto ponerse al día» |
+| `asistente/TAREAS.md` | Su plan de trabajo, en tareas y no en pendientes (ver [abajo](#idea-del-autor-tareas-del-asistente-y-un-cron-cada-10-minutos)): «redactar el cierre de la semana 50», «preguntar cuánto ponerse al día» |
 | `asistente/BITACORA.md` | Qué corrió, cuándo, qué falló o lo sorprendió. Lo que necesita al autor va con `- [ ]` hasta que el autor lo tacha, como `AGENT-log.md` |
 | `asistente/APRENDIDO.md` | Las inferencias sobre el autor y sus proyectos, cada una con los registros que la sostienen. Se lee cuando hace falta, no en cada sesión |
 
@@ -87,7 +91,7 @@ Una carpeta visible y versionada dentro del vault, `asistente/`:
 - **Gramática de evento:** `al …`, por ejemplo «al entrar en descanso, el jueves del período» para el pasaje de bus.
 - **Quién emite y dónde queda.** Al emitir, el registro va a `asistente/BITACORA.md` y no a `AHORA.md`: hoy `tuku todo open` escribe un `**Pendiente:**` en el día del autor, y la emisión de una cadencia necesita otro destino.
 - **Ocurrencia obsoleta:** el pendiente anterior sale de `PENDIENTES.md`, y `asistente/BITACORA.md` anota «no se completó el pasaje del 2026-12-10». Ese dato alimenta `APRENDIDO.md` si se repite.
-- **Reemplazar o acumular lo decide el agente.** El pasaje de un viaje que ya pasó se reemplaza; los gastos comunes de noviembre se acumulan, porque se siguen debiendo. Como es una decisión con criterio, el tick no borra nada: emite la ocurrencia nueva y, si la anterior sigue abierta, deja en `asistente/PENDIENTES.md` decidir qué hacer con ella. El `Procedimiento` y la `Historia` de la cadencia le dan al agente el contexto.
+- **Reemplazar o acumular lo decide el agente.** El pasaje de un viaje que ya pasó se reemplaza; los gastos comunes de noviembre se acumulan, porque se siguen debiendo. Como es una decisión con criterio, el tick no borra nada: emite la ocurrencia nueva y, si la anterior sigue abierta, deja en `asistente/TAREAS.md` decidir qué hacer con ella. El `Procedimiento` y la `Historia` de la cadencia le dan al agente el contexto.
 - **Las cadencias que requieren al agente** (reembolsos médicos) emiten un pendiente, y su `Procedimiento` dice qué hacer. `tuku` no corre scripts.
 
 ### Períodos
@@ -143,6 +147,24 @@ Es una idea, no una decisión. En mac-jpgil los janitors (`procesos/scripts/jntr
 | Estratega | la estrategia, los reportes trimestrales y anuales | el más capaz |
 
 Encaja con los principios 3 (detrás del agente que conversa se organizan otros agentes y procesos) y 4 (cada nivel libera de carga al siguiente), y con la regla del arnés de los tutoriales: un `AGENTS.md` tiene que funcionar con el modelo mínimo que su nivel declara.
+
+## Idea del autor: tareas del asistente y un cron cada 10 minutos
+
+- **El asistente tiene una lista de cosas por hacer**, que pueden ser tareas y no pendientes.
+- **Cada 10 minutos un cron determinista verifica si hay algún punto abierto.** Si lo hay, se activa el modo agéntico del asistente para ejecutar lo que corresponda.
+- **El asistente se repara solo.** Si un script de Python falla, lo resuelve por su cuenta, y si hay un bug, un error o un problema de lógica, corrige él mismo la definición de su tarea.
+
+### Propuesta del agente
+
+- **Tareas, no pendientes.** Un pendiente es un compromiso del autor: lo dicta y lo cierra una persona. Una tarea es trabajo del asistente y pide campos que un pendiente no tiene: estado (abierta, en curso, bloqueada, hecha), intentos, próximo intento, nivel (janitor, reportero, estratega) y un enlace a su definición. Viven en `asistente/TAREAS.md`, una tabla con la forma de `PENDIENTES.md` para reusar el código.
+- **Un solo cron, de dos tiempos.** Cada 10 minutos corre el tick (`tuku day`), que es idempotente y solo trabaja la primera vez del día, así que el de las 6:00 no hace falta aparte. Después lee `TAREAS.md`, y solo si hay una tarea abierta y vencida lanza el modo agéntico con el modelo de su nivel. Sin tareas, no gasta tokens.
+- **Un candado.** Un archivo en `asistente/` dice qué corrida está en curso y desde cuándo; el cron siguiente no lanza otra. Un candado de una corrida que murió se ignora pasado un tiempo máximo.
+- **Escribe solo con comandos `tuku`**, nunca reescribiendo un archivo entero. `AGENT-log.md` de mac-jpgil registra, del 14 al 16 de agosto de 2026, ocho veces en que el cron de SERENDIPIA reescribió el archivo y borró ramas.
+- **No escribe mientras el autor escribe.** Si un archivo del vault cambió en los últimos minutos (por su fecha de modificación), la tarea espera al ciclo siguiente.
+- **Revertir sin git.** Cada comando ya calcula el texto nuevo por ruta antes de escribir (el `Change` de [`plan.py`](../../src/tuku/plan.py)). El asistente anota en `asistente/BITACORA.md` qué archivos tocó en cada corrida y guarda el texto anterior en `asistente/respaldos/`, con poda por antigüedad. Revertir es devolver ese texto, también a mano.
+- **Qué puede corregir.** La definición de sus tareas en `asistente/` y los scripts del vault (como `pendientes.py` de reembolsos médicos). Cada corrección deja la versión anterior y el motivo en la `Historia` de la tarea, y una línea en `BITACORA.md`. No toca el código de `tuku`, que está instalado como paquete (un bug ahí se reporta), ni las reglas y el contenido del autor (principio 3).
+- **Un tope.** Tras 3 intentos fallidos la tarea queda bloqueada y va a `BITACORA.md` como `- [ ]` para el autor. Sin tope, una corrección equivocada se repite cada 10 minutos.
+- **Falta resolver:** correr un agente sin interfaz necesita credenciales y permisos acotados al vault, y en Mac sobrevivir al reposo del laptop. Es el problema de instalación del hito 1 con un agente adentro.
 
 ## Abierto
 
