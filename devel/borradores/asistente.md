@@ -41,6 +41,7 @@ En TUKU esas piezas ya están separadas: los días en `AHORA.md`, que se actuali
 ### Todo se corre a mano
 
 - **Lo que hace el asistente son comandos que también se pueden correr a mano.** De otra forma no hay cómo testearlo.
+- **La lógica del asistente se esconde dentro de `tuku assistant XXX YYY`.**
 
 ### Sin git
 
@@ -63,24 +64,24 @@ En TUKU esas piezas ya están separadas: los días en `AHORA.md`, que se actuali
 
 ### El tick
 
-- **`tuku day` es un comando, no un cron.** El cron (launchd, Task Scheduler, cron) solo lo llama, así que se puede correr a mano (principio 1) y su instalación se suma a la de `tuku` en los tres sistemas ([TODO.md](../../TODO.md)).
+- **`tuku assistant day` es un comando, no un cron.** El cron (launchd, Task Scheduler, cron) solo lo llama, así que se puede correr a mano (principio 1) y su instalación se suma a la de `tuku` en los tres sistemas ([TODO.md](../../TODO.md)).
 - **Lleva cursor:** el último día procesado. Correrlo dos veces da un delta vacío. Cualquier comando que escribe puede correrlo primero, como hoy hace el archivado.
 - **Dos capas.** La determinista (archivar, emitir cadencias, rehacer las vistas, detectar que un período terminó) corre siempre y sin LLM. La agéntica (redactar el plan o el cierre) necesita lanzar un agente sin interfaz, con costo y credenciales: se deja para después, porque la determinista ya deja los pendientes que el agente atiende al abrir la sesión.
 - **Lo atrasado no se emite.** Si TUKU durmió tres meses, no abre noventa días de pagos ni redacta doce cierres: anota en su bitácora qué dejó de correr («12 cierres de semana, 3 de gastos comunes, el cierre del trimestre») y abre en su plan el pendiente de preguntar cuánto recuperar.
 
 ### Los comandos
 
-Cada pieza del asistente es un comando que el cron llama y que también se corre a mano. `TUKU_NOW` fija el hoy, así que un test simula días, semanas o meses dormido sin esperar al reloj.
+Cada pieza del asistente es un comando que el cron llama y que también se corre a mano. La lógica del asistente se esconde bajo `tuku assistant <noun> <verbo>`: el `AGENTS.md` de la raíz y la ayuda de `tuku` que usa el autor no la muestran, y solo `asistente/AGENTS.md` la nombra. Quedan fuera los comandos que también usa el agente que conversa con el autor: `tuku period set`, porque el período lo dicta el autor, y `tuku context cadence`, porque las cadencias del usuario son suyas. `TUKU_NOW` fija el hoy, así que un test simula días, semanas o meses dormido sin esperar al reloj.
 
 | Pieza | Comando | Qué hace |
 | --- | --- | --- |
-| El tick | `tuku day` | Archiva, emite las cadencias, rehace las vistas y abre las tareas del día; sin LLM |
+| El tick | `tuku assistant day` | Archiva, emite las cadencias, rehace las vistas y abre las tareas del día; sin LLM |
 | Las cadencias | `tuku context cadence` | Todas las cadencias, de `asistente/` y de cada ámbito vivo, con su origen |
-| Las tareas | `tuku task open`, `tuku task close`, `tuku task list` | Las del asistente en `asistente/TAREAS.md` |
-| El chequeo del cron | `tuku task next` | Dice si hay una tarea abierta y vencida, y cuál; el código de salida le dice al cron si lanzar el modo agéntico |
+| Las tareas | `tuku assistant task open`, `tuku assistant task close`, `tuku assistant task list` | Las del asistente en `asistente/TAREAS.md` |
+| El chequeo del cron | `tuku assistant task next` | Dice si hay una tarea abierta y vencida, y cuál; el código de salida le dice al cron si lanzar el modo agéntico |
 | El período | `tuku period set descanso` | Cambia `period` en `AHORA.md` y lo anota en `asistente/BITACORA.md` |
-| El esqueleto del reporte | `tuku context period` | Los registros y pendientes del período agrupados por ámbito |
-| El modo agéntico | abrir el agente en el vault y pedirle «corre tus tareas» | Lee `asistente/AGENTS.md` y ejecuta lo que `tuku task next` señala; el cron hace lo mismo sin interfaz |
+| El esqueleto del reporte | `tuku assistant report` | Los registros y pendientes del período agrupados por ámbito |
+| El modo agéntico | abrir el agente en el vault y pedirle «corre tus tareas» | Lee `asistente/AGENTS.md` y ejecuta lo que `tuku assistant task next` señala; el cron hace lo mismo sin interfaz |
 
 Lo determinista se prueba con unitarios; el modo agéntico, con el arnés de los tutoriales, que ya corre un agente sobre un vault.
 
@@ -149,9 +150,9 @@ Andrea tendría `reports: [semana, mes, año]`. El momento del plan es una caden
 ### Orden de construcción
 
 1. **Cadencias de calendario, sin LLM:** formato, gramática con unitarios (el borde de mes, los meses, lo anual), emisión idempotente con cursor, `tuku context cadence`. Un capítulo de `tutorial-pyme` con Previred el día 10, y el traspaso de `estrategia/Cadencias.md` a tuku-jpgil como validación.
-2. **El tick y el rincón de TUKU:** `tuku day` con cursor, `asistente/` con su bitácora y su plan, la política de lo atrasado.
+2. **El tick y el rincón de TUKU:** `tuku assistant day` con cursor, `asistente/` con su bitácora y su plan, la política de lo atrasado.
 3. **Períodos:** `period` en `AHORA.md`, el vocabulario en el libro, las cadencias de evento.
-4. **Plan y reporte:** `tuku context period`, el borrador del plan y del cierre con su pendiente de revisión, la línea por ámbito.
+4. **Plan y reporte:** `tuku assistant report`, el borrador del plan y del cierre con su pendiente de revisión, la línea por ámbito.
 5. **Niveles superiores y aprendizaje:** trimestre y año, `APRENDIDO.md`.
 
 Fuera por ahora: la capacidad (`estrategia/Capacidad.md`), la propagación a `org/` y limpiar los wikilinks para compartir un reporte.
@@ -177,7 +178,7 @@ Encaja con los principios 3 (detrás del agente que conversa se organizan otros 
 ### Propuesta del agente
 
 - **Tareas, no pendientes.** Un pendiente es un compromiso del autor: lo dicta y lo cierra una persona. Una tarea es trabajo del asistente y pide campos que un pendiente no tiene: estado (abierta, en curso, bloqueada, hecha), intentos, próximo intento, nivel (janitor, reportero, estratega) y un enlace a su definición. Viven en `asistente/TAREAS.md`, una tabla con la forma de `PENDIENTES.md` para reusar el código.
-- **Un solo cron, de dos tiempos.** Cada 10 minutos corre el tick (`tuku day`), que es idempotente y solo trabaja la primera vez del día, así que el de las 6:00 no hace falta aparte. Después lee `TAREAS.md`, y solo si hay una tarea abierta y vencida lanza el modo agéntico con el modelo de su nivel. Sin tareas, no gasta tokens.
+- **Un solo cron, de dos tiempos.** Cada 10 minutos corre el tick (`tuku assistant day`), que es idempotente y solo trabaja la primera vez del día, así que el de las 6:00 no hace falta aparte. Después lee `TAREAS.md`, y solo si hay una tarea abierta y vencida lanza el modo agéntico con el modelo de su nivel. Sin tareas, no gasta tokens.
 - **Un candado.** Un archivo en `asistente/` dice qué corrida está en curso y desde cuándo; el cron siguiente no lanza otra. Un candado de una corrida que murió se ignora pasado un tiempo máximo.
 - **Escribe solo con comandos `tuku`**, nunca reescribiendo un archivo entero. `AGENT-log.md` de mac-jpgil registra, del 14 al 16 de agosto de 2026, ocho veces en que el cron de SERENDIPIA reescribió el archivo y borró ramas.
 - **No escribe mientras el autor escribe.** Si un archivo del vault cambió en los últimos minutos (por su fecha de modificación), la tarea espera al ciclo siguiente.
