@@ -42,6 +42,8 @@ En TUKU esas piezas ya están separadas: los días en `AHORA.md`, que se actuali
 
 - **Lo que hace el asistente son comandos que también se pueden correr a mano.** De otra forma no hay cómo testearlo.
 - **La lógica del asistente se esconde dentro de `tuku assistant XXX YYY`.**
+- **Todo cambio del libro de estilo es `tuku assistant stylebook XXX YYY`.** `tuku period set` no es un comando aparte: es un cambio del libro.
+- **Toda tarea de mantención pasa por `tuku assistant`, aunque la dicte el usuario**, para poder configurarle hooks si hace falta.
 
 ### Sin git
 
@@ -71,7 +73,7 @@ En TUKU esas piezas ya están separadas: los días en `AHORA.md`, que se actuali
 
 ### Los comandos
 
-Cada pieza del asistente es un comando que el cron llama y que también se corre a mano. La lógica del asistente se esconde bajo `tuku assistant <noun> <verbo>`: el `AGENTS.md` de la raíz y la ayuda de `tuku` que usa el autor no la muestran, y solo `asistente/AGENTS.md` la nombra. Quedan fuera los comandos que también usa el agente que conversa con el autor: `tuku period set`, porque el período lo dicta el autor, y `tuku context cadence`, porque las cadencias del usuario son suyas. `TUKU_NOW` fija el hoy, así que un test simula días, semanas o meses dormido sin esperar al reloj.
+Cada pieza del asistente es un comando que el cron llama y que también se corre a mano. La lógica del asistente se esconde bajo `tuku assistant <noun> <verbo>`: el `AGENTS.md` de la raíz y la ayuda de `tuku` que usa el autor no la muestran, y solo `asistente/AGENTS.md` la nombra. También pasa por ahí toda mantención, aunque la dicte el autor, y todo cambio del libro (`tuku assistant stylebook …`), para colgarle hooks. Queda fuera `tuku context cadence`, que solo lee. `TUKU_NOW` fija el hoy, así que un test simula días, semanas o meses dormido sin esperar al reloj.
 
 | Pieza | Comando | Qué hace |
 | --- | --- | --- |
@@ -79,7 +81,7 @@ Cada pieza del asistente es un comando que el cron llama y que también se corre
 | Las cadencias | `tuku context cadence` | Todas las cadencias, de `asistente/` y de cada ámbito vivo, con su origen |
 | Las tareas | `tuku assistant task open`, `tuku assistant task close`, `tuku assistant task list` | Las del asistente en `asistente/TAREAS.md` |
 | El chequeo del cron | `tuku assistant task next` | Dice si hay una tarea abierta y vencida, y cuál; el código de salida le dice al cron si lanzar el modo agéntico |
-| El período | `tuku period set descanso` | Cambia `period` en `AHORA.md` y lo anota en `asistente/BITACORA.md` |
+| El período | `tuku assistant stylebook …` o `tuku assistant period set descanso` (por decidir) | Cambia el período en curso y lo anota en `asistente/BITACORA.md` |
 | El esqueleto del reporte | `tuku assistant report` | Los registros y pendientes del período agrupados por ámbito |
 | El modo agéntico | abrir el agente en el vault y pedirle «corre tus tareas» | Lee `asistente/AGENTS.md` y ejecuta lo que `tuku assistant task next` señala; el cron hace lo mismo sin interfaz |
 
@@ -118,7 +120,7 @@ Una carpeta visible y versionada dentro del vault, `asistente/`:
 ### Períodos
 
 - **El frontmatter de `AHORA.md` dice `period: descanso`**, y `Valores` declara el vocabulario: `periods: [turno, descanso, vacaciones, viaje]` para el autor, `[semana laboral, fin de semana]` para Andrea.
-- **Lo cambia `tuku period set descanso`.** El agente lo propone al oír «bajé del cerro», o el tick lo sugiere cuando el ritmo aprendido lo anticipa.
+- **Lo cambia un comando de `tuku assistant`** (cuál, por decidir). El agente lo propone al oír «bajé del cerro», o el tick lo sugiere cuando el ritmo aprendido lo anticipa.
 - **El pasado queda en `asistente/BITACORA.md`**, con cada cambio de período. **El futuro no necesita tabla:** las cadencias de evento emiten al entrar al período.
 - **Por revisar:** [`archive.py`](../../src/tuku/archive.py) tiene `without_cycle`, que borra a propósito `cycle`, `from` y `to` del frontmatter de `AHORA.md`. Hay que recordar por qué se quitaron antes de reponer el período. La diferencia probable: aquellos eran fechas fijas del ciclo, y `period` es solo el tipo del período en curso.
 

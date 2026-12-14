@@ -15,6 +15,9 @@ Diseño que todavía se está pensando. Nada de aquí es norma: el uso real lo m
 Es la única lista de lo que el diseño no decide todavía.
 
 - **El asistente** ([asistente.md](asistente.md)):
+  - **Dónde vive el período en curso.** El autor decidió que lo dice el frontmatter de `AHORA.md` y que el libro controla el vocabulario; después, que cambiarlo es un cambio del libro (`tuku assistant stylebook`). Falta decidir si el período en curso pasa al libro o sigue en `AHORA.md` con un comando propio (`tuku assistant period set`).
+  - **Qué es mantención.** Toda mantención pasa por `tuku assistant`. Falta trazar el borde con los comandos que hoy nombra el `AGENTS.md` del vault: `tuku doctor`, `tuku regenerate` y `tuku scope …` parecen mantención; `entry`, `todo` y `note`, uso.
+  - **Qué es un hook:** dónde se configura (`asistente/`), qué lo dispara (antes o después de un comando) y qué puede correr.
   - **Por qué se quitó el ciclo del frontmatter de `AHORA.md`** (`archive.without_cycle` borra `cycle`, `from` y `to`), antes de reponer `period`.
 - **Por dónde se comunican el autor y las entidades subordinadas.** [flujo-informacion.md](flujo-informacion.md) dice qué devuelve cada entidad (alerta, reporte, propuesta) y que la respuesta del autor entra como una entrada más, pero no por dónde viaja nada:
   - **De la entidad al autor:** un archivo del vault, un mensaje en el canal de conversación, o ambos.
