@@ -4,14 +4,14 @@
 
 Un **registro** dice qué pasó, y mañana ya está más abajo en `AHORA.md`. Una **nota** guarda lo que sigue valiendo: cómo cotizas, quién es don Rodolfo. Vive en `notas/`, un archivo por nota.
 
-Algunas notas pertenecen a un ámbito y otras no. Esa diferencia es el mecanismo:
+Las notas forman una red, como un Zettelkasten: cada una termina con `## Ver además`, que enlaza las notas con que se relaciona y dice para qué sirve seguir cada enlace. Algunas además pertenecen a un ámbito, y esa diferencia es el mecanismo:
 
-| La nota | Frontmatter | Al final |
+| La nota | Frontmatter | `## Ver además` |
 | --- | --- | --- |
-| Es de un ámbito | `scope: colegio-los-robles` | `## Ver además`, con el enlace al ámbito y por qué importa |
-| No es de ninguno | sin `scope` | sin `## Ver además` |
+| Es de un ámbito | `scope: colegio-los-robles` | El enlace al ámbito con su motivo, y las notas que se relacionan |
+| No es de ninguno | sin `scope` | Las notas que se relacionan |
 
-`scope` le dice a quien abra el ámbito qué notas le tocan. `## Ver además` solo escribe lo que el texto no dice por sí solo: cada motivo empieza con «para».
+`scope` le dice a quien abra el ámbito qué notas le tocan. Cada motivo de `## Ver además` empieza con «para» y dice lo que el texto no dice por sí solo. Solo falta cuando todavía no hay otra nota que enlazar.
 
 ## Una idea suelta
 
@@ -21,7 +21,7 @@ Algunas notas pertenecen a un ámbito y otras no. Esa diferencia es el mecanismo
 > [!check] Qué debería pasar
 > - Existe `notas/como-cotizo.md`, con `type: Note`, y `created` y `updated` de hoy.
 > - Su primera frase dice qué es la nota y por qué importa.
-> - No tiene `scope` ni `## Ver además`: una idea suelta queda como se dijo.
+> - No tiene `scope`, y todavía no tiene `## Ver además`: es la primera nota del vault y no hay otra que enlazar.
 > - Bajo el miércoles 12 hay un registro `Escribí la nota` con el enlace a `notas/como-cotizo.md`.
 
 El registro de constancia lo deja `tuku`. Así mañana sabes que la nota existe, y el agente la encuentra.
@@ -33,7 +33,7 @@ El registro de constancia lo deja `tuku`. Así mañana sabes que la nota existe,
 
 > [!check] Qué debería pasar
 > - Existe `notas/rodolfo-cifuentes.md`, con `scope: colegio-los-robles` en el frontmatter y `don Rodolfo` entre sus `aliases`.
-> - Termina con `## Ver además`: una línea con el enlace a `ambitos/colegio-los-robles/colegio-los-robles.md` y un motivo que empieza con «para», por ejemplo «para saber con quién tratar las compras de Los Robles».
+> - Termina con `## Ver además`: una línea con el enlace a `ambitos/colegio-los-robles/colegio-los-robles.md` y un motivo que empieza con «para», por ejemplo «para saber con quién tratar las compras de Los Robles». Si el agente enlaza también `como-cotizo.md`, su motivo empieza igual, por ejemplo «para cotizar la reposición de Los Robles».
 > - Si el agente agrega una sección «Perfil y dinámica de trabajo (educated guess)», se apoya en fechas de `AHORA.md` (el pedido del lunes 10, la cotización del martes 11) y no contradice lo que dijiste.
 > - Hay un registro de constancia más bajo el miércoles 12.
 
@@ -41,13 +41,14 @@ Lo que dictaste va como hecho. Si el agente piensa algo por su cuenta sobre cóm
 
 ## Una persona sin ámbito
 
-El Liceo Andes no tiene ámbito, así que su nota tampoco.
+El Liceo Andes no tiene ámbito, así que su nota tampoco. Sin ámbito, igual se conecta con otras notas.
 
 > [!tip] Dile a tu agente
 > Anota una nota de la señora Patricia Lillo, la encargada de adquisiciones del Liceo Andes.
 
 > [!check] Qué debería pasar
-> - Existe `notas/patricia-lillo.md`, sin `scope` y sin `## Ver además`.
+> - Existe `notas/patricia-lillo.md`, sin `scope`.
+> - Termina con `## Ver además`: un enlace a `como-cotizo.md` con un motivo que empieza con «para», por ejemplo «para cotizarle de nuevo con el precio ajustado».
 > - Recoge lo que `AHORA.md` ya cuenta de ella, con su fecha: la llamada del miércoles 12, el cambio de proveedor por precio, los plazos que la tienen disconforme.
 
 El agente relee el vault antes de escribir: por eso la nota nace con lo que ya sabes de Patricia, y no vacía.

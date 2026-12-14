@@ -48,7 +48,7 @@ paso "2026-08-12 11:00" entry create --at "2026-08-12 11:00" --body "El Vicente 
 # 7. Notas
 paso "2026-08-12 16:00" note create "Cómo cotizo" --body "Cómo cotizo es la regla con que Andrea fija el precio de una cotización: parte del costo y suma 30 % a los cuadernos y 40 % al material de arte; a los colegios les da treinta días de pago."
 paso "2026-08-12 16:10" note create "Rodolfo Cifuentes" --alias "don Rodolfo" --scope colegio-los-robles --why "para saber con quién tratar las compras de Los Robles" --body "Rodolfo Cifuentes es el administrador del Colegio Los Robles: decide las compras de reposición y firma las recepciones."
-paso "2026-08-12 16:20" note create "Patricia Lillo" --body "Patricia Lillo es la encargada de adquisiciones del Liceo Andes. El 12 de agosto contó que cambiaron de proveedor por precio y que los plazos del nuevo no los dejan contentos."
+paso "2026-08-12 16:20" note create "Patricia Lillo" --body $'Patricia Lillo es la encargada de adquisiciones del Liceo Andes. El 12 de agosto contó que cambiaron de proveedor por precio y que los plazos del nuevo no los dejan contentos.\n\n## Ver además\n\n* [Cómo cotizo](como-cotizo.md): para cotizarle de nuevo con el precio ajustado.'
 
 # 8. Revisar
 paso "2026-08-12 16:30" context todo
