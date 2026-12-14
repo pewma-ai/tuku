@@ -18,7 +18,7 @@ from datetime import datetime
 from pathlib import Path
 
 from tuku import archivo
-from tuku.cli import ejemplos, entry, note, scope, system, todo
+from tuku.cli import assistant, ejemplos, entry, note, scope, system, todo
 from tuku.cli.helpers import (
     ENTORNO,
     EXITO,
@@ -84,6 +84,7 @@ def _construir_parser() -> argparse.ArgumentParser:
     cmds.update(todo.registrar(sub))
     cmds.update(scope.registrar(sub))
     cmds.update(note.registrar(sub))
+    cmds.update(assistant.registrar(sub))
 
     ejemplos.aplicar(parser)
     _COMANDOS = cmds
@@ -133,14 +134,17 @@ def main(argv: list[str] | None = None, *, now: datetime | None = None) -> int:
     if error := sin_anio(args, argv):
         print(f"tuku: {error}", file=sys.stderr)
         return USO
-    comando = _COMANDOS[(args.noun, getattr(args, "verb", None))]
+    verbo = getattr(args, "verb", None)
+    if subverbo := getattr(args, "subverb", None):
+        verbo = f"{verbo} {subverbo}"
+    comando = _COMANDOS[(args.noun, verbo)]
     try:
         # `doctor note <archivo>` revisa un archivo suelto y no lee el vault.
         if getattr(args, "file", None) is None and (vault := getattr(args, "vault", None)):
             exigir_vault(vault)
         return archivo.con_reintentos(lambda: comando(args))
     except archivo.SinReintentos as e:
-        nombre = " ".join(filter(None, (args.noun, getattr(args, "verb", None))))
+        nombre = " ".join(filter(None, (args.noun, verbo)))
         base = getattr(args, "vault", None) or Path()
         print(f"tuku {nombre}: {e.mensaje(base)}", file=sys.stderr)
         return RECHAZO

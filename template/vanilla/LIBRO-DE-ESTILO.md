@@ -41,6 +41,40 @@ Un compromiso abierto, en infinitivo. Lo abre `tuku todo open` y lo cierra `tuku
 > | con fecha   | 2026-08-13 19:00 | 2026-08-10 | [personal](ambitos/personal/personal.md) | asistir a la reunión de apoderados de Emilia  |
 > | esta semana |                  | 2026-08-10 | [personal](ambitos/personal/personal.md) | confirmar a Gloria la mercadería de marzo     |
 
+## Cadencias
+
+Lo que vuelve cada cierto tiempo: el pago del día 10, la reunión de cada jueves. Se escribe como un capítulo de `CADENCIAS.md`, en la carpeta del ámbito al que pertenece (`ambitos/personal/CADENCIAS.md`), y cuando ese ámbito se archiva en `ambitos/ARCHIVADOS/` sus cadencias dejan de existir. El asistente abre su pendiente con fecha cuando el día entra en la ventana de `window_days`, y deja en `Emitida hasta` hasta dónde ya lo hizo; no abre nada hacia atrás.
+
+> [!example] Ejemplo
+> ```markdown
+> ---
+> type: Cadences
+> description: "Lo que vuelve en personal."
+> ---
+>
+> ## Gastos comunes
+>
+> **Cuándo:** el día 10 de cada mes
+> **Emite:** pendiente con fecha
+> **Texto:** pagar los gastos comunes y enviar el comprobante
+> **Emitida hasta:** 2026-09-10
+>
+> ### Procedimiento
+> El comprobante está pagado en el portal y enviado el mismo día.
+>
+> ### Historia
+> - 2026-08-09: dos veces quedó sin enviar y hubo cobro duplicado.
+> ```
+
+`Cuándo`, `Emite` y `Texto` los lee la máquina. `Texto` es el pendiente tal cual, en infinitivo; el día va en la fecha, no en el texto. `Hasta` (opcional) pone fin a una cadencia temporal. `Procedimiento` dice cómo se ve lo hecho y `Historia` guarda lo aprendido, con fecha. `Cuándo` admite estas formas:
+
+- `el día 10 de cada mes`, con `, de marzo a diciembre` si es solo parte del año.
+- `el día 10 de abril, junio y noviembre`, o `el día 26 de octubre` si es anual.
+- `cada jueves`.
+- `del día 31 al día 4 de cada mes`: el pendiente se abre el 31 y vence el 4.
+
+Un día que el mes no tiene cae en su último día (el 31 en febrero es el 28).
+
 ## Nota
 
 Una idea o un dato que vale más allá de un día, en su propio archivo de `notas/`. Lo escribe `tuku note create`, que deja además un registro del día. `## Ver además` conecta la nota con las que se relacionan y con su ámbito, como en un Zettelkasten: dice lo que el texto no dice por sí solo, cada enlace lleva el motivo que lo hace útil, y solo falta cuando todavía no hay nada que enlazar; un nombre con que se la nombra de otra forma va en `aliases`. `scope` (solo si la nota tiene ámbito) y `author` (el de `Valores`, si lo hay) van en el frontmatter para que un agente pueda filtrar por ellos.
@@ -68,7 +102,6 @@ Un frente con identidad propia: una carpeta de `ambitos/` con su página, como `
 
 ## Sin decidir
 
-- Cadencias.
 - Los tipos de nota, y las personas.
 - Quién mantiene `index.md` y `log.md` (el formato es el de OKF 0.3) y con qué comando.
 

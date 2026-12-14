@@ -1,0 +1,416 @@
+"""Cadences: rules that emit a pending with a date, read from `CADENCIAS.md` files.
+
+A cadence is configuration; its pending is an act (`devel/borradores/asistente.md`).
+This module holds both halves:
+
+- the **core**, pure text to text: `parse` reads the cadences of a `CADENCIAS.md`,
+  `parse_when` turns its `Cuándo` into a `Schedule`, `Schedule.occurrences` lists the
+  dates, and `with_cursor` moves the visible cursor `**Emitida hasta:**`;
+- the **use case**, `emit_in_vault`: for every living cadence, it opens through
+  `todo.plan_open` the pending of each occurrence that fell inside the horizon
+  (`window_days`) since the cursor, and moves the cursor. Nothing is emitted for
+  the past: a cadence with no cursor starts today.
+
+Calendar grammar of `Cuándo` (lowercase, one of):
+
+| Form | Example |
+| --- | --- |
+| `el día D de cada mes` | `el día 10 de cada mes` |
+| `el día D de cada mes, de M a M` | `el día 5 de cada mes, de marzo a diciembre` |
+| `el día D de M, M y M` | `el día 10 de abril, junio y noviembre` |
+| `cada DÍA` | `cada jueves` |
+| `del día D al día D de cada mes` | `del día 31 al día 4 de cada mes` |
+
+A day past the end of a month falls on the last day of that month (the 31st of
+February is the 28th). In a window the pending is emitted when it opens and is due
+when it closes. A `Cuándo` that starts with `al ` is an event (`al entrar en
+descanso`) and waits for the periods; any other text is a warning.
+
+**What it reads and writes:** `CADENCIAS.md` of `asistente/` and of every living scope
+(`ambitos/`, not `ARCHIVADOS`), `AHORA.md`, `PENDIENTES.md` and `bitacoras/`; it writes
+those same files. **By hand:** open the pending with `tuku todo open --due` and write
+the date in `**Emitida hasta:**`.
+"""
+
+from __future__ import annotations
+
+import calendar
+import re
+from collections.abc import Mapping
+from dataclasses import dataclass, replace
+from datetime import date, datetime, timedelta
+from pathlib import Path
+
+from tuku import archive, archivo, capitulos, scope_tree, todo
+from tuku.config import archivo_vault, leer_config, semanas_de_archivo, ventana_de_dias
+from tuku.plan import Change, State, apply
+from tuku.resultado import Resultado
+
+ASSISTANT_FILE = "asistente/CADENCIAS.md"
+ARCHIVED = "ARCHIVADOS"
+
+MONTHS = (
+    "enero",
+    "febrero",
+    "marzo",
+    "abril",
+    "mayo",
+    "junio",
+    "julio",
+    "agosto",
+    "septiembre",
+    "octubre",
+    "noviembre",
+    "diciembre",
+)
+WEEKDAYS = ("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")
+
+_MONTH = "(?:" + "|".join(MONTHS) + ")"
+_WEEKDAY = "(?:" + "|".join(w.replace("é", "[eé]").replace("á", "[aá]") for w in WEEKDAYS) + ")"
+_EVERY_MONTH = re.compile(
+    rf"^el día (?P<d>\d{{1,2}}) de cada mes(?:, de (?P<a>{_MONTH}) a (?P<b>{_MONTH}))?$"
+)
+_SOME_MONTHS = re.compile(
+    rf"^el día (?P<d>\d{{1,2}}) de (?P<m>{_MONTH}(?:(?:, | y ){_MONTH})*)$"
+)
+_WEEKLY = re.compile(rf"^cada (?P<w>{_WEEKDAY})$")
+_WINDOW = re.compile(r"^del día (?P<a>\d{1,2}) al día (?P<b>\d{1,2}) de cada mes$")
+_FIELD = re.compile(r"^\*\*(?P<key>[^:*]+):\*\*\s*(?P<value>.*?)\s*$")
+
+CURSOR_KEY = "Emitida hasta"
+
+
+@dataclass(frozen=True)
+class Occurrence:
+    """A date the cadence falls on: it opens at `start` and is due at `due`."""
+
+    start: date
+    due: date
+
+
+@dataclass(frozen=True)
+class Schedule:
+    """The calendar form of a `Cuándo`: monthly, weekly or a window that crosses months."""
+
+    kind: str  # "monthly" | "weekly" | "window"
+    day: int = 0
+    end_day: int = 0
+    months: frozenset[int] = frozenset(range(1, 13))
+    weekday: int = 0
+
+    def occurrences(self, low: date, high: date) -> list[Occurrence]:
+        """The occurrences due on or after `low` that start on or before `high`."""
+        found: list[Occurrence] = []
+        if self.kind == "weekly":
+            day = low + timedelta(days=(self.weekday - low.weekday()) % 7)
+            while day <= high:
+                found.append(Occurrence(day, day))
+                day += timedelta(days=7)
+            return found
+        year, month = low.year, low.month
+        while (year, month) <= (high.year, high.month):
+            if month in self.months:
+                start = _clamp(year, month, self.day)
+                if self.kind == "monthly":
+                    due = start
+                else:
+                    ny, nm = (year, month) if self.end_day >= self.day else _next(year, month)
+                    due = _clamp(ny, nm, self.end_day)
+                if due >= low and start <= high:
+                    found.append(Occurrence(start, due))
+            year, month = _next(year, month)
+        return found
+
+
+def _next(year: int, month: int) -> tuple[int, int]:
+    return (year + 1, 1) if month == 12 else (year, month + 1)
+
+
+def _clamp(year: int, month: int, day: int) -> date:
+    return date(year, month, min(day, calendar.monthrange(year, month)[1]))
+
+
+@dataclass(frozen=True)
+class Cadence:
+    """One `##` chapter of a `CADENCIAS.md`. `scope` is `None` for those of the assistant."""
+
+    name: str
+    path: str
+    scope: str | None
+    when: str
+    emits: str
+    text: str
+    until: date | None
+    emitted_until: date | None
+
+
+def parse_when(text: str) -> Schedule | str | None:
+    """The `Schedule` of a calendar `Cuándo`; `None` for an event; else why it fails."""
+    clean = text.strip().rstrip(".").lower()
+    if clean.startswith("al "):
+        return None
+    if m := _EVERY_MONTH.match(clean):
+        day = _day(m["d"])
+        if m["a"]:
+            a, b = MONTHS.index(m["a"]) + 1, MONTHS.index(m["b"]) + 1
+            months = frozenset(range(a, b + 1) if a <= b else [*range(a, 13), *range(1, b + 1)])
+        else:
+            months = frozenset(range(1, 13))
+        return Schedule("monthly", day=day, months=months) if day else _bad_day(m["d"])
+    if m := _SOME_MONTHS.match(clean):
+        day = _day(m["d"])
+        months = frozenset(MONTHS.index(n) + 1 for n in re.findall(_MONTH, m["m"]))
+        return Schedule("monthly", day=day, months=months) if day else _bad_day(m["d"])
+    if m := _WEEKLY.match(clean):
+        names = [w.replace("é", "e").replace("á", "a") for w in WEEKDAYS]
+        key = m["w"].replace("é", "e").replace("á", "a")
+        return Schedule("weekly", weekday=names.index(key))
+    if m := _WINDOW.match(clean):
+        a, b = _day(m["a"]), _day(m["b"])
+        return (
+            Schedule("window", day=a, end_day=b)
+            if a and b
+            else _bad_day(f"{m['a']} o {m['b']}")
+        )
+    return (
+        f"no entiendo «{text.strip()}». Las formas son: «el día 10 de cada mes», "
+        "«el día 10 de abril, junio y noviembre», «cada jueves», "
+        "«del día 31 al día 4 de cada mes»."
+    )
+
+
+def _day(value: str) -> int:
+    return int(value) if 1 <= int(value) <= 31 else 0
+
+
+def _bad_day(value: str) -> str:
+    return f"el día {value} no existe en ningún mes: va de 1 a 31."
+
+
+def parse(text: str, path: str, scope: str | None) -> list[Cadence]:
+    """The cadences of one `CADENCIAS.md`: a `##` chapter each, fields before `###`."""
+    cadences = []
+    for chapter in capitulos.separar(text):
+        fields: dict[str, str] = {}
+        for line in chapter.cuerpo:
+            if line.startswith("### "):
+                break
+            if m := _FIELD.match(line):
+                fields[m["key"]] = m["value"]
+        cadences.append(
+            Cadence(
+                name=chapter.nombre,
+                path=path,
+                scope=scope,
+                when=fields.get("Cuándo", ""),
+                emits=fields.get("Emite", ""),
+                text=fields.get("Texto", ""),
+                until=_date(fields.get("Hasta", "")),
+                emitted_until=_date(fields.get(CURSOR_KEY, "")),
+            )
+        )
+    return cadences
+
+
+def _date(value: str) -> date | None:
+    try:
+        return date.fromisoformat(value.strip())
+    except ValueError:
+        return None
+
+
+def with_cursor(text: str, name: str, cursor: date) -> str:
+    """`text` with `**Emitida hasta:**` of the cadence `name` set to `cursor`.
+
+    The line is replaced if there, or added after the last field of the cadence.
+    """
+    lines = text.splitlines()
+    chapter = next((c for c in capitulos.separar(text) if c.nombre == name), None)
+    if chapter is None:
+        return text
+    first = chapter.linea  # 0-based index of the first body line
+    last_field = first - 1
+    for i in range(first, first + len(chapter.cuerpo)):
+        if lines[i].startswith("### "):
+            break
+        if m := _FIELD.match(lines[i]):
+            last_field = i
+            if m["key"] == CURSOR_KEY:
+                lines[i] = f"**{CURSOR_KEY}:** {cursor.isoformat()}"
+                return "\n".join(lines) + ("\n" if text.endswith("\n") else "")
+    lines.insert(last_field + 1, f"**{CURSOR_KEY}:** {cursor.isoformat()}")
+    return "\n".join(lines) + ("\n" if text.endswith("\n") else "")
+
+
+def files(vault: Path) -> list[Path]:
+    """Every `CADENCIAS.md` alive: the assistant's first, then the scopes', shallow to deep.
+
+    A scope archived in `ambitos/ARCHIVADOS/` is dead and its cadences with it.
+    """
+    root = vault / "ambitos"
+    found = sorted(
+        (
+            p
+            for p in (root.rglob("CADENCIAS.md") if root.is_dir() else [])
+            if ARCHIVED not in p.parts
+        ),
+        key=lambda p: (len(p.relative_to(vault).parts), p.relative_to(vault).as_posix()),
+    )
+    own = vault / ASSISTANT_FILE
+    return [own, *found] if own.is_file() else found
+
+
+def _scope_of(vault: Path, path: Path) -> str | None:
+    rel = path.relative_to(vault)
+    return None if rel.as_posix() == ASSISTANT_FILE else rel.parent.name
+
+
+@dataclass(frozen=True)
+class Emission:
+    """What `plan_emit` decided for the cadences."""
+
+    opened: tuple[str, ...]
+    blocked: tuple[str, ...]
+
+
+def plan_emit(
+    state: State,
+    texts: Mapping[str, str],
+    scopes: Mapping[str, str | None],
+    *,
+    window_days: int,
+    now: datetime,
+) -> tuple[Change, Emission]:
+    """The change of `tuku assistant cadence emit`, and what it opened and left blocked.
+
+    For each cadence with a calendar `Cuándo` and `Emite: pendiente con fecha`, every
+    occurrence due today or later, opening up to `today + horizon` and after the cursor,
+    is opened as a pending with `Texto`, due on its date. If a pending with the same
+    text and another date is still open, the cadence stops there: the agent decides
+    whether the old one is replaced or accumulated, and the cursor stays before it.
+    """
+    today = now.date()
+    horizon = today + timedelta(days=window_days)
+    changed = dict(texts)
+    warnings: list[str] = []
+    opened: list[str] = []
+    blocked: list[str] = []
+    for path, text in texts.items():
+        for cadence in parse(text, path, scopes.get(path)):
+            outcome = _emit_one(state, cadence, now, horizon, warnings)
+            if outcome is None:
+                continue
+            state, cursor, new, stuck = outcome
+            opened += new
+            blocked += stuck
+            if cursor is not None and (
+                cadence.emitted_until is None or cursor > cadence.emitted_until
+            ):
+                changed[path] = with_cursor(changed[path], cadence.name, cursor)
+    files_out = {
+        **changed,
+        "AHORA.md": state.logbook,
+        "PENDIENTES.md": state.todo,
+        **dict(state.history),
+    }
+    if not opened and not blocked and changed == dict(texts):
+        message = "sin cadencias que emitir."
+    else:
+        parts = []
+        if opened:
+            parts.append("pendientes abiertos: " + "; ".join(opened))
+        if blocked:
+            parts.append("esperan al pendiente anterior: " + "; ".join(blocked))
+        message = ". ".join(parts) or "cadencias al día."
+    change = Change(
+        files_out,
+        message,
+        warnings=tuple(warnings),
+        regenerate=("AHORA.md", "PENDIENTES.md") if opened else (),
+    )
+    return change, Emission(tuple(opened), tuple(blocked))
+
+
+def _emit_one(
+    state: State,
+    cadence: Cadence,
+    now: datetime,
+    horizon: date,
+    warnings: list[str],
+) -> tuple[State, date | None, list[str], list[str]] | None:
+    schedule = parse_when(cadence.when)
+    if schedule is None:
+        return None
+    if isinstance(schedule, str):
+        warnings.append(f"{cadence.path}: «{cadence.name}»: {schedule}")
+        return None
+    if "pendiente" not in cadence.emits.lower() or not cadence.text:
+        warnings.append(
+            f"{cadence.path}: «{cadence.name}»: solo emite «pendiente con fecha», con `Texto`."
+        )
+        return None
+    today = now.date()
+    scope = cadence.scope
+    opened: list[str] = []
+    stuck: list[str] = []
+    cursor = horizon
+    for occ in schedule.occurrences(today, horizon):
+        if cadence.until is not None and occ.due > cadence.until:
+            break
+        if cadence.emitted_until is not None and occ.start <= cadence.emitted_until:
+            continue
+        due = occ.due.isoformat()
+        same = [
+            f
+            for f in todo.filas(state.todo)
+            if todo.clave(f.cuerpo) == todo.clave(cadence.text)
+        ]
+        if any(f.vence[:10] == due for f in same):
+            continue
+        if same:
+            stuck.append(f"{cadence.text} ({due})")
+            cursor = occ.start - timedelta(days=1)
+            break
+        plan = todo.plan_open(
+            state,
+            body=cadence.text,
+            scope=scope,
+            horizon=None,
+            due=due,
+            day=None,
+            hour=None,
+            now=now,
+        )
+        if isinstance(plan, Resultado):
+            warnings.append(f"{cadence.path}: «{cadence.name}»: {plan.mensaje}")
+            cursor = occ.start - timedelta(days=1)
+            break
+        state = replace(
+            state,
+            logbook=plan.files["AHORA.md"],
+            todo=plan.files["PENDIENTES.md"],
+            history={
+                **state.history,
+                **{k: v for k, v in plan.files.items() if k.startswith("bitacoras/")},
+            },
+        )
+        opened.append(f"{cadence.text} ({due})")
+    return state, cursor, opened, stuck
+
+
+def emit_in_vault(vault: Path, *, now: datetime) -> Resultado:
+    """Opens the pendings of the cadences that fell in the horizon and moves their cursors."""
+    archive.archivar_en_vault(vault, now.date())
+    paths = files(vault)
+    texts = {p.relative_to(vault).as_posix(): archivo.leer(p) for p in paths}
+    scopes = {p.relative_to(vault).as_posix(): _scope_of(vault, p) for p in paths}
+    state = State(
+        scope_tree.read_tree(vault),
+        logbook=archivo.leer(archivo_vault(vault, "AHORA.md")),
+        todo=archivo.leer(archivo_vault(vault, "PENDIENTES.md")),
+        horizons=tuple(leer_config(vault).horizontes),
+        history=archive.read_history(vault),
+        weeks=semanas_de_archivo(vault),
+    )
+    plan, _ = plan_emit(state, texts, scopes, window_days=ventana_de_dias(vault), now=now)
+    return apply(vault, plan, today=now.date())

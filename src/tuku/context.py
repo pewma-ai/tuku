@@ -9,7 +9,7 @@ Solo lee. Sin tema van `style`, `entry`, `scope` y `todo`, en ese orden:
 | `scope` | Cada ámbito con su ruta y sus keywords | `ambitos/` |
 | `todo` | Los pendientes abiertos, atrasados marcados (`--late`: solo esos) | `PENDIENTES.md` |
 | `note` | Nada todavía: las notas no están en el libro (solo con el tema) | — |
-| `cadence` | Las cadencias de todo el árbol y su origen (solo con el tema) | `ambitos/` |
+| `cadence` | Las cadencias vivas y su origen (solo con el tema) | `asistente/`, `ambitos/` |
 
 `--since` es un número de días o una fecha (`AAAA-MM-DD`); sin él, los
 `context_since_days` de los Valores del libro (2 por defecto).
@@ -160,19 +160,17 @@ def _libro(vault: Path, capitulo: str | None) -> Resultado:
 
 
 def _cadence(vault: Path) -> str:
-    """Las cadencias de todo el árbol, cada una con el `CADENCIAS.md` de donde viene.
+    """Las cadencias vivas, cada una con el `CADENCIAS.md` de donde viene.
 
-    Se acumulan en cascada (`devel/borradores/cadencias.md`): las de una carpeta valen
-    para todo lo que cuelga de ella, así que cada cadencia dice su origen y su alcance,
-    que es la carpeta de su archivo. El orden es el del árbol: de lo más general a lo más hondo.
+    Las del asistente van primero y después las de los ámbitos, de lo más general a lo más
+    hondo. Se acumulan en cascada (`devel/borradores/cadencias.md`): cada cadencia dice su
+    origen y su alcance, que es la carpeta de su archivo. Un ámbito archivado en
+    `ambitos/ARCHIVADOS/` ya no aporta las suyas.
     """
-    raiz = vault / "ambitos"
-    archivos = sorted(
-        raiz.rglob("CADENCIAS.md") if raiz.is_dir() else [],
-        key=lambda p: (len(p.relative_to(vault).parts), p.relative_to(vault).as_posix()),
-    )
+    from tuku import cadence
+
     bloques = []
-    for ruta in archivos:
+    for ruta in cadence.files(vault):
         origen = ruta.relative_to(vault)
         for cap in capitulos.separar(archivo.leer(ruta)):
             cuerpo = "\n".join(cap.cuerpo).strip("\n")

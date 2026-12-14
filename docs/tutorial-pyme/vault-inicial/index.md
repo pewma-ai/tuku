@@ -22,6 +22,7 @@ description: Vault de Andrea Bustos, dueña de una PYME de insumos educacionales
   * [El autor](LIBRO-DE-ESTILO.md#el-autor) - quién es, cómo habla y cuánto quiere que intervenga el agente
   * [Registro](LIBRO-DE-ESTILO.md#registro) - lo que se escribe día a día en `AHORA.md`
   * [Pendientes](LIBRO-DE-ESTILO.md#pendientes) - los compromisos abiertos: abrir, cerrar y plazos
+  * [Cadencias](LIBRO-DE-ESTILO.md#cadencias) - lo que vuelve cada cierto tiempo y abre un pendiente con fecha
   * [Ámbito](LIBRO-DE-ESTILO.md#ámbito) - un frente con identidad propia
   * [Sin decidir](LIBRO-DE-ESTILO.md#sin-decidir) - lo que falta decidir
   * [Valores](LIBRO-DE-ESTILO.md#valores) - los valores que usan `tuku` y el agente, en YAML

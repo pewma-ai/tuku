@@ -164,6 +164,14 @@ tuku context [TEMA] [--since] [--late] [--chapter]
 
 Lo que el agente necesita para decidir, sin abrir archivos. Solo lee. Sin tema trae el capítulo `El autor` del libro, los registros desde `context_since_days`, los ámbitos y los pendientes. `context style` devuelve el libro tal cual, entero o un capítulo.
 
+## assistant
+
+```text
+tuku assistant cadence emit
+```
+
+La operación del asistente: cada pieza es un comando que él corre solo y que también se corre a mano ([borrador](../devel/borradores/asistente.md)). Solo lo nombra `asistente/AGENTS.md`. `cadence emit` abre como `tuku todo open --due` los pendientes de las cadencias de calendario que caen en la ventana, y deja el cursor en `**Emitida hasta:**` de cada una.
+
 ## Mantención
 
 ```text

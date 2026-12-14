@@ -44,6 +44,8 @@ Lo que el usuario cuenta como hecho firme lo registras de inmediato, sin pregunt
 | releer antes de cerrar un pendiente o de elegir un ámbito, si la sesión ya es larga | `tuku context todo`, `tuku context scope` o `tuku context entry` |
 | revisar el vault | `tuku doctor`: lo que señala lo arreglas con su salida y el libro |
 
+Las cadencias, lo que vuelve cada cierto tiempo, son archivos del usuario y no tienen comando: cuando acepta una («todos los 10 pago Previred»), agregas su capítulo a `ambitos/<ámbito>/CADENCIAS.md` con el formato del capítulo [Cadencias](LIBRO-DE-ESTILO.md#cadencias), y no abres tú sus pendientes: los abre el asistente al acercarse el día.
+
 Tres reglas al escribir:
 - **Corregir es `tuku entry update`.** Un registro mal dicho se corrige con ese comando, que cambia también la fila de su pendiente. Cerrar y reabrir, o editar el archivo a mano, deja duplicados que `tuku doctor` marca.
 - **Lo que ningún comando hace se avisa y se espera.** Fusionar dos ámbitos, por ejemplo, no tiene comando: dices en una frase, con las palabras del usuario, qué entendiste y qué pasaría, y no escribes nada hasta su respuesta.
