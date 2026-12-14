@@ -25,6 +25,7 @@ En TUKU esas piezas ya están separadas: los días en `AHORA.md`, que se actuali
 - **Las cadencias de un proyecto mueren con él.** Viven en su ámbito, y cuando el proyecto termina dejan de existir.
 - **La cadencia es configuración, el pendiente es un acto.** La cadencia la dejó el autor alguna vez y no es un acto deliberado suyo. Emitir su pendiente sí es un acto deliberado del agente, que lee el archivo de instrucciones: queda en la bitácora del agente el momento en que decidió insertarlo, y el pendiente se ve en la lista del autor.
 - **El pendiente nuevo de una cadencia deja obsoleto al anterior si sigue abierto, y el anterior se borra.** Por ejemplo, el pendiente de comprar el pasaje de bus de esta semana reemplaza al de la semana pasada. En la bitácora del agente queda marcado que la ocurrencia anterior no se completó.
+- **El agente decide si el pendiente anterior se reemplaza o se acumula**, y si tiene dudas le pregunta al usuario.
 - **`tuku context cadence` las recopila todas:** las de todos los ámbitos y las de TUKU.
 
 ### La operación de TUKU vive aparte
@@ -83,7 +84,7 @@ Una carpeta visible y versionada dentro del vault, `tuku/` por ahora:
 - **Gramática de evento:** `al …`, por ejemplo «al entrar en descanso, el jueves del período» para el pasaje de bus.
 - **Quién emite y dónde queda.** Al emitir, el registro va a `tuku/BITACORA.md` y no a `AHORA.md`: hoy `tuku todo open` escribe un `**Pendiente:**` en el día del autor, y la emisión de una cadencia necesita otro destino.
 - **Ocurrencia obsoleta:** el pendiente anterior sale de `PENDIENTES.md`, y `tuku/BITACORA.md` anota «no se completó el pasaje del 2026-12-10». Ese dato alimenta `APRENDIDO.md` si se repite.
-- **No toda ocurrencia anterior es obsoleta.** El pasaje de un viaje que ya pasó sí; los gastos comunes de noviembre no, porque se siguen debiendo. Cada cadencia diría qué pasa con la ocurrencia que no se hizo, con un campo como `**Si no se hizo:** se reemplaza` o `se acumula`.
+- **Reemplazar o acumular lo decide el agente.** El pasaje de un viaje que ya pasó se reemplaza; los gastos comunes de noviembre se acumulan, porque se siguen debiendo. Como es una decisión con criterio, el tick no borra nada: emite la ocurrencia nueva y, si la anterior sigue abierta, deja en `tuku/PENDIENTES.md` decidir qué hacer con ella. El `Procedimiento` y la `Historia` de la cadencia le dan al agente el contexto.
 - **Las cadencias que requieren al agente** (reembolsos médicos) emiten un pendiente, y su `Procedimiento` dice qué hacer. `tuku` no corre scripts.
 
 ### Períodos
