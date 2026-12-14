@@ -93,10 +93,18 @@ def test_compose_sin_ambito_no_escribe_ver_ademas_ni_lista_los_links_del_cuerpo(
         title="Patricia Soto", body="De la [imprenta](imprenta.md).", today=date(2026, 8, 21)
     )
     assert "## Ver además" not in texto
-    con = note.compose(
+    sin_motivo = note.compose(
         title="Patricia Soto", body="x", scope="abasteduc", today=date(2026, 8, 21)
     )
-    assert con.rstrip().endswith("el ámbito al que pertenece lo que esta nota explica.")
+    assert "scope: abasteduc" in sin_motivo and "## Ver además" not in sin_motivo
+    con = note.compose(
+        title="Patricia Soto",
+        body="x",
+        scope="abasteduc",
+        today=date(2026, 8, 21),
+        why="es la contraparte estratégica del ámbito",
+    )
+    assert con.rstrip().endswith(": es la contraparte estratégica del ámbito")
     assert note.lint(texto) == [] and note.lint(con) == []
 
 

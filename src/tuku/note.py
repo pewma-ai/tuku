@@ -119,6 +119,7 @@ def compose(
     rutas: Mapping[str, str] | None = None,
     aliases: Sequence[str] = (),
     autor: str | None = None,
+    why: str = "",
 ) -> str:
     """The text of a new note.
 
@@ -126,17 +127,14 @@ def compose(
     guarde conocimiento, y `aliases`, `scope` y `author` si los hay. Una nota sin
     ámbito no lleva `scope`: el ámbito por defecto no se le impone.
 
-    `## Ver además` conecta lo que el texto no dice por sí solo: `tuku` solo escribe
-    el enlace al ámbito, y solo si la nota lo tiene. Lo demás lo agrega quien
-    escribe, con el motivo que hace útil el enlace.
+    `## Ver además` conecta lo que el texto no dice por sí solo. `tuku` solo escribe
+    el enlace al ámbito, y solo si quien escribe da el motivo (`why`): sin motivo
+    el ámbito ya consta en `scope` y la sección no se escribe.
     """
     ver_ademas = ""
-    if scope is not None:
+    if scope is not None and why.strip():
         enlace = link.enlace_ambito(scope, f"notas/{slug(title)}.md", rutas)
-        ver_ademas = (
-            f"\n{VER_ADEMAS}\n\n"
-            f"* {enlace}: el ámbito al que pertenece lo que esta nota explica.\n"
-        )
+        ver_ademas = f"\n{VER_ADEMAS}\n\n* {enlace}: {why.strip()}\n"
 
     marca_aliases = f"aliases: [{', '.join(aliases)}]\n" if aliases else ""
     marca_scope = f"scope: {scope}\n" if scope else ""
@@ -206,6 +204,7 @@ def plan_create(
     hour: str | None,
     record: bool,
     aliases: Sequence[str] = (),
+    why: str = "",
     now: datetime,
 ) -> Change | Resultado:
     """The change of `tuku note create`: the note and its record in `AHORA.md`, or a rejection.
@@ -241,6 +240,7 @@ def plan_create(
             rutas=state.tree.paths,
             aliases=aliases,
             autor=state.autor,
+            why=why,
         )
     pages: tuple[str, ...] = ()
     if record and state.logbook is not None:
@@ -283,6 +283,7 @@ def crear_con_constancia(
     hour: str | None = None,
     record: bool = True,
     aliases: Sequence[str] = (),
+    why: str = "",
     now: datetime,
 ) -> Resultado:
     """Escribe la nota y deja constancia en la bitácora. Idempotente.
@@ -317,6 +318,7 @@ def crear_con_constancia(
         hour=hour,
         record=record,
         aliases=aliases,
+        why=why,
         now=now,
     )
     return apply(vault, plan)

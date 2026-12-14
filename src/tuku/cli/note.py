@@ -37,6 +37,7 @@ def _cmd_note_create(args: argparse.Namespace) -> int:
             hour=args.at.hora,
             record=not args.no_record,
             aliases=_aliases(args.alias),
+            why=args.why,
             now=args.now,
         ),
         "tuku note create",
@@ -85,8 +86,8 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         description=(
             "Escribe `notas/<título sin tildes, en minúsculas y con guiones>.md` con "
             "frontmatter (`type: Note`, `aliases` si se pasan, `created` y `updated`), "
-            "el cuerpo y, si hay ámbito, `scope` y la sección `## Ver además` con su "
-            "enlace. Registra en `AHORA.md` "
+            "el cuerpo y, si hay ámbito, `scope`, más `## Ver además` con el enlace al "
+            "ámbito si se da `--why`. Registra en `AHORA.md` "
             "`Escribí la nota [título](notas/...)`. Una nota que ya existe no "
             "se reescribe."
         ),
@@ -110,6 +111,15 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         help=(
             "otro nombre con que se nombra la nota (repetible, o varios separados por coma); "
             "agrega `aliases` al frontmatter, y `tuku context note` los ofrece al agente"
+        ),
+    )
+    note_create_p.add_argument(
+        "--why",
+        default="",
+        metavar="MOTIVO",
+        help=(
+            "por qué importa el ámbito para esta nota, en una frase; con `--scope`, escribe "
+            "`## Ver además` con el enlace al ámbito y este motivo. Sin él, solo `scope`"
         ),
     )
     crear.at("cuándo se escribe, para la nota y su constancia; lo que falte, hoy y ahora")

@@ -58,7 +58,7 @@ Una idea o un dato que vale más allá de un día, en su propio archivo de `nota
 > - `# Plazos de Importadora Andina`
 > - `Gloria pide confirmar en agosto la mercadería de marzo.`
 > - `## Ver además`
-> - `* [personal](../ambitos/personal/personal.md): el ámbito al que pertenece lo que esta nota explica.`
+> - `* [personal](../ambitos/personal/personal.md): Gloria es la proveedora de la que depende el negocio.`
 >
 > Y en `AHORA.md`, el registro: `- [personal](ambitos/personal/personal.md): (16:00) Escribí la nota [plazos-de-importadora-andina](notas/plazos-de-importadora-andina.md)`
 

@@ -141,7 +141,7 @@ Crea y reorganiza el árbol de `ambitos/`. `move` y `rename` recalculan los link
 ## note
 
 ```text
-tuku note create TÍTULO (--body | --body-file) [--scope] [--alias…]
+tuku note create TÍTULO (--body | --body-file) [--scope [--why]] [--alias…]
 tuku note rename TÍTULO NUEVO
 tuku note archive TÍTULO                                            # pendiente
 ```
