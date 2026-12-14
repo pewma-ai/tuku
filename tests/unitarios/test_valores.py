@@ -92,3 +92,9 @@ def test_se_exige_un_vault_y_se_nombra_lo_que_falta(tmp_path: Path) -> None:
 
     (tmp_path / "AHORA.md").write_text("", encoding="utf-8")
     exigir_vault(tmp_path)  # un vault incompleto se acepta
+
+
+def test_author_es_un_texto_opcional() -> None:
+    libro = "## Valores\n\n```yaml\nauthor: jpgil\n```\n"
+    assert leer_preferencias(texto=libro).autor == "jpgil"
+    assert leer_preferencias(texto="# Libro\n").autor is None

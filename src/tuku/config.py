@@ -147,6 +147,7 @@ class Preferencias:
     """
 
     ambito_por_defecto: str | None = None
+    autor: str | None = None
     formato_fecha: str = FORMATO_FECHA
     limite_de_notas: int = LIMITE_DE_NOTAS
     window_days: int = VENTANA_POR_DEFECTO
@@ -168,6 +169,7 @@ def _entero(valor: object, defecto: int) -> int:
 #: The keys the `Valores` block may hold. Any other is a typo that would be ignored.
 CLAVES_DE_VALORES = (
     "scope_default",
+    "author",
     "context_since_days",
     "window_days",
     "archive_weeks",
@@ -188,7 +190,7 @@ def problemas_de_valores(datos: dict[str, Any]) -> list[str]:
     for clave in ("context_since_days", "window_days", "archive_weeks"):
         if clave in datos and _entero(datos[clave], 0) == 0:
             problemas.append(f"`{clave}` debe ser un entero positivo, como `{clave}: 7`.")
-    for clave in ("scope_default", "date_format"):
+    for clave in ("scope_default", "author", "date_format"):
         if clave in datos and not (isinstance(datos[clave], str) and datos[clave].strip()):
             problemas.append(f"`{clave}` debe ser un texto, como `scope_default: personal`.")
     horizontes = datos.get("horizons", ["esta semana"])
@@ -230,6 +232,7 @@ def leer_preferencias(vault: Path | None = None, *, texto: str | None = None) ->
     sugerencia = datos.get("scope_suggestion") or {}
     return Preferencias(
         ambito_por_defecto=(datos.get("scope_default") or "").strip() or None,
+        autor=(datos.get("author") or "").strip() or None,
         formato_fecha=(datos.get("date_format") or "").strip() or FORMATO_FECHA,
         window_days=_entero(datos.get("window_days"), VENTANA_POR_DEFECTO),
         archive_weeks=_entero(datos.get("archive_weeks"), SEMANAS_POR_DEFECTO),

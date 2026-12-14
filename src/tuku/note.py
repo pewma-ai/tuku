@@ -28,7 +28,7 @@ from datetime import date, datetime
 from pathlib import Path
 
 from tuku import archive, archivo, link
-from tuku.config import SEMANAS_POR_DEFECTO, semanas_de_archivo
+from tuku.config import SEMANAS_POR_DEFECTO, leer_preferencias, semanas_de_archivo
 from tuku.plan import Change, apply
 from tuku.resultado import Resultado
 from tuku.scope_tree import Tree, read_tree, resolve_scope
@@ -129,12 +129,14 @@ def compose(
     today: date,
     rutas: Mapping[str, str] | None = None,
     aliases: Sequence[str] = (),
+    autor: str | None = None,
     menciones: Sequence[tuple[str, str]] = (),
 ) -> str:
     """The text of a new note.
 
     El frontmatter lleva `type: Note`, que OKF 0.3 exige en cualquier archivo que
-    guarde conocimiento, y `aliases` si los hay.
+    guarde conocimiento, y `aliases`, `scope` y `author` si los hay. Una nota sin
+    ámbito no lleva `scope`: el ámbito por defecto no se le impone.
 
     `menciones` son los links del cuerpo, como (texto, destino): cada uno entra a
     `## Ver además` con un motivo mecánico, porque esa sección lista todos los
@@ -151,9 +153,11 @@ def compose(
     ver_ademas = f"\n{VER_ADEMAS}\n\n{listado}"
 
     marca_aliases = f"aliases: [{', '.join(aliases)}]\n" if aliases else ""
+    marca_scope = f"scope: {scope}\n" if scope else ""
+    marca_autor = f"author: {autor}\n" if autor else ""
     creada = today.isoformat()
     return (
-        f"---\ntype: Note\n{marca_aliases}"
+        f"---\ntype: Note\n{marca_aliases}{marca_scope}{marca_autor}"
         f"created: {creada}\nupdated: {creada}\n---\n\n"
         f"# {title}\n\n{body.strip()}\n{ver_ademas}"
     )
@@ -230,6 +234,7 @@ class NoteState:
     notes: frozenset[str]
     history: Mapping[str, str] = field(default_factory=dict)
     weeks: int = SEMANAS_POR_DEFECTO
+    autor: str | None = None
 
 
 def plan_create(
@@ -276,6 +281,7 @@ def plan_create(
             today=hoy,
             rutas=state.tree.paths,
             aliases=aliases,
+            autor=state.autor,
             menciones=_links_del_cuerpo(body, ruta),
         )
     pages: tuple[str, ...] = ()
@@ -342,6 +348,7 @@ def crear_con_constancia(
         else frozenset(),
         history=archive.read_history(vault),
         weeks=semanas_de_archivo(vault),
+        autor=leer_preferencias(vault).autor,
     )
     plan = plan_create(
         state,

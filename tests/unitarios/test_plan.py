@@ -299,7 +299,9 @@ def plan_note(
 def test_note_writes_the_file_its_record_and_asks_for_the_scope_page() -> None:
     plan = change(plan_note())
     texto = plan.files["notas/contrato-del-colegio.md"]
-    assert texto.startswith("---\ntype: Note\ncreated: 2026-08-11\nupdated: 2026-08-11\n---")
+    assert texto.startswith(
+        "---\ntype: Note\nscope: personal\ncreated: 2026-08-11\nupdated: 2026-08-11\n---"
+    )
     assert "* [don Rodolfo](rodolfo-cifuentes.md): mencionada en el cuerpo." in texto
     assert records(plan.files["AHORA.md"], "Martes 11 de agosto") == [
         f"- {PERSONAL}: (10:00) Escribí la nota "

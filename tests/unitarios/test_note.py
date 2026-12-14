@@ -7,6 +7,7 @@ verifican los escenarios, que miran sus efectos completos sobre el vault.
 from __future__ import annotations
 
 import sys
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -113,3 +114,12 @@ def test_compose_sin_ambito_ni_enlaces_cierra_con_ver_ademas_vacio() -> None:
     texto = note.compose(title="Patricia Soto", body="De la imprenta.", today=date(2026, 8, 21))
     assert texto.rstrip().endswith("## Ver además")
     assert note.lint(texto) == []
+
+
+def test_el_frontmatter_lleva_scope_y_author_solo_si_los_hay() -> None:
+    con = note.compose(
+        title="Personas", body="x", scope="abasteduc", today=date(2026, 8, 10), autor="jpgil"
+    )
+    assert con.startswith("---\ntype: Note\nscope: abasteduc\nauthor: jpgil\ncreated:")
+    sin = note.compose(title="Personas", body="x", today=date(2026, 8, 10))
+    assert "scope:" not in sin and "author:" not in sin
