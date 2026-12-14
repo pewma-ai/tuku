@@ -1,3 +1,15 @@
+---
+type: Draft
+title: Flujo de la información
+description: "Del dictado a los comandos, las entidades subordinadas y la ambigüedad."
+status: borrador
+progress: 0   # % estimado: es un marco, no tiene implementación propia
+Created: 2026-09-04
+Updated: 2026-12-13
+next: revisarlo contra el uso en tuku-jpgil
+related: [../../docs/principios.md, tuku-jpgil.md]
+---
+
 # spec · flujo de la información
 
 > El marco al que sirven las demás specs. Se justifica por los principios 1, 3, 4, 8 y 9 de [`../../docs/principios.md`](../../docs/principios.md).

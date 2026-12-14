@@ -1,3 +1,16 @@
+---
+type: Draft
+title: TUKU desde el uso, tuku-jpgil
+description: "tuku-jpgil como ejemplo vivo, spec retrospectiva y tutoriales como tests de integración."
+status: vigente
+progress: 30   # % estimado: tutoriales y tests hechos; tuku-jpgil sigue vacío
+Created: 2026-12-13
+Updated: 2026-12-14
+origin: conversación del 2026-12-13
+next: inicializar tuku-jpgil cuando el autor lo diga
+related: [asistente.md, ../roadmap.md]
+---
+
 # TUKU desde el uso: tuku-jpgil
 
 Conversación del 2026-12-13. TUKU deja de diseñarse por adelantado y se construye en retrospectiva, a partir de un vault real.

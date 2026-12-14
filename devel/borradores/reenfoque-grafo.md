@@ -1,3 +1,15 @@
+---
+type: Draft
+title: Reenfoque, el vault como grafo
+description: "El vault como grafo: nodos gratis, AHORA.md con vistas IA, ventanas coherentes con el ámbito."
+status: en evaluación
+progress: 40   # % estimado: la ventana móvil y los enlaces ya existen; faltan bitácoras anuales y los objetivos
+Created: 2026-11-18
+Updated: 2026-12-13
+origin: conversación del 2026-11-16 al 2026-11-18
+related: [tuku-jpgil.md]
+---
+
 # Reenfoque: el vault como grafo
 
 > Conclusiones de la conversación del 2026-11-16 al 2026-11-18. Borrador: nada de aquí es norma todavía. Objetivo: reenfocar TUKU y sacar un prototipo rápido.

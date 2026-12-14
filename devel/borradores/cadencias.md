@@ -1,3 +1,16 @@
+---
+type: Draft
+title: Cadencias
+description: "CADENCIAS.md: su ciclo de vida, qué emite una cadencia y su trigger."
+status: en implementación
+progress: 50   # % estimado: el calendario está hecho (fase 1 del asistente); faltan eventos y las de TUKU
+Created: 2026-08-23
+Updated: 2026-12-14
+origin: conversación sobre mac-jpgil/estrategia/Cadencias.md
+superseded_by: asistente.md   # manda donde se contradigan
+related: [asistente.md, ../../src/tuku/cadence.py]
+---
+
 # spec · cadencias
 
 > Una cadencia es una regla que emite algo con regularidad. Se justifica por el principio 7 de [`../../docs/principios.md`](../../docs/principios.md): vive donde aplica, no en un archivo central.

@@ -3,7 +3,7 @@ type: Draft
 title: El asistente
 description: "Tick diario, cadencias, períodos y reportes: el hito 2 traído desde mac-jpgil."
 status: en implementación
-progress: 40   # % estimado: fases 0 y 1 hechas, la 2 casi; faltan períodos, reportes y niveles superiores
+progress: 50   # % estimado: fases 0, 1 y 2 hechas de 6; faltan períodos, reportes y niveles superiores
 Created: 2026-12-14
 Updated: 2026-12-14
 origin: conversación del 2026-12-14 sobre mac-jpgil
