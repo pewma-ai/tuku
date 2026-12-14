@@ -129,6 +129,18 @@ Andrea tendría `reports: [semana, mes, año]`. El momento del plan es una caden
 
 Fuera por ahora: la capacidad (`estrategia/Capacidad.md`), la propagación a `org/` y limpiar los wikilinks para compartir un reporte.
 
+## Idea del autor: una jerarquía de agentes
+
+Es una idea, no una decisión. En mac-jpgil los janitors (`procesos/scripts/jntr.*.py`) hacen limpiezas deterministas: índices de notas, enlaces rotos, portadas de `org/`, personas. En TUKU la operación podría repartirse en una jerarquía de agentes, cada uno con el modelo que su trabajo pide:
+
+| Nivel | Qué hace | Modelo |
+| --- | --- | --- |
+| Janitor | `tuku doctor` y sus arreglos, ponerse al día tras el tick | el más barato |
+| Reportero | el reporte de cada período (las semanas) | uno más caro |
+| Estratega | la estrategia, los reportes trimestrales y anuales | el más capaz |
+
+Encaja con los principios 3 (detrás del agente que conversa se organizan otros agentes y procesos) y 4 (cada nivel libera de carga al siguiente), y con la regla del arnés de los tutoriales: un `AGENTS.md` tiene que funcionar con el modelo mínimo que su nivel declara.
+
 ## Abierto
 
 Lo que este diseño no decide todavía está en la [lista única](README.md#decisiones-abiertas), bajo «El secretario».

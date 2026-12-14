@@ -16,7 +16,7 @@ Es la única lista de lo que el diseño no decide todavía.
 
 - **El secretario** ([secretario.md](secretario.md)):
   - **Las inferencias de `tuku/APRENDIDO.md`:** si entran a `tuku context` apenas se escriben, o solo después de que el autor las vea una vez.
-  - **El nombre de la carpeta de la operación de TUKU:** `tuku/` u otro.
+  - **Dónde vive la operación de TUKU:** el autor se inclina por la carpeta `tuku/` del vault, sin decidirlo todavía.
   - **Por qué se quitó el ciclo del frontmatter de `AHORA.md`** (`archive.without_cycle` borra `cycle`, `from` y `to`), antes de reponer `period`.
 - **Por dónde se comunican el autor y las entidades subordinadas.** [flujo-informacion.md](flujo-informacion.md) dice qué devuelve cada entidad (alerta, reporte, propuesta) y que la respuesta del autor entra como una entrada más, pero no por dónde viaja nada:
   - **De la entidad al autor:** un archivo del vault, un mensaje en el canal de conversación, o ambos.
