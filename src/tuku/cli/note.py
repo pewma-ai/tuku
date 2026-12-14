@@ -36,7 +36,6 @@ def _cmd_note_create(args: argparse.Namespace) -> int:
             day=args.at.dia,
             hour=args.at.hora,
             record=not args.no_record,
-            subtype=args.subtype,
             aliases=_aliases(args.alias),
             now=args.now,
         ),
@@ -85,10 +84,10 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         help="crea una nota y deja constancia en la bitácora",
         description=(
             "Escribe `notas/<título sin tildes, en minúsculas y con guiones>.md` con "
-            "frontmatter (`type: Note`, `subtype` si se pasa, `created` y `updated`), "
+            "frontmatter (`type: Note`, `aliases` si se pasan, `created` y `updated`), "
             "el cuerpo y la sección `## Ver además`, que lista el ámbito y los links "
             "del cuerpo. Registra en `AHORA.md` "
-            "`**nota**: escribí la nota [título](notas/...)`. Una nota que ya existe no "
+            "`Escribí la nota [título](notas/...)`. Una nota que ya existe no "
             "se reescribe."
         ),
     )
@@ -103,14 +102,6 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         help="archivo con el cuerpo de la nota; `-` lo lee de stdin",
     )
     crear.scope("ámbito al que pertenece la nota")
-    note_create_p.add_argument(
-        "--subtype",
-        default=None,
-        help=(
-            "tipo de la nota, una fila de la tabla de `reglas/notas.user.md` "
-            "(por ejemplo `persona`); agrega `subtype` al frontmatter"
-        ),
-    )
     note_create_p.add_argument(
         "--alias",
         action="append",

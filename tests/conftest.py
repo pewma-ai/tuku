@@ -31,6 +31,7 @@ HABILITADOS = (
     "test_tuku_now.py",
     "test_init.py",
     "test_valores.py",
+    "test_note.py",
 )
 
 

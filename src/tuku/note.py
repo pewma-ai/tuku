@@ -43,7 +43,7 @@ def aliases(nota: str) -> list[str]:
     """Los otros nombres de la nota: `aliases: [a, b]`, o la lista YAML en bloque.
 
     Es el campo que Obsidian usa para lo mismo; `tuku` lo lee sin Obsidian
-    (`spec/notas.md`, "Enlazar notas").
+    .
     """
     m = _FRONTMATTER.match(nota)
     if m is None:
@@ -63,17 +63,6 @@ def aliases(nota: str) -> list[str]:
                 valores.append(siguiente.lstrip().removeprefix("- "))
         return [v.strip().strip("\"'") for v in valores if v.strip().strip("\"'")]
     return []
-
-
-def subtype(nota: str) -> str | None:
-    """El `subtype` del frontmatter: el tipo de la nota en `reglas/notas.user.md`."""
-    m = _FRONTMATTER.match(nota)
-    if m is None:
-        return None
-    for linea in m.group("cuerpo").splitlines():
-        if linea.startswith("subtype:"):
-            return linea.removeprefix("subtype:").strip() or None
-    return None
 
 
 def campo(nota: str, nombre: str) -> str | None:
@@ -144,17 +133,13 @@ def compose(
     scope: str | None = None,
     today: date,
     rutas: Mapping[str, str] | None = None,
-    subtype: str | None = None,
     aliases: Sequence[str] = (),
     menciones: Sequence[tuple[str, str]] = (),
 ) -> str:
     """The text of a new note.
 
-    El frontmatter lleva `type: Note`, que `reglas/types.user.md` asigna a todo lo de
-    `notas/` y `spec/vault.md` exige en cualquier archivo que guarde
-    conocimiento. Es distinto de `subtype`, la lista abierta que subdivide ese
-    `Note` en las notas tipadas (`spec/notas.md`): solo lo declaran algunas, y
-    se escribe si se pasa `subtype`.
+    El frontmatter lleva `type: Note`, que OKF 0.3 exige en cualquier archivo que
+    guarde conocimiento, y `aliases` si los hay.
 
     `menciones` son los links del cuerpo, como (texto, destino): cada uno entra a
     `## Ver además` con un motivo mecánico, porque esa sección lista todos los
@@ -163,18 +148,17 @@ def compose(
     items = []
     if scope is not None:
         enlace = link.enlace_ambito(scope, f"notas/{slug(title)}.md", rutas)
-        items.append(f"* {enlace} — el ámbito al que pertenece lo que esta nota explica.")
+        items.append(f"* {enlace}: el ámbito al que pertenece lo que esta nota explica.")
     items += [
-        f"* [{texto}]({destino}) — mencionada en el cuerpo." for texto, destino in menciones
+        f"* [{texto}]({destino}): mencionada en el cuerpo." for texto, destino in menciones
     ]
     listado = "\n".join(items) + "\n" if items else ""
     ver_ademas = f"\n{VER_ADEMAS}\n\n{listado}"
 
-    marca_subtype = f"subtype: {subtype}\n" if subtype else ""
     marca_aliases = f"aliases: [{', '.join(aliases)}]\n" if aliases else ""
     creada = today.isoformat()
     return (
-        f"---\ntype: Note\n{marca_subtype}{marca_aliases}"
+        f"---\ntype: Note\n{marca_aliases}"
         f"created: {creada}\nupdated: {creada}\n---\n\n"
         f"# {title}\n\n{body.strip()}\n{ver_ademas}"
     )
@@ -193,7 +177,7 @@ def registro_de_constancia(
     """
     prefijo = f"{link.enlace_ambito(scope, 'AHORA.md', rutas)}: " if scope else ""
     nota_link = link.enlace(nota.stem, "AHORA.md", f"notas/{nota.name}")
-    return f"- {prefijo}({hour}) **nota**: escribí la nota {nota_link}"
+    return f"- {prefijo}({hour}) Escribí la nota {nota_link}"
 
 
 def lint(nota: str) -> list[str]:
@@ -213,7 +197,7 @@ def lint(nota: str) -> list[str]:
         m = _ENLACE.match(linea)
         if m is None:
             continue
-        if not m.group("motivo").strip(" —-\t"):
+        if not m.group("motivo").strip(" :—-\t"):
             hallazgos.append(
                 f"línea {n}: error: el enlace no dice para qué conecta. "
                 f"Agrega el motivo después del enlace, en una frase."
@@ -237,34 +221,18 @@ def _enlaces_sin_listar(lineas: list[str], ini: int) -> list[str]:
         vistos.add(ruta)
         hallazgos.append(
             f"línea {n}: error: el cuerpo enlaza a {ruta} y `{VER_ADEMAS}` no lo lista. "
-            f"Agrega `* [{texto}]({destino}) — para qué conecta` en esa sección."
+            f"Agrega `* [{texto}]({destino}): para qué conecta` en esa sección."
         )
     return hallazgos
 
 
-def _rechazo_de_subtype(tipos: Sequence[str], subtype: str) -> Resultado | None:
-    """El rechazo de un `--subtype` que `reglas/notas.user.md` no lista, o `None` si sirve."""
-    if subtype in tipos:
-        return None
-    hay = ", ".join(f"`{t}`" for t in tipos) or "ninguno"
-    return Resultado.rechazo(
-        f"{subtype!r} no es un tipo de nota. Los de "
-        f"reglas/notas.user.md son: {hay}. Elige uno, o agrega una fila a esa tabla para "
-        "crear el tipo nuevo."
-    )
-
-
 @dataclass(frozen=True)
 class NoteState:
-    """What `plan_create` reads: the scopes, `AHORA.md` if the vault has one, and `notas/`.
-
-    `note_types` are the rows of `reglas/notas.user.md`, read only when a `subtype` is passed.
-    """
+    """What `plan_create` reads: the scopes, `AHORA.md` if the vault has one, and `notas/`."""
 
     tree: Tree
     logbook: str | None
     notes: frozenset[str]
-    note_types: tuple[str, ...] = ()
     history: Mapping[str, str] = field(default_factory=dict)
     weeks: int = SEMANAS_POR_DEFECTO
 
@@ -278,7 +246,6 @@ def plan_create(
     day: date | None,
     hour: str | None,
     record: bool,
-    subtype: str | None,
     aliases: Sequence[str] = (),
     now: datetime,
 ) -> Change | Resultado:
@@ -295,10 +262,6 @@ def plan_create(
         return Resultado.rechazo(
             f"{title!r} no sirve de título: sin letras ni números no hay nombre de archivo."
         )
-    if subtype is not None:
-        subtype = subtype.strip().lower()
-        if (rechazo := _rechazo_de_subtype(state.note_types, subtype)) is not None:
-            return rechazo
     if scope:
         resolved = resolve_scope(state.tree, scope)
         if isinstance(resolved, Resultado):
@@ -317,7 +280,6 @@ def plan_create(
             scope=scope,
             today=hoy,
             rutas=state.tree.paths,
-            subtype=subtype,
             aliases=aliases,
             menciones=_links_del_cuerpo(body, ruta),
         )
@@ -361,14 +323,10 @@ def crear_con_constancia(
     day: date | None = None,
     hour: str | None = None,
     record: bool = True,
-    subtype: str | None = None,
     aliases: Sequence[str] = (),
     now: datetime,
 ) -> Resultado:
     """Escribe la nota y deja constancia en la bitácora. Idempotente.
-
-    Con `subtype` la nota es tipada: debe ser una fila de `reglas/notas.user.md`, y si no
-    lo es se rechaza nombrando los que hay. Agregar un tipo es agregar una fila a esa tabla.
 
     Crear una nota es un hecho de la vida del autor, que la pidió, así que se
     registra; mover un pendiente de escalón es del sistema y no se registra. Esa
@@ -387,7 +345,6 @@ def crear_con_constancia(
         notes=frozenset(p.name for p in dir_notas.glob("*.md"))
         if dir_notas.is_dir()
         else frozenset(),
-        note_types=(),
         history=archive.read_history(vault),
         weeks=semanas_de_archivo(vault),
     )
@@ -399,7 +356,6 @@ def crear_con_constancia(
         day=day,
         hour=hour,
         record=record,
-        subtype=subtype,
         aliases=aliases,
         now=now,
     )

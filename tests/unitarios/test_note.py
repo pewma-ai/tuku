@@ -36,11 +36,11 @@ def test_la_constancia_enlaza_a_la_nota_y_a_su_ambito_si_lo_hay() -> None:
     assert note.registro_de_constancia(
         Path("notas/gastos-comunes.md"), hour="21:15", scope="depto-centro"
     ) == (
-        "- 21:15 - [depto-centro](ambitos/depto-centro/depto-centro.md) "
-        "**nota**: escribí la nota [gastos-comunes](notas/gastos-comunes.md)"
+        "- [depto-centro](ambitos/depto-centro/depto-centro.md): (21:15) "
+        "Escribí la nota [gastos-comunes](notas/gastos-comunes.md)"
     )
     assert note.registro_de_constancia(Path("notas/algo.md"), hour="09:00") == (
-        "- 09:00 - **nota**: escribí la nota [algo](notas/algo.md)"
+        "- (09:00) Escribí la nota [algo](notas/algo.md)"
     )
 
 
@@ -101,10 +101,9 @@ def test_compose_escribe_los_aliases_que_context_ofrece_al_agente() -> None:
         title="Rodolfo Cifuentes",
         body="Administrador.",
         today=date(2026, 8, 11),
-        subtype="persona",
         aliases=["don Rodolfo", "Rodolfo"],
     )
-    assert "subtype: persona\naliases: [don Rodolfo, Rodolfo]\ncreated: 2026-08-11" in texto
+    assert "type: Note\naliases: [don Rodolfo, Rodolfo]\ncreated: 2026-08-11" in texto
     assert note.aliases(texto) == ["don Rodolfo", "Rodolfo"]
 
 

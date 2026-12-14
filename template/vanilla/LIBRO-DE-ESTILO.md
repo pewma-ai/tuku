@@ -41,6 +41,25 @@ Un compromiso abierto, en infinitivo. Lo abre `tuku todo open` y lo cierra `tuku
 > | con fecha   | 2026-08-13 19:00 | 2026-08-10 | [personal](ambitos/personal/personal.md) | asistir a la reunión de apoderados de Emilia  |
 > | esta semana |                  | 2026-08-10 | [personal](ambitos/personal/personal.md) | confirmar a Gloria la mercadería de marzo     |
 
+## Nota
+
+Una idea o un dato que vale más allá de un día, en su propio archivo de `notas/`. Lo escribe `tuku note create`, que deja además un registro del día. Cierra con `## Ver además`, que lista cada enlace de la nota y para qué sirve; un nombre con que se la nombra de otra forma va en `aliases`.
+
+> [!example] Ejemplo
+> `notas/plazos-de-importadora-andina.md`, con su ámbito `personal`:
+> - `---`
+> - `type: Note`
+> - `aliases: [Gloria]`
+> - `created: 2026-08-10`
+> - `updated: 2026-08-10`
+> - `---`
+> - `# Plazos de Importadora Andina`
+> - `Gloria pide confirmar en agosto la mercadería de marzo.`
+> - `## Ver además`
+> - `* [personal](../ambitos/personal/personal.md): el ámbito al que pertenece lo que esta nota explica.`
+>
+> Y en `AHORA.md`, el registro: `- [personal](ambitos/personal/personal.md): (16:00) Escribí la nota [plazos-de-importadora-andina](notas/plazos-de-importadora-andina.md)`
+
 ## Ámbito
 
 Un frente con identidad propia: una carpeta de `ambitos/` con su página, como `ambitos/personal/personal.md`. Todo cae en `personal` hasta que haya otros. La página tiene arriba el texto del usuario y abajo lo que escribe `tuku`. Los crea, mueve y renombra `tuku scope`.
@@ -48,7 +67,7 @@ Un frente con identidad propia: una carpeta de `ambitos/` con su página, como `
 ## Sin decidir
 
 - Cadencias.
-- Notas y personas.
+- Los tipos de nota, y las personas.
 - Quién mantiene `index.md` y `log.md` (el formato es el de OKF 0.3) y con qué comando.
 
 ## Valores
