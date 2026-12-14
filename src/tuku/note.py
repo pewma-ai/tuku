@@ -9,13 +9,13 @@ constancia en la bitácora. Mover un pendiente de escalón es un hecho del
 sistema y no la deja. Esa es la línea, y no es arbitraria: lo que el autor hizo
 se registra, lo que el sistema hizo por su cuenta no.
 
-`lint` comprueba lo que se puede comprobar sin juicio: que exista `## Ver
-además` y que cada enlace de esa sección lleve texto de motivo detrás. Si el
-motivo es pertinente o es relleno lo evalúa quien lee.
+`lint` comprueba lo que se puede comprobar sin juicio: que cada enlace de
+`## Ver además` (sección opcional) lleve texto de motivo detrás. Si el motivo es
+pertinente o es relleno lo evalúa quien lee.
 
 **Qué lee y escribe:** crea archivos en `notas/`. `lint` solo lee.
-**A mano:** escribir el archivo en `notas/` con su frontmatter, cerrarlo con
-`## Ver además`, y anotar en la bitácora que se creó.
+**A mano:** escribir el archivo en `notas/` con su frontmatter, y anotar en la
+bitácora que se creó.
 """
 
 from __future__ import annotations
@@ -104,17 +104,6 @@ def titulo(nota: str, ruta: Path) -> str:
 _ENLACE = re.compile(rf"^\s*[*-]\s+{link.ENLACE}(?P<motivo>.*)$")
 
 
-def _links_del_cuerpo(cuerpo: str, desde: str) -> list[tuple[str, str]]:
-    """Los links locales del cuerpo, como (texto, destino) y una vez por nota."""
-    vistos: set[str] = set()
-    salida = []
-    for _, texto, ruta, destino in link.salientes(cuerpo, desde):
-        if ruta not in vistos:
-            vistos.add(ruta)
-            salida.append((texto, destino))
-    return salida
-
-
 def slug(titulo: str) -> str:
     """El nombre de archivo de una nota, a partir de su título."""
     plano = unicodedata.normalize("NFKD", titulo).encode("ascii", "ignore").decode()
@@ -130,7 +119,6 @@ def compose(
     rutas: Mapping[str, str] | None = None,
     aliases: Sequence[str] = (),
     autor: str | None = None,
-    menciones: Sequence[tuple[str, str]] = (),
 ) -> str:
     """The text of a new note.
 
@@ -138,19 +126,17 @@ def compose(
     guarde conocimiento, y `aliases`, `scope` y `author` si los hay. Una nota sin
     ámbito no lleva `scope`: el ámbito por defecto no se le impone.
 
-    `menciones` son los links del cuerpo, como (texto, destino): cada uno entra a
-    `## Ver además` con un motivo mecánico, porque esa sección lista todos los
-    enlaces salientes de la nota.
+    `## Ver además` conecta lo que el texto no dice por sí solo: `tuku` solo escribe
+    el enlace al ámbito, y solo si la nota lo tiene. Lo demás lo agrega quien
+    escribe, con el motivo que hace útil el enlace.
     """
-    items = []
+    ver_ademas = ""
     if scope is not None:
         enlace = link.enlace_ambito(scope, f"notas/{slug(title)}.md", rutas)
-        items.append(f"* {enlace}: el ámbito al que pertenece lo que esta nota explica.")
-    items += [
-        f"* [{texto}]({destino}): mencionada en el cuerpo." for texto, destino in menciones
-    ]
-    listado = "\n".join(items) + "\n" if items else ""
-    ver_ademas = f"\n{VER_ADEMAS}\n\n{listado}"
+        ver_ademas = (
+            f"\n{VER_ADEMAS}\n\n"
+            f"* {enlace}: el ámbito al que pertenece lo que esta nota explica.\n"
+        )
 
     marca_aliases = f"aliases: [{', '.join(aliases)}]\n" if aliases else ""
     marca_scope = f"scope: {scope}\n" if scope else ""
@@ -181,17 +167,11 @@ def registro_de_constancia(
 
 def lint(nota: str) -> list[str]:
     """Hallazgos de una nota. Solo lo verificable sin juicio."""
-    hallazgos = []
-    if VER_ADEMAS not in nota:
-        hallazgos.append(
-            f"error: falta la sección `{VER_ADEMAS}`. "
-            f"Toda nota cierra con sus enlaces salientes y el motivo de cada uno."
-        )
-        return hallazgos
-
     lineas = nota.splitlines()
+    if VER_ADEMAS not in lineas:
+        return []
+    hallazgos = []
     ini = lineas.index(VER_ADEMAS)
-    hallazgos += _enlaces_sin_listar(lineas, ini)
     for n, linea in enumerate(lineas[ini + 1 :], start=ini + 2):
         m = _ENLACE.match(linea)
         if m is None:
@@ -201,27 +181,6 @@ def lint(nota: str) -> list[str]:
                 f"línea {n}: error: el enlace no dice para qué conecta. "
                 f"Agrega el motivo después del enlace, en una frase."
             )
-    return hallazgos
-
-
-def _enlaces_sin_listar(lineas: list[str], ini: int) -> list[str]:
-    """Los enlaces del cuerpo que `## Ver además` (en la línea `ini`) no lista.
-
-    La sección es la lista de todos los enlaces salientes de la nota: uno que el
-    cuerpo usa y ella no nombra no tiene motivo escrito.
-    """
-    desde = "notas/nota.md"
-    listados = {ruta for _, _, ruta, _ in link.salientes("\n".join(lineas[ini:]), desde)}
-    hallazgos = []
-    vistos: set[str] = set()
-    for n, texto, ruta, destino in link.salientes("\n".join(lineas[:ini]), desde):
-        if ruta in listados or ruta in vistos:
-            continue
-        vistos.add(ruta)
-        hallazgos.append(
-            f"línea {n}: error: el cuerpo enlaza a {ruta} y `{VER_ADEMAS}` no lo lista. "
-            f"Agrega `* [{texto}]({destino}): para qué conecta` en esa sección."
-        )
     return hallazgos
 
 
@@ -282,7 +241,6 @@ def plan_create(
             rutas=state.tree.paths,
             aliases=aliases,
             autor=state.autor,
-            menciones=_links_del_cuerpo(body, ruta),
         )
     pages: tuple[str, ...] = ()
     if record and state.logbook is not None:

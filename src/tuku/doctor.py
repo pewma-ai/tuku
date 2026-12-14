@@ -376,7 +376,7 @@ def revisar_todo(vault: Path, hoy: date | None = None) -> Revision:
 
 
 def revisar_notas(vault: Path, nota: Path | None = None) -> Revision:
-    """`note`: cada nota cierra con `## Ver además` y dice para qué conecta cada link."""
+    """`note`: cada enlace de `## Ver además` dice para qué conecta."""
     from tuku import note
 
     r = note.lint_del_vault(vault, nota)

@@ -45,14 +45,11 @@ def test_la_constancia_enlaza_a_la_nota_y_a_su_ambito_si_lo_hay() -> None:
     )
 
 
-def test_el_lint_pide_la_seccion_ver_ademas_y_un_motivo_por_enlace() -> None:
+def test_el_lint_pide_un_motivo_por_cada_enlace_de_ver_ademas() -> None:
     sana = "# Nota\n\ncuerpo\n\n## Ver además\n\n- [[depto-centro]] — el ámbito del cobro\n"
     assert note.lint(sana) == []
-
-    [sin_seccion] = note.lint("# Nota\n\ncuerpo\n")
-    assert "falta la sección" in sin_seccion
-    assert "cierra con sus enlaces" in sin_seccion, "el error no dice la corrección"
-    assert len(note.lint("")) == 1
+    assert note.lint("# Nota\n\ncuerpo\n") == [], "la sección es opcional"
+    assert note.lint("") == []
 
     [sin_motivo] = note.lint("# Nota\n\ncuerpo\n\n## Ver además\n\n- [[depto-centro]]\n")
     assert "para qué conecta" in sin_motivo and "línea 7" in sin_motivo
@@ -60,25 +57,8 @@ def test_el_lint_pide_la_seccion_ver_ademas_y_un_motivo_por_enlace() -> None:
     adorno = "# Nota\n\ncuerpo\n\n## Ver además\n\n- [[depto-centro]] —\n"
     assert len(note.lint(adorno)) == 1, "un guion de adorno no cuenta como motivo"
 
-    cuerpo = "# Nota\n\nhabla del [[depto-centro]] sin motivo\n\n## Ver además\n\n"
-    assert note.lint(cuerpo) == [], "la regla es solo de la sección final"
-
-
-def test_el_lint_nombra_el_enlace_del_cuerpo_que_ver_ademas_no_lista() -> None:
-    cuerpo = "# Nota\n\nVer [Pagos](pagos.md) y [web](https://a.b) y `[x](no.md)`.\n\n"
-    motivo = "* [Pagos](pagos.md) — cómo se cobra\n"
-
-    [falta] = note.lint(
-        f"{cuerpo}## Ver además\n\n* [negocio](../ambitos/n/n.md) — el ámbito\n"
-    )
-    assert "línea 3" in falta and "notas/pagos.md" in falta and "`## Ver además`" in falta
-    assert "[Pagos](notas/pagos.md)" not in falta, (
-        "la corrección repite el link tal cual está escrito"
-    )
-
-    assert note.lint(f"{cuerpo}## Ver además\n\n{motivo}") == []
-    dos = "# Nota\n\n[Pagos](pagos.md) y otra vez [Pagos](pagos.md)\n\n## Ver además\n\n"
-    assert len(note.lint(dos)) == 1, "un destino repetido se nombra una vez"
+    cuerpo = "# Nota\n\nVer [Pagos](pagos.md) y [web](https://a.b).\n"
+    assert note.lint(cuerpo) == [], "un enlace del cuerpo no hay que repetirlo en la sección"
 
 
 def test_aliases_en_linea_o_en_bloque() -> None:
@@ -108,12 +88,16 @@ def test_compose_escribe_los_aliases_que_context_ofrece_al_agente() -> None:
     assert note.aliases(texto) == ["don Rodolfo", "Rodolfo"]
 
 
-def test_compose_sin_ambito_ni_enlaces_cierra_con_ver_ademas_vacio() -> None:
-    from datetime import date
-
-    texto = note.compose(title="Patricia Soto", body="De la imprenta.", today=date(2026, 8, 21))
-    assert texto.rstrip().endswith("## Ver además")
-    assert note.lint(texto) == []
+def test_compose_sin_ambito_no_escribe_ver_ademas_ni_lista_los_links_del_cuerpo() -> None:
+    texto = note.compose(
+        title="Patricia Soto", body="De la [imprenta](imprenta.md).", today=date(2026, 8, 21)
+    )
+    assert "## Ver además" not in texto
+    con = note.compose(
+        title="Patricia Soto", body="x", scope="abasteduc", today=date(2026, 8, 21)
+    )
+    assert con.rstrip().endswith("el ámbito al que pertenece lo que esta nota explica.")
+    assert note.lint(texto) == [] and note.lint(con) == []
 
 
 def test_el_frontmatter_lleva_scope_y_author_solo_si_los_hay() -> None:

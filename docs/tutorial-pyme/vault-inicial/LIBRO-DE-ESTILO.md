@@ -43,7 +43,7 @@ Un compromiso abierto, en infinitivo. Lo abre `tuku todo open` y lo cierra `tuku
 
 ## Nota
 
-Una idea o un dato que vale más allá de un día, en su propio archivo de `notas/`. Lo escribe `tuku note create`, que deja además un registro del día. Cierra con `## Ver además`, que lista cada enlace de la nota y para qué sirve; un nombre con que se la nombra de otra forma va en `aliases`. `scope` (solo si la nota tiene ámbito) y `author` (el de `Valores`, si lo hay) van en el frontmatter para que un agente pueda filtrar por ellos.
+Una idea o un dato que vale más allá de un día, en su propio archivo de `notas/`. Lo escribe `tuku note create`, que deja además un registro del día. `## Ver además` es opcional: conecta lo que el texto no dice por sí solo, y cada enlace lleva el motivo que lo hace útil; un nombre con que se la nombra de otra forma va en `aliases`. `scope` (solo si la nota tiene ámbito) y `author` (el de `Valores`, si lo hay) van en el frontmatter para que un agente pueda filtrar por ellos.
 
 > [!example] Ejemplo
 > `notas/plazos-de-importadora-andina.md`, con su ámbito `personal`:

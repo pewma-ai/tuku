@@ -85,8 +85,8 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         description=(
             "Escribe `notas/<título sin tildes, en minúsculas y con guiones>.md` con "
             "frontmatter (`type: Note`, `aliases` si se pasan, `created` y `updated`), "
-            "el cuerpo y la sección `## Ver además`, que lista el ámbito y los links "
-            "del cuerpo. Registra en `AHORA.md` "
+            "el cuerpo y, si hay ámbito, `scope` y la sección `## Ver además` con su "
+            "enlace. Registra en `AHORA.md` "
             "`Escribí la nota [título](notas/...)`. Una nota que ya existe no "
             "se reescribe."
         ),
