@@ -133,7 +133,7 @@ Un archivo por período, `reportes/2026-12-01-turno.md`, que junta el TL;DR del 
 5. **Emergentes:** lo que no estaba en el plan.
 6. **Wins y Señales**, y una línea por ámbito que `tuku regenerate` copia a la página de cada ámbito. Eso reemplaza `actividad/actividad.md`.
 
-- **tuku, sin LLM**, junta los registros del rango agrupados por ámbito, y los pendientes abiertos, cerrados y atrasados del período: el esqueleto de los capítulos 4 y 5. Sería `tuku context period`.
+- **tuku, sin LLM**, junta los registros del rango agrupados por ámbito, y los pendientes abiertos, cerrados y atrasados del período: el esqueleto de los capítulos 4 y 5. Sería `tuku assistant report`.
 - **El agente** clasifica por intención, escribe los veredictos, el TL;DR, los Wins y las Señales, y abre el pendiente «revisar el reporte del turno».
 - **Los niveles superiores resumen al de abajo:** `reportes/2026-T4.md` se arma con los reportes del trimestre, y `reportes/2026.md` con los trimestrales.
 - **El diagrama Mermaid** del avance de semana queda opcional.
