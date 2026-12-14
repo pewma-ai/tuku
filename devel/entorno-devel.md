@@ -11,7 +11,26 @@ uv run pytest
 
 Las capas de tests y sus comandos están en [`../tests/README.md`](../tests/README.md).
 
-El hook de `pre-commit` está en `.pre-commit-config.yaml` y se instala una vez con `uv run pre-commit install`.
+Todo cambio mantiene limpios `ruff` y `uv run python tests/tipos.py` (mypy de `src/` y de los tests habilitados). El código sin uso se busca con `uv run vulture`.
+
+El hook de `pre-commit` está en `.pre-commit-config.yaml`: corre `ruff`, `mypy` y los unitarios (`uv run pytest --unittests`) antes de cada commit. Se instala una vez con `uv run pre-commit install`.
+
+## Instalación de `tuku`
+
+Desde GitHub, para usarlo:
+
+```bash
+uv tool install "git+https://github.com/pewma-ai/tuku.git@devel"
+tuku init mi-vault
+```
+
+Sincronizada con este repo, para desarrollar: `tuku` queda en el PATH apuntando a `src/`, y cada edición se ve sin reinstalar. Desde la raíz:
+
+```bash
+uv run python -m tuku._pack; uv tool install --force --editable .
+```
+
+El primer comando regenera `src/tuku/_home/` desde `template/`; `tuku init` siembra desde ahí.
 
 ## Tres invariantes de determinismo
 

@@ -92,23 +92,4 @@ TUKU_AGENTE=claude TUKU_AGENTE_MODELO=claude-haiku-5-5 uv run python tests/tutor
 
 ## Entorno e higiene técnica
 
-- **Entorno:** Python 3.14 gestionado mediante `uv`. Detalles de determinismo en [`devel/entorno-devel.md`](devel/entorno-devel.md).
-- **Linters y tipado estricto:** Todo cambio debe mantener limpios:
-  ```bash
-  uv run ruff check .
-  uv run python tests/tipos.py   # mypy de src/ y de los tests habilitados
-  ```
-- **Hook de pre-commit:** Ejecuta `ruff`, `mypy` y los tests unitarios (`uv run pytest --unittests`) antes de cada commit. Se activa con:
-  ```bash
-  uv run pre-commit install
-  ```
-- **Instalación del paquete en desarrollo:**
-  ```bash
-  uv tool install "git+https://github.com/pewma-ai/tuku.git@devel"
-  tuku init mi-vault
-  ```
-- **Instalación sincronizada con este repo:** `tuku` queda en el PATH apuntando al código de `src/`, así que cada edición se ve sin reinstalar. Desde la raíz del repositorio:
-  ```bash
-  uv run python -m tuku._pack; uv tool install --force --editable .
-  ```
-  El primer comando regenera `src/tuku/_home/` desde `template/`; `tuku init` siembra desde ahí.
+Python 3.14 con `uv`, linters, hook de pre-commit, instalación y determinismo: [`devel/entorno-devel.md`](devel/entorno-devel.md).
