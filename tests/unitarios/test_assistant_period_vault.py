@@ -73,7 +73,7 @@ def test_the_chain_runs_from_a_friday_decision_to_the_saturday_tick(vault: Path)
     ]
     assert rows == [("avisar al colegio que no despacho", "2026-10-10")]
     # las vistas rehechas y el archivo siguen sanos con `period` en el frontmatter
-    assert "Pendientes de los próximos 7 días" in (vault / "AHORA.md").read_text("utf-8")
+    assert "Pendientes de hoy: ¡A por ello!" in (vault / "AHORA.md").read_text("utf-8")
     assert main(["doctor", "--vault", str(vault)], now=SAT) == EXITO
 
     before = snapshot(vault)

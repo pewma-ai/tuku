@@ -58,12 +58,18 @@ def test_vistas_en_ahora_pone_callouts_de_periodo_y_atrasados() -> None:
     pendientes = (
         f"{todo_core.CABECERA}\n| --- | --- | --- | --- | --- | --- |\n"
         "| con fecha | 2026-08-05 | 2026-08-01 |  |  | pagar patente |\n"
+        "| con fecha | 2026-08-10 14:00 | 2026-08-08 |  |  | enviar informe |\n"
         "| con fecha | 2026-08-13 | 2026-08-10 |  |  | llamar al banco |\n"
     )
     nuevo = vistas_en_ahora(ahora, pendientes, hoy=date(2026, 8, 10))
     assert "> [!important] Estoy en turno" in nuevo
     assert "> [!warning]- Pendientes atrasados\n> - *(Ago/05)* pagar patente" in nuevo
     assert (
+        "> [!tip]+ Pendientes de hoy: ¡A por ello!\n"
+        "> - *(Ago/10 14:00)* enviar informe" in nuevo
+    )
+    assert (
         "> [!todo]+ Pendientes de los próximos 7 días\n> - *(Ago/13)* llamar al banco" in nuevo
     )
+    assert nuevo.count("enviar informe") == 1
     assert vistas_en_ahora(nuevo, pendientes, hoy=date(2026, 8, 10)) == nuevo

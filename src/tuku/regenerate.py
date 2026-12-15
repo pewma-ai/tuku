@@ -204,7 +204,8 @@ _ENCABEZADO_AMBITOS = (
 
 
 _VENTANA = re.compile(
-    r"^> \[(?:!todo\][+-]? Pendientes de |!warning\][+-]? Pendientes atrasados)"
+    r"^> \[(?:!todo\][+-]? Pendientes de |!warning\][+-]? Pendientes atrasados"
+    r"|!tip\][+-]? Pendientes de hoy)"
 )
 
 
@@ -253,20 +254,33 @@ def region_de_la_ventana(
     escalera: tuple[str, ...] = todo_core.ESCALERA,
     formato: str = FORMATO_FECHA,
 ) -> list[str]:
-    """Callouts de atrasados (`[!warning]`) y próximos N días (`[!todo]`)."""
+    """Overdue (`[!warning]`), due-today (`[!tip]`), and upcoming (`[!todo]`) callouts."""
     atrasados = [
         linea_de_la_ventana(f, hoy, rutas, escalera, formato)
         for f in filas
         if todo_core.atrasada(f, hoy, escalera)
     ]
+    due_today = [
+        linea_de_la_ventana(f, hoy, rutas, escalera, formato)
+        for f in filas
+        if not todo_core.atrasada(f, hoy, escalera) and f.dia == hoy
+    ]
     proximos = [
         linea_de_la_ventana(f, hoy, rutas, escalera, formato)
         for f in filas
-        if not todo_core.atrasada(f, hoy, escalera) and en_la_ventana(f, hoy, ventana, escalera)
+        if not todo_core.atrasada(f, hoy, escalera)
+        and f.dia != hoy
+        and en_la_ventana(f, hoy, ventana, escalera)
     ]
     bloques: list[str] = []
     if atrasados:
         bloques.extend(["> [!warning]- Pendientes atrasados", *(f"> {x}" for x in atrasados)])
+    if due_today:
+        if bloques:
+            bloques.append("")
+        bloques.extend(
+            ["> [!tip]+ Pendientes de hoy: ¡A por ello!", *(f"> {x}" for x in due_today)]
+        )
     if proximos:
         if bloques:
             bloques.append("")
