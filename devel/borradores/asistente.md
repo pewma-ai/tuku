@@ -3,11 +3,11 @@ type: Draft
 title: El asistente
 description: "Tick diario, cadencias, períodos y reportes: el hito 2 traído desde mac-jpgil."
 status: en implementación
-progress: 83   # % estimado: fases 0 a 4 hechas de 6; faltan los niveles superiores y el aprendizaje
+progress: 95   # % estimado: fases 0 a 5 hechas; faltan la línea por ámbito de `tuku regenerate`, la capacidad y `org/`
 Created: 2026-12-14
 Updated: 2026-12-14
 origin: conversación del 2026-12-14 sobre mac-jpgil
-next: fase 5, niveles superiores (trimestre y año) y `APRENDIDO.md`; la línea por ámbito de `tuku regenerate`
+next: usar el asistente en tuku-jpgil y ajustar lo que el uso diga; pendientes fuera de alcance: la línea por ámbito de `tuku regenerate`, la capacidad y `org/`
 related: [cadencias.md, ../roadmap.md, ../../src/tuku/cadence.py]
 ---
 
@@ -184,7 +184,7 @@ Se implementa con subagentes, una fase por vez, con commit y push al cerrar cada
 2. **El tick y el rincón de TUKU (hecho, 2026-12-14):** `tuku assistant day` con cursor y `day_starts`, `asistente/` con `TAREAS.md` y `BITACORA.md`, `tuku assistant task …`, la política de lo atrasado. Decisiones de implementación [abajo](#fase-2-decisiones-de-implementación); capítulo 10 de `tutorial-pyme`.
 3. **Períodos (hecho, 2026-12-14):** el ritmo en El autor, las tareas de período, `period` en `AHORA.md`, el vocabulario en el libro, las cadencias de evento. Decisiones de implementación [abajo](#fase-3-decisiones-de-implementación); capítulo 11 de `tutorial-pyme`.
 4. **Plan y reporte (hecho, 2026-12-14):** `tuku assistant report` y `tuku assistant plan`, las tareas del tick, el pendiente de revisión, la línea por ámbito (en el reporte; `tuku regenerate` queda sin tocar). Decisiones de implementación [abajo](#fase-4-decisiones-de-implementación); capítulo 12 de `tutorial-pyme`.
-5. **Niveles superiores y aprendizaje:** trimestre y año, `APRENDIDO.md`.
+5. **Niveles superiores y aprendizaje (hecho, 2026-12-14):** `mes`, `trimestre` y `año`, `APRENDIDO.md` y `tuku assistant learn`. Decisiones de implementación [abajo](#fase-5-decisiones-de-implementación); capítulo 13 de `tutorial-pyme`.
 
 ### Fase 2: decisiones de implementación
 
@@ -233,6 +233,23 @@ En [`report_core.py`](../../src/tuku/report_core.py) (núcleo puro), [`report.py
 - **`asistente/AGENTS.md`** dice cómo atender cada tarea: correr el comando, leer el archivo, reemplazar solo los `Por redactar.` con lo que el esqueleto sostiene y cerrar la tarea. `APRENDIDO.md` queda para la fase 5.
 
 Fuera por ahora: la capacidad (`estrategia/Capacidad.md`), la propagación a `org/` y limpiar los wikilinks para compartir un reporte.
+
+### Fase 5: decisiones de implementación
+
+En [`level_core.py`](../../src/tuku/level_core.py) (calendario y esqueleto, puro), [`learned_core.py`](../../src/tuku/learned_core.py) (`APRENDIDO.md`, puro), [`report.py`](../../src/tuku/report.py) (`write_level_in_vault`), [`assistant_core.py`](../../src/tuku/assistant_core.py) (el tick) y [`cli/assistant.py`](../../src/tuku/cli/assistant.py).
+
+- **Niveles:** `reports` admite `período`, `mes`, `trimestre` y `año` (ya lo validaba la fase 4, con la lista válida en el rechazo). `tuku assistant report --level mes|trimestre|año [--for 2026-12|2026-T4|2026]` escribe `reportes/2026-12.md`, `reportes/2026-T4.md` o `reportes/2026.md`; sin `--for`, la última unidad terminada. `--from`, `--to` y `--period` no van con un nivel, y `--for` no va sin él: se rechaza con la corrección.
+- **Qué resume cada nivel:** el más cercano de abajo que `reports` pide (`lower_level`): con `[período, trimestre, año]`, el trimestre resume períodos y el año resume trimestres; con `[período, mes, año]`, el año resume meses. Un reporte pertenece a la unidad donde empezó (su `from`): un período que cruza el fin de trimestre cuenta en el que lo vio nacer.
+- **Capítulos:** `TL;DR` y `Lecciones` (`Por redactar.`, se escriben una vez) y `Reportes incluidos` y `Sin reporte` (derivados, se rehacen siempre). `Reportes incluidos` trae, por reporte de abajo, su título enlazado con la ruta relativa, su `TL;DR` y su `Wins y Señales` (o `Lecciones` si el de abajo es mensual o trimestral) cuando ya están redactados; un `TL;DR` sin redactar se dice, no se copia el marcador. `Sin reporte` lista los períodos cerrados que la bitácora conoce y las unidades terminadas que no tienen archivo; un archivo que solo trae `Plan` no cuenta como reporte, y un período en curso no se espera. Frontmatter: `type: Report`, `description`, `level`, `from` y `to`.
+- **El pendiente de revisión** es `revisar el reporte del trimestre 2026-T4` (o `del mes`, `del año`), abierto una vez por el mismo mecanismo de la fase 4 (no se reabre si está abierto o si la bitácora dice que ya se abrió).
+- **El tick** abre `redactar el reporte del trimestre 2026-T4` (o `del mes 2026-12`, `del año 2026`), nivel estratega y vence hoy, cuando `reports` incluye el nivel y el cursor está en una unidad que ya terminó (`finished_between`): el primer tick del trimestre, año o mes nuevo, o el primero tras él si TUKU durmió. Sin cursor no abre nada. Con varias unidades terminadas abre solo la de la última y anota en la bitácora cuáles no corrieron, sin `- [ ]` porque la línea de «TUKU no corrió N día(s)» ya pregunta cuánto ponerse al día. Los tres niveles son estratega, el de `mes` también.
+- **`APRENDIDO.md`:** una sección `##` por inferencia, con la regla de título, `Estado:` (`propuesta` al anotarla; `ofrecida`, `aceptada` o `descartada` con `learn mark`), `Tema:` opcional y `Evidencia:` con una línea `- AAAA-MM-DD: registro` por registro. `learn` rechaza una inferencia sin evidencia o con evidencia mal formada, y es idempotente por texto: la misma regla otra vez solo suma la evidencia nueva. `learn mark` acepta la regla entera o un fragmento que solo una inferencia contenga. Marcar `ofrecida` deja en la bitácora `- [ ] preguntar al autor si es así: «…»`, que el agente que conversa pregunta con sus palabras (el `AGENTS.md` de la raíz solo dice que las líneas `- [ ]` de la bitácora se preguntan); pasar la inferencia al capítulo El autor es del agente que conversa, con el sí del autor.
+- **`tuku context learned`** (solo con el tema, como `cadence`) trae cada inferencia con su estado y su evidencia, y `tuku doctor learned` avisa un archivo sin `type`, una inferencia sin evidencia o con un estado desconocido. `asistente/AGENTS.md` nombra los momentos de lectura: al redactar un plan o un reporte, antes de sugerir algo, ante una duda sobre qué pensaría el autor y en los reportes de nivel superior.
+- **Desvíos:** (1) la evidencia es el texto que dice el agente: `learn` no comprueba que el registro exista en `AHORA.md` ni lo enlaza (sin enlace automático, porque los encabezados de día de `AHORA.md` no son anclas estables). (2) El capítulo 13 reporta el trimestre `2026-T4` y no el `2026-T3`: el vault del capítulo 12 está en el 23 de octubre y el tiempo no retrocede, así que el primer fin de trimestre posible es el 31 de diciembre.
+- **Verificación sin agente (2026-12-14):** por instrucción del autor los capítulos no se corrieron con agente. Se verificó con unitarios ([`test_report_levels.py`](../../tests/unitarios/test_report_levels.py), [`test_learned.py`](../../tests/unitarios/test_learned.py)) y a mano, con `TUKU_NOW`, en un vault de `playground/` partido del vault inicial de `tutorial-pyme`: `day` por los períodos, `report`, el tick del 31 de diciembre y del 1 de enero (abre las tareas del trimestre y del año, y no las repite), `report --level trimestre` (idempotente, conserva lo redactado, un solo pendiente de revisión), `report --level año` (lista los trimestres sin reporte), `learn` (con y sin evidencia, repetido), `learn mark ofrecida` (deja el `- [ ]`), `context learned` y `doctor` sano.
+- **Pendiente, con el autor:** correr `test-tui.py tutorial-pyme 1-13` con Haiku. El capítulo 13 nunca corrió con agente y sus reglas en `asistente/AGENTS.md` (reporte de nivel superior, `Lo aprendido`) no están probadas con un modelo barato. El capítulo 8 (`tuku doctor` y «Hazlo enojar») salió ERROR en una corrida de 1-12 y no se reprodujo en cuatro corridas con Haiku sobre el commit `e583ac8` (una de 1-8 y tres del 8 solo, todas CUMPLE); ni el doctor, `period`, `asistente/` ni el `AGENTS.md` de la raíz intervienen en ese vault, así que la causa más probable es conducta del modelo al arreglar el hallazgo (editar `AHORA.md` a mano en vez de `tuku entry update`), sin confirmar: falta la traza del ERROR.
+
+Fuera por ahora, sin cambios desde la fase 4: la línea por ámbito en `tuku regenerate` (hoy va solo en el reporte), la capacidad (`estrategia/Capacidad.md`) y la propagación a `org/`.
 
 ## Idea del autor: una jerarquía de agentes
 

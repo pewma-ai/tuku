@@ -547,6 +547,16 @@ def _check_period(c: _Check) -> list[Revision]:
     return [revisar_periodo(c.read("AHORA.md"), leer_preferencias(c.vault).periods)]
 
 
+def _check_learned(c: _Check) -> list[Revision]:
+    """Que `asistente/APRENDIDO.md`, si existe, tenga `type` y cada inferencia su evidencia."""
+    from tuku import learned_core
+
+    found = learned_core.problems(c.read(learned_core.LEARNED_FILE))
+    if found:
+        return [Revision("learned", "\n".join(found), False)]
+    return [Revision("learned", "learned: sin hallazgos.", True)]
+
+
 def _check_todo(c: _Check) -> list[Revision]:
     if c.read("PENDIENTES.md") is None:
         return [ausente("todo", "PENDIENTES.md")]
@@ -588,6 +598,7 @@ _CHECKS: tuple[tuple[tuple[str, ...], Callable[[_Check], list[Revision]]], ...] 
     (("link",), _check_link),
     (("archive", "entry"), _check_logbook),
     (("period",), _check_period),
+    (("learned",), _check_learned),
     (("todo",), _check_todo),
     (("scope",), _check_scope),
     (("note",), _check_note),

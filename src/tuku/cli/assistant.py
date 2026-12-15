@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import argparse
+import sys
 
 from tuku import assistant, report
 from tuku.assistant_core import LEVELS, MAX_ATTEMPTS, STATES
-from tuku.cli.helpers import Handler, Subparsers, traducir
+from tuku.cli.helpers import USO, Handler, Subparsers, traducir
 from tuku.cli.opciones import Opciones, cuerpo_de_registro
+from tuku.config import REPORTES_VALIDOS
+from tuku.learned_core import MARKS, STATUSES
 
 
 def _cmd_assistant_cadence_emit(args: argparse.Namespace) -> int:
@@ -30,9 +33,52 @@ def _cmd_assistant_log(args: argparse.Namespace) -> int:
 def _cmd_assistant_report(args: argparse.Namespace) -> int:
     return traducir(
         report.write_in_vault(
-            args.vault, start=args.start, end=args.end, period_name=args.period, now=args.now
+            args.vault,
+            start=args.start,
+            end=args.end,
+            period_name=args.period,
+            now=args.now,
+            level=args.report_level,
+            ref=args.ref,
         ),
         "tuku assistant report",
+    )
+
+
+def _cmd_assistant_learn(args: argparse.Namespace) -> int:
+    if not args.body:
+        print(
+            "tuku assistant learn: falta `--body`: la regla que infieres, en una línea. "
+            'Con `--evidence "AAAA-MM-DD: registro"` por cada registro que la sostiene; '
+            "`learn list` y `learn mark` leen y marcan las ya anotadas.",
+            file=sys.stderr,
+        )
+        return USO
+    return traducir(
+        assistant.learn_in_vault(
+            args.vault,
+            body=args.body,
+            evidence=args.evidence or [],
+            topic=args.topic,
+            now=args.now,
+        ),
+        "tuku assistant learn",
+    )
+
+
+def _cmd_assistant_learn_list(args: argparse.Namespace) -> int:
+    return traducir(
+        assistant.learn_list_in_vault(args.vault, status=args.status),
+        "tuku assistant learn list",
+    )
+
+
+def _cmd_assistant_learn_mark(args: argparse.Namespace) -> int:
+    return traducir(
+        assistant.learn_mark_in_vault(
+            args.vault, text=args.texto, status=args.status, now=args.now
+        ),
+        "tuku assistant learn mark",
     )
 
 
@@ -182,11 +228,36 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
             "el agente. Volver a correrlo rehace solo los dos capítulos derivados y deja lo "
             "redactado. Abre una vez el pendiente `revisar el reporte del período X (desde "
             "AAAA-MM-DD)`, con el ámbito por defecto: el cierre va al revés, primero el "
-            "reporte y después la revisión. Rechaza si el vault no tiene ni período ni rango."
+            "reporte y después la revisión. Rechaza si el vault no tiene ni período ni rango. "
+            "Con `--level mes|trimestre|año` escribe en cambio el reporte de una unidad de "
+            "calendario: `reportes/2026-12.md`, `reportes/2026-T4.md` o `reportes/2026.md`, "
+            "con "
+            "`type: Report`, `level`, `from` y `to`. Resume los reportes del nivel inferior "
+            "que `reports` pide (período, mes o trimestre) cuyo `from` cae en el rango: en "
+            "`Reportes incluidos`, uno por reporte, enlazado, con su `TL;DR` y sus `Wins y "
+            "Señales` o `Lecciones` si ya están redactados, y en `Sin reporte` los que faltan. "
+            "`TL;DR` y `Lecciones` quedan como `Por redactar.`. `--for 2026-T4` (o `2026`, "
+            "`2026-12`) elige la unidad; sin él, la última terminada. Idempotente, rehace solo "
+            "los dos capítulos derivados, y abre una vez el pendiente `revisar el reporte del "
+            "trimestre 2026-T4`."
         ),
     )
     ro = Opciones(report_p)
     ro.vault()
+    report_p.add_argument(
+        "--level",
+        dest="report_level",
+        choices=REPORTES_VALIDOS,
+        default="período",
+        help="el nivel del reporte: `período` (por defecto) o una unidad de calendario",
+    )
+    report_p.add_argument(
+        "--for",
+        dest="ref",
+        metavar="UNIDAD",
+        default=None,
+        help="la unidad: `2026-12`, `2026-T4` o `2026`; sin ella, la última terminada",
+    )
     report_p.add_argument(
         "--from",
         dest="start",
@@ -231,6 +302,65 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         default=None,
         help="el período a planear, de `periods`; por defecto, el que está en curso",
     )
+
+    learn_p = verbs.add_parser(
+        "learn",
+        help="anota lo que el asistente infiere del autor, con su evidencia",
+        description=(
+            "Agrega a `asistente/APRENDIDO.md` una inferencia: una sección con la regla en una "
+            "línea (`--body`), `Estado: propuesta`, el `Tema:` si se da y la lista "
+            "`Evidencia:` con una línea `- AAAA-MM-DD: registro` por cada `--evidence`. Una "
+            "inferencia sin evidencia se rechaza. Idempotente por texto: si ya estaba, solo "
+            "suma la evidencia nueva. Anota en `asistente/BITACORA.md` lo que hizo y crea los "
+            "archivos si faltan. `learn list` imprime las inferencias y `learn mark` cambia el "
+            "estado de una. `tuku context learned` las trae con su evidencia. En un `learn "
+            "list` o `learn mark`, `--vault` va después del verbo."
+        ),
+    )
+    lo = Opciones(learn_p)
+    lo.body("la regla que infieres, en una línea", requerido=False)
+    lo.vault()
+    learn_p.add_argument(
+        "--evidence",
+        action="append",
+        metavar="AAAA-MM-DD: REGISTRO",
+        type=cuerpo_de_registro,
+        help="un registro que la sostiene, con su fecha; una vez por registro",
+    )
+    learn_p.add_argument(
+        "--topic", metavar="TEMA", default=None, help="de qué trata, en una palabra"
+    )
+    learn_actions = learn_p.add_subparsers(dest="subverb", required=False)
+    learn_list_p = learn_actions.add_parser(
+        "list",
+        help="lista las inferencias de asistente/APRENDIDO.md",
+        description=(
+            "Imprime una línea por inferencia, con su estado, su evidencia y su tema, en el "
+            "orden del archivo; con `--status`, solo las de ese estado. No escribe."
+        ),
+    )
+    learn_list_p.add_argument(
+        "--status", choices=STATUSES, default=None, help="solo las inferencias de este estado"
+    )
+    Opciones(learn_list_p).vault()
+    learn_mark_p = learn_actions.add_parser(
+        "mark",
+        help="cambia el estado de una inferencia",
+        description=(
+            "Cambia el `Estado:` de la inferencia cuyo texto coincide palabra por palabra, o "
+            "que contiene el fragmento dado si solo una lo contiene. `--status ofrecida` deja "
+            "además en `asistente/BITACORA.md` la línea `- [ ] preguntar al autor si es así: "
+            "«…»`, que el agente que conversa le pregunta en su próxima sesión; `aceptada` y "
+            "`descartada` registran su respuesta. Repetir el cambio no hace nada."
+        ),
+    )
+    learn_mark_p.add_argument(
+        "texto", metavar="TEXTO", type=cuerpo_de_registro, help="la inferencia, o un fragmento"
+    )
+    learn_mark_p.add_argument(
+        "--status", choices=MARKS, required=True, help="el estado nuevo de la inferencia"
+    )
+    Opciones(learn_mark_p).vault()
 
     log_p = verbs.add_parser(
         "log",
@@ -407,6 +537,9 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         ("assistant", "day"): _cmd_assistant_day,
         ("assistant", "report"): _cmd_assistant_report,
         ("assistant", "plan"): _cmd_assistant_plan,
+        ("assistant", "learn"): _cmd_assistant_learn,
+        ("assistant", "learn list"): _cmd_assistant_learn_list,
+        ("assistant", "learn mark"): _cmd_assistant_learn_mark,
         ("assistant", "log"): _cmd_assistant_log,
         ("assistant", "task open"): _cmd_assistant_task_open,
         ("assistant", "task close"): _cmd_assistant_task_close,

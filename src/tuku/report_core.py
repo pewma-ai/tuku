@@ -447,7 +447,7 @@ def plan_chapter(
 # ------------------------------------------------------------------ the file itself
 
 
-def _clean(lines: Sequence[str]) -> list[str]:
+def clean(lines: Sequence[str]) -> list[str]:
     """`lines` without the blank lines at both ends."""
     out = list(lines)
     while out and not out[0].strip():
@@ -457,7 +457,7 @@ def _clean(lines: Sequence[str]) -> list[str]:
     return out
 
 
-def _front_of(text: str) -> tuple[list[str], list[str]]:
+def front_of(text: str) -> tuple[list[str], list[str]]:
     """The lines between the `---` of the frontmatter and the lines after it."""
     lines = text.splitlines()
     if not lines or lines[0].strip() != "---":
@@ -468,17 +468,8 @@ def _front_of(text: str) -> tuple[list[str], list[str]]:
     return lines[1:end], lines[end + 1 :]
 
 
-def _front(
-    old: list[str], *, description: str, name: str, start: date, end: date | None
-) -> list[str]:
-    """The frontmatter: the keys it knows set, every other key of `old` kept in its place."""
-    known = {
-        "type": "Report",
-        "description": f'"{description}"',
-        "period": name if re.fullmatch(r"[\wáéíóúüñÁÉÍÓÚÜÑ ]+", name) else f'"{name}"',
-        "from": start.isoformat(),
-        **({"to": end.isoformat()} if end is not None else {}),
-    }
+def _merge_front(old: list[str], known: Mapping[str, str]) -> list[str]:
+    """The frontmatter: the keys in `known` set, every other key of `old` kept in its place."""
     out: list[str] = []
     seen: set[str] = set()
     for line in old:
@@ -492,6 +483,42 @@ def _front(
     return out
 
 
+def build_with(
+    old: str | None,
+    *,
+    known: Mapping[str, str],
+    title: str,
+    fresh: Mapping[str, Sequence[str]],
+    chapters: Sequence[str],
+    derived: Sequence[str],
+) -> str:
+    """The text of a report file: `old` with `fresh` applied, under the frontmatter `known`.
+
+    A derived chapter in `fresh` replaces the one in `old`; any other chapter of `fresh` is
+    written only if `old` lacks it, so what the agent wrote stays. Chapters come in the order
+    of `chapters`; the ones `old` has and the report does not know follow, untouched.
+    """
+    front_old, rest = front_of(old or "")
+    first = next((i for i, x in enumerate(rest) if x.startswith("## ")), len(rest))
+    extra = [x for x in rest[:first] if x.strip() and not x.startswith("# ")]
+    kept = {c.nombre: clean(c.cuerpo) for c in capitulos.separar("\n".join(rest))}
+    lines = ["---", *_merge_front(front_old, known), "---", "", f"# {title}", ""]
+    if extra:
+        lines += [*extra, ""]
+    for chapter in chapters:
+        if chapter in fresh and (chapter in derived or chapter not in kept):
+            body = clean(fresh[chapter])
+        elif chapter in kept:
+            body = kept[chapter]
+        else:
+            continue
+        lines += [f"## {chapter}", "", *body, ""]
+    for chapter, body in kept.items():
+        if chapter not in chapters:
+            lines += [f"## {chapter}", "", *body, ""]
+    return "\n".join(lines).rstrip("\n") + "\n"
+
+
 def build(
     old: str | None,
     *,
@@ -502,38 +529,21 @@ def build(
     title: str,
     fresh: Mapping[str, Sequence[str]],
 ) -> str:
-    """The text of the report: `old` with `fresh` applied.
-
-    A derived chapter in `fresh` replaces the one in `old`; any other chapter of `fresh` is
-    written only if `old` lacks it, so what the agent wrote stays. Chapters come in the order
-    of `CHAPTERS`; the ones `old` has and the report does not know follow, untouched.
-    """
-    front_old, rest = _front_of(old or "")
-    first = next((i for i, x in enumerate(rest) if x.startswith("## ")), len(rest))
-    extra = [x for x in rest[:first] if x.strip() and not x.startswith("# ")]
-    kept = {c.nombre: _clean(c.cuerpo) for c in capitulos.separar("\n".join(rest))}
-    lines = [
-        "---",
-        *_front(front_old, description=description, name=name, start=start, end=end),
-        "---",
-        "",
-        f"# {title}",
-        "",
-    ]
-    if extra:
-        lines += [*extra, ""]
-    for chapter in CHAPTERS:
-        if chapter in fresh and (chapter in DERIVED or chapter not in kept):
-            body = _clean(fresh[chapter])
-        elif chapter in kept:
-            body = kept[chapter]
-        else:
-            continue
-        lines += [f"## {chapter}", "", *body, ""]
-    for chapter, body in kept.items():
-        if chapter not in CHAPTERS:
-            lines += [f"## {chapter}", "", *body, ""]
-    return "\n".join(lines).rstrip("\n") + "\n"
+    """The text of the report of a period: `old` with `fresh` applied (`build_with`)."""
+    return build_with(
+        old,
+        known={
+            "type": "Report",
+            "description": f'"{description}"',
+            "period": name if re.fullmatch(r"[\wáéíóúüñÁÉÍÓÚÜÑ ]+", name) else f'"{name}"',
+            "from": start.isoformat(),
+            **({"to": end.isoformat()} if end is not None else {}),
+        },
+        title=title,
+        fresh=fresh,
+        chapters=CHAPTERS,
+        derived=DERIVED,
+    )
 
 
 def pending_chapters(text: str) -> list[str]:

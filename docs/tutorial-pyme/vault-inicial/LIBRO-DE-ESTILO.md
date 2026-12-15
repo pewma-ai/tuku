@@ -116,6 +116,8 @@ El asistente cierra cada período con un reporte, un archivo de `reportes/` con 
 
 Lo que aún espera al agente dice `Por redactar.`. Al escribir el reporte o el plan, queda un pendiente para que lo revises.
 
+Los niveles superiores resumen al de abajo. `reports` de los [Valores](#valores) dice cuáles escribe el asistente: `período` (uno por cada período de `periods`) y las unidades de calendario `mes`, `trimestre` y `año`. `reportes/2026-T4.md` se arma con los reportes de período del trimestre, `reportes/2026.md` con los trimestrales (o con los mensuales, si el libro pide `mes` y no `trimestre`) y `reportes/2026-12.md` con los de período del mes; un reporte pertenece a la unidad donde empezó. Llevan `type: Report`, `level`, `from` y `to`, y los capítulos `TL;DR`, `Reportes incluidos` (cada reporte de abajo, enlazado, con su `TL;DR`), `Sin reporte` (los que faltan) y `Lecciones`. Los redacta el agente más capaz, al empezar el trimestre, el año o el mes siguiente, y como los demás quedan con un pendiente para que los revises.
+
 ## Sin decidir
 
 - Los tipos de nota, y las personas.
@@ -136,5 +138,5 @@ horizons: [esta semana, próxima semana, fin de mes]
 scope_suggestion: {mentions: 2, days: 7}   # cuándo sugerir un ámbito nuevo
 day_starts: "06:00"                # desde qué hora cuenta el día nuevo para el asistente
 periods: [semana laboral, fin de semana, vacaciones]   # los períodos que el asistente marca en AHORA.md; el ritmo va en El autor
-reports: [período]               # los reportes que escribe el asistente: período (uno por cada período de periods)
+reports: [período]               # los reportes que escribe el asistente: período (uno por cada período de periods), mes, trimestre y año
 ```

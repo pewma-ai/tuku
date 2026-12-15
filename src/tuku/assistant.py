@@ -4,7 +4,8 @@ Each one reads the vault, hands the text to a planner of `assistant_core` (or to
 `cadence.plan_emit`) and gives what it decided to `plan.apply`. Nothing here calls git:
 the tick depends on its cursor, never on commits.
 
-**What it reads and writes:** `asistente/TAREAS.md`, `asistente/BITACORA.md`, the `period` of
+**What it reads and writes:** `asistente/TAREAS.md`, `asistente/BITACORA.md`,
+`asistente/APRENDIDO.md` (`learn`), the `period` of
 `AHORA.md`, the `Valores` of the style book (`periods`), and what the cadence emission and
 the archiving touch (`CADENCIAS.md`, `AHORA.md`, `PENDIENTES.md`, `bitacoras/`). **By hand:**
 see `assistant_core`.
@@ -16,7 +17,7 @@ from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
 
-from tuku import archive, archivo, assistant_core, cadence, stylebook
+from tuku import archive, archivo, assistant_core, cadence, learned_core, stylebook
 from tuku import period as period_mod
 from tuku.config import (
     LIBRO,
@@ -191,3 +192,32 @@ def emit_in_vault(vault: Path, *, now: datetime) -> Resultado:
     if new_log is not None:
         files[assistant_core.LOG_FILE] = new_log
     return apply(vault, replace(plan, files=files), today=now.date())
+
+
+def learn_in_vault(
+    vault: Path, *, body: str, evidence: list[str], topic: str | None, now: datetime
+) -> Resultado:
+    """`tuku assistant learn`: notes an inference with its evidence in `APRENDIDO.md`.
+
+    The file and the log are created from their skeleton if the vault lacks them.
+    """
+    learned = _read(vault, learned_core.LEARNED_FILE, learned_core.EMPTY_LEARNED) or ""
+    log = _read(vault, assistant_core.LOG_FILE, assistant_core.EMPTY_LOG) or ""
+    plan = learned_core.plan_learn(
+        learned, log, body=body, evidence=evidence, topic=topic, now=now
+    )
+    return apply(vault, plan, today=now.date())
+
+
+def learn_list_in_vault(vault: Path, *, status: str | None) -> Resultado:
+    """`tuku assistant learn list`: the inferences, one line each."""
+    learned = _read(vault, learned_core.LEARNED_FILE, learned_core.EMPTY_LEARNED) or ""
+    return learned_core.plan_list(learned, status)
+
+
+def learn_mark_in_vault(vault: Path, *, text: str, status: str, now: datetime) -> Resultado:
+    """`tuku assistant learn mark`: changes the state of an inference."""
+    learned = _read(vault, learned_core.LEARNED_FILE, learned_core.EMPTY_LEARNED) or ""
+    log = _read(vault, assistant_core.LOG_FILE, assistant_core.EMPTY_LOG) or ""
+    plan = learned_core.plan_mark(learned, log, text=text, status=status, now=now)
+    return apply(vault, plan, today=now.date())

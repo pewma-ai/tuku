@@ -5,6 +5,10 @@ Each one reads the vault, hands the text to a planner and gives what it decided 
 Nothing here calls git: where a period starts and ends is read from `asistente/BITACORA.md`,
 and what happened in it from `AHORA.md` and `bitacoras/`.
 
+**The upper levels** (`mes`, `trimestre`, `año`, `level_core`) are one file per unit,
+`reportes/2026-T4.md`, built from the reports of the level below and closed backwards too:
+`revisar el reporte del trimestre 2026-T4`.
+
 **Closing backwards:** writing the report opens, by itself, the pending `revisar el reporte
 del período X` for the author, and writing the plan opens `revisar el plan del período X`.
 Each is opened once: if it is open, or the log says it was opened, it is not opened again.
@@ -22,10 +26,11 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from tuku import archive, archivo, cadence, capitulos, context, todo, todo_core
+from tuku import level_core as lv
 from tuku import period as period_mod
 from tuku import report_core as core
 from tuku.assistant_core import LOG_FILE, TASKS_FILE, LogLine, add_log_lines, parse_tasks
-from tuku.config import ambito_por_defecto, periodos, ventana_de_dias
+from tuku.config import ambito_por_defecto, periodos, reportes, ventana_de_dias
 from tuku.plan import Change, State, apply
 from tuku.resultado import Resultado
 
@@ -157,6 +162,54 @@ def plan_report(
     )
 
 
+def plan_level(
+    state: State,
+    *,
+    unit: lv.Unit,
+    items: list[lv.Lower],
+    log: str | None,
+    existing: str | None,
+    scope: str | None,
+    now: datetime,
+) -> Change | Resultado:
+    """The change of `tuku assistant report --level`: the file of the unit and its review.
+
+    The chapters that summarize the level below are rebuilt from `items`; `TL;DR` and
+    `Lecciones` stay as `existing` has them. The review pending opens once.
+    """
+    target = unit.path
+    text = lv.build(existing, unit, items=items, target=target)
+    review_text = lv.review_text(unit)
+    reviewed = _open_review(
+        state,
+        log,
+        review_text,
+        why=f"al escribir el reporte del {unit.label()}",
+        scope=scope,
+        now=now,
+    )
+    if isinstance(reviewed, Resultado):
+        return reviewed
+    review, new_log = reviewed
+    span = f"{unit.start.isoformat()} al {unit.end.isoformat()}"
+    head = (
+        f"reporte del {unit.label()} ({span}) en {target}"
+        if text != existing or review is not None
+        else f"el reporte del {unit.label()} ({span}) ya estaba al día en {target}"
+    )
+    message = f"{head}. {_pending_note(text)}"
+    missing = [x for x in items if not x.reported()]
+    if missing:
+        message += f" Faltan {len(missing)} reporte(s) de nivel inferior."
+    if review is not None:
+        message += f" Abrí el pendiente «{review_text}»."
+    return Change(
+        _merged(target, text, review, new_log),
+        message,
+        regenerate=review.regenerate if review else (),
+    )
+
+
 def plan_plan(
     state: State,
     texts: Mapping[str, str],
@@ -276,6 +329,43 @@ def _cadence_lines(
     return [line for _, line in sorted(lines)]
 
 
+def write_level_in_vault(
+    vault: Path, *, level: str, ref: str | None, now: datetime
+) -> Resultado:
+    """`tuku assistant report --level`: the report of a month, quarter or year, and its review.
+
+    Without `ref` it is the last unit of the level that ended before today. It summarizes the
+    reports of the nearest lower level the book asks for in `reports`.
+    """
+    archive.archivar_en_vault(vault, now.date())
+    state, _, _ = cadence.read_inputs(vault)
+    unit = lv.parse_unit(level, ref) if ref else lv.last_finished(level, now.date())
+    if isinstance(unit, Resultado):
+        return unit
+    log = _read(vault, LOG_FILE)
+    folder = vault / core.REPORT_DIR
+    files = {
+        f"{core.REPORT_DIR}/{p.name}": archivo.leer(p) for p in sorted(folder.glob("*.md"))
+    }
+    items = lv.lowers(
+        unit,
+        lv.lower_level(level, reportes(vault)),
+        files=files,
+        spans=core.spans(log or ""),
+        today=now.date(),
+    )
+    plan = plan_level(
+        state,
+        unit=unit,
+        items=items,
+        log=log,
+        existing=files.get(unit.path),
+        scope=ambito_por_defecto(vault),
+        now=now,
+    )
+    return apply(vault, plan, today=now.date())
+
+
 def write_in_vault(
     vault: Path,
     *,
@@ -283,13 +373,29 @@ def write_in_vault(
     end: str | None,
     period_name: str | None,
     now: datetime,
+    level: str = "período",
+    ref: str | None = None,
 ) -> Resultado:
     """`tuku assistant report`: writes the report of a period and opens its review pending.
 
     Without a range it is the last closed period of `asistente/BITACORA.md`. The chapters that
     ask for judgment are left as `Por redactar.`; running it again rebuilds only the derived
-    ones.
+    ones. With `level` (`mes`, `trimestre`, `año`) and `ref` (`--for`) it is the report of that
+    calendar unit instead (`write_level_in_vault`); the options of a period do not go with it.
     """
+    if level != "período":
+        if start or end or period_name:
+            return Resultado.rechazo(
+                f"`--level {level}` no lleva `--from`, `--to` ni `--period`: "
+                f"indica el {level} con `--for {lv.EXAMPLES[level]}`, o nada para el último "
+                f"{level} terminado."
+            )
+        return write_level_in_vault(vault, level=level, ref=ref, now=now)
+    if ref is not None:
+        return Resultado.rechazo(
+            "`--for` nombra un mes, un trimestre o un año: agrégale "
+            "`--level mes`, `--level trimestre` o `--level año`."
+        )
     archive.archivar_en_vault(vault, now.date())
     state, _, _ = cadence.read_inputs(vault)
     log = _read(vault, LOG_FILE)

@@ -10,6 +10,7 @@ Solo lee. Sin tema van `style`, `entry`, `scope` y `todo`, en ese orden:
 | `todo` | Los pendientes abiertos, atrasados marcados (`--late`: solo esos) | `PENDIENTES.md` |
 | `note` | Nada todavía: las notas no están en el libro (solo con el tema) | — |
 | `cadence` | Las cadencias vivas y su origen (solo con el tema) | `asistente/`, `ambitos/` |
+| `learned` | Las inferencias del asistente con su evidencia (solo con el tema) | `asistente/` |
 
 `--since` es un número de días o una fecha (`AAAA-MM-DD`); sin él, los
 `context_since_days` de los Valores del libro (2 por defecto).
@@ -27,9 +28,9 @@ from pathlib import Path
 from tuku import archivo, capitulos, period
 from tuku.resultado import Resultado
 
-TEMAS = ("entry", "scope", "todo", "style", "note", "cadence")
+TEMAS = ("entry", "scope", "todo", "style", "note", "cadence", "learned")
 
-#: Los temas que entran cuando no se pide uno. `note` y `cadence` esperan a que se los pidan.
+#: Los temas que entran sin pedir uno. `note`, `cadence` y `learned` esperan a que se pidan.
 EN_TODOS = ("style", "entry", "scope", "todo")
 
 #: Días hacia atrás que lee `entry` sin `--since` ni `context_since_days` en el libro.
@@ -206,6 +207,14 @@ def _cadence(vault: Path) -> str:
     return "\n\n".join(bloques) or "sin cadencias declaradas."
 
 
+def _learned(vault: Path) -> str:
+    """Lo aprendido: cada inferencia del asistente con su estado y su evidencia."""
+    from tuku import learned_core
+
+    ruta = vault / learned_core.LEARNED_FILE
+    return learned_core.render_context(archivo.leer(ruta) if ruta.is_file() else None)
+
+
 def _note(vault: Path) -> str:
     """Las notas todavía no están en el libro: no hay tipos de nota que listar."""
     return "sin tipos de nota: las notas todavía no están en el libro de estilo."
@@ -244,6 +253,7 @@ def del_vault(
         "style": ("El autor", lambda: _style(vault)),
         "note": ("Notas enlazables", lambda: _note(vault)),
         "cadence": ("Cadencias", lambda: _cadence(vault)),
+        "learned": ("Lo aprendido", lambda: _learned(vault)),
     }
     if tema == "style":
         return _libro(vault, chapter)

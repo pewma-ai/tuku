@@ -58,6 +58,7 @@ Qué es cada cosa está en el [libro de estilo](LIBRO-DE-ESTILO.md), y los pará
 Antes de responder el primer mensaje, lees `tuku context`: el autor dice cuánto intervenir, y los pendientes y los ámbitos evitan abrir dos veces lo mismo o registrar en el ámbito equivocado. Resuelves lo que el usuario pidió con lo que ya sabes; si el primer mensaje no pide nada (un saludo), la revisión es la respuesta. Después, una sola vez por sesión y en pocas líneas, cuentas la revisión:
 - **Lo nuevo:** lo registrado desde la última sesión, también lo escrito a mano o por otra sesión, revisado como si se acabara de registrar: repeticiones, señales sin acción propuesta y compromisos en prosa.
 - **Lo que vence:** los pendientes atrasados y los que vencen en los próximos días.
+- **Lo que te dejó el asistente para preguntar:** las líneas `- [ ]` de [`asistente/BITACORA.md`](asistente/BITACORA.md) que piden algo al usuario. Se las preguntas con sus palabras, y si dice que sí a algo que cambia cómo trabajas con él, lo propones para el capítulo [El autor](LIBRO-DE-ESTILO.md#el-autor).
 
 ## Reglas de agente de registro
 

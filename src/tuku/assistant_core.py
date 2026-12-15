@@ -38,7 +38,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from datetime import date, datetime, time, timedelta
 
-from tuku import cadence, todo_core
+from tuku import cadence, level_core, todo_core
 from tuku import period as period_mod
 from tuku.plan import Change, State
 from tuku.resultado import Resultado
@@ -677,7 +677,10 @@ def plan_day(
     and when it changes the event cadences of the period entered are emitted along with
     the calendar ones. If `reports` has `período`, entering a period also opens, at the
     reporter level and due today, the tasks to write the report of the period that ended (if
-    there was one) and the plan of the one that began. The second run of a day changes nothing.
+    there was one) and the plan of the one that began. If `reports` has `mes`, `trimestre` or
+    `año` and the tick crosses the end of one (the cursor is in a unit that has ended), it opens
+    the task to write the report of the last one finished, at the strategist level; the ones
+    TUKU slept through are only noted in the log. The second run of a day changes nothing.
     """
     if early := not_started(now, day_starts):
         return early
@@ -724,6 +727,21 @@ def plan_day(
                 new_log = add_log_lines(
                     new_log, today, [LogLine(f"abrí la tarea «{detail}».")], at=now.time()
                 )
+                notes.append(f"tarea abierta: {detail}")
+    if cursor is not None:
+        for level in level_core.CALENDAR:
+            done = level_core.finished_between(level, cursor, today) if level in reports else []
+            if not done:
+                continue
+            chosen = done[-1]
+            detail = level_core.task_text(chosen)
+            with_task = _opened(new_tasks, detail, today, "estratega")
+            if with_task != new_tasks:
+                new_tasks = with_task
+                logged = [LogLine(f"abrí la tarea «{detail}».")]
+                if len(done) > 1:
+                    logged.append(LogLine(level_core.skipped_note(done[:-1], chosen)))
+                new_log = add_log_lines(new_log, today, logged, at=now.time())
                 notes.append(f"tarea abierta: {detail}")
     if emission.opened:
         notes.append(f"pendientes abiertos: {'; '.join(map(str, emission.opened))}")
