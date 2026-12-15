@@ -84,19 +84,19 @@ def test_vistas_en_ahora_pone_callouts_de_periodo_y_atrasados() -> None:
         "> - externo"
     )
     assert esperado_periodo in nuevo
-    assert "> [!warning]- Pendientes atrasados\n> - *(Ago/05)* pagar patente" in nuevo
     assert (
-        "> [!tip]+ Pendientes de hoy: ¡A por ello!\n"
+        "> [!tip] Pendientes de hoy: ¡A por ello!\n"
         "> - *(Ago/10 14:00)* enviar informe" in nuevo
     )
+    assert "> [!warning]- Pendientes atrasados\n> - *(Ago/05)* pagar patente" in nuevo
     assert (
         "> [!todo]+ Pendientes de los próximos 7 días\n> - *(Ago/13)* llamar al banco" in nuevo
     )
     assert (
         nuevo.index(esperado_periodo)
+        < nuevo.index("> [!tip] Pendientes de hoy: ¡A por ello!")
         < nuevo.index("> [!warning]- Pendientes atrasados")
         < nuevo.index("> [!todo]+ Pendientes de los próximos 7 días")
-        < nuevo.index("> [!tip]+ Pendientes de hoy: ¡A por ello!")
     )
     assert nuevo.count("enviar informe") == 1
     assert (

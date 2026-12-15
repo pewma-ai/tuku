@@ -273,7 +273,13 @@ def region_de_la_ventana(
         and en_la_ventana(f, hoy, ventana, escalera)
     ]
     bloques: list[str] = []
+    if due_today:
+        bloques.extend(
+            ["> [!tip] Pendientes de hoy: ¡A por ello!", *(f"> {x}" for x in due_today)]
+        )
     if atrasados:
+        if bloques:
+            bloques.append("")
         bloques.extend(["> [!warning]- Pendientes atrasados", *(f"> {x}" for x in atrasados)])
     if proximos:
         if bloques:
@@ -283,12 +289,6 @@ def region_de_la_ventana(
                 f"> [!todo]+ Pendientes de los próximos {ventana} días",
                 *(f"> {x}" for x in proximos),
             ]
-        )
-    if due_today:
-        if bloques:
-            bloques.append("")
-        bloques.extend(
-            ["> [!tip]+ Pendientes de hoy: ¡A por ello!", *(f"> {x}" for x in due_today)]
         )
     return bloques
 
