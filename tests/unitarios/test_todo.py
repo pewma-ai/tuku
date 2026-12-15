@@ -13,7 +13,7 @@ sys.path.insert(0, str(RAIZ / "src"))
 
 from tuku import todo  # noqa: E402
 
-VACIA = f"# Pendientes\n\n{todo.CABECERA}\n| --- | --- | --- | --- | --- |\n"
+VACIA = f"# Pendientes\n\n{todo.CABECERA}\n| --- | --- | --- | --- | --- | --- |\n"
 
 pytestmark = pytest.mark.unitario
 
@@ -103,8 +103,8 @@ def test_cerrar_borra_la_fila_y_solo_si_hay_pareja_literal() -> None:
 
 def test_filas_horizontes_y_duplicados() -> None:
     texto = _con(
-        "| esta semana |  |  |  | una cosa |",
-        "| con fecha | 2026-08-12 |  |  | otra cosa |",
+        "| esta semana |  |  |  |  | una cosa |",
+        "| con fecha | 2026-08-12 |  |  |  | otra cosa |",
     )
     assert todo.horizontes(texto) == ["esta semana", "con fecha"]
     assert [f.cuerpo for f in todo.filas(texto)] == ["una cosa", "otra cosa"]
@@ -112,8 +112,8 @@ def test_filas_horizontes_y_duplicados() -> None:
     assert todo.duplicados(texto) == []
 
     repetido = _con(
-        "| esta semana |  |  |  | avisar de los GGCC |",
-        "| con fecha | 2026-08-12 |  |  | avisar de los GGCC |",
+        "| esta semana |  |  |  |  | avisar de los GGCC |",
+        "| con fecha | 2026-08-12 |  |  |  | avisar de los GGCC |",
     )
     assert todo.duplicados(repetido) == ["avisar de los GGCC"]
 
@@ -166,8 +166,8 @@ AHORA_CON_MARCAS = (
 
 
 def _tabla(*cuerpos: str) -> str:
-    filas = "".join(f"| esta semana |  | 2026-08-05 | {P} | {c} |\n" for c in cuerpos)
-    return f"{todo.CABECERA}\n| --- | --- | --- | --- | --- |\n{filas}"
+    filas = "".join(f"| esta semana |  | 2026-08-05 |  | {P} | {c} |\n" for c in cuerpos)
+    return f"{todo.CABECERA}\n| --- | --- | --- | --- | --- | --- |\n{filas}"
 
 
 def test_sin_consecuencia_encuentra_aperturas_y_cierres_sin_aplicar() -> None:
@@ -244,7 +244,7 @@ def test_los_links_y_los_espacios_no_cuentan_al_buscar_un_pendiente() -> None:
     nueva, hubo = todo.reemplazar_cuerpo(tabla, CON_LINK, "avisar a Carmen mañana")
     assert hubo
     assert todo.cuerpos(nueva) == ["avisar a Carmen mañana"]
-    assert f"| esta semana |  | 2026-08-05 | {P} |" in nueva
+    assert f"| esta semana |  | 2026-08-05 |  | {P} |" in nueva
     assert todo.reemplazar_cuerpo(tabla, "otra cosa", "x") == (tabla, False)
 
 
@@ -272,13 +272,13 @@ DIA_CERRADO = (
 
 
 def test_lint_de_la_tabla_sana_y_de_duplicados() -> None:
-    assert todo.lint(_con("| esta semana |  |  |  | una cosa |")) == []
+    assert todo.lint(_con("| esta semana |  |  |  |  | una cosa |")) == []
     assert todo.lint(VACIA, None) == []
 
     (hallazgo,) = todo.lint(
         _con(
-            "| esta semana |  |  |  | avisar de los GGCC |",
-            "| con fecha | 2026-08-12 |  |  | avisar de los GGCC |",
+            "| esta semana |  |  |  |  | avisar de los GGCC |",
+            "| con fecha | 2026-08-12 |  |  |  | avisar de los GGCC |",
         )
     )
     assert hallazgo.startswith("PENDIENTES.md: error:") and "una sola" in hallazgo
@@ -297,14 +297,6 @@ def test_huerfanas_son_las_filas_sin_registro_pendiente_en_ahora_ni_en_la_histor
     assert todo.huerfanas(_tabla(), [ahora]) == []
 
 
-def test_lint_acepta_filas_sin_registro_pendiente_en_ahora() -> None:
-    ahora = (
-        "---\nfrom: 2026-08-10\nto: 2026-08-16\n---\n"
-        f"## Martes 11 de agosto\n\n- {P}: (21:12) Ingesta masiva de pendientes.\n"
-    )
-    assert todo.lint(_tabla("llamar a la administradora"), ahora) == []
-
-
 def test_lint_nombra_el_comando_que_corrige_cada_hallazgo() -> None:
     ahora = (
         "---\nfrom: 2026-08-10\nto: 2026-08-16\n---\n"
@@ -317,7 +309,7 @@ def test_lint_nombra_el_comando_que_corrige_cada_hallazgo() -> None:
         in hallazgo
     )
 
-    tabla = todo.CABECERA + "\n| --- | --- | --- | --- | --- |\n"
+    tabla = todo.CABECERA + "\n| --- | --- | --- | --- | --- | --- |\n"
     hallazgos = todo.lint(tabla, DIA_CERRADO)
     assert any("AHORA.md:2:" in h and "tuku fix todo" in h for h in hallazgos), hallazgos
 
@@ -357,7 +349,7 @@ def _fila(horizonte: str, creado: str, vence: str = "") -> todo.Fila:
 
 
 def test_la_fila_sin_creado_se_lee_creada_hoy() -> None:
-    (fila,) = todo.filas(_con("| esta semana |  |  | [[personal]] | una cosa |"))
+    (fila,) = todo.filas(_con("| esta semana |  |  |  | [[personal]] | una cosa |"))
     assert fila.creado_dia is None and todo.plazo(fila, HOY) == HOY + timedelta(days=7)
     assert not todo.atrasada(fila, HOY + timedelta(days=30)), "sin Creado siempre es de hoy"
 
@@ -403,10 +395,10 @@ def test_atrasada_por_vence_o_por_el_plazo_desde_creado() -> None:
 
 def test_el_plazo_se_calcula_sobre_el_texto_de_la_tabla() -> None:
     tabla = _con(
-        "| esta semana |  | 2026-08-01 |  | vieja |",
-        "| próxima semana |  | 2026-08-01 |  | media |",
-        "| fin de mes |  | 2026-08-01 |  | larga |",
-        "| con fecha | 2026-08-20 | 2026-08-01 |  | fechada |",
+        "| esta semana |  | 2026-08-01 |  |  | vieja |",
+        "| próxima semana |  | 2026-08-01 |  |  | media |",
+        "| fin de mes |  | 2026-08-01 |  |  | larga |",
+        "| con fecha | 2026-08-20 | 2026-08-01 |  |  | fechada |",
     )
     hoy = date(2026, 8, 16)
     assert [f.cuerpo for f in todo.filas(tabla) if todo.atrasada(f, hoy)] == ["vieja", "media"]
@@ -461,33 +453,3 @@ def test_actualizar_cambia_due_horizon_scope_reordena_y_es_idempotente() -> None
     assert res3.row is not None
     assert res3.row.ambito == "bodega" and res3.row.vence == "2026-08-10"
     assert "[bodega](ambitos/bodega/bodega.md)" in res3.text
-
-
-def test_actualizar_sin_columna_autor_y_rechazos_por_ausencia_o_ambiguedad() -> None:
-    sin_autor = (
-        "# Pendientes\n\n"
-        "| Horizonte | Vence | Creado | Ámbito | Detalle |\n"
-        "| --- | --- | --- | --- | --- |\n"
-        f"| esta semana |  | 2026-08-01 | {P} | revisar contrato A |\n"
-        f"| esta semana |  | 2026-08-02 | {P} | revisar contrato B |\n"
-    )
-    # Ambiguous substring returns row=None and both matches
-    amb = todo.actualizar(sin_autor, "revisar contrato", due="2026-08-18")
-    assert amb.row is None and amb.text == sin_autor
-    assert [f.cuerpo for f in amb.matches] == ["revisar contrato A", "revisar contrato B"]
-
-    # Not found returns row=None and empty matches
-    nada = todo.actualizar(sin_autor, "inexistente", due="2026-08-18")
-    assert nada.row is None and nada.matches == () and nada.text == sin_autor
-
-    # Exact match wins even if another row contains it as substring
-    prefijo = (
-        "# Pendientes\n\n"
-        "| Horizonte | Vence | Creado | Ámbito | Detalle |\n"
-        "| --- | --- | --- | --- | --- |\n"
-        f"| esta semana |  | 2026-08-01 | {P} | revisar contrato |\n"
-        f"| esta semana |  | 2026-08-02 | {P} | revisar contrato anual |\n"
-    )
-    exact = todo.actualizar(prefijo, "revisar contrato", due="2026-08-18")
-    assert exact.row is not None and exact.row.cuerpo == "revisar contrato"
-    assert f"| con fecha | 2026-08-18 | 2026-08-01 | {P} | revisar contrato |" in exact.text

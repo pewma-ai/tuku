@@ -28,7 +28,7 @@ def test_los_lectores_leen_el_link_markdown_y_sacan_el_ambito_de_su_nombre() -> 
 def test_los_escritores_producen_markdown_con_la_ruta_completa() -> None:
     fila = todo.Fila("esta semana", "", "2026-08-05", "personal", "comprar pan")
     assert fila.linea() == f"| esta semana |  | 2026-08-05 |  | {MD} | comprar pan |"
-    cabecera = "| Horizonte | Vence | Creado | Ámbito | Detalle |\n| - | - | - | - | - |"
+    cabecera = f"{todo.CABECERA}\n| - | - | - | - | - | - |"
     tabla = f"{cabecera}\n{fila.linea()}\n"
     assert todo.filas(tabla) == [fila]
 

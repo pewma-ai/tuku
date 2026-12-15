@@ -180,12 +180,12 @@ TODO = """\
 type: Todo
 ---
 
-| Horizonte | Vence | Creado | Ámbito | Detalle |
-| --- | --- | --- | --- | --- |
-|con fecha|2026-09-01|2026-08-30|[negocio](ambitos/negocio/negocio.md)|cobrar [G](g.md)|
-|con fecha|2026-10-30|2026-10-15|[personal](ambitos/personal/personal.md)|llamar al banco|
-|con fecha|2026-10-18|2026-10-12|[personal](ambitos/personal/personal.md)|revisar la bodega|
-|con fecha|2026-10-18|2026-10-24|[personal](ambitos/personal/personal.md)|abierto después|
+| Horizonte | Vence | Creado | Autor | Ámbito | Detalle |
+| --- | --- | --- | --- | --- | --- |
+|con fecha|2026-09-01|2026-08-30||[negocio](ambitos/negocio/negocio.md)|cobrar [G](g.md)|
+|con fecha|2026-10-30|2026-10-15||[personal](ambitos/personal/personal.md)|llamar al banco|
+|con fecha|2026-10-18|2026-10-12||[personal](ambitos/personal/personal.md)|revisar la bodega|
+|con fecha|2026-10-18|2026-10-24||[personal](ambitos/personal/personal.md)|abierto después|
 """
 
 TARGET = "reportes/2026-10-10-vacaciones.md"
