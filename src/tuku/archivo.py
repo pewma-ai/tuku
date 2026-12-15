@@ -137,7 +137,10 @@ def escribir(ruta: Path, texto: str, *, conservar_fecha: bool = False) -> None:
     """Reemplaza el archivo de una vez, si sigue como se leyó en este intento.
 
     `conservar_fecha` deja la fecha de modificación como estaba: un cambio solo de
-    forma no es una edición del autor (`spec/cli.md`, la pareja `doctor` / `fix`).
+    forma, o lo que `tuku` deriva solo (vistas, índice, bitácoras), no es una edición del
+    autor. Las bitácoras siempre la conservan. Funciona igual en macOS, Linux y Windows
+    (`os.utime` con nanosegundos); la fecha de creación y la de cambio de inodo no se
+    pueden fijar, y el reemplazo atómico crea un archivo nuevo.
     """
     clave = ruta.resolve()
     intento = _INTENTO.get()
@@ -163,7 +166,7 @@ def escribir(ruta: Path, texto: str, *, conservar_fecha: bool = False) -> None:
     except BaseException:
         Path(temporal).unlink(missing_ok=True)
         raise
-    if conservar_fecha and antes is not None:
+    if (conservar_fecha or protegida) and antes is not None:
         os.utime(ruta, ns=(antes.st_atime_ns, antes.st_mtime_ns))
 
     if intento is not None:

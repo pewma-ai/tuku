@@ -628,7 +628,7 @@ def actualizar_pagina(vault: Path, nombre: str, hoy: date | None = None) -> Path
         hoy=hoy,
     )
     if nuevo != actual:
-        archivo.escribir(pagina, nuevo)
+        archivo.escribir(pagina, nuevo, conservar_fecha=True)
         return pagina
     return None
 

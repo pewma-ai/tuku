@@ -21,6 +21,7 @@ Esta spec cambia cuando el uso la contradice: el experimento manda sobre ella, n
 - **Ante la duda informa y no escribe.** Un comando que no puede determinar algo no lo adivina ni escribe a medias.
 - **Todo mutador es idempotente.** Repetirlo completa lo que falta y no duplica nada. Por eso el comando que repara un defecto es el comando original.
 - **Verificar no repara.** `doctor` nombra el defecto y la corrección y no modifica archivos; `fix` aplica lo determinista y devuelve como decisiones lo que requiere juicio.
+- **Lo que deriva solo no cuenta como edición.** Las vistas de `AHORA.md`, las páginas de ámbito, `RESUMEN-AMBITOS.md`, el índice, las bitácoras y el traspaso de días fuera de la ventana conservan la fecha de modificación del archivo (`os.utime`, igual en macOS, Linux y Windows); la fecha de creación y la de cambio del inodo no se pueden fijar. La fecha cambia solo cuando el autor, o un comando que él invoca por su contenido (`entry create`, `todo open`), edita.
 - **Fuera de un vault no opera.** Sin ninguno de los archivos requeridos, rechaza con código 1 y no lee ni escribe. `tuku init` rechaza además el home del usuario y todo directorio que lo contenga, aun con `--force`.
 - **Escribe con el vault abierto en otro editor.** Cada archivo se reemplaza de una vez y solo si no cambió desde que se leyó; si cambió, reintenta y, si sigue chocando, dice qué quedó escrito y que repetir el comando completa el resto.
 

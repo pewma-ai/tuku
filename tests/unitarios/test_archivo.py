@@ -106,3 +106,15 @@ def test_el_cli_rechaza_con_el_mensaje_de_lo_que_falto(
     assert capsys.readouterr().err.startswith(
         "tuku todo open: escribí AHORA.md. Faltó PENDIENTES.md"
     )
+
+
+def test_una_bitacora_conserva_su_fecha_al_reescribirse(tmp_path: Path) -> None:
+    carpeta = tmp_path / "bitacoras"
+    carpeta.mkdir()
+    ruta = carpeta / "2026.md"
+    ruta.write_text("---\ntype: Logbook\n---\n# 2026\n", encoding="utf-8")
+    antes = ruta.stat().st_mtime_ns - 10**9
+    os.utime(ruta, ns=(antes, antes))
+    archivo.escribir(ruta, "---\ntype: Logbook\n---\n# 2026\n\n## Enero\n")
+    assert ruta.stat().st_mtime_ns == antes
+    assert "## Enero" in ruta.read_text(encoding="utf-8")

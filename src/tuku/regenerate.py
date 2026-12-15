@@ -772,7 +772,7 @@ def _rehacer(
             metadata=vault_scope_meta(vault),
         )
         if texto != archivo.leer(ruta_ahora):
-            archivo.escribir(ruta_ahora, texto)
+            archivo.escribir(ruta_ahora, texto, conservar_fecha=True)
             cambiados.append(ruta_ahora)
 
     for a in scope_tree.leer(vault) if paginas else []:
@@ -786,7 +786,7 @@ def _rehacer(
         previo = archivo.leer(ruta_ambitos) if ruta_ambitos.is_file() else None
         if documento != previo:
             ruta_ambitos.parent.mkdir(parents=True, exist_ok=True)
-            archivo.escribir(ruta_ambitos, documento)
+            archivo.escribir(ruta_ambitos, documento, conservar_fecha=True)
             cambiados.append(ruta_ambitos)
 
     return cambiados

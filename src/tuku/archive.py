@@ -347,7 +347,7 @@ def archivar_en_vault(vault: Path, today: date) -> None:
         archivo.leer(ruta), read_history(vault), today=today, weeks=semanas_de_archivo(vault)
     )
     if plan.files:
-        apply(vault, plan, today=today)
+        apply(vault, plan, today=today, conservar_fecha=True)
         for aviso in plan.warnings:
             print(f"tuku: {aviso}", file=sys.stderr)
 

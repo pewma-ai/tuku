@@ -10,6 +10,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+from tuku import archivo
 from tuku.scope_tree import ARCHIVED
 
 _IGNORED_NOTE_FILES = frozenset({"index.md", "AGENTS.md"})
@@ -247,7 +248,7 @@ def render_root_index(
 def _write_if_changed(path: Path, content: str, existing: str | None) -> bool:
     if content == existing:
         return False
-    path.write_text(content, encoding="utf-8")
+    archivo.escribir(path, content, conservar_fecha=True)
     return True
 
 

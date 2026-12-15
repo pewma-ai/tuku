@@ -67,6 +67,7 @@ def apply(
     *,
     skip: Iterable[str] = (),
     today: date | None = None,
+    conservar_fecha: bool = False,
 ) -> Resultado:
     """Carry out a plan: a rejection is returned as is, a `Change` is written.
 
@@ -86,7 +87,7 @@ def apply(
             path.parent.mkdir(parents=True, exist_ok=True)
             archivo.escribir(path, text)
         elif archivo.leer(path) != text:
-            archivo.escribir(path, text)
+            archivo.escribir(path, text, conservar_fecha=conservar_fecha)
     if plan.regenerate:
         rehacer(vault, plan.regenerate, salvo=skip, hoy=today)
     for name in plan.pages:
