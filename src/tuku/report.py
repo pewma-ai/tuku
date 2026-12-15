@@ -2,7 +2,7 @@
 
 Each one reads the vault, hands the text to a planner and gives what it decided to
 `plan.apply`. The planners are pure: they receive what was read and the clock (`now`).
-Nothing here calls git: where a period starts and ends is read from `asistente/BITACORA.md`,
+Nothing here calls git: where a period starts and ends is read from `agentes/BITACORA.md`,
 and what happened in it from `AHORA.md` and `bitacoras/`.
 
 **The upper levels** (`mes`, `trimestre`, `año`, `level_core`) are one file per unit,
@@ -14,8 +14,8 @@ del período X` for the author, and writing the plan opens `revisar el plan del 
 Each is opened once: if it is open, or the log says it was opened, it is not opened again.
 
 **What it reads and writes:** `reportes/AAAA-MM-DD-<período>.md` (the report and the plan of a
-period share the file), `asistente/BITACORA.md` (what it opened), and what opening a pending
-touches (`AHORA.md`, `PENDIENTES.md`, `bitacoras/`). It reads `asistente/TAREAS.md`,
+period share the file), `agentes/BITACORA.md` (what it opened), and what opening a pending
+touches (`AHORA.md`, `PENDIENTES.md`, `bitacoras/`). It reads `agentes/TAREAS.md`,
 `CADENCIAS.md` and the registers. **By hand:** see `report_core`.
 """
 
@@ -378,7 +378,7 @@ def write_in_vault(
 ) -> Resultado:
     """`tuku assistant report`: writes the report of a period and opens its review pending.
 
-    Without a range it is the last closed period of `asistente/BITACORA.md`. The chapters that
+    Without a range it is the last closed period of `agentes/BITACORA.md`. The chapters that
     ask for judgment are left as `Por redactar.`; running it again rebuilds only the derived
     ones. With `level` (`mes`, `trimestre`, `año`) and `ref` (`--for`) it is the report of that
     calendar unit instead (`write_level_in_vault`); the options of a period do not go with it.
@@ -432,7 +432,7 @@ def plan_in_vault(vault: Path, *, period_name: str | None, now: datetime) -> Res
     """`tuku assistant plan`: the draft of the plan of the period that begins, and its review.
 
     Without a period it is the one in course. Where it ends comes from the period task that
-    follows it in `asistente/TAREAS.md`, if there is one.
+    follows it in `agentes/TAREAS.md`, if there is one.
     """
     archive.archivar_en_vault(vault, now.date())
     state, texts, scopes = cadence.read_inputs(vault)

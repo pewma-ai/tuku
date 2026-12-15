@@ -9,8 +9,8 @@ Solo lee. Sin tema van `style`, `entry` y `scope`, en ese orden:
 | `scope` | Cada ámbito con sus keywords; sin tema, solo los no mostrados | `ambitos/` |
 | `todo` | Pendientes abiertos (`--late`: solo atrasados; solo con el tema) | `PENDIENTES.md` |
 | `note` | Nada todavía: las notas no están en el libro (solo con el tema) | — |
-| `cadence` | Las cadencias vivas y su origen (solo con el tema) | `asistente/`, `ambitos/` |
-| `learned` | Las inferencias del asistente con su evidencia (solo con el tema) | `asistente/` |
+| `cadence` | Las cadencias vivas y su origen (solo con el tema) | `agentes/`, `ambitos/` |
+| `learned` | Las inferencias del asistente con su evidencia (solo con el tema) | `agentes/` |
 
 Sin tema, si el libro de estilo tiene capítulos con una línea `#todo:` bajo el título,
 `context` no trae el contexto: trae la entrevista que el agente debe hacerle al usuario

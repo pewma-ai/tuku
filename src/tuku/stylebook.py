@@ -2,7 +2,7 @@
 
 Every change the assistant makes to `LIBRO-DE-ESTILO.md` goes through here and, from the
 outside, through `tuku assistant stylebook …`, so that a hook can be hung on it later
-(`devel/borradores/asistente.md`). The book is the author's: a change keeps every line of
+(`devel/borradores/agentes.md`). The book is the author's: a change keeps every line of
 `Valores` it does not touch, comments included, and is checked as YAML before it is
 written.
 

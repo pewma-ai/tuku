@@ -150,7 +150,7 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         description=(
             "La operación del asistente del vault. Cada pieza es un comando que el "
             "asistente corre solo y que también se corre a mano. Solo lo nombra "
-            "`asistente/AGENTS.md`."
+            "`agentes/AGENTS.md`."
         ),
     )
     verbs = assistant_p.add_subparsers(dest="verb", required=True)
@@ -158,22 +158,22 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
     cadence_p = verbs.add_parser(
         "cadence",
         help="cadencias: reglas que abren un pendiente con fecha cada cierto tiempo",
-        description="Las cadencias viven en `CADENCIAS.md` de `asistente/` y de cada ámbito.",
+        description="Las cadencias viven en `CADENCIAS.md` de `agentes/` y de cada ámbito.",
     )
     actions = cadence_p.add_subparsers(dest="subverb", required=True)
     emit_p = actions.add_parser(
         "emit",
         help="abre los pendientes de las cadencias que caen en la ventana",
         description=(
-            "Lee los `CADENCIAS.md` de `asistente/` y de los ámbitos vivos. Por cada "
+            "Lee los `CADENCIAS.md` de `agentes/` y de los ámbitos vivos. Por cada "
             "cadencia de calendario con `Emite: pendiente con fecha`, abre como "
             "`tuku todo open --due` cada ocurrencia que cae entre hoy y `window_days` "
             "días más, y deja en `**Emitida hasta:**` el último día revisado, de modo que "
             "correrlo otra vez no abre nada. Una cadencia sin cursor parte hoy: nada se "
             "emite hacia atrás. Si el pendiente de la ocurrencia anterior sigue abierto, "
             "la cadencia espera: lo reemplaza o lo acumula quien la lee. Las de evento "
-            "(`al …`) no se emiten aquí. Si existen `asistente/BITACORA.md` y "
-            "`asistente/TAREAS.md`, anota en la bitácora cada pendiente que abre o deja "
+            "(`al …`) no se emiten aquí. Si existen `agentes/BITACORA.md` y "
+            "`agentes/TAREAS.md`, anota en la bitácora cada pendiente que abre o deja "
             "esperando y, por cada cadencia que espera, abre la tarea `decidir qué hacer "
             "con el pendiente anterior de <cadencia>`; no crea esos archivos."
         ),
@@ -188,24 +188,26 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
             "Valores del libro (06:00 por defecto) el día no empieza: lo dice y no escribe "
             "nada. Después archiva `AHORA.md` como cualquier comando que escribe, abre los "
             "pendientes de las cadencias como `tuku assistant cadence emit`, rehace las "
-            "vistas, anota en `asistente/BITACORA.md`, bajo `## AAAA-MM-DD`, cada pendiente "
+            "vistas, anota en `agentes/BITACORA.md`, bajo `## AAAA-MM-DD`, cada pendiente "
             "que abrió o dejó esperando, y deja el día en `**Último día procesado:**`, arriba "
             "de esa bitácora. Si la ocurrencia anterior de una cadencia sigue abierta anota "
-            "`no se completó …` y abre en `asistente/TAREAS.md` la tarea `decidir qué hacer "
-            "con el pendiente anterior de <cadencia>`, janitor, que vence hoy. Si el cursor "
+            "`no se completó …` y abre en `agentes/TAREAS.md` la tarea `decidir qué hacer "
+            "con el pendiente anterior de <cadencia>`, del asistente, que vence hoy. "
+            "Si el cursor "
             "está a dos o más días de hoy (TUKU durmió), no emite lo atrasado: procesa solo "
             "hoy, anota con `- [ ]` cuántos días no corrieron y abre la tarea `preguntar "
             "cuánto ponerse al día`. Sin cursor es la primera vez y nada está atrasado. "
-            "Aplica el período: busca en `asistente/TAREAS.md` las tareas de período que "
+            "Aplica el período: busca en `agentes/TAREAS.md` las tareas de período que "
             "vencen hoy o antes (`(período: VALOR)` al final del detalle), toma la última, "
             "escribe `period: VALOR` en el frontmatter de `AHORA.md`, anota en la bitácora "
             "`período: VALOR desde AAAA-MM-DD` y cierra la tarea. Al cambiar de período "
             "abre también los pendientes de las cadencias de evento de ese período "
             "(`Cuándo: al entrar en VALOR`, o `al entrar en VALOR, el jueves del período`). "
             "Sin tarea de período y si `AHORA.md` ya tiene `period`, lo conserva y abre la "
-            "tarea `decidir el período de hoy` (janitor, vence hoy), salvo que otra tarea "
+            "tarea `decidir el período de hoy` (del estratega, vence hoy), salvo que otra "
+            "tarea "
             "de período futura ya diga cuándo cambia. "
-            "Crea `asistente/TAREAS.md` y `asistente/BITACORA.md` si faltan. Correrlo otra "
+            "Crea `agentes/TAREAS.md` y `agentes/BITACORA.md` si faltan. Correrlo otra "
             "vez el mismo día no cambia nada."
         ),
     )
@@ -218,7 +220,7 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
             "Sin LLM y sin git. Escribe `reportes/AAAA-MM-DD-<período>.md` (la fecha es el día "
             "en que el período empezó) con `type: Report` y los capítulos `TL;DR`, `Plan`, "
             "`Intenciones`, `Desglose por ámbito`, `Emergentes` y `Wins y Señales`. Sin "
-            "opciones reporta el último período cerrado de `asistente/BITACORA.md`, donde "
+            "opciones reporta el último período cerrado de `agentes/BITACORA.md`, donde "
             "`tuku assistant day` anota `período: X desde FECHA`; con `--from` y `--to`, ese "
             "rango (`--to` es hoy si falta). `Desglose por ámbito` se llena solo: por cada "
             "ámbito, los registros del rango de `AHORA.md` y `bitacoras/` con sus enlaces, las "
@@ -307,11 +309,11 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         "learn",
         help="anota lo que el asistente infiere del autor, con su evidencia",
         description=(
-            "Agrega a `asistente/APRENDIDO.md` una inferencia: una sección con la regla en una "
+            "Agrega a `agentes/APRENDIDO.md` una inferencia: una sección con la regla en una "
             "línea (`--body`), `Estado: propuesta`, el `Tema:` si se da y la lista "
             "`Evidencia:` con una línea `- AAAA-MM-DD: registro` por cada `--evidence`. Una "
             "inferencia sin evidencia se rechaza. Idempotente por texto: si ya estaba, solo "
-            "suma la evidencia nueva. Anota en `asistente/BITACORA.md` lo que hizo y crea los "
+            "suma la evidencia nueva. Anota en `agentes/BITACORA.md` lo que hizo y crea los "
             "archivos si faltan. `learn list` imprime las inferencias y `learn mark` cambia el "
             "estado de una. `tuku context learned` las trae con su evidencia. En un `learn "
             "list` o `learn mark`, `--vault` va después del verbo."
@@ -333,7 +335,7 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
     learn_actions = learn_p.add_subparsers(dest="subverb", required=False)
     learn_list_p = learn_actions.add_parser(
         "list",
-        help="lista las inferencias de asistente/APRENDIDO.md",
+        help="lista las inferencias de agentes/APRENDIDO.md",
         description=(
             "Imprime una línea por inferencia, con su estado, su evidencia y su tema, en el "
             "orden del archivo; con `--status`, solo las de ese estado. No escribe."
@@ -349,7 +351,7 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         description=(
             "Cambia el `Estado:` de la inferencia cuyo texto coincide palabra por palabra, o "
             "que contiene el fragmento dado si solo una lo contiene. `--status ofrecida` deja "
-            "además en `asistente/BITACORA.md` la línea `- [ ] preguntar al autor si es así: "
+            "además en `agentes/BITACORA.md` la línea `- [ ] preguntar al autor si es así: "
             "«…»`, que el agente que conversa le pregunta en su próxima sesión; `aceptada` y "
             "`descartada` registran su respuesta. Repetir el cambio no hace nada."
         ),
@@ -366,7 +368,7 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         "log",
         help="anota una línea en la bitácora del asistente",
         description=(
-            "Agrega a `asistente/BITACORA.md`, bajo `## AAAA-MM-DD` de hoy, la línea "
+            "Agrega a `agentes/BITACORA.md`, bajo `## AAAA-MM-DD` de hoy, la línea "
             "`- (HH:MM) TEXTO`, y crea el archivo y la sección si faltan. Con `--ask` la "
             "línea es `- [ ] (HH:MM) TEXTO`: lo que el asistente necesita del autor, hasta "
             "que él lo tacha. Si la misma línea ya está bajo hoy, no la repite."
@@ -381,24 +383,26 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
 
     task_p = verbs.add_parser(
         "task",
-        help="tareas del asistente: su plan de trabajo en asistente/TAREAS.md",
+        help="tareas del asistente: su plan de trabajo en agentes/TAREAS.md",
         description=(
-            "Una tarea es trabajo del asistente, no un compromiso del autor: una fila de "
-            "`asistente/TAREAS.md`, con `Estado` (abierta, en curso, bloqueada), `Vence`, "
-            "`Nivel` (janitor, reportero, estratega), `Intentos` y `Detalle`. Una tarea "
-            "hecha sale de la tabla y queda en `asistente/BITACORA.md`."
+            "Una tarea es trabajo del equipo, no un compromiso del autor: una fila de "
+            "`agentes/TAREAS.md`, con `Estado` (abierta, en curso, bloqueada), `Vence`, "
+            "`Agente` (asistente, conserje, contralor, estratega, escriba, cuñado), "
+            "`Intentos` y `Detalle`. Una tarea "
+            "hecha sale de la tabla y queda en `agentes/BITACORA.md`."
         ),
     )
     task_actions = task_p.add_subparsers(dest="subverb", required=True)
 
     open_p = task_actions.add_parser(
         "open",
-        help="abre una tarea: una fila en asistente/TAREAS.md",
+        help="abre una tarea: una fila en agentes/TAREAS.md",
         description=(
-            "Agrega al final de la tabla de `asistente/TAREAS.md` la fila "
-            "`| abierta | VENCE | NIVEL | 0 | DETALLE |`, y crea el archivo si falta. "
+            "Agrega al final de la tabla de `agentes/TAREAS.md` la fila "
+            "`| abierta | VENCE | AGENTE | 0 | DETALLE |`, y crea el archivo si falta. "
             "`--due` es cuándo vence (hoy por defecto) y `--level`, qué agente la hace "
-            "(janitor por defecto). Si ya hay una tarea con el mismo detalle, no la repite. "
+            "(el conserje por defecto). Si ya hay una tarea con el mismo detalle, "
+            "no la repite. "
             "Con `--period` es una tarea de período: el detalle termina en "
             "`(período: VALOR)` y vence el día en que ese período empieza (`--due`, sin "
             "hora); `tuku assistant day` la aplica ese día. VALOR debe estar en `periods` de "
@@ -413,8 +417,8 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
     open_p.add_argument(
         "--level",
         choices=LEVELS,
-        default="janitor",
-        help="nivel del agente que la hace; por defecto, janitor",
+        default="conserje",
+        help="el agente que la hace; por defecto, el conserje",
     )
     open_p.add_argument(
         "--period",
@@ -427,11 +431,11 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         "update",
         help="cambia el estado, los intentos o el vencimiento de una tarea",
         description=(
-            "Cambia en `asistente/TAREAS.md` la fila cuyo detalle coincide palabra por "
+            "Cambia en `agentes/TAREAS.md` la fila cuyo detalle coincide palabra por "
             "palabra: `--status` (abierta, en curso o bloqueada), `--attempts` (los "
             "intentos fallidos, en total) o `--due` (el nuevo `Vence`). Con "
             f"{MAX_ATTEMPTS} intentos la tarea pasa a `bloqueada`, `task next` la omite y "
-            "queda en `asistente/BITACORA.md` como `- [ ]` para el autor. Repetir el mismo "
+            "queda en `agentes/BITACORA.md` como `- [ ]` para el autor. Repetir el mismo "
             "cambio no hace nada."
         ),
     )
@@ -459,8 +463,8 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         "close",
         help="cierra una tarea: la fila sale de la tabla y queda en la bitácora",
         description=(
-            "Borra de `asistente/TAREAS.md` la fila cuyo detalle coincide palabra por "
-            "palabra y anota en `asistente/BITACORA.md`, bajo el día de hoy, la línea "
+            "Borra de `agentes/TAREAS.md` la fila cuyo detalle coincide palabra por "
+            "palabra y anota en `agentes/BITACORA.md`, bajo el día de hoy, la línea "
             "`- (HH:MM) tarea cerrada: DETALLE. RAZÓN`. Si la tarea ya estaba cerrada, no "
             "repite nada. Si ninguna fila coincide ni se cerró antes, lo rechaza y lista "
             "las abiertas."
@@ -482,9 +486,9 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
 
     list_p = task_actions.add_parser(
         "list",
-        help="lista las tareas de asistente/TAREAS.md",
+        help="lista las tareas de agentes/TAREAS.md",
         description=(
-            "Lee la tabla de `asistente/TAREAS.md` e imprime una línea por tarea, en el "
+            "Lee la tabla de `agentes/TAREAS.md` e imprime una línea por tarea, en el "
             "orden del archivo. No escribe."
         ),
     )
@@ -494,7 +498,7 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         "next",
         help="la primera tarea abierta y vencida; el código dice si hay una",
         description=(
-            "Lee `asistente/TAREAS.md` e imprime la primera tarea en estado `abierta` cuyo "
+            "Lee `agentes/TAREAS.md` e imprime la primera tarea en estado `abierta` cuyo "
             "`Vence` llegó, ordenadas por `Vence` y luego por su lugar en el archivo. Sale con "
             "código 0 si hay una. Si no hay ninguna lo dice por `stdout` y sale con código 1, "
             "sin que sea un error: un cron lo usa para decidir si lanza el modo agéntico. "

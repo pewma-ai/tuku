@@ -1,6 +1,6 @@
 """The period in course: the `period` of `AHORA.md` and the `período` field of a task.
 
-Pure text to text, no disk and no clock (`devel/borradores/asistente.md`, «Períodos»).
+Pure text to text, no disk and no clock (`devel/borradores/agentes.md`, «Períodos»).
 The vocabulary is declared by the style book in `Valores` (`periods`); the rhythm is
 prose in its chapter `Capacidad y restricciones`. Nothing here decides a period: it only
 reads and writes the two places where one is written.
@@ -8,7 +8,7 @@ reads and writes the two places where one is written.
 - **`AHORA.md`** carries `period: descanso` in its frontmatter. `without_period` and
   `with_period` read and set it; every other key of the frontmatter is left alone, and
   archiving never drops it (`archive.without_cycle` only drops `cycle`, `from`, `to`).
-- **A period task** is a row of `asistente/TAREAS.md` whose `Detalle` ends with the field
+- **A period task** is a row of `agentes/TAREAS.md` whose `Detalle` ends with the field
   `(período: descanso)`. The task is due the day the period starts. The field is plain
   text in the table, so it can be written or fixed with an editor.
 

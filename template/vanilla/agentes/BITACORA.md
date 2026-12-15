@@ -1,6 +1,6 @@
 ---
 type: Assistant Log
-description: "Qué corrió el asistente, cuándo, y lo que falló o lo sorprendió."
+description: "Qué hizo el equipo de agentes, cuándo, y lo que falló o lo sorprendió."
 ---
 
 **Último día procesado:** nunca

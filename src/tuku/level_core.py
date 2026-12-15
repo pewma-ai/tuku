@@ -1,7 +1,7 @@
 """The core of the upper levels of `report`: month, quarter and year, as text.
 
 Pure functions from text to text: they read no disk and no clock. `report` holds the use
-cases that read the vault (`devel/borradores/asistente.md`, «Fase 5»).
+cases that read the vault (`devel/borradores/agentes.md`, «Fase 5»).
 
 A level above the period summarizes the one below: `reportes/2026-T4.md` is built from the
 period reports of the quarter, and `reportes/2026.md` from the quarterly ones. The level

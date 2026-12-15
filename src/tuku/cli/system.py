@@ -213,7 +213,7 @@ def registrar(
             "tal cual, o un capítulo con `--chapter`; sin tema, solo su capítulo `El autor`. "
             "`note`: nada todavía, las notas no están en el libro. `cadence`: las cadencias "
             "de todo `ambitos/`, cada una con su `CADENCIAS.md`. `learned`: las inferencias "
-            "de `asistente/APRENDIDO.md`, cada una con su estado y los registros que la "
+            "de `agentes/APRENDIDO.md`, cada una con su estado y los registros que la "
             "sostienen; solo con el tema. Sin TEMA: `El autor`, "
             "`entry`, `scope` y `todo`. Sin `--since`, los `context_since_days` del bloque "
             "`Valores` del libro."

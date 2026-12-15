@@ -15,7 +15,12 @@ from tuku.scope_tree import ARCHIVED
 
 _IGNORED_NOTE_FILES = frozenset({"index.md", "AGENTS.md"})
 _DAILY_FILES = ("AHORA.md", "PENDIENTES.md", "ambitos/RESUMEN-AMBITOS.md")
-_ASSISTANT_FILES = ("asistente/TAREAS.md", "asistente/BITACORA.md")
+_ASSISTANT_FILES = (
+    "agentes/GUIA.md",
+    "agentes/TAREAS.md",
+    "agentes/PIZARRA.md",
+    "agentes/BITACORA.md",
+)
 
 
 def _unquote(value: str) -> str:
@@ -236,7 +241,7 @@ def render_root_index(
 
     assistant = [b for rel in _ASSISTANT_FILES if (b := _file_bullet(vault, rel)) is not None]
     if assistant:
-        sections.append("# Asistente\n\n" + "\n".join(assistant))
+        sections.append("# Agentes\n\n" + "\n".join(assistant))
 
     if (rules := _file_bullet(vault, "LIBRO-DE-ESTILO.md")) is not None:
         sections.append("# Reglas\n\n" + rules)

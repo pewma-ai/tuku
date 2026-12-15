@@ -1,7 +1,7 @@
 """The core of `report`: the report of a period and its plan, as text.
 
 Pure functions from text to text: they read no disk and no clock. `report` holds the
-planners and the use cases that read the vault (`devel/borradores/asistente.md`, «El reporte
+planners and the use cases that read the vault (`devel/borradores/agentes.md`, «El reporte
 del período»).
 
 A report is one file per period, `reportes/AAAA-MM-DD-<período>.md` (the date is the day the

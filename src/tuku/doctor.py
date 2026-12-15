@@ -564,7 +564,7 @@ def _check_period(c: _Check) -> list[Revision]:
 
 
 def _check_learned(c: _Check) -> list[Revision]:
-    """Que `asistente/APRENDIDO.md`, si existe, tenga `type` y cada inferencia su evidencia."""
+    """Que `agentes/APRENDIDO.md`, si existe, tenga `type` y cada inferencia su evidencia."""
     from tuku import learned_core
 
     found = learned_core.problems(c.read(learned_core.LEARNED_FILE))

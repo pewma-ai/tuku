@@ -45,14 +45,14 @@ def test_the_skeletons_are_the_files_the_template_seeds() -> None:
 
 def test_open_adds_one_row_and_is_idempotent() -> None:
     plan = core.plan_task_open(
-        core.EMPTY_TASKS, detail="revisar enlaces", due="2026-09-05", level="janitor", now=NOW
+        core.EMPTY_TASKS, detail="revisar enlaces", due="2026-09-05", level="conserje", now=NOW
     )
     text = files_of(plan)[core.TASKS_FILE]
     assert [
         (t.state, t.due, t.level, t.attempts, t.detail) for t in core.parse_tasks(text)
-    ] == [("abierta", "2026-09-05", "janitor", 0, "revisar enlaces")]
+    ] == [("abierta", "2026-09-05", "conserje", 0, "revisar enlaces")]
     again = core.plan_task_open(
-        text, detail="revisar  enlaces", due="2026-09-06", level="reportero", now=NOW
+        text, detail="revisar  enlaces", due="2026-09-06", level="contralor", now=NOW
     )
     assert isinstance(again, Change) and not again.files
 
@@ -60,14 +60,14 @@ def test_open_adds_one_row_and_is_idempotent() -> None:
 def test_open_rejects_an_unknown_level_and_a_file_without_table() -> None:
     bad = core.plan_task_open(core.EMPTY_TASKS, detail="x", due="", level="rey", now=NOW)
     assert isinstance(bad, Resultado) and "nivel" in bad.mensaje
-    none = core.plan_task_open("sin tabla\n", detail="x", due="", level="janitor", now=NOW)
+    none = core.plan_task_open("sin tabla\n", detail="x", due="", level="conserje", now=NOW)
     assert isinstance(none, Resultado) and "tabla" in none.mensaje
 
 
 def test_a_pipe_in_the_detail_survives_the_table() -> None:
     text = files_of(
         core.plan_task_open(
-            core.EMPTY_TASKS, detail="mover a | b", due="", level="janitor", now=NOW
+            core.EMPTY_TASKS, detail="mover a | b", due="", level="conserje", now=NOW
         )
     )[core.TASKS_FILE]
     assert [t.detail for t in core.parse_tasks(text)] == ["mover a | b"]
@@ -75,7 +75,7 @@ def test_a_pipe_in_the_detail_survives_the_table() -> None:
 
 def test_close_takes_the_row_out_and_leaves_the_log_line() -> None:
     tasks = files_of(
-        core.plan_task_open(core.EMPTY_TASKS, detail="una", due="", level="janitor", now=NOW)
+        core.plan_task_open(core.EMPTY_TASKS, detail="una", due="", level="conserje", now=NOW)
     )[core.TASKS_FILE]
     plan = core.plan_task_close(tasks, core.EMPTY_LOG, detail="una", reason="listo", now=NOW)
     out = files_of(plan)
@@ -90,7 +90,7 @@ def test_close_takes_the_row_out_and_leaves_the_log_line() -> None:
 
 def test_close_of_an_unknown_task_lists_the_open_ones() -> None:
     tasks = files_of(
-        core.plan_task_open(core.EMPTY_TASKS, detail="una", due="", level="janitor", now=NOW)
+        core.plan_task_open(core.EMPTY_TASKS, detail="una", due="", level="conserje", now=NOW)
     )[core.TASKS_FILE]
     plan = core.plan_task_close(tasks, core.EMPTY_LOG, detail="otra", reason="", now=NOW)
     assert isinstance(plan, Resultado) and plan.error and "Abiertas: una" in plan.mensaje
@@ -102,21 +102,21 @@ def table(*rows: str) -> str:
 
 def test_next_is_the_first_open_due_task_by_date_then_by_order() -> None:
     text = table(
-        "| en curso | 2026-09-01 | janitor | 1 | la que ya corre |",
-        "| bloqueada | 2026-09-01 | janitor | 3 | la bloqueada |",
-        "| abierta | 2026-09-30 | janitor | 0 | la futura |",
-        "| abierta | 2026-09-04 | janitor | 0 | la segunda |",
-        "| abierta | 2026-09-03 | janitor | 0 | la primera |",
-        "| abierta | 2026-09-03 | reportero | 0 | la empatada |",
+        "| en curso | 2026-09-01 | conserje | 1 | la que ya corre |",
+        "| bloqueada | 2026-09-01 | conserje | 3 | la bloqueada |",
+        "| abierta | 2026-09-30 | conserje | 0 | la futura |",
+        "| abierta | 2026-09-04 | conserje | 0 | la segunda |",
+        "| abierta | 2026-09-03 | conserje | 0 | la primera |",
+        "| abierta | 2026-09-03 | contralor | 0 | la empatada |",
     )
     task = core.next_task(text, NOW)
     assert task is not None and task.detail == "la primera"
     result = core.plan_task_next(text, NOW)
-    assert result.ok and result.mensaje.startswith("janitor: la primera")
+    assert result.ok and result.mensaje.startswith("conserje: la primera")
 
 
 def test_next_respects_the_hour_of_today() -> None:
-    text = table("| abierta | 2026-09-05 08:30 | janitor | 0 | más tarde |")
+    text = table("| abierta | 2026-09-05 08:30 | conserje | 0 | más tarde |")
     assert core.next_task(text, datetime(2026, 9, 5, 8, 29)) is None
     assert core.next_task(text, datetime(2026, 9, 5, 8, 30)) is not None
 
@@ -246,7 +246,7 @@ def test_two_days_behind_is_sleeping_and_asks_how_much_to_catch_up() -> None:
         "solo el 2026-09-05."
     ) in change[core.LOG_FILE]
     assert [(t.level, t.due, t.detail) for t in core.parse_tasks(change[core.TASKS_FILE])] == [
-        ("janitor", "2026-09-05", core.CATCH_UP_TASK)
+        ("conserje", "2026-09-05", core.CATCH_UP_TASK)
     ]
     assert core.log_cursor(change[core.LOG_FILE]) == NOW.date()
 
@@ -290,7 +290,7 @@ def test_a_cadence_waiting_for_its_previous_pending_is_noted_once_with_its_task(
     ) in out[core.LOG_FILE]
     assert [(t.level, t.due, t.detail) for t in core.parse_tasks(out[core.TASKS_FILE])] == [
         (
-            "janitor",
+            "conserje",
             "2026-10-06",
             "decidir qué hacer con el pendiente anterior de Gastos comunes",
         )

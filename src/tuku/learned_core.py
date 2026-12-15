@@ -1,9 +1,9 @@
 """The core of `learn`: what the assistant inferred about the author, as text.
 
 Pure functions from text to text: they read no disk and no clock. `assistant` holds the use
-cases that read the vault (`devel/borradores/asistente.md`, «Fase 5»).
+cases that read the vault (`devel/borradores/agentes.md`, «Fase 5»).
 
-`asistente/APRENDIDO.md` has one `##` section per inference. The heading is the rule, in one
+`agentes/APRENDIDO.md` has one `##` section per inference. The heading is the rule, in one
 line; under it the `Estado:` (`propuesta`, `ofrecida`, `aceptada` or `descartada`), an optional
 `Tema:` and the `Evidencia:` list, one `- AAAA-MM-DD: registro` per record that holds it up:
 
@@ -36,18 +36,18 @@ from tuku.assistant_core import LOG_FILE, LogLine, add_log_lines
 from tuku.plan import Change
 from tuku.resultado import Resultado
 
-LEARNED_FILE = "asistente/APRENDIDO.md"
+LEARNED_FILE = "agentes/APRENDIDO.md"
 
 STATUSES = ("propuesta", "ofrecida", "aceptada", "descartada")
 
 #: The statuses `learn mark` sets: a new inference is always `propuesta`.
 MARKS = STATUSES[1:]
 
-#: The file as `tuku init` seeds it; `template/vanilla/asistente/` holds the same text.
+#: The file as `tuku init` seeds it; `template/vanilla/agentes/` holds the same text.
 EMPTY_LEARNED = (
     "---\n"
     "type: Learned\n"
-    'description: "Lo que el asistente infirió del autor, '
+    'description: "Lo que el estratega infirió del autor, '
     'con los registros que lo sostienen."\n'
     "---\n"
     "\n"

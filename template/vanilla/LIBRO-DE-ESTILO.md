@@ -65,7 +65,7 @@ Un compromiso abierto, en infinitivo. Lo abre `tuku todo open` y lo cierra `tuku
 
 ## Cadencias
 
-Lo que vuelve cada cierto tiempo: el pago del día 10, la reunión de cada jueves. Se escribe como un capítulo de `CADENCIAS.md`, en la carpeta del ámbito al que pertenece (`ambitos/personal/CADENCIAS.md`), y cuando ese ámbito se archiva en `ambitos/ARCHIVADOS/` sus cadencias dejan de existir. El asistente abre su pendiente con fecha cuando el día entra en la ventana de `window_days`, y deja en `Emitida hasta` hasta dónde ya lo hizo, y ese campo lo escribe solo él; no abre nada hacia atrás.
+Lo que vuelve cada cierto tiempo: el pago del día 10, la reunión de cada jueves. Se escribe como un capítulo de `CADENCIAS.md`, en la carpeta del ámbito al que pertenece (`ambitos/personal/CADENCIAS.md`), y cuando ese ámbito se archiva en `ambitos/ARCHIVADOS/` sus cadencias dejan de existir. El conserje abre su pendiente con fecha cuando el día entra en la ventana de `window_days`, y deja en `Emitida hasta` hasta dónde ya lo hizo, y ese campo lo escribe solo él; no abre nada hacia atrás.
 
 > [!example] Ejemplo
 > ```markdown
@@ -126,7 +126,7 @@ Un frente con identidad propia: una carpeta de `ambitos/` con su página, como `
 
 ## Reporte
 
-El asistente cierra cada período con un reporte, un archivo de `reportes/` con el nombre `AAAA-MM-DD-<período>.md` (la fecha es el día en que el período empezó) y `type: Report`. Lo escribe `tuku assistant report` y el agente redacta lo que pide juicio. Sus capítulos, en este orden:
+El contralor cierra cada período con un reporte, un archivo de `reportes/` con el nombre `AAAA-MM-DD-<período>.md` (la fecha es el día en que el período empezó) y `type: Report`. Lo escribe `tuku assistant report` y el agente redacta lo que pide juicio. Sus capítulos, en este orden:
 
 - `TL;DR`: lo logrado, lo que se desvió y lo aprendido.
 - `Plan`: la intención del período, lo que no entra y las señales a vigilar. Es el borrador que `tuku assistant plan` dejó al empezar.
@@ -137,7 +137,20 @@ El asistente cierra cada período con un reporte, un archivo de `reportes/` con 
 
 Lo que aún espera al agente dice `Por redactar.`. Al escribir el reporte o el plan, queda un pendiente para que lo revises.
 
-Los niveles superiores resumen al de abajo. `reports` de los [Valores](#valores) dice cuáles escribe el asistente: `período` (uno por cada período de `periods`) y las unidades de calendario `mes`, `trimestre` y `año`. `reportes/2026-T4.md` se arma con los reportes de período del trimestre, `reportes/2026.md` con los trimestrales (o con los mensuales, si el libro pide `mes` y no `trimestre`) y `reportes/2026-12.md` con los de período del mes; un reporte pertenece a la unidad donde empezó. Llevan `type: Report`, `level`, `from` y `to`, y los capítulos `TL;DR`, `Reportes incluidos` (cada reporte de abajo, enlazado, con su `TL;DR`), `Sin reporte` (los que faltan) y `Lecciones`. Los redacta el agente más capaz, al empezar el trimestre, el año o el mes siguiente, y como los demás quedan con un pendiente para que los revises.
+Los niveles superiores resumen al de abajo. `reports` de los [Valores](#valores) dice cuáles escribe el contralor: `período` (uno por cada período de `periods`) y las unidades de calendario `mes`, `trimestre` y `año`. `reportes/2026-T4.md` se arma con los reportes de período del trimestre, `reportes/2026.md` con los trimestrales (o con los mensuales, si el libro pide `mes` y no `trimestre`) y `reportes/2026-12.md` con los de período del mes; un reporte pertenece a la unidad donde empezó. Llevan `type: Report`, `level`, `from` y `to`, y los capítulos `TL;DR`, `Reportes incluidos` (cada reporte de abajo, enlazado, con su `TL;DR`), `Sin reporte` (los que faltan) y `Lecciones`. Los redacta el agente más capaz, al empezar el trimestre, el año o el mes siguiente, y como los demás quedan con un pendiente para que los revises.
+
+## Los agentes
+
+El equipo que atiende el vault, con la carita que firma lo que cada uno escribe. Quién es cada uno y cómo se le habla está en la [guía de agentes](agentes/GUIA.md).
+
+| Carita | Agente |
+| --- | --- |
+| 🦉 | asistente |
+| 🧹 | conserje |
+| 📊 | contralor |
+| 🔭 | estratega |
+| 🪶 | escriba |
+| 🛠️ | cuñado |
 
 ## Sin decidir
 
@@ -157,7 +170,7 @@ scope_days: 30                   # días que muestra la página de un ámbito en
 date_format: MMM/DD              # cómo se ven las fechas en las vistas
 horizons: [esta semana, próxima semana, fin de mes, más adelante]
 scope_suggestion: {mentions: 2, days: 7}   # cuándo sugerir un ámbito nuevo
-day_starts: "06:00"                # desde qué hora cuenta el día nuevo para el asistente
-periods: [semana laboral, fin de semana]   # los períodos que el asistente marca en AHORA.md; el ritmo va en Capacidad y restricciones
-reports: [período]               # los reportes que escribe el asistente: período (uno por cada período de periods), mes, trimestre y año
+day_starts: "06:00"                # desde qué hora cuenta el día nuevo para el equipo de agentes
+periods: [semana laboral, fin de semana]   # los períodos que el estratega marca en AHORA.md; el ritmo va en Capacidad y restricciones
+reports: [período]               # los reportes que escribe el contralor: período (uno por cada período de periods), mes, trimestre y año
 ```

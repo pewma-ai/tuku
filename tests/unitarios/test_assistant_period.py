@@ -70,7 +70,7 @@ def tasks_with(*rows: tuple[str, str, str]) -> str:
                 text,
                 detail=detail,
                 due=due,
-                level="janitor",
+                level="conserje",
                 now=FRI,
                 period_name=name,
                 periods=PERIODS,
@@ -212,7 +212,7 @@ def test_a_period_outside_the_vocabulary_is_rejected_with_the_list() -> None:
         core.EMPTY_TASKS,
         detail="x",
         due="2026-10-10",
-        level="janitor",
+        level="conserje",
         now=FRI,
         period_name="turno",
         periods=PERIODS,
@@ -222,7 +222,7 @@ def test_a_period_outside_the_vocabulary_is_rejected_with_the_list() -> None:
         core.EMPTY_TASKS,
         detail="x",
         due="2026-10-10",
-        level="janitor",
+        level="conserje",
         now=FRI,
         period_name="turno",
         periods=(),
@@ -236,7 +236,7 @@ def test_the_same_period_and_day_is_the_same_task_whatever_its_text() -> None:
         text,
         detail="empezar las vacaciones",
         due="2026-10-10",
-        level="janitor",
+        level="conserje",
         now=FRI,
         period_name="vacaciones",
         periods=PERIODS,
@@ -281,7 +281,7 @@ def one_task(**kw: object) -> str:
             core.EMPTY_TASKS,
             detail="revisar enlaces",
             due="2026-10-09",
-            level="janitor",
+            level="conserje",
             now=FRI,
         )
     )[core.TASKS_FILE]
@@ -387,7 +387,7 @@ def test_without_a_task_the_tick_keeps_the_period_and_opens_the_decision() -> No
     assert period.read(change["AHORA.md"]) == "semana laboral"
     [task] = core.parse_tasks(change[core.TASKS_FILE])
     assert (task.level, task.due, task.detail) == (
-        "janitor",
+        "conserje",
         "2026-10-10",
         core.DECIDE_PERIOD_TASK,
     )

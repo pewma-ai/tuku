@@ -4,8 +4,8 @@ Each one reads the vault, hands the text to a planner of `assistant_core` (or to
 `cadence.plan_emit`) and gives what it decided to `plan.apply`. Nothing here calls git:
 the tick depends on its cursor, never on commits.
 
-**What it reads and writes:** `asistente/TAREAS.md`, `asistente/BITACORA.md`,
-`asistente/APRENDIDO.md` (`learn`), the `period` of
+**What it reads and writes:** `agentes/TAREAS.md`, `agentes/BITACORA.md`,
+`agentes/APRENDIDO.md` (`learn`), the `period` of
 `AHORA.md`, the `Valores` of the style book (`periods`), and what the cadence emission and
 the archiving touch (`CADENCIAS.md`, `AHORA.md`, `PENDIENTES.md`, `bitacoras/`). **By hand:**
 see `assistant_core`.
@@ -45,7 +45,7 @@ def open_task_in_vault(
     now: datetime,
     period_name: str | None = None,
 ) -> Resultado:
-    """Opens a task in `asistente/TAREAS.md`, which it creates if the vault has none.
+    """Opens a task in `agentes/TAREAS.md`, which it creates if the vault has none.
 
     With `period_name` it is a period task, checked against `periods` of the book.
     """

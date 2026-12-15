@@ -241,7 +241,7 @@ def test_context_cadence_lists_the_assistants_and_skips_archived_scopes(vault: P
     assert result.ok
     assert (
         "## Plan del período" in result.mensaje
-        and "origen: asistente/CADENCIAS.md" in result.mensaje
+        and "origen: agentes/CADENCIAS.md" in result.mensaje
     )
     assert "## Gastos comunes" in result.mensaje
     assert "Viejos" not in result.mensaje

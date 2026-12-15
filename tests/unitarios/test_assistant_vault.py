@@ -153,9 +153,9 @@ def test_the_tasks_by_the_cli(vault: Path, capsys) -> None:  # type: ignore[no-u
     assert main(opened, now=now) == EXITO
     assert [t.detail for t in tasks_of(vault)] == ["revisar enlaces rotos"]
     assert main(["assistant", "task", "list", *base], now=now) == EXITO
-    assert "abierta, vence 2026-09-05, janitor" in capsys.readouterr().out
+    assert "abierta, vence 2026-09-05, conserje" in capsys.readouterr().out
     assert main(["assistant", "task", "next", *base], now=now) == EXITO
-    assert "janitor: revisar enlaces rotos" in capsys.readouterr().out
+    assert "conserje: revisar enlaces rotos" in capsys.readouterr().out
     closed = [
         "assistant",
         "task",
@@ -176,10 +176,10 @@ def test_a_task_due_later_is_not_next_and_a_level_is_kept(vault: Path, capsys) -
     now = datetime(2026, 9, 5, 7, 0)
     base = ["--vault", str(vault)]
     args = ["assistant", "task", "open", "--body", "redactar el cierre", *base]
-    assert main([*args, "--due", "2026-09-07", "--level", "reportero"], now=now) == EXITO
+    assert main([*args, "--due", "2026-09-07", "--level", "contralor"], now=now) == EXITO
     assert main(["assistant", "task", "next", *base], now=now) == RECHAZO
     assert main(["assistant", "task", "next", *base], now=datetime(2026, 9, 7, 7, 0)) == EXITO
-    assert "reportero: redactar el cierre" in capsys.readouterr().out
+    assert "contralor: redactar el cierre" in capsys.readouterr().out
 
 
 def test_log_by_hand_marks_what_needs_the_author(vault: Path) -> None:

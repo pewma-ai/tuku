@@ -283,15 +283,15 @@ Está implementado y probado (unitarios y `tutorial-pyme`, capítulos 9 a 13) ba
 
 - [ ] `tuku assistant day`: el tick, con su cursor en la bitácora, `day_starts`, el atraso que pregunta cuánto ponerse al día y la aplicación del período → conserje `dia`.
 - [ ] `tuku assistant cadence emit` y `tuku context cadence`: la emisión idempotente con el cursor `**Emitida hasta:**`, la gramática de calendario y de evento (`al entrar en PERÍODO`) y la cadencia que espera al pendiente anterior → conserje `cadencias`, que además emitirá tareas de agentes. Reemplazar o acumular el pendiente anterior lo decide el asistente.
-- [ ] `tuku assistant task open|close|list|next|update`: la cola `asistente/TAREAS.md`, con estado, vencimiento, nivel, intentos y tope de 3 → skill común `tareas`; el nivel `janitor|reportero|estratega` pasa a `<agente>/<skill>`.
+- [ ] `tuku assistant task open|close|list|next|update`: la cola `asistente/TAREAS.md`, con estado, vencimiento, nivel, intentos y tope de 3 → skill común `tareas`. Hecho en parte (2026-12-15): la columna `Nivel` pasó a `Agente`, con el nombre del agente; falta la skill.
 - [ ] `tuku assistant log [--ask]`: `asistente/BITACORA.md`, con `- [ ]` para el usuario → skill común `bitacora`.
 - [ ] Las tareas de período (`--period`), `period` en `AHORA.md` y el período de mañana → estratega `periodo`; el dictado del usuario lo recibe el asistente.
 - [ ] `tuku assistant stylebook set-periods` → asistente `libro`, porque pasa por el sí del usuario.
 - [ ] `tuku assistant report` (período, y `--level mes|trimestre|año`), con `reportes/`, los `Por redactar.` y el pendiente de revisión → contralor `reporte`.
 - [ ] `tuku assistant plan` → estratega `plan`.
 - [ ] `tuku assistant learn`, `learn mark` y `tuku context learned`, con `asistente/APRENDIDO.md` → estratega `aprender` y `ofrecer`.
-- [ ] `asistente/AGENTS.md` (el modo asistente) y la sección Modo del `AGENTS.md` de la raíz → el router del asistente, la guía de agentes y el `AGENTS.md` de cada uno.
-- [ ] La carpeta `asistente/` del vault y del template → `agentes/`.
+- [x] `asistente/AGENTS.md` (el modo asistente) y la sección Modo del `AGENTS.md` de la raíz → el router del asistente, la guía de agentes y el `AGENTS.md` de cada uno (2026-12-15, en el template; los comandos siguen siendo `tuku assistant …` hasta que exista `tuku agent`).
+- [x] La carpeta `asistente/` del template → `agentes/` (2026-12-15), con `GUIA.md`, `PIZARRA.md` y una carpeta por agente. El vault tuku-jpgil sigue con `asistente/`.
 - [ ] Los capítulos 9 a 13 de `tutorial-pyme` y la operación del asistente en [`spec/tuku.md`](../../spec/tuku.md) → reescribirlos con los agentes.
 
 ## Pendientes heredados

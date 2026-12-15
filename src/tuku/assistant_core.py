@@ -3,7 +3,7 @@
 Pure functions from text to text: they read no disk and no clock. `assistant` holds the
 use cases that read the vault, call these planners and hand the `Change` to `plan.apply`.
 
-The assistant's corner is `asistente/` (`devel/borradores/asistente.md`):
+The assistant's corner is `agentes/` (`devel/borradores/agentes.md`):
 
 - `TAREAS.md`: its work plan, one table with the columns `Estado`, `Vence`, `Nivel`,
   `Intentos` and `Detalle`. A done task leaves the table and stays in the log.
@@ -26,7 +26,7 @@ later period task already says when it changes: the worst case is a period one d
 late, never an empty one. Once per day: with the cursor on today only a task due since
 the last run is applied.
 
-**What it reads and writes:** `asistente/TAREAS.md` and `asistente/BITACORA.md`, `AHORA.md`
+**What it reads and writes:** `agentes/TAREAS.md` and `agentes/BITACORA.md`, `AHORA.md`
 (its `period`) and what the cadence emission touches. **By hand:** add or delete a row of
 the table, write the line of the log under its day, and set the cursor.
 """
@@ -43,22 +43,28 @@ from tuku import period as period_mod
 from tuku.plan import Change, State
 from tuku.resultado import Resultado
 
-TASKS_FILE = "asistente/TAREAS.md"
-LOG_FILE = "asistente/BITACORA.md"
+TASKS_FILE = "agentes/TAREAS.md"
+LOG_FILE = "agentes/BITACORA.md"
 
 STATES = ("abierta", "en curso", "bloqueada")
-LEVELS = ("janitor", "reportero", "estratega")
+#: The agents of the team (`devel/borradores/agentes.md`); a task names the one that does it.
+LEVELS = ("asistente", "conserje", "contralor", "estratega", "escriba", "cuñado")
 
-HEADER = "| Estado | Vence | Nivel | Intentos | Detalle |"
+HEADER = "| Estado | Vence | Agente | Intentos | Detalle |"
 
-#: The files as `tuku init` seeds them; `template/vanilla/asistente/` holds the same text.
+#: The files as `tuku init` seeds them; `template/vanilla/agentes/` holds the same text.
+_STATES_LINE = (
+    "Estados: abierta, en curso, bloqueada. "
+    "Agentes: asistente, conserje, contralor, estratega, escriba, cuñado."
+)
+
 EMPTY_TASKS = f"""\
 ---
 type: Tasks
-description: "El plan de trabajo del asistente: tareas, no pendientes."
+description: "El trabajo del equipo de agentes: tareas, no pendientes."
 ---
 
-Estados: abierta, en curso, bloqueada. Niveles: janitor, reportero, estratega.
+{_STATES_LINE}
 
 {HEADER}
 | ------ | ----- | ----- | -------- | ------- |
@@ -67,7 +73,7 @@ Estados: abierta, en curso, bloqueada. Niveles: janitor, reportero, estratega.
 EMPTY_LOG = """\
 ---
 type: Assistant Log
-description: "Qué corrió el asistente, cuándo, y lo que falló o lo sorprendió."
+description: "Qué hizo el equipo de agentes, cuándo, y lo que falló o lo sorprendió."
 ---
 
 **Último día procesado:** nunca
@@ -231,7 +237,7 @@ def plan_task_open(
     """
     if level not in LEVELS:
         return Resultado.rechazo(
-            f"`{level}` no es un nivel. Usa uno de {', '.join(f'`{n}`' for n in LEVELS)}."
+            f"`{level}` no es un agente. Usa uno de {', '.join(f'`{n}`' for n in LEVELS)}."
         )
     lines = tasks.splitlines()
     end = _table_end(lines)
@@ -497,7 +503,7 @@ def record_emission(
 
     A cadence that waits for its previous pending is noted once («no se completó …»): the
     first time, the log says it and the task `decidir qué hacer con el pendiente anterior
-    de <cadencia>` opens, janitor level, due today. A `None` text is a file that does not
+    de <cadencia>` opens, for the assistant, due today. A `None` text is a file that does not
     exist and is left alone.
     """
     today = now.date()
@@ -517,12 +523,12 @@ def record_emission(
             continue
         log = add_log_lines(log, today, [LogLine(body)], at=now.time())
         if tasks is not None:
-            tasks = _opened(tasks, decide_task(stuck.cadence), today)
+            tasks = _opened(tasks, decide_task(stuck.cadence), today, "asistente")
     return tasks, log
 
 
-def _opened(tasks: str, detail: str, today: date, level: str = "janitor") -> str:
-    """`tasks` with a task due today (janitor by default), unless the table already has it."""
+def _opened(tasks: str, detail: str, today: date, level: str = "conserje") -> str:
+    """`tasks` with a task due today (the janitor by default), unless the table has it."""
     plan = plan_task_open(
         tasks,
         detail=detail,
@@ -650,7 +656,7 @@ def plan_period(
             [LogLine(f"sin tarea de período para hoy: sigo en «{current}».")],
             at=now.time(),
         )
-        tasks = _opened(tasks, DECIDE_PERIOD_TASK, today)
+        tasks = _opened(tasks, DECIDE_PERIOD_TASK, today, "estratega")
         notes.append(f"sin tarea de período: sigo en {current}")
     return PeriodStep(tasks, log, None, tuple(notes))
 
@@ -719,9 +725,12 @@ def plan_day(
     notes = list(step.notes)
     if step.entered is not None and "período" in reports:
         entered_name, _, before = step.entered
-        wanted = [*([report_task(before)] if before else []), plan_task(entered_name)]
-        for detail in wanted:
-            with_task = _opened(new_tasks, detail, today, "reportero")
+        wanted = [
+            *([(report_task(before), "contralor")] if before else []),
+            (plan_task(entered_name), "estratega"),
+        ]
+        for detail, agent in wanted:
+            with_task = _opened(new_tasks, detail, today, agent)
             if with_task != new_tasks:
                 new_tasks = with_task
                 new_log = add_log_lines(
@@ -735,7 +744,7 @@ def plan_day(
                 continue
             chosen = done[-1]
             detail = level_core.task_text(chosen)
-            with_task = _opened(new_tasks, detail, today, "estratega")
+            with_task = _opened(new_tasks, detail, today, "contralor")
             if with_task != new_tasks:
                 new_tasks = with_task
                 logged = [LogLine(f"abrí la tarea «{detail}».")]
@@ -765,7 +774,7 @@ def plan_day(
             new_log, today, [LogLine(body, needs_author=True)], at=now.time()
         )
         if new_log != before:
-            new_tasks = _opened(new_tasks, CATCH_UP_TASK, today)
+            new_tasks = _opened(new_tasks, CATCH_UP_TASK, today, "asistente")
             notes.append(f"{skipped} día(s) sin correr: no emití lo atrasado")
     if cursor is None or cursor < today:
         new_log = with_log_cursor(new_log, today)

@@ -392,7 +392,7 @@ def test_plan_report_has_no_review_pending_without_a_scope_to_resolve() -> None:
         "revisar el reporte del período vacaciones (desde 2026-10-10)"
         in change.files["PENDIENTES.md"]
     )
-    assert "abrí el pendiente" in change.files["asistente/BITACORA.md"]
+    assert "abrí el pendiente" in change.files["agentes/BITACORA.md"]
 
 
 # ------------------------------------------------------------- over a vault
@@ -464,7 +464,7 @@ def test_the_tick_opens_the_report_and_plan_tasks_when_the_period_changes(vault:
         "redactar el plan del período fin de semana",
     ]
     tasks = (vault / assistant_core.TASKS_FILE).read_text("utf-8")
-    assert all(t.level == "reportero" for t in assistant_core.parse_tasks(tasks))
+    assert all(t.level == "contralor" for t in assistant_core.parse_tasks(tasks))
     log = (vault / assistant_core.LOG_FILE).read_text("utf-8")
     assert "abrí la tarea «redactar el reporte del período semana laboral terminado»" in log
     before = snapshot(vault)

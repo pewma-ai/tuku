@@ -1,6 +1,6 @@
 """Cadences: rules that emit a pending with a date, read from `CADENCIAS.md` files.
 
-A cadence is configuration; its pending is an act (`devel/borradores/asistente.md`).
+A cadence is configuration; its pending is an act (`devel/borradores/agentes.md`).
 This module holds both halves:
 
 - the **core**, pure text to text: `parse` reads the cadences of a `CADENCIAS.md`,
@@ -38,7 +38,7 @@ from the start on (the start itself counts), so within the first 7 days. `PERÍO
 be in `periods` of the style book. An event is emitted once per entry, and never by
 `cadence emit`: the entry is applied once, so no cursor is needed.
 
-**What it reads and writes:** `CADENCIAS.md` of `asistente/` and of every living scope
+**What it reads and writes:** `CADENCIAS.md` of `agentes/` and of every living scope
 (`ambitos/`, not `ARCHIVADOS`), `AHORA.md`, `PENDIENTES.md` and `bitacoras/`; it writes
 those same files. **By hand:** open the pending with `tuku todo open --due` and write
 the date in `**Emitida hasta:**`.
@@ -64,7 +64,7 @@ from tuku.config import (
 from tuku.plan import Change, State, apply
 from tuku.resultado import Resultado
 
-ASSISTANT_FILE = "asistente/CADENCIAS.md"
+ASSISTANT_FILE = "agentes/CADENCIAS.md"
 ARCHIVED = scope_tree.ARCHIVED
 
 MONTHS = (
