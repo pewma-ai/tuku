@@ -16,11 +16,6 @@ Este texto y la descripción de "Personal" puedes cambiarlos cuando quieras, as�
 ## Ambitos dentro Personal
 Ninguno por ahora.
 
-## Actividad reciente
-*(Ultimas 20 - 25 entradas)*
-- 2026-08-10: 
-	- Instalación de Tuku
-
 ## Resumen reciente
 ### Agosto, 2026
 - Tuku instalado

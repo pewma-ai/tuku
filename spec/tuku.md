@@ -138,7 +138,7 @@ tuku scope rename NOMBRE NUEVO
 tuku scope archive NOMBRE [--batch]
 ```
 
-Crea y reorganiza el árbol de `ambitos/`. `move`, `rename` y `archive` recalculan los links de todo el vault, también los de las bitácoras. Capítulo Ámbito.
+Crea y reorganiza el árbol de `ambitos/`. `move`, `rename` y `archive` recalculan los links de todo el vault, también los de las bitácoras. Capítulo Ámbito. La página de cada ámbito la rehace `tuku` en dos secciones: `## Esta semana`, con los días que `AHORA.md` aún tiene, y `## Actividad reciente`, con los registros del ámbito de los últimos `scope_days` días (30 por defecto) tomados de `bitacoras/`, sin repetir los días de `AHORA.md`. Lo anterior lo resume el agente, un resumen por mes cerrado, en secciones propias de la página que `tuku` no reescribe.
 
 ## note
 

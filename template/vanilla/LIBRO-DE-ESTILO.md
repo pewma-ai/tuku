@@ -122,7 +122,7 @@ Una idea o un dato que vale más allá de un día, en su propio archivo de `nota
 
 ## Ámbito
 
-Un frente con identidad propia: una carpeta de `ambitos/` con su página, como `ambitos/personal/personal.md`. Todo cae en `personal` hasta que haya otros. La página tiene arriba el texto del usuario y abajo lo que escribe `tuku`. En su frontmatter puede llevar `x-tuku-focus` (meta o foco actual, definido por el usuario) y `x-tuku-status` (estado operativo con vocabulario controlado: `activo`, `en espera` o `pausado`; el agente puede proponer cambiarlo en hitos de cambio de fase y el usuario ratifica). Ambos se muestran en `RESUMEN-AMBITOS.md`, y el foco de los ámbitos que lista `x-tuku-focus-scopes` en `AHORA.md` aparece en su callout de período. Los crea, mueve y renombra `tuku scope`.
+Un frente con identidad propia: una carpeta de `ambitos/` con su página, como `ambitos/personal/personal.md`. Todo cae en `personal` hasta que haya otros. La página tiene arriba el texto del usuario y abajo lo que escribe `tuku`. En su frontmatter puede llevar `x-tuku-focus` (meta o foco actual, definido por el usuario) y `x-tuku-status` (estado operativo con vocabulario controlado: `activo`, `en espera` o `pausado`; el agente puede proponer cambiarlo en hitos de cambio de fase y el usuario ratifica). Ambos se muestran en `RESUMEN-AMBITOS.md`, y el foco de los ámbitos que lista `x-tuku-focus-scopes` en `AHORA.md` aparece en su callout de período. Los crea, mueve y renombra `tuku scope`. La página de un ámbito muestra, bajo `## Esta semana`, los días que `AHORA.md` aún tiene, y bajo `## Actividad reciente` lo de sus últimos `scope_days` días, que `tuku` saca de `bitacoras/`. Lo anterior es resumen que escribe el agente en las secciones de arriba (`## Resumen reciente`, `## Histórico`), un resumen por mes cerrado que no se reescribe.
 
 ## Reporte
 
@@ -153,6 +153,7 @@ author: jpgil                    # tu slug, opcional: firma cada nota que crea `
 context_since_days: 2            # cuántos días atrás lee `tuku context`
 window_days: 7                   # cuántos días adelante muestra AHORA.md
 archive_weeks: 2                 # semanas que conserva AHORA.md; antes ya se copiaron a bitacoras/
+scope_days: 30                   # días que muestra la página de un ámbito en Actividad reciente
 date_format: MMM/DD              # cómo se ven las fechas en las vistas
 horizons: [esta semana, próxima semana, fin de mes, más adelante]
 scope_suggestion: {mentions: 2, days: 7}   # cuándo sugerir un ámbito nuevo

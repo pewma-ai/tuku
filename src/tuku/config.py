@@ -122,6 +122,9 @@ REPORTES_VALIDOS = ("período", "mes", "trimestre", "año")
 #: Los reportes que escribe el asistente sin `reports`.
 REPORTES_POR_DEFECTO: tuple[str, ...] = ("período",)
 
+#: Cuántos días hacia atrás muestra la página de un ámbito en `## Actividad reciente`.
+DIAS_DE_AMBITO_POR_DEFECTO = 30
+
 #: Cuándo sugerir un ámbito sin `scope_suggestion`: menciones y días.
 SUGERENCIA_POR_DEFECTO = (2, 7)
 
@@ -165,6 +168,7 @@ class Preferencias:
     limite_de_notas: int = LIMITE_DE_NOTAS
     window_days: int = VENTANA_POR_DEFECTO
     archive_weeks: int = SEMANAS_POR_DEFECTO
+    scope_days: int = DIAS_DE_AMBITO_POR_DEFECTO
     context_since_days: int = DESDE_POR_DEFECTO
     horizontes: tuple[str, ...] = HORIZONTES_POR_DEFECTO
     sugerencia: tuple[int, int] = SUGERENCIA_POR_DEFECTO
@@ -210,6 +214,7 @@ CLAVES_DE_VALORES = (
     "context_since_days",
     "window_days",
     "archive_weeks",
+    "scope_days",
     "date_format",
     "horizons",
     "scope_suggestion",
@@ -227,7 +232,7 @@ def problemas_de_valores(datos: dict[str, Any]) -> list[str]:
         for clave in datos
         if clave not in CLAVES_DE_VALORES
     ]
-    for clave in ("context_since_days", "window_days", "archive_weeks"):
+    for clave in ("context_since_days", "window_days", "archive_weeks", "scope_days"):
         if clave in datos and _entero(datos[clave], 0) == 0:
             problemas.append(f"`{clave}` debe ser un entero positivo, como `{clave}: 7`.")
     for clave in ("scope_default", "author", "date_format"):
@@ -292,6 +297,7 @@ def leer_preferencias(vault: Path | None = None, *, texto: str | None = None) ->
         formato_fecha=(datos.get("date_format") or "").strip() or FORMATO_FECHA,
         window_days=_entero(datos.get("window_days"), VENTANA_POR_DEFECTO),
         archive_weeks=_entero(datos.get("archive_weeks"), SEMANAS_POR_DEFECTO),
+        scope_days=_entero(datos.get("scope_days"), DIAS_DE_AMBITO_POR_DEFECTO),
         context_since_days=_entero(datos.get("context_since_days"), DESDE_POR_DEFECTO),
         horizontes=tuple(horizontes) if horizontes else HORIZONTES_POR_DEFECTO,
         day_starts=str(datos.get("day_starts", INICIO_DEL_DIA_POR_DEFECTO)).strip(),
@@ -332,6 +338,11 @@ def reportes(vault: Path) -> tuple[str, ...]:
 def semanas_de_archivo(vault: Path) -> int:
     """El `archive_weeks` del libro, o 2 si falta o no es positivo."""
     return leer_preferencias(vault).archive_weeks
+
+
+def dias_de_ambito(vault: Path) -> int:
+    """El `scope_days` del libro, o 30 si falta o no es positivo."""
+    return leer_preferencias(vault).scope_days
 
 
 def escalera(vault: Path) -> tuple[str, ...]:

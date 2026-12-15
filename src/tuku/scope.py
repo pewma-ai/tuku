@@ -34,11 +34,11 @@ import os
 import re
 import unicodedata
 from collections.abc import Mapping, Sequence
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from tuku import archive, archivo, link
-from tuku.config import semanas_de_archivo
+from tuku.config import DIAS_DE_AMBITO_POR_DEFECTO, dias_de_ambito, semanas_de_archivo
 from tuku.resultado import Resultado
 from tuku.scope_tree import (
     ARCHIVED,
@@ -491,26 +491,13 @@ def formatear_esta_semana(actividad: dict[str, list[str]]) -> str:
     return "\n".join(bloques)
 
 
-#: Meses hacia atrás que cubre `## Actividad reciente` (`spec/ambitos.md`).
-MESES_DE_ACTIVIDAD = 12
-
-
-def _hace_doce_meses(hoy: date) -> date:
-    anio, mes = divmod(hoy.year * 12 + hoy.month - 1 - MESES_DE_ACTIVIDAD, 12)
-    dia = hoy.day
-    while True:
-        try:
-            return date(anio, mes + 1, dia)
-        except ValueError:
-            dia -= 1
-
-
 def actividad_reciente(
     cerradas: Sequence[tuple[str, str]],
     nombre_ambito: str,
     *,
     pagina: str,
     hoy: date,
+    dias: int = DIAS_DE_AMBITO_POR_DEFECTO,
     salvo: frozenset[date] = frozenset(),
 ) -> str:
     """La sección `## Actividad reciente`: los registros del ámbito en las bitácoras.
@@ -518,14 +505,14 @@ def actividad_reciente(
     `salvo` son los días que `AHORA.md` todavía tiene: ya salen en `## Esta semana`.
 
     `cerradas` son las bitácoras, como (ruta desde el vault, texto). Entran los días
-    de los últimos doce meses, agrupados bajo `### Octubre 2026`, del mes más reciente
-    al más antiguo y, dentro del mes, del día más nuevo al más viejo. Cada línea lleva su
-    día: `- 12 - entregué 40 cuadernos`.
+    de los últimos `dias` (`scope_days`), agrupados bajo `### Octubre 2026`, del mes más
+    reciente al más antiguo y, dentro del mes, del día más nuevo al más viejo. Cada línea
+    lleva su día: `- 12 - entregué 40 cuadernos`.
     """
     from tuku.ahora import fecha_del_dia, rango
     from tuku.init import MESES
 
-    desde = _hace_doce_meses(hoy)
+    desde = hoy - timedelta(days=dias)
     por_mes: dict[tuple[int, int], list[tuple[date, str]]] = {}
     for ruta, texto in cerradas:
         limites = rango(texto)
@@ -559,11 +546,12 @@ def actualizar_contenido_pagina(
     pagina: str | None = None,
     cerradas: Sequence[tuple[str, str]] | None = None,
     hoy: date | None = None,
+    dias: int = DIAS_DE_AMBITO_POR_DEFECTO,
 ) -> str:
     """Actualiza o incorpora `## Esta semana` y `## Actividad reciente` en el ámbito.
 
     Con `cerradas` (las bitácoras de `bitacoras/`), `## Actividad reciente` se rehace
-    desde ellas, contando los doce meses hasta `hoy`. Sin `cerradas` se conserva lo
+    desde ellas, contando los últimos `dias` hasta `hoy`. Sin `cerradas` se conserva lo
     que la página ya trae.
     """
     from tuku.init import MESES
@@ -584,18 +572,22 @@ def actualizar_contenido_pagina(
 
     if cerradas is not None and fecha_ref is not None:
         destino = pagina or f"ambitos/{nombre_ambito}/{nombre_ambito}.md"
-        from tuku.ahora import dias
+        from tuku.ahora import dias as dias_de
 
-        en_ahora = frozenset(f for _, _, f in dias(ahora_texto, fecha_ref) if f is not None)
+        en_ahora = frozenset(f for _, _, f in dias_de(ahora_texto, fecha_ref) if f is not None)
         seccion_reciente = actividad_reciente(
-            cerradas, nombre_ambito, pagina=destino, hoy=hoy or fecha_ref, salvo=en_ahora
+            cerradas,
+            nombre_ambito,
+            pagina=destino,
+            hoy=hoy or fecha_ref,
+            dias=dias,
+            salvo=en_ahora,
         )
     elif "## Actividad reciente" in generado:
         parte_reciente = generado.split("## Actividad reciente", 1)[1].rstrip()
-        if not parte_reciente.strip():
-            seccion_reciente = vacia
-        else:
-            seccion_reciente = f"## Actividad reciente{parte_reciente}"
+        seccion_reciente = (
+            f"## Actividad reciente{parte_reciente}" if parte_reciente.strip() else vacia
+        )
     else:
         seccion_reciente = vacia
 
@@ -626,6 +618,7 @@ def actualizar_pagina(vault: Path, nombre: str, hoy: date | None = None) -> Path
         pagina=pagina.relative_to(vault).as_posix(),
         cerradas=cerradas,
         hoy=hoy,
+        dias=dias_de_ambito(vault),
     )
     if nuevo != actual:
         archivo.escribir(pagina, nuevo, conservar_fecha=True)

@@ -16,10 +16,6 @@ Este texto y la descripci√≥n de "Personal" puedes cambiarlos cuando quieras, as√
 ## Ambitos dentro Personal
 Ninguno por ahora.
 
-## Actividad reciente
-*(Ultimas 20 - 25 entradas)*
-- Nada por ahora
-
 ## Resumen reciente
 - Nada por ahora
 
