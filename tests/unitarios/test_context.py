@@ -231,7 +231,8 @@ def test_sin_tema_termina_con_la_hora_de_volver_y_omite_los_ambitos_ya_mostrados
 ) -> None:
     sin_tema = context.del_vault(vault, now=AHORA).mensaje
     assert sin_tema.endswith(
-        "INSTRUCCIÓN AL AGENTE: Volver a ejecutar tuku context a las 10:00"
+        "INSTRUCCIÓN AL AGENTE: si la sesión sigue activa pasadas las 10:00, "
+        "vuelve a ejecutar tuku context antes de responder"
     ), "la hora de ahora más una"
     assert "[ambito: colegio-los-robles]" in sin_tema, "el ámbito está en los registros"
     ambitos = sin_tema.split("# Otros ámbitos")[1]

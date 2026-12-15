@@ -407,5 +407,8 @@ def del_vault(
     )
     if tema is None:
         vuelta = (now + timedelta(hours=1)).strftime("%H:%M")
-        cuerpo += f"\n\nINSTRUCCIÓN AL AGENTE: Volver a ejecutar tuku context a las {vuelta}"
+        cuerpo += (
+            f"\n\nINSTRUCCIÓN AL AGENTE: si la sesión sigue activa pasadas las {vuelta}, "
+            "vuelve a ejecutar tuku context antes de responder"
+        )
     return Resultado.hecho(cuerpo)
