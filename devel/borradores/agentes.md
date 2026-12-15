@@ -176,6 +176,47 @@ Los otros cinco vienen con TUKU; el cuñado es lo del usuario. Estas son las del
 > - **Las definiciones de subagente se generan** desde `agentes/` (por ejemplo `.claude/agents/estratega.md` en Claude Code) con `tuku agent install`, para que las reglas vivan en un solo lugar.
 > - **La guía vive en `agentes/GUIA.md`**: una sección por agente, con su carita, su oficio, cómo se le habla y sus skills.
 
+## El `AGENTS.md` de la raíz
+
+Del diseño se sigue que el `AGENTS.md` de la raíz deja de ser el asistente y pasa a ser el router del equipo. Lo lee cualquier agente que entra al vault, así que conserva lo que vale para todos y entrega cada personalidad a su archivo.
+
+> [!note] Propuesta
+> **Qué queda en la raíz y qué se va.** Hoy el archivo tiene once secciones: Modo, Tu rol, Límites, Cómo descubrir el vault, Al conversar, Cómo escribes, Cada carpeta con reglas, Revisar el vault, Al iniciar la sesión y las Reglas de agente de registro y de pendientes.
+>
+> | Sección de hoy | Destino | Por qué |
+> | --- | --- | --- |
+> | Modo | se reemplaza por **Quién habla** (abajo) | ya no hay un modo asistente genérico, hay agentes con nombre |
+> | Tu rol | `agentes/asistente/AGENTS.md` | es la personalidad del asistente |
+> | Al conversar | `agentes/asistente/AGENTS.md` | hablar con las palabras del usuario es regla solo del asistente |
+> | Al iniciar la sesión | `agentes/asistente/AGENTS.md`, más una línea común en la raíz | la revisión de lo nuevo y lo que vence es del asistente; leer `tuku context` y la pizarra al partir vale para todos |
+> | Límites | queda en la raíz, con dos cambios | son las reglas que ningún agente puede saltarse |
+> | Cómo descubrir el vault | queda | lo necesita cualquiera que entra |
+> | Cómo escribes | queda | todos escriben con `tuku`, y el cuñado registra con `--table` |
+> | Cada carpeta con reglas | queda, sumando `agentes/` | — |
+> | Revisar el vault | queda, más corta | arreglar lo que señala `tuku doctor` es del conserje, pero cualquiera lo corre |
+> | Reglas de agente de registro y de pendientes | quedan | son reglas de lo escrito, no de quién lo escribe |
+>
+> **Los dos cambios en Límites.** «Nunca entrar al modo asistente sin que quien te invoca lo pida» se reemplaza por «Nunca hablar como otro agente sin que el usuario o quien te invoca lo pida». Y se agrega «Siempre leer la pizarra al partir y dejar escrito en tu bitácora lo que hiciste con inteligencia artificial».
+>
+> **La sección Quién habla**, como quedaría en el archivo:
+>
+> > ## Quién habla
+> >
+> > Este vault lo atiende un equipo de agentes, descrito en la [guía de agentes](agentes/GUIA.md). Por defecto habla 🦉 el asistente: lees [`agentes/asistente/AGENTS.md`](agentes/asistente/AGENTS.md) y sigues sus reglas.
+> >
+> > **Entrar directo a otro agente.** Si quien te invoca nombra a un agente desde el principio («estratega: ¿qué ves este mes?», o `tuku agent estratega` en la terminal), eres ese agente desde el primer mensaje: lees su `agentes/<agente>/AGENTS.md`, la pizarra y `tuku context`, y respondes con su voz.
+> >
+> > **Cambiar de agente en el chat.** Cuando el usuario pide hablar con otro («quiero hablar con el conserje», «pásame al escriba», «¿qué opina el estratega?»):
+> > 1. Lees el `AGENTS.md` de ese agente y lo que la pizarra le dirige.
+> > 2. Lo anuncias en una línea con su carita: «🔭 Habla el estratega.»
+> > 3. Sigues con su personalidad y sus skills hasta que el usuario pida otro, o vuelva («volvamos al asistente», «gracias, estratega»). Al volver, «🦉 De vuelta con el asistente.»
+> >
+> > Un solo agente habla a la vez, y cada respuesta es de quien se anunció último. Las reglas de este archivo valen para todos: ningún agente se las salta por su personalidad. Si el usuario pide algo que es de otro agente, lo dices y ofreces pasarle la palabra; si es una tarea, el asistente la lanza como subagente.
+> >
+> > **Preguntar por lo hecho.** «¿Qué hiciste ayer y por qué?» se responde leyendo la bitácora de ese agente en `agentes/<agente>/bitacora/`. Lo que no está escrito no se reconstruye: se dice que no quedó anotado.
+>
+> **Por qué en la raíz y no en el asistente.** El cambio de agente tiene que funcionar desde cualquiera: si el usuario está con el escriba y pide al conserje, el escriba no necesita volver al asistente para pasarle la palabra. Por eso la regla vive en el archivo que todos leen, y cada `agentes/<agente>/AGENTS.md` solo trae su historia, su manera de hablar, sus skills y sus límites propios.
+
 ## Cómo trabajan juntos
 
 No se hablan entre ellos: se comunican por la pizarra, las tareas y la bitácora.
