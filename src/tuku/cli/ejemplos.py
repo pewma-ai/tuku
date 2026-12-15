@@ -18,6 +18,8 @@ EJEMPLOS: dict[str, tuple[str, ...]] = {
     "entry create": (
         'tuku entry create --body "entregué 40 cuadernos" --scope colegio-los-robles',
         'tuku entry create --body "llamé al contador" --at "2026-08-11 09:12"',
+        'tuku entry create --body "arreglé el techo" --at "2026-08-11 tarde"',
+        "tuku entry create --at 2026-08-11 --table lote.md",
     ),
     "entry update": (
         'tuku entry update --match cuadernos --body "entregué 45 cuadernos"',

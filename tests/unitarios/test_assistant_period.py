@@ -51,12 +51,13 @@ def ahora_with(name: str | None) -> str:
     return base if name is None else period.with_period(base, name)
 
 
-def state(ahora: str, todo: str | None = None) -> State:
+def state(ahora: str, todo: str | None = None, history: dict[str, str] | None = None) -> State:
     return State(
         Tree(Path("."), frozenset({"personal"}), {"personal": "ambitos/personal/personal.md"}),
         logbook=ahora,
         todo=todo or (TEMPLATE / "PENDIENTES.md").read_text("utf-8"),
         horizons=("esta semana", "próxima semana", "fin de mes"),
+        history=history or {},
     )
 
 
@@ -101,8 +102,9 @@ def day(
 
 
 def rerun(first: dict[str, str], now: datetime, cadences: str | None = None) -> Change:
+    historia = {k: v for k, v in first.items() if k.startswith("bitacoras/")}
     again = core.plan_day(
-        state(first["AHORA.md"], first["PENDIENTES.md"]),
+        state(first["AHORA.md"], first["PENDIENTES.md"], historia),
         {EVENTS_PATH: first.get(EVENTS_PATH, cadences)} if cadences else {},
         {EVENTS_PATH: "personal"} if cadences else {},
         first[core.TASKS_FILE],

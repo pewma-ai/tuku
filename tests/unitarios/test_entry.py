@@ -6,7 +6,7 @@ from datetime import date
 
 import pytest
 
-from tuku.entry import _claves, add, componer
+from tuku.entry import add, claves_de, componer
 
 AHORA = (
     "---\n"
@@ -56,7 +56,7 @@ def test_la_clave_de_un_registro_sin_hora_es_la_del_mas_antiguo_que_le_sigue() -
         "- (09:45) registro",
         "- sin hora al fondo",
     ]
-    assert _claves(previas) == [(23, 59), (9, 45), (9, 45), (0, 0)]
+    assert claves_de(previas) == [23 * 60 + 59, 9 * 60 + 45, 9 * 60 + 45, 0]
     with pytest.raises(ValueError, match="un registro empieza con '- '"):
         add(AHORA, ["09:45 - falta guion inicial"], dia="Lunes 7 de septiembre")
 

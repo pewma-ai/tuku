@@ -138,7 +138,7 @@ def test_update_rechaza_sin_registro_que_calce(vault: Path) -> None:
 def test_update_corrige_un_registro_de_una_bitacora_con_cualquiera_de_los_dos_nombres(
     vault: Path,
 ) -> None:
-    (vault / "bitacoras").mkdir()
+    (vault / "bitacoras").mkdir(exist_ok=True)
     nueva = vault / "bitacoras" / "bitacora-20260803-20260809.md"
     vieja = vault / "bitacoras" / "bitacora-2026-07-27-2026-08-02-semana.md"
     for ruta, desde, hasta, dia in (
@@ -189,7 +189,7 @@ def test_move_cambia_el_ambito_y_la_fila_del_pendiente_abierto(vault: Path) -> N
 
 
 def test_move_llega_a_un_ciclo_cerrado_con_la_ruta_desde_bitacoras(vault: Path) -> None:
-    (vault / "bitacoras").mkdir()
+    (vault / "bitacoras").mkdir(exist_ok=True)
     cerrada = vault / "bitacoras" / "bitacora-2026-08-03-2026-08-09.md"
     cerrada.write_text(
         "---\ntype: Logbook\nstatus: stable\nfrom: 2026-08-03\nto: 2026-08-09\n---\n\n"

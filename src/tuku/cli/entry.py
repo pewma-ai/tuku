@@ -3,14 +3,47 @@
 from __future__ import annotations
 
 import argparse
+import sys
+from pathlib import Path
 
 from tuku import entry
-from tuku.cli.helpers import Handler, Subparsers, traducir
+from tuku.cli.helpers import USO, Handler, Subparsers, traducir
 from tuku.cli.opciones import Momento, Opciones, momento_pasado
 from tuku.config import ambito_por_defecto
 
 
+def _tabla(origen: str) -> str:
+    """El texto de la tabla de un lote: un archivo, o la entrada estándar con `-`."""
+    return sys.stdin.read() if origen == "-" else Path(origen).read_text(encoding="utf-8")
+
+
 def _cmd_entry_create(args: argparse.Namespace) -> int:
+    if (args.table is None) == (args.body is None):
+        print("tuku entry create: pasa --body, o --table para un lote.", file=sys.stderr)
+        return USO
+    if args.table is not None:
+        if args.at.hora is not None:
+            print(
+                "tuku entry create: con --table, --at lleva solo el día; "
+                "la hora va en la primera columna de cada fila.",
+                file=sys.stderr,
+            )
+            return USO
+        try:
+            tabla = _tabla(args.table)
+        except OSError as e:
+            print(f"tuku entry create: no pude leer la tabla: {e}", file=sys.stderr)
+            return USO
+        return traducir(
+            entry.add_tabla_al_vault(
+                args.vault,
+                tabla=tabla,
+                scope=args.scope or ambito_por_defecto(args.vault),
+                day=args.at.dia,
+                now=args.now,
+            ),
+            "tuku entry create",
+        )
     return traducir(
         entry.add_al_vault(
             args.vault,
@@ -101,20 +134,38 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
             "campos; el comando les da la forma. Un `**Pendiente:**`, abierto o "
             "tachado, se rechaza: abrir y cerrar pendientes es de `tuku todo open` "
             "y `tuku todo close`. Con `--at` de un día anterior a la ventana de `AHORA.md` "
-            "(`archive_weeks`), la línea va a `bitacoras/bitacora-AAAAMMDD-AAAAMMDD.md`, la "
-            "bitácora semanal de ese día, que se crea si falta."
+            "(`archive_weeks`), la línea va directo a `bitacoras/AAAA.md`, la bitácora de su "
+            "año, que se crea si falta; con un día dentro de la ventana, va a `AHORA.md` y "
+            "su día se copia entero a esa bitácora. La hora puede ser vaga: `tarde`. "
+            "Con `--table` escribe todas las filas de un día a la vez, todo o nada: cada fila "
+            "es `| hora | ámbito | registro |`, con la hora y el ámbito opcionales. "
+            "El ámbito se reconoce por su nombre; uno que no existe rechaza el lote y el "
+            "agente debe preguntar al autor a cuál corresponde."
         ),
     )
     create = Opciones(create_p)
     create.vault("vault destino")
     create.body(
         "el cuerpo, con su clasificación si la lleva: "
-        "'**Señal:** la administradora responde tarde'"
+        "'**Señal:** la administradora responde tarde'",
+        requerido=False,
+    )
+    create_p.add_argument(
+        "--table",
+        nargs="?",
+        const="-",
+        default=None,
+        metavar="ARCHIVO",
+        help=(
+            "un lote de un día en vez de --body: una tabla `| hora | ámbito | registro |` "
+            "de este archivo, o de la entrada estándar sin valor"
+        ),
     )
     create.scope()
     create.at(
-        "cuándo: AAAA-MM-DD HH:MM, AAAA-MM-DD o HH:MM. Sin --at, hoy y ahora; "
-        "con un día y sin hora, el registro queda sin hora"
+        "cuándo: AAAA-MM-DD HH:MM, AAAA-MM-DD, HH:MM o una hora vaga (mañana, tarde, "
+        "noche). Sin --at, hoy y ahora; con un día y sin hora, el registro queda sin hora. "
+        "Con --table, solo el día"
     )
 
     update_p = entry_v.add_parser(

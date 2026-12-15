@@ -21,7 +21,7 @@ def vault(tmp_path: Path) -> Path:
     v = init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
     resolver_el_libro(v)
     scope.crear(v, "colegio-los-robles", palabras=["don Rodolfo", "LR"])
-    (v / "bitacoras").mkdir()
+    (v / "bitacoras").mkdir(exist_ok=True)
     (v / "bitacoras" / "bitacora-2026-08-03-2026-08-09.md").write_text(
         "---\ntype: Logbook\nstatus: stable\nfrom: 2026-08-03\nto: 2026-08-09\n---\n\n"
         "## Sábado 8 de agosto\n\n- [personal](../ambitos/personal/personal.md): (10:00) "

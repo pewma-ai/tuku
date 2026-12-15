@@ -53,9 +53,33 @@ _INLINE = re.compile(r"`[^`\n]+`")
 ENLACE = r"(?:(?<!!)\[\[[^\[\]\n]+\]\]|(?<!!)\[[^\]\n]*\]\([^)\s]+\))"
 
 #: A record line: `- [scope](path): (HH:MM) body`. The scope and the hour are optional.
-#: La hora de un registro: un instante (`10:20`) o, en uno que combina otros, el
-#: rango entre el primero y el último (`10:20-11:05`).
-HORA = r"\d{2}:\d{2}(?:-\d{2}:\d{2})?"
+#: Las horas vagas que valen como hora de un registro, con el minuto del día que las
+#: representa al ordenar: lo que se cuenta como «en la tarde» no trae instante.
+VAGAS = {"madrugada": 180, "mañana": 540, "mediodía": 720, "tarde": 960, "noche": 1260}
+
+#: La hora de un registro: un instante (`10:20`), en uno que combina otros el rango
+#: entre el primero y el último (`10:20-11:05`), o una hora vaga (`tarde`).
+HORA = rf"(?:\d{{2}}:\d{{2}}(?:-\d{{2}}:\d{{2}})?|{'|'.join(VAGAS)})"
+
+
+def hhmm(hora: str) -> str:
+    """`HH:MM` de la hora en que empieza `hora`; una vaga vale su minuto representativo."""
+    minuto = minuto_de(hora)
+    if minuto is None:
+        raise ValueError(f"{hora!r} no es una hora de registro")
+    return f"{minuto // 60:02d}:{minuto % 60:02d}"
+
+
+def minuto_de(hora: str) -> int | None:
+    """El minuto del día en que empieza `hora` (para ordenar), o `None` si no se entiende.
+
+    `09:10` es 550, `09:10-11:40` también (empieza a las 09:10) y `tarde` es 960.
+    """
+    if hora in VAGAS:
+        return VAGAS[hora]
+    m = re.match(r"^(\d{2}):(\d{2})", hora)
+    return int(m.group(1)) * 60 + int(m.group(2)) if m else None
+
 
 REGISTRO = re.compile(
     rf"^- (?:(?P<ambito>{ENLACE}): )?(?:\((?P<hora>{HORA})\) )?(?P<cuerpo>.*)$"

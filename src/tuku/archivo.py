@@ -9,12 +9,20 @@ que repetirlo completa lo que quedó a medias.
 
 Fuera de un intento (un test que llama directo a un caso de uso) la escritura sigue
 siendo atómica, pero no compara nada.
+
+Una bitácora de `bitacoras/` es del histórico de `tuku`, no del autor: al escribirla se
+le pone un sello (`x-tuku-checksum` en su frontmatter, la suma de su texto) y queda de
+solo lectura. El editor del autor la ve protegida, y `tuku doctor archive` avisa si el
+texto ya no coincide con el sello, que es lo que pasa si algo la edita a mano o un
+sincronizador le devuelve los permisos.
 """
 
 from __future__ import annotations
 
 import contextvars
+import hashlib
 import os
+import re
 import tempfile
 import time
 from collections.abc import Callable
@@ -80,6 +88,43 @@ def _modo_por_defecto() -> int:
 _MODO = _modo_por_defecto()
 
 
+#: La clave del frontmatter que guarda la suma de una bitácora.
+SELLO = "x-tuku-checksum"
+_LINEA_SELLO = re.compile(rf"^{SELLO}: .*\n", re.M)
+_SOLO_LECTURA = 0o444
+
+
+def es_bitacora(ruta: Path) -> bool:
+    """Si `ruta` es una bitácora del histórico: un `.md` dentro de una carpeta `bitacoras/`."""
+    return ruta.parent.name == "bitacoras" and ruta.suffix == ".md"
+
+
+def _suma(texto: str) -> str:
+    return hashlib.sha256(_LINEA_SELLO.sub("", texto).encode()).hexdigest()[:16]
+
+
+def sellar(texto: str) -> str:
+    """`texto` con su sello en el frontmatter, antes del `---` que lo cierra.
+
+    Un texto sin frontmatter queda como está. Sellar un texto ya sellado lo vuelve a sellar.
+    """
+    limpio = _LINEA_SELLO.sub("", texto)
+    lineas = limpio.splitlines(keepends=True)
+    if not lineas or lineas[0].strip() != "---":
+        return texto
+    fin = next((i for i in range(1, len(lineas)) if lineas[i].strip() == "---"), None)
+    if fin is None:
+        return texto
+    lineas.insert(fin, f"{SELLO}: {_suma(limpio)}\n")
+    return "".join(lineas)
+
+
+def sello_valido(texto: str) -> bool | None:
+    """Si la suma de `texto` es la de su sello, o `None` si no lo tiene."""
+    m = re.search(rf"^{SELLO}: (\S+)\n", texto, re.M)
+    return None if m is None else m.group(1) == _suma(texto)
+
+
 def leer(ruta: Path) -> str:
     """El texto del archivo. Dentro de un intento, recuerda el primero que se leyó."""
     texto = ruta.read_text(encoding="utf-8")
@@ -96,6 +141,9 @@ def escribir(ruta: Path, texto: str, *, conservar_fecha: bool = False) -> None:
     """
     clave = ruta.resolve()
     intento = _INTENTO.get()
+    protegida = es_bitacora(ruta)
+    if protegida:
+        texto = sellar(texto)
     if intento is not None and clave in intento.leidos:
         try:
             actual: str | None = ruta.read_text(encoding="utf-8")
@@ -109,7 +157,8 @@ def escribir(ruta: Path, texto: str, *, conservar_fecha: bool = False) -> None:
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             f.write(texto)
-        os.chmod(temporal, (antes.st_mode & 0o777) if antes else _MODO)
+        modo = (antes.st_mode & 0o777) if antes else _MODO
+        os.chmod(temporal, modo & _SOLO_LECTURA if protegida else modo)
         os.replace(temporal, ruta)
     except BaseException:
         Path(temporal).unlink(missing_ok=True)

@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
@@ -27,23 +27,27 @@ from tuku.resultado import Resultado
 if TYPE_CHECKING:
     from tuku.todo_core import Marca
 
-_HORA = re.compile(rf"^- (?:{link.ENLACE}: )?\((\d{{2}}):(\d{{2}})(?:-\d{{2}}:\d{{2}})?\) ")
+
+def _minuto(linea: str) -> int | None:
+    """El minuto del día de un registro (`link.minuto_de`), o `None` si no lleva hora."""
+    m = link.REGISTRO.match(linea)
+    return link.minuto_de(m.group("hora")) if m and m.group("hora") else None
 
 
-def _claves(lineas: list[str]) -> list[tuple[int, int]]:
-    """La clave de orden de cada línea: su hora, o la del registro más antiguo que le sigue.
+def claves_de(lineas: list[str]) -> list[int]:
+    """La clave de orden de cada línea: su minuto, o el del registro más antiguo que le sigue.
 
     Los registros van del más reciente al más antiguo, así que el siguiente es el
     inmediatamente más antiguo. Un registro sin hora queda donde está, y el
     registro nuevo con hora se ubica sobre el primero de hora igual o menor. Sin
-    registro más antiguo, la clave es 00:00.
+    registro más antiguo, la clave es 0.
     """
-    claves: list[tuple[int, int]] = []
-    siguiente = (0, 0)
+    claves: list[int] = []
+    siguiente = 0
     for linea in reversed(lineas):
-        m = _HORA.match(linea)
-        if m is not None:
-            siguiente = (int(m.group(1)), int(m.group(2)))
+        minuto = _minuto(linea)
+        if minuto is not None:
+            siguiente = minuto
         claves.append(siguiente)
     return claves[::-1]
 
@@ -53,8 +57,55 @@ def _sin_links(linea: str) -> str:
     return link.sin_links(linea).replace("-", " ").casefold()
 
 
+def intercalar(
+    previas: list[str], lineas: list[str], claves: Sequence[int | None] | None = None
+) -> list[str]:
+    """Los registros de un día, `previas` y `lineas` juntos, del más reciente al más antiguo.
+
+    Idempotente (principio 9, y `DEVEL.md`): una línea idéntica a otra del mismo día es
+    el mismo registro escrito dos veces, no dos hechos. Dos hechos de verdad difieren en
+    algo, aunque sea la hora. Se compara sin links: una mención que `tuku scope create`
+    enlazó después sigue siendo el mismo hecho.
+
+    El orden es por hora descendente (`link.minuto_de`: una hora vaga como `tarde` vale
+    su minuto representativo). Un registro nuevo sin hora toma la clave del que quede
+    inmediatamente debajo de él (el primero del día, es decir el más reciente), o la de
+    `claves` si quien llama la sabe: un lote la hereda de la fila anterior. Entre claves
+    iguales, los nuevos van antes que los que ya estaban, y cada grupo en su orden.
+    """
+    for linea in lineas:
+        if not linea.startswith("- "):
+            raise ValueError(f"un registro empieza con '- ': {linea!r}")
+    vistas = {_sin_links(p) for p in previas}
+    nuevas: list[tuple[str, int | None]] = []
+    for i, linea in enumerate(lineas):
+        texto = _sin_links(x := linea.rstrip("\n"))
+        if texto not in vistas:
+            vistas.add(texto)
+            nuevas.append((x, claves[i] if claves is not None else None))
+
+    claves_previas = claves_de(previas)
+    tope = max(claves_previas, default=0)
+
+    def clave_nueva(x: str, k: int | None) -> int:
+        propia = _minuto(x)
+        return propia if propia is not None else (k if k is not None else tope)
+
+    con_clave = [
+        *((k, 1, i, x) for i, (k, x) in enumerate(zip(claves_previas, previas, strict=True))),
+        *((clave_nueva(x, k), 0, i, x) for i, (x, k) in enumerate(nuevas)),
+    ]
+    return [x for *_, x in sorted(con_clave, key=lambda t: (-t[0], t[1], t[2]))]
+
+
 def add(
-    ahora: str, lineas: list[str], *, day: str = "", dia: str = "", fecha: date | None = None
+    ahora: str,
+    lineas: list[str],
+    *,
+    day: str = "",
+    dia: str = "",
+    fecha: date | None = None,
+    claves: Sequence[int | None] | None = None,
 ) -> str:
     """Devuelve `AHORA.md` con `lineas` insertadas bajo el encabezado `day` o `dia`.
 
@@ -103,30 +154,7 @@ def add(
     while cabecera and not cabecera[-1].strip():
         cabecera.pop()
     previas = [linea for linea in seccion_previa if linea.startswith("- ")]
-    # Idempotencia (principio 9, y `DEVEL.md`): una línea idéntica bajo el mismo
-    # día es el mismo registro escrito dos veces, no dos hechos. Dos hechos de
-    # verdad difieren en algo, aunque sea la hora. Se compara sin links: una
-    # mención que `tuku scope create` enlazó después sigue siendo el mismo hecho.
-    for linea in lineas:
-        if not linea.startswith("- "):
-            raise ValueError(f"un registro empieza con '- ': {linea!r}")
-    vistas = {_sin_links(p) for p in previas}
-    nuevas = [x for linea in lineas if _sin_links(x := linea.rstrip("\n")) not in vistas]
-
-    claves_previas = _claves(previas)
-    tope = max(claves_previas, default=(0, 0))
-    clave_nueva = [
-        (int(m.group(1)), int(m.group(2))) if (m := _HORA.match(x)) else tope for x in nuevas
-    ]
-    # Descendente por hora; entre claves iguales, los nuevos antes que los que ya
-    # estaban, y cada grupo en su orden.
-    con_clave = [
-        *((k, 1, i, x) for i, (k, x) in enumerate(zip(claves_previas, previas, strict=True))),
-        *((k, 0, i, x) for i, (k, x) in enumerate(zip(clave_nueva, nuevas, strict=True))),
-    ]
-    ordenadas = [
-        x for *_, x in sorted(con_clave, key=lambda t: ((-t[0][0], -t[0][1]), t[1], t[2]))
-    ]
+    ordenadas = intercalar(previas, lineas, claves)
     seccion = [encabezado, *cabecera, *([""] if cabecera and ordenadas else []), *ordenadas, ""]
 
     texto = "\n".join([*src[:ini], *seccion, *src[fin:]])
@@ -135,7 +163,13 @@ def add(
     return texto
 
 
-def stamp(logbook: str, lines: list[str], *, day: date) -> str | Resultado:
+def stamp(
+    logbook: str,
+    lines: list[str],
+    *,
+    day: date,
+    claves: Sequence[int | None] | None = None,
+) -> str | Resultado:
     """`AHORA.md` text with `lines` under `day`, or the rejection if they do not fit.
 
     `add` for the use cases: when `logbook` has no range to place the day, or a line
@@ -145,7 +179,7 @@ def stamp(logbook: str, lines: list[str], *, day: date) -> str | Resultado:
     from tuku.ahora import encabezado_de
 
     try:
-        return add(logbook, lines, day=encabezado_de(day), fecha=day)
+        return add(logbook, lines, day=encabezado_de(day), fecha=day, claves=claves)
     except ValueError as e:
         return Resultado.rechazo(str(e))
 
@@ -267,6 +301,229 @@ def add_al_vault(
     )
 
 
+#: Una fila de la tabla de un lote: `| hora | ámbito | registro |`, con `\|` para un `|`.
+_CELDAS = re.compile(r"(?<!\\)\|")
+_SEPARADOR = re.compile(r"^:?-{3,}:?$")
+
+
+@dataclass(frozen=True)
+class Fila:
+    """Una fila de la tabla de un lote: su línea, hora, ámbito y cuerpo, tal como se dictó."""
+
+    linea: int
+    hora: str | None
+    ambito: str | None
+    cuerpo: str
+
+
+def _hora_de_celda(celda: str) -> str | None:
+    """La hora de una celda: `9:05`, `09:05-10:10` o una vaga (`Tarde`); vacía es sin hora.
+
+    Una celda que no es ninguna levanta `ValueError`.
+    """
+    texto = celda.strip()
+    if not texto:
+        return None
+    plano = "".join(
+        c
+        for c in unicodedata.normalize("NFKD", texto.casefold())
+        if not unicodedata.combining(c)
+    )
+    for vaga in link.VAGAS:
+        if plano == "".join(
+            c for c in unicodedata.normalize("NFKD", vaga) if not unicodedata.combining(c)
+        ):
+            return vaga
+    partes = texto.split("-")
+    if len(partes) <= 2 and all(re.fullmatch(r"\d{1,2}:\d{2}", p.strip()) for p in partes):
+        normales = []
+        for p in partes:
+            h, m = p.strip().split(":")
+            if not (0 <= int(h) < 24 and 0 <= int(m) < 60):
+                raise ValueError(f"{texto!r} no es una hora")
+            normales.append(f"{int(h):02d}:{m}")
+        return "-".join(normales)
+    raise ValueError(
+        f"{texto!r} no es una hora: HH:MM, HH:MM-HH:MM o una de {', '.join(link.VAGAS)}"
+    )
+
+
+def leer_tabla(texto: str) -> tuple[list[Fila], list[str]]:
+    """Las filas de la tabla de un lote y lo que no se pudo leer, cada cosa con su línea.
+
+    Una tabla Markdown de tres columnas, `| hora | ámbito | registro |`. La fila de
+    encabezado (la que sigue la de `| --- |`) y las líneas en blanco se saltan. Cualquier otra
+    línea, o una fila sin tres celdas, una hora que no es hora o un registro vacío, es un
+    error con su número de línea: nada se escribe hasta que no haya ninguno.
+    """
+    lineas = texto.splitlines()
+    separadores = {
+        i
+        for i, x in enumerate(lineas)
+        if x.strip().startswith("|")
+        and all(_SEPARADOR.match(c.strip()) for c in _CELDAS.split(x.strip().strip("|")))
+    }
+    filas: list[Fila] = []
+    errores: list[str] = []
+    for i, linea in enumerate(lineas):
+        crudo = linea.strip()
+        if not crudo or i in separadores or i + 1 in separadores:
+            continue
+        n = i + 1
+        if not crudo.startswith("|"):
+            errores.append(
+                f"línea {n}: no es una fila de la tabla, `| hora | ámbito | registro |`."
+            )
+            continue
+        celdas = [c.replace("\\|", "|").strip() for c in _CELDAS.split(crudo.strip("|"))]
+        if len(celdas) != 3:
+            errores.append(
+                f"línea {n}: la fila tiene {len(celdas)} celdas y la tabla pide tres: "
+                "`| hora | ámbito | registro |`. Un `|` dentro del texto va como `\\|`."
+            )
+            continue
+        try:
+            hora = _hora_de_celda(celdas[0])
+        except ValueError as e:
+            errores.append(f"línea {n}: {e}.")
+            continue
+        if not celdas[2]:
+            errores.append(f"línea {n}: el registro está vacío.")
+            continue
+        filas.append(Fila(n, hora, celdas[1] or None, celdas[2]))
+    return filas, errores
+
+
+def _claves_del_lote(filas: Sequence[Fila]) -> list[int | None]:
+    """El orden de cada fila: su hora, o la de la fila que la precede en la tabla.
+
+    Una fila sin hora queda pegada a la anterior (o a la siguiente con hora, si abre la
+    tabla). Sin ninguna hora en toda la tabla no hay a qué pegarla y queda en `None`.
+    """
+    propias = [link.minuto_de(f.hora) if f.hora is not None else None for f in filas]
+    claves: list[int | None] = []
+    ultima: int | None = None
+    for propia in propias:
+        ultima = propia if propia is not None else ultima
+        claves.append(ultima)
+    siguiente = next((k for k in propias if k is not None), None)
+    return [k if k is not None else siguiente for k in claves]
+
+
+def plan_batch(
+    state: State,
+    filas: Sequence[Fila],
+    *,
+    scope: str | None,
+    day: date | None,
+    now: datetime,
+) -> Change | Resultado:
+    """The change of `tuku entry create --table`: the rows of one day, or every rejection.
+
+    Each row takes its hour from its own cell and its scope from its own cell, falling
+    back to `scope`. A scope that matches one of the vault is written as the vault
+    spells it; one that does not is a rejection that tells the caller to ask the author.
+    Nothing is written unless every row is valid. The rows go into the day by hour, among
+    the records it already has; one without hour stays next to the row above it.
+    """
+    from tuku import scope_tree as ambitos
+    from tuku import todo_core
+    from tuku.ahora import encabezado_de
+
+    today = now.date()
+    if day is not None and day > today:
+        return Resultado.rechazo(
+            f"el {day.isoformat()} todavía no llega: un registro cuenta lo que ya pasó."
+        )
+    if not filas:
+        return Resultado.rechazo(
+            "la tabla no trae ninguna fila: `| hora | ámbito | registro |`."
+        )
+    when = day or today
+    errores: list[str] = []
+    lineas: list[str] = []
+    for f in filas:
+        nombre = f.ambito or scope
+        if nombre:
+            resuelto = ambitos.resolve_scope(state.tree, nombre)
+            if isinstance(resuelto, Resultado):
+                existentes = ", ".join(sorted(state.tree.scopes)) or "ninguno"
+                errores.append(
+                    f"línea {f.linea}: no hay un ámbito «{nombre}». Pregunta al autor a qué "
+                    f"ámbito corresponde (hay: {existentes}), o créalo con "
+                    f"`tuku scope create {nombre}`."
+                )
+                continue
+            nombre = resuelto
+        linea = componer(hora=f.hora or "", scope=nombre, body=f.cuerpo, rutas=state.tree.paths)
+        marca = todo_core.parsear(linea)
+        if marca is not None:
+            errores.append(
+                f"línea {f.linea}: "
+                + rechazo_de_marca(marca, scope=nombre, day=day, hour=f.hora)
+            )
+            continue
+        lineas.append(linea)
+    if errores:
+        return Resultado.rechazo(
+            "no escribí nada; corrige estas filas y repite el lote:\n" + "\n".join(errores)
+        )
+    claves = _claves_del_lote(filas)
+    # Entre claves iguales gana el que se escribió después: la última fila queda arriba.
+    placed = archive.stamp(
+        state.logbook,
+        state.history,
+        lineas[::-1],
+        day=when,
+        today=today,
+        weeks=state.weeks,
+        claves=claves[::-1],
+    )
+    if isinstance(placed, Resultado):
+        return placed
+    dia = encabezado_de(when).removeprefix("## ")
+    return Change(
+        {"AHORA.md": placed.logbook, **placed.extra},
+        f"{len(lineas)} registro(s) en {dia}:\n" + "\n".join(lineas),
+        regenerate=("AHORA.md", *(("bitacoras/",) if placed.extra else ())),
+    )
+
+
+def add_tabla_al_vault(
+    vault: Path,
+    *,
+    tabla: str,
+    scope: str | None = None,
+    day: date | None = None,
+    now: datetime,
+) -> Resultado:
+    """Escribe en `AHORA.md` las filas de la tabla de un lote, de un solo día.
+
+    El caso de uso de `tuku entry create --table`: lo que `add_al_vault` hace con un
+    registro, con todos los de la tabla a la vez y todo o nada.
+    """
+    from tuku import scope_tree as ambitos
+    from tuku.config import archivo_vault, semanas_de_archivo
+
+    filas, errores = leer_tabla(tabla)
+    if errores:
+        return Resultado.rechazo(
+            "no escribí nada; corrige estas líneas y repite el lote:\n" + "\n".join(errores)
+        )
+    archive.archivar_en_vault(vault, now.date())
+    state = State(
+        ambitos.read_tree(vault),
+        logbook=archivo.leer(archivo_vault(vault, "AHORA.md")),
+        history=archive.read_history(vault),
+        weeks=semanas_de_archivo(vault),
+    )
+    return apply(
+        vault,
+        plan_batch(state, filas, scope=scope, day=day, now=now),
+        today=now.date(),
+    )
+
+
 def rechazo_de_marca(
     marca: Marca,
     *,
@@ -322,13 +579,17 @@ def registros(texto: str) -> list[Registro]:
     Solo cuentan las líneas bajo un encabezado de día (`## Martes 25 de agosto`):
     el plan puede tener listas y no son registros.
     """
-    from tuku.ahora import es_dia
+    from tuku.ahora import encabezado_de, es_dia, fecha_iso
 
     dia = ""
     salida: list[Registro] = []
     for n, linea in enumerate(texto.splitlines()):
         if linea.startswith("#"):
-            dia = linea.removeprefix("## ").strip() if es_dia(linea) else ""
+            exacta = fecha_iso(linea)
+            if exacta is not None:
+                dia = encabezado_de(exacta).removeprefix("## ")
+            else:
+                dia = linea.removeprefix("## ").strip() if es_dia(linea) else ""
             continue
         if dia and (m := _REGISTRO.match(linea)):
             enlace = m.group("ambito")
@@ -590,11 +851,17 @@ def _fuente(vault: Path, ahora: Path, dia: date | None) -> Path:
 
 def _bitacora_de(vault: Path, dia: date) -> Path | None:
     """La bitácora cuyo `from`–`to` contiene `dia`."""
-    from tuku.ahora import rango
+    from tuku.ahora import encabezado_de, rango
 
+    titulos = {f"### {dia.isoformat()}", encabezado_de(dia)}
     for ruta in sorted((vault / "bitacoras").glob("*.md")):
-        limites = rango(archivo.leer(ruta))
-        if limites is not None and limites[0] <= dia <= limites[1]:
+        texto = archivo.leer(ruta)
+        limites = rango(texto)
+        if (
+            limites is not None
+            and limites[0] <= dia <= limites[1]
+            and any(x.strip() in titulos for x in texto.splitlines())
+        ):
             return ruta
     return None
 

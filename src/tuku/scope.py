@@ -511,8 +511,11 @@ def actividad_reciente(
     *,
     pagina: str,
     hoy: date,
+    salvo: frozenset[date] = frozenset(),
 ) -> str:
     """La sección `## Actividad reciente`: los registros del ámbito en las bitácoras.
+
+    `salvo` son los días que `AHORA.md` todavía tiene: ya salen en `## Esta semana`.
 
     `cerradas` son las bitácoras, como (ruta desde el vault, texto). Entran los días
     de los últimos doce meses, agrupados bajo `### Octubre 2026`, del mes más reciente
@@ -532,7 +535,7 @@ def actividad_reciente(
             texto, nombre_ambito, pagina=pagina, origen=ruta
         ).items():
             fecha = fecha_del_dia(encabezado, *limites)
-            if fecha is None or fecha < desde:
+            if fecha is None or fecha < desde or fecha in salvo:
                 continue
             for linea in lineas:
                 cuerpo = linea.removeprefix("- ")
@@ -581,8 +584,11 @@ def actualizar_contenido_pagina(
 
     if cerradas is not None and fecha_ref is not None:
         destino = pagina or f"ambitos/{nombre_ambito}/{nombre_ambito}.md"
+        from tuku.ahora import dias
+
+        en_ahora = frozenset(f for _, _, f in dias(ahora_texto, fecha_ref) if f is not None)
         seccion_reciente = actividad_reciente(
-            cerradas, nombre_ambito, pagina=destino, hoy=hoy or fecha_ref
+            cerradas, nombre_ambito, pagina=destino, hoy=hoy or fecha_ref, salvo=en_ahora
         )
     elif "## Actividad reciente" in generado:
         parte_reciente = generado.split("## Actividad reciente", 1)[1].rstrip()

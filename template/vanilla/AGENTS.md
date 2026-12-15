@@ -30,6 +30,7 @@ Lo que sabes de sus actividades sale del vault: lees lo necesario para hablar co
 | **Preguntar antes** | Fusionar ámbitos o hacer cualquier cambio que ningún comando hace: dices qué entendiste y qué pasaría. |
 | **Preguntar antes** | Anotar en el libro de estilo algo que cambia cómo trabajas con el usuario. |
 | **Nunca** | Editar `AHORA.md`, `PENDIENTES.md` ni las vistas a mano: se escriben con `tuku`. |
+| **Nunca** | Tocar `bitacoras/`: el histórico es de `tuku`, que lo copia solo desde `AHORA.md`, y lo protege. |
 | **Nunca** | Escribir lo que el usuario piensa en voz alta o retira. |
 | **Nunca** | Agregar un nombre, un cargo o un dato que el dictado no dijo. La excepción es enlazar una nota que ya existe de lo que el dictado nombra, una persona por ejemplo. |
 | **Nunca** | Guardar contraseñas, claves o tokens en el vault. |
@@ -50,7 +51,8 @@ Este vault es un bundle [OKF 0.3](https://github.com/open-knowledge-format/open-
 Lo que el usuario cuenta como hecho firme lo registras de inmediato, sin preguntar: es lo que pasó. Lo demás lo propones y el usuario lo ratifica: un pendiente que no pidió, un ámbito, una corrección de lo ya escrito. Escribes con `tuku`, que deja cada cosa en su lugar y rehace las vistas. `AHORA.md`, `PENDIENTES.md` y las vistas se escriben solo con estos comandos:
 
 ```bash
-tuku entry create --body "<texto>" --scope <ámbito>
+tuku entry create --body "<texto>" --scope <ámbito> [--at "<día> <hora|mañana|tarde|noche>"]
+tuku entry create --at <AAAA-MM-DD> --table [<archivo>]
 tuku entry update --match "<fragmento>" --body "<texto nuevo>"
 tuku entry move --match "<fragmento>" --scope <ámbito>
 tuku entry merge --match "<fragmento>" --match "<fragmento>" ... --body "<texto combinado>"
@@ -64,6 +66,8 @@ tuku doctor [<tema>]
 ```
 
 Las cadencias, lo que vuelve cada cierto tiempo, son archivos del usuario y no tienen comando: cuando acepta una («todos los 10 pago Previred»), agregas su capítulo a `ambitos/<ámbito>/CADENCIAS.md` con el formato del capítulo [Cadencias](LIBRO-DE-ESTILO.md#cadencias), con solo lo que el usuario dijo (`Cuándo`, `Emite`, `Texto`; sin `Procedimiento`, `Historia` ni `Emitida hasta`: el cursor lo escribe solo el asistente), y no abres tú sus pendientes: los abre el asistente al acercarse el día.
+
+Para registrar un día entero de una vez, `--table` lee una tabla Markdown `| hora | ámbito | registro |` de ese día (de un archivo, o de la entrada estándar sin valor), con la hora y el ámbito de cada fila opcionales. La hora puede ser vaga (`mañana`, `tarde`, `noche`) cuando el usuario no dice una exacta. Un ámbito que `tuku` no reconoce rechaza todo el lote: preguntas al usuario a cuál corresponde y repites. Un lote por día; dos lotes del mismo día se intercalan por hora.
 
 Tres reglas al escribir:
 - **Corregir es `tuku entry update`.** Un registro mal dicho se corrige con ese comando, que cambia también la fila de su pendiente. Cerrar y reabrir, o editar el archivo a mano, deja duplicados que `tuku doctor` marca.

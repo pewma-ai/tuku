@@ -28,7 +28,7 @@ from tuku import link
 #: TUKU incorpora una consecuencia nueva, nunca por uso del autor.
 CERRADA = ("**Pendiente:**", "**cadencia**")
 
-_HORA = re.compile(rf"^- (?:{link.ENLACE}: )?\((\d{{2}}):(\d{{2}})\) ")
+_HORA = re.compile(rf"^- (?:{link.ENLACE}: )?\({link.HORA}\) ")
 _MARCA = re.compile(r"\*\*[^*\n]+\*\*")
 
 ERROR = "error"

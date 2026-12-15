@@ -16,13 +16,28 @@ from datetime import date
 from tuku.init import DIAS, MESES
 
 _DIA = re.compile(r"^## \w+ (\d{1,2}) de (\w+)")
+#: El día de una bitácora anual: `### 2026-11-05`, con su fecha completa.
+_DIA_ISO = re.compile(r"^### (\d{4}-\d{2}-\d{2})\s*$")
 _CAMPO = re.compile(r"^(from|to):\s*(\d{4}-\d{2}-\d{2})\s*$")
 
 
 def es_dia(linea: str) -> bool:
-    """Si la línea es el encabezado de un día: `## Martes 25 de agosto`."""
+    """Si la línea es el encabezado de un día: `## Martes 25 de agosto` o `### 2026-11-05`."""
+    if fecha_iso(linea) is not None:
+        return True
     m = _DIA.match(linea)
     return m is not None and m.group(2) in MESES
+
+
+def fecha_iso(linea: str) -> date | None:
+    """La fecha de un encabezado `### 2026-11-05`, el día de una bitácora anual."""
+    m = _DIA_ISO.match(linea)
+    if m is None:
+        return None
+    try:
+        return date.fromisoformat(m.group(1))
+    except ValueError:
+        return None
 
 
 def rango(ahora: str) -> tuple[date, date] | None:
@@ -53,6 +68,8 @@ def fecha_del_dia(encabezado: str, desde: date, hasta: date) -> date | None:
     semana, y sin ninguno, el más cercano. Así un día de la ventana de pendientes,
     posterior al fin del rango, y el rango que cruza el año se leen bien.
     """
+    if (exacta := fecha_iso(encabezado)) is not None:
+        return exacta
     m = _DIA.match(encabezado)
     if m is None or m.group(2) not in MESES:
         return None
@@ -71,10 +88,19 @@ def fecha_del_dia(encabezado: str, desde: date, hasta: date) -> date | None:
 
 
 def dias(texto: str, hoy: date | None = None) -> list[tuple[int, str, date | None]]:
-    """Los encabezados de día: índice de línea, texto y fecha si se pudo resolver."""
+    """Los encabezados de día: índice de línea, texto y fecha si se pudo resolver.
+
+    Los de una bitácora anual (`### 2026-11-05`) vuelven con el texto de `AHORA.md`
+    (`## Jueves 5 de noviembre`), así quien los lee no distingue de qué archivo vienen.
+    """
     limites = limites_de(texto, hoy)
     salida: list[tuple[int, str, date | None]] = []
     for i, linea in enumerate(texto.splitlines()):
+        exacta = fecha_iso(linea)
+        if exacta is not None:
+            # El día de una bitácora anual se lee con el encabezado de `AHORA.md`.
+            salida.append((i, encabezado_de(exacta), exacta))
+            continue
         if not linea.startswith("## "):
             continue
         fecha = fecha_del_dia(linea, *limites) if limites is not None else None

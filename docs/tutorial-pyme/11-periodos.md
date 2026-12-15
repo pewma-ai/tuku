@@ -104,7 +104,7 @@ Pasa al lunes 19 de octubre. El asistente corrió todos los días entre medio, y
 > Modo asistente: corre tus tareas.
 
 > [!check] Qué debería pasar
-> - Los días anteriores al 12 de octubre salieron de `AHORA.md` y están en `bitacoras/bitacora-20261005-20261011.md`.
+> - Los días anteriores al 12 de octubre salieron de `AHORA.md` y están en `bitacoras/2026.md`.
 > - `AHORA.md` sigue diciendo `period: vacaciones`.
 > - `asistente/TAREAS.md` no cambió: la tarea de `semana laboral` del 2026-10-23 sigue ahí.
 

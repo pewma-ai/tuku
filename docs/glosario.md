@@ -56,7 +56,7 @@
 | **Callout** | El bloque `> [!todo]` que agrupa pendientes: los de los próximos días arriba de `AHORA.md`, y los de cada ámbito en `ambitos/RESUMEN-AMBITOS.md`. |
 | **Transclusión** | Mostrar un texto en otro archivo sin copiarlo, con `![[archivo#^ancla]]`. Se usa cuando el origen ya agrupa contiguo lo que el destino muestra. Es una de las tres extensiones de Obsidian que TUKU admite ([`../devel/VAULT/spec-anterior/markdown.md`](../../tuku-pre-jpg/devel/VAULT/spec-anterior/markdown.md)) y el único wikilink que escribe: se reconoce por el `!` inicial, y los demás enlaces son links Markdown. |
 | **Propagación** | Escribir una copia derivada donde hace falta, cuando el origen no agrupa contiguo lo que el destino muestra. Un comando la produce y la regenera; si discrepa de la fuente, la que está mal es la copia. |
-| **Ventana** | Los días que `AHORA.md` muestra: `archive_weeks` semanas completas desde el lunes hacia atrás y, hacia adelante, los `window_days` días de pendientes. Lo anterior se archiva solo en `bitacoras/`. |
+| **Ventana** | Los días que `AHORA.md` muestra: `archive_weeks` semanas completas desde el lunes hacia atrás y, hacia adelante, los `window_days` días de pendientes. Lo anterior sale de `AHORA.md`, pero ya está copiado en `bitacoras/AAAA.md`, la bitácora de su año. |
 | **Cadencia** | Una regla que emite un pendiente con fecha cada cierto tiempo. Vive en el `CADENCIAS.md` del ámbito al que pertenece. |
 | **Bruto** | Lo que rinde un día del autor antes de restar nada. Se declara una sola vez, en `ambitos/personal/CAPACIDAD.md`. |
 | **Costo fijo** | Lo que un ámbito consume del tiempo antes de que se planifique nada: un turno, un traslado, un rol operativo. Se resta del bruto, y varios se acumulan. |

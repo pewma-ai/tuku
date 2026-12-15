@@ -212,6 +212,7 @@ def test_the_second_run_of_a_day_changes_nothing() -> None:
             logbook=first["AHORA.md"],
             todo=first["PENDIENTES.md"],
             horizons=state.horizons,
+            history={k: v for k, v in first.items() if k.startswith("bitacoras/")},
         ),
         {"ambitos/personal/CADENCIAS.md": first["ambitos/personal/CADENCIAS.md"]},
         {"ambitos/personal/CADENCIAS.md": "personal"},

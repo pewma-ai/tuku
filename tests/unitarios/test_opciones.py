@@ -24,7 +24,7 @@ def test_at_acepta_fecha_con_hora_solo_fecha_o_solo_hora_y_rechaza_el_resto() ->
 
     for valor in [
         "",
-        "mañana",
+        "ayer",
         "11-08-2026",
         "2026-08-10 09:12 x",
         "09:12 2026-08-10",
@@ -33,7 +33,15 @@ def test_at_acepta_fecha_con_hora_solo_fecha_o_solo_hora_y_rechaza_el_resto() ->
         with pytest.raises(argparse.ArgumentTypeError):
             momento_pasado(valor)
 
-    for valor in ["-08-10", "mañana", "2026/08/10"]:
+    for valor, dia, hora in [
+        ("tarde", None, "tarde"),
+        ("2026-08-10 mañana", date(2026, 8, 10), "mañana"),
+        ("2026-08-10 Noche", date(2026, 8, 10), "noche"),
+    ]:
+        m = momento_pasado(valor)
+        assert (m.dia, m.hora) == (dia, hora), valor
+
+    for valor in ["-08-10", "ayer", "2026/08/10"]:
         with pytest.raises(argparse.ArgumentTypeError, match="AAAA-MM-DD"):
             momento_pasado(valor)
 

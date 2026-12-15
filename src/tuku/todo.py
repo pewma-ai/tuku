@@ -32,7 +32,7 @@ from collections.abc import Mapping
 from datetime import date, datetime
 from pathlib import Path
 
-from tuku import archive, archivo
+from tuku import archive, archivo, link
 from tuku import scope_tree as ambitos
 from tuku.config import (
     ambito_por_defecto,
@@ -174,9 +174,8 @@ def avisos_de_plazo(
         return ()
     dia, _, h = due.partition(" ")
     vence = datetime.fromisoformat(f"{dia} {h or '23:59'}")
-    prometido = datetime.fromisoformat(
-        f"{(day or now.date()).isoformat()} {hour or now.strftime('%H:%M')}"
-    )
+    promesa = link.hhmm(hour) if hour else now.strftime("%H:%M")
+    prometido = datetime.fromisoformat(f"{(day or now.date()).isoformat()} {promesa}")
     if (day or hour) and vence < prometido:
         return (f"vence el {due}, antes de {prometido:%Y-%m-%d %H:%M}, cuando se promete.",)
     if vence < now:

@@ -35,7 +35,9 @@ Lo que el usuario corrige después se agrega como una línea con su fecha, por e
 
 ## Registro
 
-Lo que pasa, día a día, en `AHORA.md`. Un hecho por línea, en pasado y primera persona, con su ámbito y, si fue en un momento preciso, su hora. Lo escribe `tuku entry create`. Varios registros de un mismo día y ámbito se combinan en uno con `tuku entry merge`, que pone como hora el rango entre el primero y el último, `(09:10-11:40)`.
+Lo que pasa, día a día, en `AHORA.md`. Un hecho por línea, en pasado y primera persona, con su ámbito y, si fue en un momento preciso, su hora. Lo escribe `tuku entry create`. Varios registros de un mismo día y ámbito se combinan en uno con `tuku entry merge`, que pone como hora el rango entre el primero y el último, `(09:10-11:40)`. La hora puede ser vaga, `(tarde)`, cuando se cuenta sin instante: `madrugada`, `mañana`, `mediodía`, `tarde` o `noche`. Los de un día entero se escriben de una vez con `tuku entry create --table`.
+
+`AHORA.md` es tuyo y lo puedes editar a mano. Cada comando que escribe copia el día que cambió a `bitacoras/AAAA.md`, la bitácora del año, con `## Mes`, `### AAAA-MM-DD` y debajo los registros iguales a los de `AHORA.md`. Esa bitácora es de `tuku`: queda de solo lectura y `tuku doctor archive` avisa si alguien la editó. Un día sale de `AHORA.md` pasadas `archive_weeks` semanas, ya guardado.
 
 > [!example] Ejemplo
 > ## Lunes 10 de agosto
@@ -150,7 +152,7 @@ scope_default: personal          # dónde cae lo que no nombra otro ámbito
 author: jpgil                    # tu slug, opcional: firma cada nota que crea `tuku`
 context_since_days: 2            # cuántos días atrás lee `tuku context`
 window_days: 7                   # cuántos días adelante muestra AHORA.md
-archive_weeks: 2                 # semanas que conserva AHORA.md antes de archivar
+archive_weeks: 2                 # semanas que conserva AHORA.md; antes ya se copiaron a bitacoras/
 date_format: MMM/DD              # cómo se ven las fechas en las vistas
 horizons: [esta semana, próxima semana, fin de mes, más adelante]
 scope_suggestion: {mentions: 2, days: 7}   # cuándo sugerir un ámbito nuevo

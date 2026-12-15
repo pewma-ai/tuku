@@ -19,6 +19,7 @@ from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
+from tuku import link
 from tuku.ahora import encabezado_de
 from tuku.cli.helpers import hora
 
@@ -64,20 +65,32 @@ class Momento:
         return f"{self.dia.isoformat()} {self.hora}" if self.hora else self.dia.isoformat()
 
 
-def _leer(valor: str) -> tuple[re.Match[str] | None, str | None]:
-    """La fecha y la hora de `valor`, en ese orden y cada una opcional."""
+def _leer(valor: str, vaga: bool) -> tuple[re.Match[str] | None, str | None]:
+    """La fecha y la hora de `valor`, en ese orden y cada una opcional.
+
+    Con `vaga`, la hora puede ser una de `link.VAGAS` (`tarde`): lo que pasó, sin su instante.
+    """
     partes = valor.split()
     if not partes or len(partes) > 2:
-        raise argparse.ArgumentTypeError(_formato(valor))
+        raise argparse.ArgumentTypeError(_formato(valor, vaga))
+
+    def es_hora(texto: str) -> bool:
+        return ":" in texto or (vaga and texto.casefold() in link.VAGAS)
+
     m = _FECHA.match(partes[0])
-    if m is None and (len(partes) == 2 or ":" not in partes[0]):
-        raise argparse.ArgumentTypeError(_formato(valor))
+    if m is None and (len(partes) == 2 or not es_hora(partes[0])):
+        raise argparse.ArgumentTypeError(_formato(valor, vaga))
     resto = partes[1:] if m else partes
-    return m, (hora(resto[0]) if resto else None)
+    if not resto:
+        return m, None
+    return m, (
+        resto[0].casefold() if vaga and resto[0].casefold() in link.VAGAS else hora(resto[0])
+    )
 
 
-def _formato(valor: str) -> str:
-    return f"{valor!r} no es AAAA-MM-DD HH:MM, AAAA-MM-DD ni HH:MM"
+def _formato(valor: str, vaga: bool = False) -> str:
+    vagas = f", ni una hora vaga ({', '.join(link.VAGAS)})" if vaga else ""
+    return f"{valor!r} no es AAAA-MM-DD HH:MM, AAAA-MM-DD ni HH:MM{vagas}"
 
 
 def _dia(anio: int, mes: int, dia: int, valor: str) -> date:
@@ -87,8 +100,8 @@ def _dia(anio: int, mes: int, dia: int, valor: str) -> date:
         raise argparse.ArgumentTypeError(f"{valor!r} no es una fecha que exista") from None
 
 
-def _momento(valor: str, *, hacia_adelante: bool) -> Momento:
-    m, h = _leer(valor)
+def _momento(valor: str, *, hacia_adelante: bool, vaga: bool = False) -> Momento:
+    m, h = _leer(valor, vaga)
     if m is None:
         return Momento(hora=h, texto=valor, adelante=hacia_adelante)
     mes, dia = int(m.group("mes")), int(m.group("dia"))
@@ -116,7 +129,7 @@ def _con_anio(mes: int, dia: int, valor: str, hacia_adelante: bool, hoy: date) -
 
 def momento_pasado(valor: str) -> Momento:
     """`--at`: una fecha sin año se propone en el pasado más cercano."""
-    return _momento(valor, hacia_adelante=False)
+    return _momento(valor, hacia_adelante=False, vaga=True)
 
 
 def momento_futuro(valor: str) -> Momento:

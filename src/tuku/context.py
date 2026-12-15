@@ -73,9 +73,16 @@ def _recorrer(
 
     `archivo` es la ruta, relativa al vault, del archivo de la línea: sus links parten de él.
     """
-    from tuku.ahora import fecha_del_dia, limites_de, rango
+    from tuku.ahora import dias, fecha_del_dia, limites_de, rango
     from tuku.entry import registros
 
+    ahora = vault / "AHORA.md"
+    # `AHORA.md` manda sobre sus días: la bitácora los copia, y no se cuentan dos veces.
+    en_ahora = (
+        {f for _, _, f in dias(archivo.leer(ahora), hoy) if f is not None}
+        if ahora.is_file()
+        else set()
+    )
     for ruta in _archivos_de_registros(vault):
         if not ruta.is_file():
             continue
@@ -87,7 +94,7 @@ def _recorrer(
         lineas = texto.splitlines()
         for r in registros(texto):
             fecha = fecha_del_dia(f"## {r.dia}", *limites)
-            if fecha is None or fecha < inicio:
+            if fecha is None or fecha < inicio or (ruta != ahora and fecha in en_ahora):
                 continue
             yield fecha, r.dia, lineas[r.linea], ruta.relative_to(vault).as_posix()
 

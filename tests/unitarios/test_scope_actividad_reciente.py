@@ -20,7 +20,7 @@ def test_agrupa_por_mes_del_mas_reciente_al_mas_antiguo_y_deja_fuera_lo_de_hace_
 ) -> None:
     v = init.init(tmp_path / "v", home=RAIZ_REPO)
     scope.crear(v, "colegio-los-robles")
-    (v / "bitacoras").mkdir()
+    (v / "bitacoras").mkdir(exist_ok=True)
     reciente = _bitacora(
         "2026-09-28",
         "2026-10-04",

@@ -1,8 +1,8 @@
 # 9. Pasar de semana
 
-> `AHORA.md` se archiva solo: lo reciente queda a la vista y lo viejo pasa a `bitacoras/`.
+> `AHORA.md` se copia solo al histórico: lo reciente queda a la vista y lo viejo sale, ya guardado en `bitacoras/`.
 
-No hay nada que abrir ni cerrar. `AHORA.md` conserva la semana anterior completa y la actual hasta hoy (`archive_weeks` en los `Valores` del libro de estilo). El primer comando que escribe después de esa ventana mueve lo más viejo a una bitácora de lunes a domingo, `bitacoras/bitacora-AAAAMMDD-AAAAMMDD.md`. Un comando que solo lee no archiva.
+No hay nada que abrir ni cerrar. `AHORA.md` conserva la semana anterior completa y la actual hasta hoy (`archive_weeks` en los `Valores` del libro de estilo). Cada comando que escribe copia el día que cambió a la bitácora de su año, `bitacoras/AAAA.md`, y el primero que escribe después de esa ventana quita de `AHORA.md` lo más viejo, que ya está allí. Un comando que solo lee no copia ni quita.
 
 ## Un lunes cualquiera
 
@@ -12,7 +12,7 @@ No hay nada que abrir ni cerrar. `AHORA.md` conserva la semana anterior completa
 > [!check] Qué debería pasar
 > - `AHORA.md` tiene el día de hoy arriba de todos, con el registro. El agente no avisó de nada ni pidió abrir una semana.
 > - Los días del 17 al 21 siguen en `AHORA.md`, debajo.
-> - `bitacoras/` sigue sin archivos: la semana del 17 todavía cabe en la ventana.
+> - `bitacoras/2026.md` ya tiene esos días copiados, bajo `## Agosto` y `### 2026-08-17`, aunque la semana del 17 todavía cabe en la ventana.
 
 ## Cuando una semana sale de la ventana
 
@@ -20,7 +20,7 @@ No hay nada que abrir ni cerrar. `AHORA.md` conserva la semana anterior completa
 > Recibí las resmas que faltaban, quedó todo en la bodega.
 
 > [!check] Qué debería pasar
-> - `bitacoras/` tiene `bitacora-20260817-20260823.md`, con los registros del lunes 17 al domingo 23 y `from: 2026-08-17` y `to: 2026-08-23` en su encabezado.
+> - `bitacoras/2026.md` tiene los registros del lunes 17 al domingo 23, cada día bajo `### AAAA-MM-DD`, con `from: 2026-01-01` y `to: 2026-12-31` en su encabezado.
 > - `AHORA.md` ya no tiene los días del 17 al 23. Trae primero tu registro de hoy, y debajo la semana del 24.
 > - Los links de la bitácora abren las páginas de sus ámbitos.
 > - `PENDIENTES.md` conserva las filas abiertas, cada una una sola vez.

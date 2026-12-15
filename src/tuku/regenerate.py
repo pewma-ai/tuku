@@ -186,7 +186,10 @@ def rehacer(
     temas = set(temas_afectados(tocados)) - set(salvo)
     if not temas:
         return []
-    return _rehacer(vault, vistas="todo" in temas, paginas="scope" in temas, hoy=hoy)
+    derivados = _rehacer(vault, vistas="todo" in temas, paginas="scope" in temas, hoy=hoy)
+    if hoy is not None and (vault / "PENDIENTES.md").is_file():
+        archive.archivar_en_vault(vault, hoy)
+    return derivados
 
 
 #: Un registro de bitácora, con hora o sin ella. Lo que un día trae antes del
