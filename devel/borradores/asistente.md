@@ -13,6 +13,19 @@ related: ["cadencias.md", "../roadmap.md", "../../src/tuku/cadence.py"]
 
 # El asistente: tick diario, cadencias, períodos y reportes
 
+> [!todo] Pendiente de este borrador
+> Las fases 0 a 5 están implementadas. Lo que sigue sin hacerse es esto, cada cosa con qué es, qué hay hoy y qué decidir.
+>
+> - [ ] **La línea por ámbito en `tuku regenerate`.** Es lo único que contradice una decisión del diseño.
+>   - **Qué es:** al escribir el reporte de un período, el asistente deja una línea por ámbito con actividad, por ejemplo `colegio-los-robles: 3 registros, 1 pendiente cerrado`. El diseño dice que `tuku regenerate` la copia a la sección «Resumen reciente» de la página de ese ámbito. Así quien abre `ambitos/colegio-los-robles/colegio-los-robles.md` ve una línea por período sin abrir cada reporte. Reemplaza al `actividad/actividad.md` de mac-jpgil, donde el cierre semanal escribía a mano una línea por área.
+>   - **Qué hay hoy:** la línea existe, pero solo dentro de «Wins y Señales» de `reportes/AAAA-MM-DD-<período>.md`. Nadie la copia a la página del ámbito, y «Resumen reciente» sigue diciendo «Nada por ahora».
+>   - **Por qué no se hizo:** `tuku regenerate` tiene hoy dos temas, `todo` (la ventana de `AHORA.md` y `ambitos/PENDIENTES-AMBITOS.md`) y `scope` (la actividad y los hijos de cada página de ámbito). Esto sería un tercero, `report`. Se dijo que `regenerate` queda como está, y no está claro si eso significaba solo que no pase por `tuku assistant` o también que no se toque.
+>   - **A decidir:** agregar el tema `report` a `tuku regenerate`, o dejar la línea solo en el reporte.
+> - [ ] **Capacidad (`estrategia/Capacidad.md` de mac-jpgil).** Mide cuánto cabe en un período. Quedó fuera a propósito. Antes hay que resolver cómo se suman las magnitudes: qué queda de un día al restarle «casi todo el día» y «un rato», y cómo se combinan dos costos el mismo día (decisión abierta en el [README](README.md#decisiones-abiertas)).
+> - [ ] **Propagación a `org/`.** Que un reporte llegue a otras carpetas del vault. Quedó fuera a propósito, y exige limpiar antes los wikilinks para poder compartir un reporte.
+> - [ ] **Hooks.** Solo se señaló el punto de enganche (el docstring de `assistant.set_periods_in_vault`) y no se implementó nada. Sigue abierto qué es un hook: dónde se configura, qué lo dispara y qué puede correr.
+> - [ ] **La evidencia de `learn` no se verifica.** `tuku assistant learn` exige evidencia pero no comprueba que el registro citado exista, porque los encabezados de día de `AHORA.md` no son anclas estables. Una inferencia con una fecha mal escrita pasa.
+
 Conversación del 2026-12-14 sobre cómo traer desde mac-jpgil a TUKU dos capacidades: inyectar cadencias y generar el plan y el resultado de cada ciclo. Es el diseño del [hito 2](../roadmap.md#hito-2-estrategia). Nada de aquí es norma todavía; se separa lo que decidió el autor de lo que propuso el agente.
 
 ## Por qué no se copia mac-jpgil
