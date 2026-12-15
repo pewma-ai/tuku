@@ -52,17 +52,38 @@ def test_un_pendiente_con_fecha_va_solo_en_la_ventana_y_no_bajo_su_dia() -> None
 def test_vistas_en_ahora_pone_callouts_de_periodo_y_atrasados() -> None:
     from datetime import date
 
-    from tuku.regenerate import vistas_en_ahora
+    from tuku.regenerate import documento_ambitos, scope_meta, vistas_en_ahora
 
-    ahora = "---\nperiod: turno\n---\n\n# Actividad diaria\n\n## Lunes 10 de agosto\n- hecho\n"
+    ahora = (
+        "---\nperiod: turno\nx-tuku-focus: [tuku, personal, externo]\n---\n\n"
+        "# Actividad diaria\n\n## Lunes 10 de agosto\n- hecho\n"
+    )
     pendientes = (
         f"{todo_core.CABECERA}\n| --- | --- | --- | --- | --- | --- |\n"
         "| con fecha | 2026-08-05 | 2026-08-01 |  |  | pagar patente |\n"
         "| con fecha | 2026-08-10 14:00 | 2026-08-08 |  |  | enviar informe |\n"
         "| con fecha | 2026-08-13 | 2026-08-10 |  |  | llamar al banco |\n"
     )
-    nuevo = vistas_en_ahora(ahora, pendientes, hoy=date(2026, 8, 10))
-    assert "> [!important] Estoy en turno" in nuevo
+    rutas = {
+        "tuku": "ambitos/tuku/tuku.md",
+        "personal": "ambitos/personal/personal.md",
+    }
+    meta = {
+        "tuku": scope_meta(
+            "---\nstatus: draft\nx-tuku-status: activo\nx-tuku-focus: cerrar v0.2\n---\n"
+        ),
+        "personal": scope_meta("---\nstatus: stable\n---\n"),
+    }
+    nuevo = vistas_en_ahora(
+        ahora, pendientes, rutas, hoy=date(2026, 8, 10), metadata=meta
+    )
+    esperado_periodo = (
+        "> [!important] Estoy en turno\n"
+        "> - [tuku](ambitos/tuku/tuku.md): cerrar v0.2\n"
+        "> - [personal](ambitos/personal/personal.md)\n"
+        "> - externo"
+    )
+    assert esperado_periodo in nuevo
     assert "> [!warning]- Pendientes atrasados\n> - *(Ago/05)* pagar patente" in nuevo
     assert (
         "> [!tip]+ Pendientes de hoy: ¡A por ello!\n"
@@ -72,10 +93,18 @@ def test_vistas_en_ahora_pone_callouts_de_periodo_y_atrasados() -> None:
         "> [!todo]+ Pendientes de los próximos 7 días\n> - *(Ago/13)* llamar al banco" in nuevo
     )
     assert (
-        nuevo.index("> [!important] Estoy en turno")
+        nuevo.index(esperado_periodo)
         < nuevo.index("> [!warning]- Pendientes atrasados")
         < nuevo.index("> [!todo]+ Pendientes de los próximos 7 días")
         < nuevo.index("> [!tip]+ Pendientes de hoy: ¡A por ello!")
     )
     assert nuevo.count("enviar informe") == 1
-    assert vistas_en_ahora(nuevo, pendientes, hoy=date(2026, 8, 10)) == nuevo
+    assert (
+        vistas_en_ahora(nuevo, pendientes, rutas, hoy=date(2026, 8, 10), metadata=meta) == nuevo
+    )
+
+    resumen = documento_ambitos(pendientes, ["tuku", "personal"], metadata=meta)
+    assert "## Tuku\n\n- **Estado:** activo\n- **Foco:** cerrar v0.2\n\n> [!todo]" in resumen
+    assert "## Personal\n\n> [!todo]" in resumen
+    assert "draft" not in resumen
+    assert "stable" not in resumen

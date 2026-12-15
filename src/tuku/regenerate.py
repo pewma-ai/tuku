@@ -305,14 +305,57 @@ def _fin_de_seccion(lineas: list[str], ini: int) -> int:
     )
 
 
-_MODO = re.compile(r"^>\s*\[!(?:important|info)\]\s*Estoy en\b", re.IGNORECASE)
+_MODO = re.compile(r"^>\s*\[!(?:important|info)\][+-]?\s*Estoy en\b", re.IGNORECASE)
 
 
-def _con_el_modo(lineas: list[str], titulo: int, modo: str | None) -> list[str]:
+def _period_focus_scopes(ahora: str) -> list[str]:
+    """Read optional `x-tuku-focus` scope names from `AHORA.md` frontmatter."""
+    fm = _frontmatter(ahora)
+    if fm is None:
+        return []
+    try:
+        parsed = yaml.safe_load("\n".join(fm[0]))
+    except yaml.YAMLError:
+        return []
+    if not isinstance(parsed, dict):
+        return []
+    raw = parsed.get("x-tuku-focus")
+    if isinstance(raw, list):
+        return [str(item).strip() for item in raw if item is not None and str(item).strip()]
+    if isinstance(raw, str) and raw.strip():
+        return [raw.strip()]
+    return []
+
+
+def _period_focus_lines(
+    scopes: list[str],
+    rutas: Mapping[str, str] | None,
+    metadata: Mapping[str, ScopeMeta] | None,
+) -> list[str]:
+    """Build bullet lines for the period callout from `x-tuku-focus` scopes."""
+    meta_map = metadata or {}
+    lines: list[str] = []
+    for name in scopes:
+        if rutas and name in rutas:
+            label = link.enlace_ambito(name, "AHORA.md", rutas)
+            focus = meta_map.get(name, ScopeMeta()).focus
+            lines.append(f"- {label}: {focus}" if focus else f"- {label}")
+        else:
+            lines.append(f"- {name}")
+    return lines
+
+
+def _con_el_modo(
+    lineas: list[str],
+    titulo: int,
+    modo: str | None,
+    focus_lines: list[str] | None = None,
+) -> list[str]:
     """`lineas` con el callout `> [!important] Estoy en <modo>` al comienzo del preámbulo."""
     fin = _fin_de_seccion(lineas, titulo)
     pre = lineas[titulo + 1 : fin]
-    bloque = [f"> [!important] Estoy en {modo}"] if modo else []
+    extras = [f"> {line}" for line in (focus_lines or ())]
+    bloque = [f"> [!important] Estoy en {modo}", *extras] if modo else []
     i = next((k for k, x in enumerate(pre) if _MODO.match(x)), None)
     if i is not None:
         j = i
@@ -374,6 +417,7 @@ def vistas_en_ahora(
     hoy: date | None = None,
     ventana: int = VENTANA_POR_DEFECTO,
     formato: str = FORMATO_FECHA,
+    metadata: Mapping[str, ScopeMeta] | None = None,
 ) -> str:
     """`AHORA.md` con el bloque de la ventana regenerado y cada día solo con sus registros.
 
@@ -410,7 +454,8 @@ def vistas_en_ahora(
         bloque = region_de_la_ventana(todas, hoy, ventana, rutas, escalera, formato)
         lineas = _con_la_ventana(lineas, titulo, bloque)
     if titulo is not None:
-        lineas = _con_el_modo(lineas, titulo, period.read(ahora))
+        focus_lines = _period_focus_lines(_period_focus_scopes(ahora), rutas, metadata)
+        lineas = _con_el_modo(lineas, titulo, period.read(ahora), focus_lines)
 
     texto = "\n".join(lineas)
     return texto + "\n" if ahora.endswith("\n") and not texto.endswith("\n") else texto
@@ -487,7 +532,7 @@ def _scalar_value(data: Mapping[str, object], key: str) -> str:
 
 
 def scope_meta(page_text: str | None) -> ScopeMeta:
-    """Read optional `status`, `focus`, and `x-tuku-rule` from a scope page frontmatter."""
+    """Read optional `x-tuku-status`, `x-tuku-focus`, and `x-tuku-rule` from frontmatter."""
     if not page_text:
         return ScopeMeta()
     fm = _frontmatter(page_text)
@@ -500,10 +545,19 @@ def scope_meta(page_text: str | None) -> ScopeMeta:
     if not isinstance(parsed, dict):
         return ScopeMeta()
     return ScopeMeta(
-        status=_scalar_value(parsed, "status"),
-        focus=_scalar_value(parsed, "focus"),
+        status=_scalar_value(parsed, "x-tuku-status"),
+        focus=_scalar_value(parsed, "x-tuku-focus"),
         rule=_scalar_value(parsed, "x-tuku-rule"),
     )
+
+
+def vault_scope_meta(vault: Path) -> dict[str, ScopeMeta]:
+    """Read `ScopeMeta` for every scope page in `vault`."""
+    meta: dict[str, ScopeMeta] = {}
+    for a in scope_tree.leer(vault):
+        pag = a.directorio / f"{a.directorio.name}.md"
+        meta[a.nombre] = scope_meta(archivo.leer(pag) if pag.is_file() else None)
+    return meta
 
 
 def _meta_lines(meta: ScopeMeta) -> list[str]:
@@ -513,10 +567,8 @@ def _meta_lines(meta: ScopeMeta) -> list[str]:
         lines.append(f"- **Estado:** {meta.status}")
     if meta.focus:
         lines.append(f"- **Foco:** {meta.focus}")
-        if meta.rule and meta.rule != meta.focus:
-            lines.append(f"- **Regla:** {meta.rule}")
-    elif meta.rule:
-        lines.append(f"- **Foco:** {meta.rule}")
+    if meta.rule:
+        lines.append(f"- **Regla:** {meta.rule}")
     return lines
 
 
@@ -640,6 +692,7 @@ def _rehacer(
             hoy=hoy,
             ventana=ventana_de_dias(vault),
             formato=formato_fecha(vault),
+            metadata=vault_scope_meta(vault),
         )
         if texto != archivo.leer(ruta_ahora):
             archivo.escribir(ruta_ahora, texto)

@@ -33,7 +33,7 @@ Un compromiso abierto, en infinitivo. Lo abre `tuku todo open` y lo cierra `tuku
 > - [personal](ambitos/personal/personal.md): (10:20) **Pendiente:** enviar la cotización a Colegio Los Robles
 > - [personal](ambitos/personal/personal.md): (16:05) **Pendiente:** ~~enviar la cotización a Colegio Los Robles~~ se la envié por correo
 
-`PENDIENTES.md` guarda los abiertos, con su fecha o su horizonte (`esta semana`, `próxima semana`, `fin de mes`, `más adelante`). Arriba de `AHORA.md` aparecen el período actual (`Estoy en <período>`, si `period` está en el frontmatter), los `Pendientes atrasados`, los `Pendientes de los próximos 7 días` y los `Pendientes de hoy: ¡A por ello!`; un día aparece en `AHORA.md` solo cuando tiene registros:
+`PENDIENTES.md` guarda los abiertos, con su fecha o su horizonte (`esta semana`, `próxima semana`, `fin de mes`, `más adelante`). Arriba de `AHORA.md` aparecen el período actual (`Estoy en <período>`, si `period` está en el frontmatter, con los ámbitos listados en `x-tuku-focus` si los hay), los `Pendientes atrasados`, los `Pendientes de los próximos 7 días` y los `Pendientes de hoy: ¡A por ello!`; un día aparece en `AHORA.md` solo cuando tiene registros:
 
 > [!example] Ejemplo
 > | Horizonte   | Vence            | Creado     | Autor | Ámbito                                   | Detalle                                       |
@@ -100,7 +100,7 @@ Una idea o un dato que vale más allá de un día, en su propio archivo de `nota
 
 ## Ámbito
 
-Un frente con identidad propia: una carpeta de `ambitos/` con su página, como `ambitos/personal/personal.md`. Todo cae en `personal` hasta que haya otros. La página tiene arriba el texto del usuario y abajo lo que escribe `tuku`. Los crea, mueve y renombra `tuku scope`.
+Un frente con identidad propia: una carpeta de `ambitos/` con su página, como `ambitos/personal/personal.md`. Todo cae en `personal` hasta que haya otros. La página tiene arriba el texto del usuario y abajo lo que escribe `tuku`. En su frontmatter puede llevar `x-tuku-status` y `x-tuku-focus`, que se muestran en `RESUMEN-AMBITOS.md` y en el callout de período de `AHORA.md`. Los crea, mueve y renombra `tuku scope`.
 
 ## Reporte
 

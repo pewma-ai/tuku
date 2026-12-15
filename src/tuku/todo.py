@@ -542,6 +542,7 @@ def hallazgos_del_vault(vault: Path, hoy: date | None = None) -> tuple[list[str]
     if ahora is not None:
         texto = ahora
         rutas = scope_tree.rutas(vault)
+        meta = regenerate.vault_scope_meta(vault)
         ventana = ventana_de_dias(vault)
         formato = formato_fecha(vault)
 
@@ -554,6 +555,7 @@ def hallazgos_del_vault(vault: Path, hoy: date | None = None) -> tuple[list[str]
                 hoy=dia,
                 ventana=ventana,
                 formato=formato,
+                metadata=meta,
             )
 
         correcta = esperada(hoy)
