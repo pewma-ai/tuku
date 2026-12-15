@@ -8,4 +8,4 @@ El porqué: marco conceptual y principios del software. Qué hace el sistema viv
 | [`principios.md`](principios.md) | Principios de diseño, conjunto canónico |
 | [`glosario.md`](glosario.md) | Vocabulario de TUKU, una línea por término |
 | [`tutorial-pyme/`](tutorial-pyme/README.md) | El tutorial vigente: tres días de Andrea dictados a un agente, sobre el template actual |
-| [`tutorial/`](tutorial/README.md) | El recorrido anterior, con `reglas/`, notas y el formato previo al de `tuku-pyme`. Se conserva como promesa de lo que falta traer |
+| [`tutorial/`](tutorial/README.md) | El tutorial simple: las primeras semanas de un vault nuevo, hasta el asistente y el reporte. Corre con el mismo motor que el de `tuku-pyme` |

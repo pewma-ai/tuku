@@ -20,7 +20,8 @@ Todo son archivos de texto y cualquier programa los lee. Para mirarlos conviene 
 
 | Archivo | Qué guarda |
 | --- | --- |
-| `AHORA.md` | Lo que pasó, con su hora: un encabezado por día y el más reciente primero. Arriba, los pendientes de los próximos días. Lo viejo pasa solo a `bitacoras/` |
+| `AHORA.md` | Lo que pasó, con su hora: un encabezado por día y el más reciente primero. Arriba, los pendientes de los próximos días. Es tuyo: edítalo cuando quieras |
+| `bitacoras/` | El histórico, un archivo por año. `tuku` copia ahí cada día que cambia y lo protege: no se edita a mano. Lo viejo sale solo de `AHORA.md`, ya guardado aquí |
 | `PENDIENTES.md` | Lo que sigue abierto y cuándo vence |
 | `AGENTS.md` | Cómo trabaja tu agente: su rol, los comandos que usa y sus reglas |
 | `LIBRO-DE-ESTILO.md` | Cómo se escribe en el vault, con ejemplos. Arriba, quién eres; al final, los valores que `tuku` usa por defecto |
@@ -31,6 +32,7 @@ Los nombres en MAYÚSCULAS son de TUKU y los de minúsculas son tuyos.
 
 > [!check] Qué debería pasar
 > - `AHORA.md` tiene un solo registro, «Instalé Tuku», bajo el lunes 17 de agosto.
+> - `bitacoras/2026.md` tiene ese mismo día copiado.
 > - `ambitos/` tiene una sola carpeta, `personal`.
 > - `PENDIENTES.md` no tiene filas.
 

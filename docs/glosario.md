@@ -16,19 +16,20 @@
 
 | Archivo o carpeta | Qué guarda |
 |---|---|
-| `AHORA.md` | Lo reciente: arriba, los pendientes de los próximos días; debajo, los registros de cada día, del más nuevo al más viejo. Un día aparece solo cuando tiene registros. |
-| `bitacoras/` | Las semanas archivadas, de lunes a domingo, una bitácora por semana: inmutables y autocontenidas. |
+| `AHORA.md` | Lo reciente, y la única bitácora que el autor edita a mano: arriba, los pendientes de los próximos días; debajo, los registros de cada día, del más nuevo al más viejo. Un día aparece solo cuando tiene registros. |
+| `bitacoras/` | El histórico, una bitácora por año (`2026.md`) con `## Mes` y `### AAAA-MM-DD`. Es una copia de `AHORA.md` que escribe solo `tuku`: queda sellada y de solo lectura. |
 | `PENDIENTES.md` | Todos los compromisos abiertos. Fuente de verdad, nunca derivado. |
 | `ambitos/` | El árbol de frentes de actividad de la vida del autor. |
 | `notas/` | El zettelkasten: notas libres y notas tipadas. |
-| `planes/` | Un plan por semana, escrito antes de empezarla. |
-| `reportes/` | Lo generado que el autor lee: resúmenes de la semana, cadencias, pendientes por actividad. |
-| `archivado/` | Ramas cerradas, con sus enlaces todavía resolviendo. |
+| `asistente/` | Lo del asistente: sus tareas, su bitácora de preguntas, lo aprendido y los respaldos. Con su propio `AGENTS.md`. |
+| `reportes/` | Los reportes del asistente, uno por período, mes, trimestre o año (`2026-10-10-vacaciones.md`, `2026-T4.md`). |
+| `ambitos/ARCHIVADOS/` | Las ramas de ámbitos cerradas, con sus enlaces todavía resolviendo. |
 | `AGENTS.md` | Reglas que aplican a un directorio y a todo lo que cuelga de él. Uno por carpeta. |
 | `CADENCIAS.md` | Las cadencias de un directorio. Existe donde se declaró la primera. |
-| `CAPACIDAD.md` | Lo que cuesta sostener un ámbito. Opcional y deseable: solo donde hay algo que declarar. El bruto, si se declara, va en `ambitos/personal/`. |
-| `LIBRO-DE-ESTILO.md` | El libro autocontenido del vault: quién es el autor, cómo se ve cada cosa con ejemplos, y al final los `Valores` que usan `tuku` y el agente, en YAML. El formato lo pone `tuku`, y `tuku doctor` señala lo que no calza. No confundir con el vault, que es el repositorio entero. |
-| **Valores** | El bloque YAML al final del libro: ámbito por defecto, días que lee `tuku context`, ventana y archivado de `AHORA.md`, horizontes y cuándo sugerir un ámbito. Lo que falta toma el valor de fábrica. |
+| `RESUMEN-AMBITOS.md` | Derivado: el estado, el foco y los pendientes de cada ámbito, en `ambitos/`. |
+| `index.md` y `log.md` | El índice del vault (OKF 0.3), que dice qué hay antes de abrir nada, y su registro de inicialización. |
+| `LIBRO-DE-ESTILO.md` | El libro autocontenido del vault: quién es el autor, su capacidad y restricciones, cómo se ve cada cosa con ejemplos, y al final los `Valores` que usan `tuku` y el agente, en YAML. El formato lo pone `tuku`, y `tuku doctor` señala lo que no calza. Un capítulo con `#todo:` bajo el título espera la entrevista. No confundir con el vault, que es el repositorio entero. |
+| **Valores** | El bloque YAML al final del libro: ámbito por defecto, días que lee `tuku context`, ventana y archivado de `AHORA.md`, horizontes, cuándo sugerir un ámbito, hora de inicio del día, períodos y reportes. Lo que falta toma el valor de fábrica. |
 
 **MAYÚSCULAS es de TUKU, minúsculas es del autor.** Se distingue de un vistazo sin abrir nada.
 
@@ -56,12 +57,11 @@
 | **Callout** | El bloque `> [!todo]` que agrupa pendientes: los de los próximos días arriba de `AHORA.md`, y los de cada ámbito en `ambitos/RESUMEN-AMBITOS.md`. |
 | **Transclusión** | Mostrar un texto en otro archivo sin copiarlo, con `![[archivo#^ancla]]`. Se usa cuando el origen ya agrupa contiguo lo que el destino muestra. Es una de las tres extensiones de Obsidian que TUKU admite ([`../devel/VAULT/spec-anterior/markdown.md`](../../tuku-pre-jpg/devel/VAULT/spec-anterior/markdown.md)) y el único wikilink que escribe: se reconoce por el `!` inicial, y los demás enlaces son links Markdown. |
 | **Propagación** | Escribir una copia derivada donde hace falta, cuando el origen no agrupa contiguo lo que el destino muestra. Un comando la produce y la regenera; si discrepa de la fuente, la que está mal es la copia. |
-| **Ventana** | Los días que `AHORA.md` muestra: `archive_weeks` semanas completas desde el lunes hacia atrás y, hacia adelante, los `window_days` días de pendientes. Lo anterior sale de `AHORA.md`, pero ya está copiado en `bitacoras/AAAA.md`, la bitácora de su año. |
+| **Ventana** | Los días que `AHORA.md` muestra: `archive_weeks` semanas completas desde el lunes hacia atrás y, hacia adelante, los `window_days` días de pendientes. Lo anterior sale de `AHORA.md` y ya está copiado en `bitacoras/AAAA.md`. |
 | **Cadencia** | Una regla que emite un pendiente con fecha cada cierto tiempo. Vive en el `CADENCIAS.md` del ámbito al que pertenece. |
-| **Bruto** | Lo que rinde un día del autor antes de restar nada. Se declara una sola vez, en `ambitos/personal/CAPACIDAD.md`. |
-| **Costo fijo** | Lo que un ámbito consume del tiempo antes de que se planifique nada: un turno, un traslado, un rol operativo. Se resta del bruto, y varios se acumulan. |
-| **Capacidad** | Lo que queda del bruto después de restar los costos fijos. Es contra eso que se planifica, no contra el bruto. |
-| **Vocabulario de magnitud** | Las cuatro etiquetas cerradas con que se declara cuánto consume un bruto o un costo fijo: `el día entero`, `casi todo el día`, `media jornada`, `un rato`. Nunca horas: pedir un número es la fricción que este vocabulario evita. |
+| **Hora vaga** | La hora de un registro que no tiene instante: `madrugada`, `mañana`, `mediodía`, `tarde` o `noche`. Vale como hora y se ordena entre las demás. |
+| **Período** | El tipo de tiempo que vive el autor (`semana laboral`, `fin de semana`, `vacaciones`). Los declaran los `Valores`, y el asistente lo marca en `AHORA.md`. |
+| **Capacidad y restricciones** | El capítulo del libro que dice qué puede hacer el autor y qué le limita (ritmo, horas por período, tiempo fijo, bloques intocables, recursos). Es lo que el agente consulta para planificar; se escribe con una entrevista. |
 
 ## El árbol de ámbitos
 
@@ -89,6 +89,9 @@
 | **Comando** | Cada operación determinista de `tuku`, nombrada `tuku <noun> <verb>`, salvo las que actúan sobre el vault entero (`init`, `doctor`, `fix`, `regenerate`). Su código vive fuera del vault, en el paquete que se instala con `uv` o `pipx`. |
 | **Equivalente manual** | Cómo se hace con un editor lo que hace un comando. Lo dice la ayuda del comando, que nombra los archivos que toca y cómo. Un comando cuya ayuda no alcanza para eso es una dependencia disfrazada. |
 | **Agente** | El LLM que conversa con el autor: registra lo que pasó, lleva los pendientes, trae lo olvidado y dice cómo va. Propone lo que requiere decisión y no ratifica. |
-| **Conjunto canónico** | Lo que el autor escribió y nunca se regenera: `AHORA.md`, `bitacoras/`, `PENDIENTES.md`, `ambitos/`, `notas/`. |
+| **Asistente** | El agente en modo asistente: sin conversación, corre cada día lo que `tuku assistant day` le dicta (tareas, cadencias, período, reportes y planes) y deja constancia en `asistente/BITACORA.md`. |
+| **Lote** | Los registros de un solo día escritos de una vez con `tuku entry create --table`, una fila por registro (`| hora | ámbito | registro |`), todo o nada. |
+| **Entrevista** | Lo que `tuku context` entrega mientras un capítulo del libro tenga `#todo:`: el texto de preguntas que el agente le hace al autor para escribirlo con sus palabras. |
+| **Conjunto canónico** | Lo que el autor escribió y nunca se regenera: `AHORA.md`, `PENDIENTES.md`, `ambitos/` y `notas/`. `bitacoras/` es su copia histórica y la escribe solo `tuku`. |
 | **Derivado** | Todo lo demás: se puede borrar y regenerar desde el conjunto canónico sin perder nada. |
 | **Idempotencia** | Correr una operación dos veces da el mismo resultado. Sin eso, ninguna operación de comando es válida. |
