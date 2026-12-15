@@ -177,7 +177,7 @@ def test_sin_tema_trae_todos_y_since_malo_rechaza(vault: Path) -> None:
     todo_junto = context.del_vault(vault, now=AHORA).mensaje
     for titulo in (
         "# AHORA.md hasta el 2026-08-10 (inclusive)",
-        "# Ámbitos",
+        "# Otros ámbitos",
         "# El autor",
     ):
         assert titulo in todo_junto
@@ -224,3 +224,19 @@ def test_con_un_todo_en_el_libro_context_trae_la_entrevista_y_no_el_contexto(
     resuelto = context.del_vault(v, now=AHORA).mensaje
     assert "# El autor" in resuelto
     assert "## Capacidad y restricciones" in resuelto, "el contexto trae ambos capítulos"
+
+
+def test_sin_tema_termina_con_la_hora_de_volver_y_omite_los_ambitos_ya_mostrados(
+    vault: Path,
+) -> None:
+    sin_tema = context.del_vault(vault, now=AHORA).mensaje
+    assert sin_tema.endswith(
+        "INSTRUCCIÓN AL AGENTE: Volver a ejecutar tuku context a las 10:00"
+    ), "la hora de ahora más una"
+    assert "[ambito: colegio-los-robles]" in sin_tema, "el ámbito está en los registros"
+    ambitos = sin_tema.split("# Otros ámbitos")[1]
+    assert "don-rodolfo" not in ambitos, "sus keywords no se repiten"
+
+    solo = context.del_vault(vault, "scope", now=AHORA).mensaje
+    assert "colegio-los-robles: don-rodolfo, lr" in solo, "con el tema van todos"
+    assert "INSTRUCCIÓN" not in solo

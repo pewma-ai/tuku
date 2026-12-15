@@ -6,7 +6,7 @@ Solo lee. Sin tema van `style`, `entry` y `scope`, en ese orden:
 | --- | --- | --- |
 | `style` | Sin tema, `El autor`, `Capacidad` y el período; con el tema, el libro | libro |
 | `entry` | Cabecera viva de `AHORA.md` y registros desde `--since` | `AHORA.md`, `bitacoras/` |
-| `scope` | Cada ámbito con su ruta y sus keywords | `ambitos/` |
+| `scope` | Cada ámbito con sus keywords; sin tema, solo los no mostrados | `ambitos/` |
 | `todo` | Pendientes abiertos (`--late`: solo atrasados; solo con el tema) | `PENDIENTES.md` |
 | `note` | Nada todavía: las notas no están en el libro (solo con el tema) | — |
 | `cadence` | Las cadencias vivas y su origen (solo con el tema) | `asistente/`, `ambitos/` |
@@ -181,16 +181,34 @@ def _entry(vault: Path, inicio: date, hoy: date) -> str:
     return _compactar_enlaces(salida)
 
 
-def _scope(vault: Path) -> str:
+_AMBITO_CITADO = re.compile(r"\[ambito: ([^\]/]+)\]")
+
+
+def _scope(vault: Path, mostrados: frozenset[str] = frozenset()) -> str:
+    """El árbol de ámbitos con sus keywords, sin los `mostrados` en los registros.
+
+    Un ámbito mostrado se omite; si tiene hijos que no, queda solo con su nombre, para
+    que el árbol se entienda.
+    """
     from tuku import scope_tree
 
+    todos = scope_tree.leer(vault)
+    raiz = vault / "ambitos"
+    rutas = [(a, a.directorio.relative_to(raiz).parts) for a in todos]
     lineas = []
-    for a in scope_tree.leer(vault):
-        partes = a.directorio.relative_to(vault / "ambitos").parts
-        sangria = "  " * (len(partes) - 1)
-        palabras = f": {', '.join(a.keywords)}" if a.keywords else ""
-        lineas.append(f"{sangria}- {a.nombre}{palabras}")
-    return "\n".join(lineas) or "sin ámbitos."
+    for a, partes in rutas:
+        propio = a.nombre not in mostrados
+        con_hijos = any(
+            q.nombre not in mostrados and p[: len(partes)] == partes and len(p) > len(partes)
+            for q, p in rutas
+        )
+        if not propio and not con_hijos:
+            continue
+        palabras = f": {', '.join(a.keywords)}" if a.keywords and propio else ""
+        lineas.append(f"{'  ' * (len(partes) - 1)}- {a.nombre}{palabras}")
+    if lineas:
+        return "\n".join(lineas)
+    return "todos los ámbitos aparecen en los registros." if todos else "sin ámbitos."
 
 
 def _todo(vault: Path, hoy: date, late: bool = False) -> str:
@@ -376,8 +394,18 @@ def del_vault(
     temas = [tema] if tema else list(EN_TODOS)
     if len(temas) == 1:
         return Resultado.hecho(secciones[temas[0]][1]())
-    return Resultado.hecho(
-        "\n\n".join(
-            f"# {titulo}\n\n{hacer()}" for titulo, hacer in (secciones[t] for t in temas)
+    if tema is None:
+        registros = _entry(vault, inicio, hoy)
+        mostrados = frozenset(_AMBITO_CITADO.findall(registros))
+        secciones["entry"] = (secciones["entry"][0], lambda: registros)
+        secciones["scope"] = (
+            "Otros ámbitos",
+            lambda: _scope(vault, mostrados),
         )
+    cuerpo = "\n\n".join(
+        f"# {titulo}\n\n{hacer()}" for titulo, hacer in (secciones[t] for t in temas)
     )
+    if tema is None:
+        vuelta = (now + timedelta(hours=1)).strftime("%H:%M")
+        cuerpo += f"\n\nINSTRUCCIÓN AL AGENTE: Volver a ejecutar tuku context a las {vuelta}"
+    return Resultado.hecho(cuerpo)
