@@ -174,7 +174,7 @@ Los otros cinco vienen con TUKU; el cuñado es lo del usuario. Estas son las del
 > - **Dos maneras de llegar a un agente.** Pedirle una tarea («que el estratega revise el mes») lanza un subagente, con su propio modelo si el arnés lo permite. Hablar con él no lanza nada: el agente principal carga sus reglas y conversa con su tono, con el modelo del chat.
 > - **`tuku` no lanza modelos.** Arma el encargo, que es determinista: las reglas del agente, su skill, las entradas de la pizarra que le tocan, su `tuku context` y el pedido. `tuku agent <agente> <skill> --print` lo muestra y el arnés lo corre. Así TUKU no queda atado a un proveedor ni maneja credenciales.
 > - **Las definiciones de subagente se generan** desde `agentes/` (por ejemplo `.claude/agents/estratega.md` en Claude Code) con `tuku agent install`, para que las reglas vivan en un solo lugar.
-> - **La guía vive en `agentes/GUIA.md`**: una sección por agente, con su carita, su oficio, cómo se le habla y sus skills.
+> - **La guía vive en `agentes/GUIA.md`**: una sección por agente, con su carita, su oficio, cómo se le habla y sus skills. Su borrador está en [agentes/GUIA.md](agentes/GUIA.md), escrito para el usuario y para el asistente, y pasa al template cuando el equipo exista.
 
 ## El `AGENTS.md` de la raíz
 

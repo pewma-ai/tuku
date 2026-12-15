@@ -17,7 +17,7 @@ Cada borrador lleva en su front matter el `status` (borrador, en evaluación, en
 | --- | --- |
 | [cadencias.md](cadencias.md) | `CADENCIAS.md`: formato, la gramática de `Cuándo`, cómo se emiten y lo que mostró tuku-jpgil |
 | [flujo-informacion.md](flujo-informacion.md) | Del dictado a los comandos, las entidades subordinadas y la ambigüedad |
-| [agentes.md](agentes.md) | El equipo de agentes: el asistente y cinco agentes con nombre, personalidad y skills, que reemplazan a `tuku assistant` |
+| [agentes.md](agentes.md) | El equipo de agentes: el asistente y cinco agentes con nombre, personalidad y skills, que reemplazan a `tuku assistant`; con el borrador de su [guía](agentes/GUIA.md) |
 | [reenfoque-grafo.md](reenfoque-grafo.md) | El vault como grafo: nodos gratis, `AHORA.md` con vistas IA, ventanas coherentes con el ámbito |
 | [tuku-jpgil.md](tuku-jpgil.md) | TUKU desde el uso: tuku-jpgil en uso, el desarrollo desde su fricción y las sesiones de armonización |
 
