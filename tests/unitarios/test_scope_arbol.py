@@ -483,3 +483,53 @@ def test_parent_acepta_la_ruta_y_la_exige_si_el_nombre_es_ambiguo(
     assert _tuku(vault, "scope", "move", "oficina", "--parent", "negocio/clientes") == EXITO
     assert (vault / "ambitos" / "negocio" / "clientes" / "oficina" / "oficina.md").is_file()
     assert _tuku(vault, "doctor") == EXITO
+
+
+def test_scope_archive_mueve_a_archivados_y_scope_tree_lo_ignora(
+    vault: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    archivados = vault / "ambitos" / "ARCHIVADOS"
+    (archivados / "legado").mkdir(parents=True)
+    (archivados / "legado" / "legado.md").write_text(
+        "---\ntype: Scope\nstatus: deprecated\n---\n# legado\n", encoding="utf-8"
+    )
+    (archivados / "suelto.md").write_text("---\ntype: Scope\n---\n# suelto\n", encoding="utf-8")
+
+    tree = scope.read_tree(vault)
+    assert {"legado", "suelto", "ARCHIVADOS"}.isdisjoint(tree.names)
+    assert [a.nombre for a in scope.leer(vault)] == ["personal"]
+
+    _con_faena(vault)
+    assert (
+        _tuku(
+            vault, "todo", "open", "--scope", "faena-ai", "--at", f"{HOY} 19:05",
+            "--due", "2026-08-12", "--body", CUERPO,
+        )
+        == EXITO
+    )  # fmt: skip
+
+    assert _tuku(vault, "scope", "archive", "personal") == RECHAZO
+    assert "scope_default" in capsys.readouterr().err
+    assert _tuku(vault, "scope", "archive", "faena") == RECHAZO
+    assert "faena-ai" in capsys.readouterr().err
+
+    capsys.readouterr()
+    assert _tuku(vault, "scope", "archive", "faena-ai") == EXITO
+    salida = capsys.readouterr()
+    assert "pendiente(s) abierto(s)" in salida.out + salida.err
+
+    assert not (vault / "ambitos" / "faena" / "faena-ai").exists()
+    pagina = archivados / "faena-ai" / "faena-ai.md"
+    assert pagina.is_file()
+    texto_pagina = pagina.read_text(encoding="utf-8")
+    assert "status: deprecated" in texto_pagina
+    assert "type: Scope" in texto_pagina
+
+    assert "faena-ai" not in scope.read_tree(vault).names
+    assert "faena-ai" not in _callouts(vault)
+    assert "> [!abstract]" not in _leer(vault, "ambitos", "faena", "faena.md")
+    assert "ambitos/ARCHIVADOS/faena-ai/faena-ai.md" in _leer(vault, "AHORA.md")
+    assert "**Decisión:** archivé el ámbito faena-ai" in _leer(vault, "AHORA.md")
+    assert "ambitos/ARCHIVADOS/faena-ai/faena-ai.md" in _leer(vault, "PENDIENTES.md")
+    assert _con_ruta_vieja(vault, "ambitos/faena/faena-ai/") == []
+    assert _tuku(vault, "doctor") == EXITO

@@ -242,7 +242,12 @@ def linea_de_la_ventana(
         else fila.horizonte.strip()
     )
     cuando = f"*({vence})* " if vence else ""
-    ambito = f"{link.enlace_ambito(fila.ambito, 'AHORA.md', rutas)}: " if fila.ambito else ""
+    if not fila.ambito:
+        ambito = ""
+    elif rutas is not None and fila.ambito not in rutas:
+        ambito = f"{fila.ambito}: "
+    else:
+        ambito = f"{link.enlace_ambito(fila.ambito, 'AHORA.md', rutas)}: "
     return f"- {cuando}{ambito}{fila.cuerpo}"
 
 

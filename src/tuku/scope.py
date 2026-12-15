@@ -41,7 +41,9 @@ from tuku import archive, archivo, link
 from tuku.config import semanas_de_archivo
 from tuku.resultado import Resultado
 from tuku.scope_tree import (
+    ARCHIVED,
     KEYWORDS_LINE,
+    is_archived,
 )
 from tuku.scope_tree import (
     Ambito as Ambito,
@@ -134,7 +136,11 @@ def resolver_padre(vault: Path, parent: str) -> Path | Resultado:
         return Resultado.rechazo(_sin_padre(parent))
     if len(segmentos) == 1:
         nombre = canonico(vault, segmentos[0])
-        carpetas = [p for p in sorted(raiz.rglob("*")) if p.is_dir() and p.name == nombre]
+        carpetas = [
+            p
+            for p in sorted(raiz.rglob("*"))
+            if p.is_dir() and not is_archived(p, raiz) and p.name == nombre
+        ]
         if not carpetas:
             return Resultado.rechazo(_sin_padre(nombre))
         if len(carpetas) > 1:
@@ -151,7 +157,9 @@ def resolver_padre(vault: Path, parent: str) -> Path | Resultado:
                 (
                     c
                     for c in sorted(actual.iterdir())
-                    if c.is_dir() and igual_nombre(c.name, segmento)
+                    if c.is_dir()
+                    and not is_archived(c, raiz)
+                    and igual_nombre(c.name, segmento)
                 ),
                 None,
             )
@@ -245,7 +253,11 @@ def _lineas_de_hijos(base: Path, carpeta: Path, nivel: int = 0) -> list[str]:
     from tuku import regenerate
 
     marca = "> " * (nivel + 1)
-    hijos = sorted(h for h in carpeta.iterdir() if h.is_dir() and not h.name.startswith("."))
+    hijos = sorted(
+        h
+        for h in carpeta.iterdir()
+        if h.is_dir() and not h.name.startswith(".") and h.name != ARCHIVED
+    )
     lineas = [
         f"{marca}- {link.md(h.name, os.path.relpath(page_of(h), base).replace(os.sep, '/'))}"
         for h in hijos
@@ -616,7 +628,11 @@ def categorias(vault: Path) -> list[str]:
     raiz = vault / "ambitos"
     if not raiz.is_dir():
         return []
-    return sorted(d.name for d in raiz.rglob("*") if d.is_dir() and not page_of(d).is_file())
+    return sorted(
+        d.name
+        for d in raiz.rglob("*")
+        if d.is_dir() and not is_archived(d, raiz) and not page_of(d).is_file()
+    )
 
 
 def lint_categorias(ahora: str, *, categorias: list[str]) -> list[str]:
@@ -1252,3 +1268,164 @@ def mover_en_vault(
         regenerate.rehacer(vault, ["ambitos/", "AHORA.md", "bitacoras/"])
     detalle = f" ({cambiados} archivo(s) con links actualizados)" if cambiados else ""
     return Resultado.hecho(f"ámbito {nombre!r} movido a {nuevo_dir}{detalle}.")
+
+
+def _with_status(texto: str, status: str) -> str:
+    """Return the page with `status: <status>` in its frontmatter, preserving other keys."""
+    rango = _frontmatter(texto)
+    if rango is None:
+        return texto
+    inicio, fin = rango
+    lineas = texto[inicio:fin].splitlines()
+    replaced = False
+    out: list[str] = []
+    for line in lineas:
+        if re.match(r"^status\s*:", line):
+            out.append(f"status: {status}")
+            replaced = True
+        else:
+            out.append(line)
+    if not replaced:
+        out.append(f"status: {status}")
+    return texto[:inicio] + "\n".join(out) + texto[fin:]
+
+
+def archive_in_vault(
+    vault: Path,
+    name: str,
+    *,
+    batch: bool = False,
+    now: datetime,
+) -> Resultado:
+    """Archive a live scope under `ambitos/ARCHIVADOS/<name>/` and update vault links.
+
+    Rejects before touching disk if the scope does not exist, is the vault's
+    `scope_default`, still has live child scopes, already exists in `ARCHIVADOS/`,
+    or `PENDIENTES.md` is broken. Marks the scope page frontmatter with
+    `status: deprecated`, rewrites vault links to the new path, refreshes the
+    parent scope's children callout, records the decision in `AHORA.md` unless
+    `batch` is set, and regenerates `RESUMEN-AMBITOS.md`.
+    """
+    from tuku import link, regenerate
+    from tuku.config import ambito_por_defecto
+
+    if not batch:
+        archive.archivar_en_vault(vault, now.date())
+
+    nombre = canonico(vault, name)
+    ambitos_vivos = leer(vault)
+    origen = next((a.directorio for a in ambitos_vivos if a.nombre == nombre), None)
+    if origen is None:
+        return Resultado.rechazo(f"no existe el ámbito {nombre!r}. Míralos en ambitos/.")
+
+    default_scope = ambito_por_defecto(vault)
+    if default_scope and igual_nombre(nombre, default_scope):
+        return Resultado.rechazo(
+            f"no se puede archivar {nombre!r} porque es el ámbito por defecto del vault "
+            "(`scope_default`). Cambia `scope_default` en `LIBRO-DE-ESTILO.md` antes de "
+            "archivarlo."
+        )
+
+    children = [a.nombre for a in ambitos_vivos if origen in a.directorio.parents]
+    if children:
+        lista = ", ".join(children)
+        return Resultado.rechazo(
+            f"no se puede archivar {nombre!r} porque tiene subámbitos vivos sin archivar: "
+            f"{lista}. Archívalos o muévelos primero."
+        )
+
+    destino = vault / "ambitos" / ARCHIVED / origen.name
+    if destino.exists():
+        return Resultado.rechazo(
+            f"ya existe {destino.relative_to(vault).as_posix()}. "
+            f"Resuelve el conflicto en ambitos/{ARCHIVED}/ antes de archivar {nombre!r}."
+        )
+
+    pendientes = vault / "PENDIENTES.md"
+    open_todos = 0
+    if pendientes.is_file():
+        from tuku import todo_core
+
+        try:
+            filas = todo_core.filas(archivo.leer(pendientes))
+        except todo_core.SinTabla as e:
+            return Resultado.rechazo(str(e))
+        open_todos = sum(1 for f in filas if f.ambito and igual_nombre(f.ambito, nombre))
+
+    ahora_path = vault / "AHORA.md"
+    when = now.date()
+    hora = now.strftime("%H:%M")
+    if not batch and ahora_path.is_file():
+        fits = archive.stamp(archivo.leer(ahora_path), {}, [], day=when, today=now.date())
+        if isinstance(fits, Resultado):
+            return fits
+
+    def rel(ruta: Path) -> str:
+        return ruta.relative_to(vault).as_posix()
+
+    viejo_dir, nuevo_dir = rel(origen), rel(destino)
+    textos = {
+        p: archivo.leer(p)
+        for p in sorted(vault.rglob("*.md"))
+        if not any(parte.startswith(".") for parte in p.relative_to(vault).parts)
+    }
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    origen.rename(destino)
+
+    cambiados = 0
+    for ruta, texto in textos.items():
+        antes = rel(ruta)
+        despues = (
+            nuevo_dir + antes[len(viejo_dir) :] if antes.startswith(f"{viejo_dir}/") else antes
+        )
+        salida = link.reubicar(texto, antes, despues, {viejo_dir: nuevo_dir})
+        if salida != texto:
+            archivo.escribir((vault / despues), salida)
+            cambiados += 1
+
+    pagina_destino = page_of(destino)
+    if pagina_destino.is_file():
+        actual = archivo.leer(pagina_destino)
+        deprecated = _with_status(actual, "deprecated")
+        if deprecated != actual:
+            archivo.escribir(pagina_destino, deprecated)
+
+    refrescar_hijos(origen.parent)
+
+    if not batch and ahora_path.is_file():
+        original = archivo.leer(ahora_path)
+        constancia = (
+            f"- {link.md(nombre, rel(pagina_destino))}: "
+            f"({hora}) **Decisión:** archivé el ámbito {nombre}"
+        )
+        placed = archive.stamp(
+            original,
+            archive.read_history(vault),
+            [constancia],
+            day=when,
+            today=now.date(),
+            weeks=semanas_de_archivo(vault),
+        )
+        if isinstance(placed, Resultado):
+            return placed
+        if placed.logbook != original:
+            archivo.escribir(ahora_path, placed.logbook)
+        for ruta_extra, contenido in placed.extra.items():
+            (vault / ruta_extra).parent.mkdir(parents=True, exist_ok=True)
+            archivo.escribir(vault / ruta_extra, contenido)
+
+    if pendientes.is_file():
+        regenerate.rehacer(vault, ["ambitos/", "AHORA.md", "bitacoras/"], hoy=now.date())
+
+    avisos: list[str] = []
+    if open_todos:
+        avisos.append(
+            f"quedan {open_todos} pendiente(s) abierto(s) en PENDIENTES.md apuntando a "
+            f"{nombre!r}. Ciérralos con `tuku todo close` o muévelos con `tuku todo update`."
+        )
+
+    detalle = f" ({cambiados} archivo(s) con links actualizados)" if cambiados else ""
+    return Resultado.hecho(
+        f"ámbito {nombre!r} archivado en {nuevo_dir}{detalle}.",
+        avisos=tuple(avisos),
+    )

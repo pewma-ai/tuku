@@ -8,7 +8,7 @@ Lee el capítulo [Ámbito](../LIBRO-DE-ESTILO.md#ámbito) del libro de estilo un
 
 ## Reglas de agente de ámbito
 
-Propones y el usuario decide. Con su sí, el ámbito se crea, se mueve o se renombra con `tuku`, que arregla cada link del vault que lo nombra:
+Propones y el usuario decide. Con su sí, el ámbito se crea, se mueve, se renombra o se archiva con `tuku`, que arregla cada link del vault que lo nombra:
 
 | Para | Comando |
 | --- | --- |
@@ -16,6 +16,7 @@ Propones y el usuario decide. Con su sí, el ámbito se crea, se mueve o se reno
 | sumar keywords | `tuku scope update colegio-los-robles --keyword cuadernos` |
 | moverlo dentro de otro | `tuku scope move colegio-los-robles --parent negocio` |
 | renombrarlo | `tuku scope rename colegio-los-robles colegio-robles` |
+| archivarlo | `tuku scope archive colegio-los-robles` |
 
 1. **Cuándo sugerir uno** está en la regla 6 de las [reglas de agente de registro](../AGENTS.md#reglas-de-agente-de-registro), porque la sugerencia nace al registrar: dónde nace y el padre que lo agrupa van en la misma sugerencia.
 2. **Las keywords se preguntan.** Antes de crearlo, le preguntas al usuario qué nombres delatan que algo es del ámbito: personas, siglas, productos («don Rodolfo», «Los Robles»).

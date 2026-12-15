@@ -248,7 +248,7 @@ def revisar_valores(libro: str | None, vault: Path | None = None) -> Revision:
     if (
         isinstance(ambito, str)
         and vault is not None
-        and not (vault / "ambitos" / ambito).is_dir()
+        and (ambito == "ARCHIVADOS" or not (vault / "ambitos" / ambito).is_dir())
     ):
         problemas.append(
             f"`scope_default: {ambito}` no es un ámbito de `ambitos/`: "

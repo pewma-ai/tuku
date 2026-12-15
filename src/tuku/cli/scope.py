@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 
 from tuku import scope
-from tuku.cli.helpers import Handler, Subparsers, sin_implementar, traducir
+from tuku.cli.helpers import Handler, Subparsers, traducir
 from tuku.cli.opciones import Opciones
 
 
@@ -48,10 +48,14 @@ def _cmd_scope_rename(args: argparse.Namespace) -> int:
 
 
 def _cmd_scope_archive(args: argparse.Namespace) -> int:
-    return sin_implementar(
+    return traducir(
+        scope.archive_in_vault(
+            args.vault,
+            args.name,
+            batch=args.batch,
+            now=args.now,
+        ),
         "tuku scope archive",
-        "Archivar es decisión del autor: conversa con él qué pasa con los pendientes, "
-        "las cadencias y los links de la rama (spec/ambitos.md, «Archivar es caro»).",
     )
 
 
@@ -161,15 +165,22 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
 
     scope_archive_p = scope_v.add_parser(
         "archive",
-        help="archiva un ámbito (todavía no implementado)",
+        help="archiva un ámbito bajo ambitos/ARCHIVADOS/ y arregla sus links",
         description=(
-            "Todavía no está implementado: avisa y no escribe nada. Cuando exista, moverá "
-            "`ambitos/<nombre>/` a `archivado/` después de resolver con el autor sus "
-            "pendientes de `PENDIENTES.md` y sus cadencias, y recalculará los links que lo "
-            "apuntan, también en `bitacoras/`."
+            "Mueve `ambitos/.../<nombre>/` a `ambitos/ARCHIVADOS/<nombre>/`, marca "
+            "`status: deprecated` en el frontmatter de su página, recalcula los links del "
+            "vault que lo apuntan, actualiza los hijos del ámbito padre si lo tenía, "
+            "registra `**Decisión:** archivé el ámbito <nombre>` en `AHORA.md` (salvo con "
+            "`--batch`) y regenera `ambitos/RESUMEN-AMBITOS.md`. Rechaza si el ámbito es "
+            "`scope_default`, tiene subámbitos vivos o ya existe en `ARCHIVADOS/`."
         ),
     )
     scope_archive_p.add_argument("name", help="nombre del ámbito")
+    scope_archive_p.add_argument(
+        "--batch",
+        action="store_true",
+        help="modo lote: archiva sin registrar en AHORA.md",
+    )
     Opciones(scope_archive_p).vault("vault a modificar")
 
     return {

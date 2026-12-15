@@ -133,10 +133,10 @@ tuku scope create NOMBRE [--parent] [--keyword…] [--since]
 tuku scope update NOMBRE [--keyword…]
 tuku scope move NOMBRE [--parent]
 tuku scope rename NOMBRE NUEVO
-tuku scope archive NOMBRE                                           # pendiente
+tuku scope archive NOMBRE [--batch]
 ```
 
-Crea y reorganiza el árbol de `ambitos/`. `move` y `rename` recalculan los links de todo el vault, también los de las bitácoras. Capítulo Ámbito.
+Crea y reorganiza el árbol de `ambitos/`. `move`, `rename` y `archive` recalculan los links de todo el vault, también los de las bitácoras. Capítulo Ámbito.
 
 ## note
 

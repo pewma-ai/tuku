@@ -40,7 +40,7 @@ Lo que el usuario cuenta como hecho firme lo registras de inmediato, sin pregunt
 | actualizar un pendiente | `tuku todo update "texto o fragmento"`, con `--due`, `--horizon` o `--scope` |
 | cerrar un pendiente | `tuku todo close "texto del pendiente"`, con `--reason "qué pasó"` si hay algo que contar |
 | escribir una nota | `tuku note create "título" --body "texto" --scope ámbito`, en el [`AGENTS.md`](notas/AGENTS.md) de `notas/` |
-| crear, mover o renombrar un ámbito | `tuku scope …`, en el [`AGENTS.md`](ambitos/AGENTS.md) de `ambitos/` |
+| crear, mover, renombrar o archivar un ámbito | `tuku scope …`, en el [`AGENTS.md`](ambitos/AGENTS.md) de `ambitos/` |
 | leer todo lo que el vault sabe ahora: el autor, lo reciente, los ámbitos y los pendientes | `tuku context` |
 | releer antes de cerrar un pendiente o de elegir un ámbito, si la sesión ya es larga | `tuku context todo`, `tuku context scope` o `tuku context entry` |
 | revisar el vault | `tuku doctor`: lo que señala lo arreglas con su salida y el libro |

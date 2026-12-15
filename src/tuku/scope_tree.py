@@ -16,6 +16,12 @@ from tuku import archivo
 from tuku.resultado import Resultado
 
 KEYWORDS_LINE = re.compile(r"^keywords:\s*\[(?P<lista>[^\]]*)\]\s*$", re.M)
+ARCHIVED = "ARCHIVADOS"
+
+
+def is_archived(path: Path, root: Path) -> bool:
+    """Whether `path` lives inside `ambitos/ARCHIVADOS/` (or is that directory itself)."""
+    return ARCHIVED in path.relative_to(root).parts
 
 
 @dataclass(frozen=True)
@@ -106,6 +112,8 @@ def read_tree(vault: Path) -> Tree:
     scopes: set[str] = set()
     if root.is_dir():
         for p in sorted(root.rglob("*")):
+            if is_archived(p, root):
+                continue
             if p.is_dir():
                 names.add(p.name)
                 if page_of(p).is_file():
@@ -151,7 +159,14 @@ def directorio_de(vault: Path, nombre: str) -> Path | None:
     raiz = vault / "ambitos"
     if not raiz.is_dir():
         return None
-    return next((p for p in sorted(raiz.rglob("*")) if p.is_dir() and p.name == nombre), None)
+    return next(
+        (
+            p
+            for p in sorted(raiz.rglob("*"))
+            if p.is_dir() and not is_archived(p, raiz) and p.name == nombre
+        ),
+        None,
+    )
 
 
 def _missing_scope(scopes: Iterable[str], nombre: str) -> Resultado:
@@ -216,7 +231,9 @@ def leer(vault: Path) -> list[Ambito]:
     if not raiz.is_dir():
         return []
     salida = []
-    for directorio in sorted(p for p in raiz.rglob("*") if p.is_dir()):
+    for directorio in sorted(
+        p for p in raiz.rglob("*") if p.is_dir() and not is_archived(p, raiz)
+    ):
         pagina = page_of(directorio)
         if pagina.is_file():
             salida.append(

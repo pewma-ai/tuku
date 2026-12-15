@@ -65,7 +65,7 @@ from tuku.plan import Change, State, apply
 from tuku.resultado import Resultado
 
 ASSISTANT_FILE = "asistente/CADENCIAS.md"
-ARCHIVED = "ARCHIVADOS"
+ARCHIVED = scope_tree.ARCHIVED
 
 MONTHS = (
     "enero",
@@ -270,7 +270,7 @@ def files(vault: Path) -> list[Path]:
         (
             p
             for p in (root.rglob("CADENCIAS.md") if root.is_dir() else [])
-            if ARCHIVED not in p.parts
+            if not scope_tree.is_archived(p, root)
         ),
         key=lambda p: (len(p.relative_to(vault).parts), p.relative_to(vault).as_posix()),
     )
