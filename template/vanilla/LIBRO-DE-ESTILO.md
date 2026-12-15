@@ -100,7 +100,7 @@ Una idea o un dato que vale más allá de un día, en su propio archivo de `nota
 
 ## Ámbito
 
-Un frente con identidad propia: una carpeta de `ambitos/` con su página, como `ambitos/personal/personal.md`. Todo cae en `personal` hasta que haya otros. La página tiene arriba el texto del usuario y abajo lo que escribe `tuku`. En su frontmatter puede llevar `x-tuku-status` y `x-tuku-focus`, que se muestran en `RESUMEN-AMBITOS.md` y en el callout de período de `AHORA.md`. Los crea, mueve y renombra `tuku scope`.
+Un frente con identidad propia: una carpeta de `ambitos/` con su página, como `ambitos/personal/personal.md`. Todo cae en `personal` hasta que haya otros. La página tiene arriba el texto del usuario y abajo lo que escribe `tuku`. En su frontmatter puede llevar `x-tuku-focus` (meta o foco actual, definido por el usuario) y `x-tuku-status` (estado operativo con vocabulario controlado: `activo`, `en espera` o `pausado`; el agente puede proponer cambiarlo en hitos de cambio de fase y el usuario ratifica). Ambos se muestran en `RESUMEN-AMBITOS.md`, y `x-tuku-focus` también alimenta el callout de período de `AHORA.md`. Los crea, mueve y renombra `tuku scope`.
 
 ## Reporte
 
