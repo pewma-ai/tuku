@@ -5,21 +5,24 @@ description: "Tick diario, cadencias, períodos y reportes: el hito 2 traído de
 status: "en implementación"
 progress: "95"   # % estimado: fases 0 a 5 hechas; faltan la línea por ámbito de `tuku regenerate`, la capacidad y `org/`
 Created: "2026-12-14"
-Updated: "2026-12-14"
+Updated: "2026-12-15"
 origin: "conversación del 2026-12-14 sobre mac-jpgil"
-next: "usar el asistente en tuku-jpgil y ajustar lo que el uso diga; pendientes fuera de alcance: la línea por ámbito de `tuku regenerate`, la capacidad y `org/`"
+next: "empezar el asistente en tuku-jpgil (traer lo que le falta del template, encender el tick) y ajustar lo que el uso diga"
 related: ["cadencias.md", "../roadmap.md", "../../src/tuku/cadence.py"]
 ---
 
 # El asistente: tick diario, cadencias, períodos y reportes
 
 > [!todo] Pendiente de este borrador
-> Las fases 0 a 5 están implementadas. Lo que sigue sin hacerse es esto, cada cosa con qué es, qué hay hoy y qué decidir.
+> Las fases 0 a 5 están implementadas y probadas con unitarios y con `tutorial-pyme` (capítulos 9 a 12), pero el asistente todavía no corre en el vault real: en tuku-jpgil `asistente/BITACORA.md` dice «Último día procesado: nunca» y `TAREAS.md` está vacía. Lo que sigue sin hacerse es esto, cada cosa con qué es, qué hay hoy y qué decidir.
 >
-> - [ ] **La línea por ámbito en `tuku regenerate`.** Es lo único que contradice una decisión del diseño.
+> - [ ] **Empezar en tuku-jpgil.** El vault se instaló antes de las fases 3 a 5 y le falta `asistente/APRENDIDO.md` (su `asistente/AGENTS.md` lo enlaza y `tuku doctor` marca el enlace roto) y, en su `AGENTS.md` de la raíz, «Un dictado del autor» y «Lo que te dejó el asistente para preguntar». Tiene ya `periods: [turno, descanso]`, `period: descanso` en `AHORA.md` y 4 `CADENCIAS.md`. En una copia del vault, `tuku assistant cadence emit` del 2026-12-15 abrió 3 pendientes, dejó uno esperando al anterior y no entendió «del día 1 al día 4 de cada mes, de marzo a diciembre» ([cadencias.md](cadencias.md#lo-que-mostró-tuku-jpgil)). Faltan el cron, su candado y los respaldos de `asistente/respaldos/` ([propuesta](#idea-del-autor-tareas-del-asistente-y-un-cron-cada-10-minutos)); sin git en el vault, esos respaldos son lo único que protege al vault de un error del asistente, así que el agente propone tenerlos antes de encender el cron.
+> - [ ] **La guarda de cambios masivos.** `asistente/AGENTS.md` del template dice desde el 2026-12-14: «Sin cambios masivos sin autorización explícita», y que si una tarea lo implica el asistente se detiene y lo pregunta con `tuku assistant log --ask`. Es solo una instrucción; el autor tiene abierto el pendiente de implementarla como guarda determinista en `tuku`.
+>
+> - [ ] **La línea por ámbito en `tuku regenerate`.** Es lo único que contradice una decisión del diseño. Desde el 2026-12-14 existe `ambitos/RESUMEN-AMBITOS.md`, con una sección por ámbito (estado, foco y pendientes) que cada página transcluye: la línea del período podría ir ahí y no en cada página.
 >   - **Qué es:** al escribir el reporte de un período, el asistente deja una línea por ámbito con actividad, por ejemplo `colegio-los-robles: 3 registros, 1 pendiente cerrado`. El diseño dice que `tuku regenerate` la copia a la sección «Resumen reciente» de la página de ese ámbito. Así quien abre `ambitos/colegio-los-robles/colegio-los-robles.md` ve una línea por período sin abrir cada reporte. Reemplaza al `actividad/actividad.md` de mac-jpgil, donde el cierre semanal escribía a mano una línea por área.
 >   - **Qué hay hoy:** la línea existe, pero solo dentro de «Wins y Señales» de `reportes/AAAA-MM-DD-<período>.md`. Nadie la copia a la página del ámbito, y «Resumen reciente» sigue diciendo «Nada por ahora».
->   - **Por qué no se hizo:** `tuku regenerate` tiene hoy dos temas, `todo` (la ventana de `AHORA.md` y `ambitos/PENDIENTES-AMBITOS.md`) y `scope` (la actividad y los hijos de cada página de ámbito). Esto sería un tercero, `report`. Se dijo que `regenerate` queda como está, y no está claro si eso significaba solo que no pase por `tuku assistant` o también que no se toque.
+>   - **Por qué no se hizo:** `tuku regenerate` tiene hoy tres temas: `todo` (los recuadros de `AHORA.md` y `ambitos/RESUMEN-AMBITOS.md`), `scope` (la actividad y los hijos de cada página de ámbito) e `index` (los `index.md`). Esto sería un cuarto, `report`. Se dijo que `regenerate` queda como está, y no está claro si eso significaba solo que no pase por `tuku assistant` o también que no se toque.
 >   - **A decidir:** agregar el tema `report` a `tuku regenerate`, o dejar la línea solo en el reporte.
 > - [ ] **Capacidad (`estrategia/Capacidad.md` de mac-jpgil).** Mide cuánto cabe en un período. Quedó fuera a propósito. Antes hay que resolver cómo se suman las magnitudes: qué queda de un día al restarle «casi todo el día» y «un rato», y cómo se combinan dos costos el mismo día (decisión abierta en el [README](README.md#decisiones-abiertas)).
 > - [ ] **Propagación a `org/`.** Que un reporte llegue a otras carpetas del vault. Quedó fuera a propósito, y exige limpiar antes los wikilinks para poder compartir un reporte.
@@ -58,7 +61,7 @@ En TUKU esas piezas ya están separadas: los días en `AHORA.md`, que se actuali
 
 - **Las instrucciones de la operación no van en el `AGENTS.md` de la raíz**, porque entorpecerían el uso diario. Van en otro `AGENTS.md`.
 - **El `AGENTS.md` de la raíz es un router.** Cuando el cron lo activa, se le pide explícitamente el modo asistente, y lee `asistente/AGENTS.md`. Si no se le dice nada, es el modo conversación, de cara al usuario.
-- **TUKU tiene archivos internos de su operación, dentro del repositorio del vault:** una bitácora interna, el TUKU del TUKU. Es el equivalente a la bitácora del secretario del autor, si fuera humano, y el análogo de `AGENT-log.md` de mac-jpgil, donde el agente avisa lo importante que no logra resolver.
+- **TUKU tiene archivos internos de su operación, dentro del vault:** una bitácora interna, el TUKU del TUKU. Es el equivalente a la bitácora del secretario del autor, si fuera humano, y el análogo de `AGENT-log.md` de mac-jpgil, donde el agente avisa lo importante que no logra resolver.
 - **`APRENDIDO.md` se lee solo cuando se necesita, no en cada momento:** en temas estratégicos, o cuando el agente tiene una duda sobre qué puede pensar el usuario.
 - **La operación vive en la carpeta `asistente/` del vault.** Es el mismo nombre con que el `AGENTS.md` del vault define el rol del agente («Eres el asistente personal del usuario»), y no se confunde con el comando ni con el repositorio `tuku`.
 - **Su plan de trabajo son tareas, no pendientes:** la ejecución de las cadencias y de las tareas rutinarias.
@@ -72,11 +75,12 @@ En TUKU esas piezas ya están separadas: los días en `AHORA.md`, que se actuali
 - **Todo cambio del libro de estilo es `tuku assistant stylebook XXX YYY`**, por ejemplo el vocabulario de períodos.
 - **Toda tarea de mantención nueva pasa por `tuku assistant`, aunque la dicte el usuario**, para poder configurarle hooks si hace falta. `tuku doctor`, `tuku scope` y `tuku regenerate` se quedan como están.
 - **Los hooks solo se señalan:** el punto donde se engancharán, sin implementarlos.
-- **Se implementa ahora**, antes del traspaso a tuku-jpgil, aunque [tuku-jpgil.md](tuku-jpgil.md) diga que las reglas salen del uso.
+- **Se implementó antes del traspaso a tuku-jpgil** (2026-12-14), aunque [tuku-jpgil.md](tuku-jpgil.md) diga que las reglas salen del uso; ahora es el uso el que lo ajusta.
 
 ### Sin git
 
 - **TUKU no usa git por defecto.** Nada del diseño puede depender de commits, `git status` ni del historial de git.
+- **El vault es solo un directorio, sin git** (2026-12-15). El de JPG irá a Google Drive para compartirlo. Un respaldo versionado (una copia de un solo sentido por rsync a un directorio con commit periódico) lo monta el usuario si lo quiere, fuera de TUKU.
 
 ### Marcar el tiempo
 

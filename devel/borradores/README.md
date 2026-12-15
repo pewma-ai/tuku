@@ -4,7 +4,7 @@ title: "Borradores"
 description: "Índice de los diseños que todavía se piensan y de la lista única de decisiones abiertas."
 status: "vigente"
 Created: "2026-11-02"
-Updated: "2026-12-14"
+Updated: "2026-12-15"
 ---
 
 # borradores
@@ -15,11 +15,11 @@ Cada borrador lleva en su front matter el `status` (borrador, en evaluación, en
 
 | Documento | Qué explora |
 | --- | --- |
-| [cadencias.md](cadencias.md) | `CADENCIAS.md`: su ciclo de vida, qué emite una cadencia y su trigger |
+| [cadencias.md](cadencias.md) | `CADENCIAS.md`: formato, la gramática de `Cuándo`, cómo se emiten y lo que mostró tuku-jpgil |
 | [flujo-informacion.md](flujo-informacion.md) | Del dictado a los comandos, las entidades subordinadas y la ambigüedad |
 | [asistente.md](asistente.md) | El hito 2 desde mac-jpgil: tick diario, cadencias de TUKU y del usuario, el período en curso, la bitácora interna de TUKU y el reporte del período |
 | [reenfoque-grafo.md](reenfoque-grafo.md) | El vault como grafo: nodos gratis, `AHORA.md` con vistas IA, ventanas coherentes con el ámbito |
-| [tuku-jpgil.md](tuku-jpgil.md) | TUKU desde el uso: tuku-jpgil como ejemplo vivo, spec retrospectiva, tutoriales como tests de integración |
+| [tuku-jpgil.md](tuku-jpgil.md) | TUKU desde el uso: tuku-jpgil en uso, el desarrollo desde su fricción y las sesiones de armonización |
 
 ## Decisiones abiertas
 
@@ -32,12 +32,13 @@ Es la única lista de lo que el diseño no decide todavía.
   - **Del autor a la entidad:** cómo responde a una propuesta («sí, abre la página de Carla») y cómo encarga algo («repórtame el avance del mes»), sin que cada rol invente su forma.
   - **Entre entidades:** si una puede pedirle algo a otra o todas hablan solo con el vault.
   - **Las preguntas de una ambigüedad:** quién las plantea y si va en la misma respuesta o más tarde.
-- **Archivar una nota.** `tuku note archive TÍTULO` solo avisa que no está implementado, y [notas.md](../../../tuku-pre-jpg/devel/VAULT/spec-anterior/notas.md) no dice adónde va la nota ni qué pasa con sus links. Propuesta: `status: deprecated` de OKF ([`okf-v03.md`](../okf-v03.md)) en el frontmatter; la nota queda en `notas/`, ningún link se rompe y `tuku context` deja de ofrecerla. Se decide cuando el uso lo pida.
 - **Cómo se suman las magnitudes de la capacidad.** Dónde vive está decidido ([ambitos.md](../../../tuku-pre-jpg/devel/VAULT/spec-anterior/ambitos.md)); falta qué queda de un día al restarle `casi todo el día` y `un rato`, y cómo se combinan dos costos el mismo día. Se decide con casos reales, cuando el uso en tuku-jpgil pida la capacidad.
 - **Reenfoque como grafo** ([reenfoque-grafo.md](reenfoque-grafo.md)):
   - **Bitácoras semanales o anuales.** Hoy son semanales (`bitacora-20261019-20261025.md`); la idea nueva es `bitacoras/2026.md#11-16`. Con una ventana de 7 días móviles las semanas completas dejan de existir, lo que favorece archivos anuales o mensuales.
   - **Otros nodos que cambian de archivo** (registro destilado a nota, pendiente cerrado): seguir la misma regla que el día.
-  - **Cómo escribir los objetivos** más allá de la prosa libre.
+  - **Recorrer el grafo desde `tuku context`:** partir de un nodo (una nota, una persona, un ámbito) y devolver su vecindad, con las aristas de salida y de entrada y la línea que las lleva. Falta decidir la forma del pedido y si la inversa se calcula al leer (propuesta del agente) o se materializa como `## Menciones` en cada archivo.
+  - **Las vistas redactadas por IA en `AHORA.md`** (Plan, Compromisos, Último mes): lo que entró fueron recuadros deterministas. Falta decidir si los párrafos siguen siendo la meta.
+  - **Foco u objetivos:** `x-tuku-focus` cubre hoy lo que iba a ser `## Objetivos`. Falta decidir si la sección en prosa sigue en el diseño.
 - **TUKU desde el uso** ([tuku-jpgil.md](tuku-jpgil.md)):
+  - **La entrevista de instalación** (idea del autor): instalar es una entrevista al usuario, y con sus respuestas se escriben los capítulos del libro que vienen con `Por escribir.` (hoy `El autor`). `tuku doctor libro` ya avisa los que siguen por escribir; falta quién conduce la entrevista y qué pregunta.
   - **Instalación en Mac, Windows y Linux:** cómo se instala `tuku` y cómo se configura el agente en cada sistema. Se suma al ítem de configuración del agente de [TODO.md](../../TODO.md).
-  - **Cómo vuelve una regla de tuku-jpgil a este repo:** un registro en tuku-jpgil de las reglas que dicta el autor, para incorporarlas al template, al CLI y a la spec inferida.
