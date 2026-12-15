@@ -132,3 +132,54 @@ def test_el_enlace_al_ambito_se_suma_al_ver_ademas_del_cuerpo() -> None:
     assert "(como-cotizo.md): para cotizarle\n* " in texto
     assert texto.rstrip().endswith(": para ver quién compra en abasteduc")
     assert note.lint(texto) == []
+
+
+def test_archive_note_moves_deprecates_rewrites_links_and_updates_index(tmp_path: Path) -> None:
+    from datetime import datetime
+
+    (tmp_path / "ambitos" / "personal").mkdir(parents=True)
+    (tmp_path / "ambitos" / "personal" / "personal.md").write_text(
+        "---\ntype: Scope\nkeywords: []\n---\n# personal\n", encoding="utf-8"
+    )
+    (tmp_path / "AHORA.md").write_text(
+        "---\ntype: Logbook\n---\n# Actividad diaria\n\n## Lunes 10 de agosto\n"
+        "- [personal](ambitos/personal/personal.md): (10:00) Ver [vieja](notas/vieja.md)\n",
+        encoding="utf-8",
+    )
+    notas = tmp_path / "notas"
+    notas.mkdir()
+    (notas / "vigente.md").write_text(
+        "---\ntype: Note\n---\n# Vigente\n\nVer [vieja](vieja.md).\n", encoding="utf-8"
+    )
+    (notas / "vieja.md").write_text(
+        "---\ntype: Note\nscope: personal\ncreated: 2026-08-10\n---\n\n"
+        "# Vieja\n\nRelacionada con [vigente](vigente.md) y "
+        "[personal](../ambitos/personal/personal.md).\n",
+        encoding="utf-8",
+    )
+
+    res = note.archive_in_vault(
+        tmp_path,
+        "notas/vieja.md",
+        superseded_by="notas/vigente.md",
+        now=datetime(2026, 8, 12, 14, 30),
+    )
+
+    assert res.ok, res.mensaje
+    assert not (notas / "vieja.md").exists()
+    archivada = notas / "ARCHIVADOS" / "vieja.md"
+    assert archivada.is_file()
+    texto_arch = archivada.read_text(encoding="utf-8")
+    assert "status: deprecated\n" in texto_arch
+    assert "superseded_by: notas/vigente.md\n" in texto_arch
+    assert "[vigente](../vigente.md)" in texto_arch
+    assert "[personal](../../ambitos/personal/personal.md)" in texto_arch
+    assert "[vieja](ARCHIVADOS/vieja.md)" in (notas / "vigente.md").read_text(encoding="utf-8")
+    ahora = (tmp_path / "AHORA.md").read_text(encoding="utf-8")
+    assert "[vieja](notas/ARCHIVADOS/vieja.md)" in ahora
+    assert "**Decisión:** archivé la nota [vieja](notas/ARCHIVADOS/vieja.md)" in ahora
+    notas_idx = (notas / "index.md").read_text(encoding="utf-8")
+    assert "- [vigente](vigente.md)" in notas_idx
+    assert "- [vieja](vieja.md)" not in notas_idx
+    assert "## Archivadas\n\n- [ARCHIVADOS/](ARCHIVADOS/) (1 archivada)" in notas_idx
+    assert note.lint_del_vault(tmp_path).ok

@@ -12,7 +12,6 @@ from tuku.cli.helpers import (
     Handler,
     Subparsers,
     cuerpo_de_la_nota,
-    sin_implementar,
     traducir,
 )
 from tuku.cli.opciones import Opciones
@@ -64,8 +63,15 @@ def _cmd_note_rename(args: argparse.Namespace) -> int:
 
 
 def _cmd_note_archive(args: argparse.Namespace) -> int:
-    return sin_implementar(
-        "tuku note archive", "Mientras tanto, la nota queda en `notas/` tal como está."
+    return traducir(
+        note.archive_in_vault(
+            args.vault,
+            args.note,
+            superseded_by=args.superseded_by,
+            batch=args.batch,
+            now=args.now,
+        ),
+        "tuku note archive",
     )
 
 
@@ -151,13 +157,33 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
 
     note_archive_p = note_v.add_parser(
         "archive",
-        help="archiva una nota (todavía no implementado)",
+        help="archiva una nota bajo notas/ARCHIVADOS/ y arregla sus links",
         description=(
-            "Todavía no está implementado: avisa y no escribe nada. Cuando exista, "
-            "archivará `notas/<título>.md` sin romper los links que la apuntan."
+            "Mueve `notas/<slug>.md` a `notas/ARCHIVADOS/<slug>.md`, marca "
+            "`status: deprecated` (y `superseded_by` si se pasa `--superseded-by`) "
+            "en su frontmatter, recalcula todos los links Markdown del vault "
+            "(incluidos los internos de la nota), registra `**Decisión:** archivé la "
+            "nota` en `AHORA.md` (salvo con `--batch`) y regenera `index.md` y "
+            "`notas/index.md`. Rechaza si la nota no existe en `notas/` o ya existe "
+            "en `notas/ARCHIVADOS/`."
         ),
     )
-    note_archive_p.add_argument("title", help="título de la nota")
+    note_archive_p.add_argument(
+        "note",
+        help="nombre, slug o ruta (`notas/<slug>.md`) de la nota",
+    )
+    note_archive_p.add_argument(
+        "--superseded-by",
+        dest="superseded_by",
+        default=None,
+        metavar="RUTA",
+        help="ruta de la nota que reemplaza a la archivada (`superseded_by` en el frontmatter)",
+    )
+    note_archive_p.add_argument(
+        "--batch",
+        action="store_true",
+        help="modo lote: archiva sin registrar en AHORA.md",
+    )
     Opciones(note_archive_p).vault("vault a modificar")
 
     return {

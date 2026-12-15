@@ -151,6 +151,16 @@ def render_notes_index(notes_dir: Path, note_files: list[str], existing: str | N
             if desc := meta.get("description"):
                 item += f": {desc}"
             lines.append(item)
+    archived_dir = notes_dir / ARCHIVED
+    if archived_dir.is_dir():
+        archived_files = _list_notes(archived_dir)
+        lines.append("")
+        lines.append("## Archivadas")
+        lines.append("")
+        lines.append(
+            f"- [{ARCHIVED}/]({ARCHIVED}/) "
+            f"({_plural(len(archived_files), 'archivada', 'archivadas')})"
+        )
     return fm + "\n" + "\n".join(lines) + "\n"
 
 

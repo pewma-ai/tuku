@@ -31,7 +31,7 @@ from tuku import archive, archivo, link
 from tuku.config import SEMANAS_POR_DEFECTO, leer_preferencias, semanas_de_archivo
 from tuku.plan import Change, apply
 from tuku.resultado import Resultado
-from tuku.scope_tree import Tree, read_tree, resolve_scope
+from tuku.scope_tree import ARCHIVED, Tree, read_tree, resolve_scope
 
 VER_ADEMAS = "## Ver además"
 
@@ -389,3 +389,179 @@ def renombrar_en_vault(vault: Path, viejo: str, nuevo: str, *, now: datetime) ->
 
     detalle = f" ({enlaces} enlace(s) actualizado(s))" if enlaces else ""
     return Resultado.hecho(f"nota {viejo!r} renombrada a {nuevo!r}{detalle}.")
+
+
+def _with_archive_frontmatter(text: str, *, superseded_by: str | None = None) -> str:
+    """Set `status: deprecated` (and optional `superseded_by`) in frontmatter."""
+    m = _FRONTMATTER.match(text)
+    if m is None:
+        return text
+    lines = m.group("cuerpo").splitlines()
+    out: list[str] = []
+    has_status = False
+    has_superseded = False
+    for line in lines:
+        if re.match(r"^status\s*:", line):
+            out.append("status: deprecated")
+            has_status = True
+        elif superseded_by is not None and re.match(r"^superseded_by\s*:", line):
+            out.append(f"superseded_by: {superseded_by}")
+            has_superseded = True
+        else:
+            out.append(line)
+    if not has_status:
+        out.append("status: deprecated")
+    if superseded_by is not None and not has_superseded:
+        out.append(f"superseded_by: {superseded_by}")
+    return "---\n" + "\n".join(out) + "\n---\n" + text[m.end() :]
+
+
+def _note_scope(text: str) -> str | None:
+    """Read the scalar `scope:` value from a note's frontmatter, if any."""
+    m = _FRONTMATTER.match(text)
+    if m is None:
+        return None
+    for line in m.group("cuerpo").splitlines():
+        key, sep, rest = line.partition(":")
+        if sep and key.strip() == "scope":
+            val = rest.strip().strip("\"'")
+            return val or None
+    return None
+
+
+def _resolve_live_note(vault: Path, ref: str) -> Path | Resultado:
+    """Resolve a note name, slug, or `notas/<slug>.md` path to a live file in `notas/`."""
+    raw = ref.strip().replace("\\", "/")
+    if not raw:
+        return Resultado.rechazo("falta el nombre de la nota. Pasa su slug o ruta en notas/.")
+    if raw.startswith("notas/"):
+        raw = raw.removeprefix("notas/")
+    if "/" in raw:
+        return Resultado.rechazo(
+            f"{ref!r} no es una nota viva en notas/. Pasa el slug o `notas/<slug>.md`."
+        )
+    stem = raw[:-3] if raw.endswith(".md") else raw
+    dir_notas = vault / "notas"
+    for candidate in (stem, slug(stem)):
+        if not candidate or candidate in ("AGENTS", "index"):
+            continue
+        path = dir_notas / f"{candidate}.md"
+        if path.is_file():
+            return path
+    return Resultado.rechazo(
+        f"no existe la nota {ref!r} en notas/. Mira notas/ y confirma el nombre."
+    )
+
+
+def archive_in_vault(
+    vault: Path,
+    ref: str,
+    *,
+    superseded_by: str | None = None,
+    batch: bool = False,
+    now: datetime,
+) -> Resultado:
+    """Archive a live note under `notas/ARCHIVADOS/<slug>.md` and update vault links.
+
+    Rejects before touching disk if the note does not exist in `notas/` or already
+    exists in `notas/ARCHIVADOS/`. Marks the archived note frontmatter with
+    `status: deprecated` (and `superseded_by` when provided), rewrites incoming and
+    outgoing Markdown links across the vault, records the decision in `AHORA.md`
+    unless `batch` is set, and regenerates `index.md` and `notas/index.md`.
+    """
+    from tuku import index, scope
+    from tuku.config import ambito_por_defecto
+
+    if not batch:
+        archive.archivar_en_vault(vault, now.date())
+
+    resolved = _resolve_live_note(vault, ref)
+    if isinstance(resolved, Resultado):
+        return resolved
+    origen = resolved
+
+    destino = vault / "notas" / ARCHIVED / origen.name
+    if destino.exists():
+        return Resultado.rechazo(
+            f"ya existe {destino.relative_to(vault).as_posix()}. "
+            f"Resuelve el conflicto en notas/{ARCHIVED}/ antes de archivar {origen.stem!r}."
+        )
+
+    ahora_path = vault / "AHORA.md"
+    when = now.date()
+    hora = now.strftime("%H:%M")
+    if not batch and ahora_path.is_file():
+        fits = archive.stamp(archivo.leer(ahora_path), {}, [], day=when, today=now.date())
+        if isinstance(fits, Resultado):
+            return fits
+
+    def rel(ruta: Path) -> str:
+        return ruta.relative_to(vault).as_posix()
+
+    viejo_rel, nuevo_rel = rel(origen), rel(destino)
+    note_text = archivo.leer(origen)
+    textos = {
+        p: archivo.leer(p)
+        for p in sorted(vault.rglob("*.md"))
+        if not any(parte.startswith(".") for parte in p.relative_to(vault).parts)
+        and rel(p) != "notas/index.md"
+    }
+
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    origen.rename(destino)
+
+    cambiados = 0
+    for ruta, texto in textos.items():
+        antes = rel(ruta)
+        despues = nuevo_rel if antes == viejo_rel else antes
+        salida = link.reubicar(texto, antes, despues, {viejo_rel: nuevo_rel})
+        if salida != texto:
+            archivo.escribir(vault / despues, salida)
+            cambiados += 1
+
+    actual = archivo.leer(destino)
+    sup = superseded_by.strip() if superseded_by and superseded_by.strip() else None
+    deprecated = _with_archive_frontmatter(actual, superseded_by=sup)
+    if deprecated != actual:
+        archivo.escribir(destino, deprecated)
+
+    if not batch and ahora_path.is_file():
+        tree = read_tree(vault)
+        raw_scope = _note_scope(note_text)
+        record_scope: str | None = None
+        if raw_scope and raw_scope in tree.paths:
+            record_scope = raw_scope
+        else:
+            default_scope = ambito_por_defecto(vault)
+            if default_scope and default_scope in tree.paths:
+                record_scope = default_scope
+        prefijo = (
+            f"{link.enlace_ambito(record_scope, 'AHORA.md', tree.paths)}: "
+            if record_scope
+            else ""
+        )
+        nota_link = link.enlace(destino.stem, "AHORA.md", nuevo_rel)
+        constancia = f"- {prefijo}({hora}) **Decisión:** archivé la nota {nota_link}"
+        original = archivo.leer(ahora_path)
+        placed = archive.stamp(
+            original,
+            archive.read_history(vault),
+            [constancia],
+            day=when,
+            today=now.date(),
+            weeks=semanas_de_archivo(vault),
+        )
+        if isinstance(placed, Resultado):
+            return placed
+        if placed.logbook != original:
+            archivo.escribir(ahora_path, placed.logbook)
+        for ruta_extra, contenido in placed.extra.items():
+            (vault / ruta_extra).parent.mkdir(parents=True, exist_ok=True)
+            archivo.escribir(vault / ruta_extra, contenido)
+        if record_scope:
+            scope.actualizar_pagina(vault, record_scope, now.date())
+
+    index.regenerate(vault)
+
+    detalle = f" ({cambiados} archivo(s) con links actualizados)" if cambiados else ""
+    return Resultado.hecho(f"nota {origen.stem!r} archivada en {nuevo_rel}{detalle}.")

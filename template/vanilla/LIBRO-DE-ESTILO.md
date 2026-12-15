@@ -79,7 +79,7 @@ Un día que el mes no tiene cae en su último día (el 31 en febrero es el 28).
 
 ## Nota
 
-Una idea o un dato que vale más allá de un día, en su propio archivo de `notas/`. Lo escribe `tuku note create`, que deja además un registro del día. `## Ver además` conecta la nota con las que se relacionan y con su ámbito, como en un Zettelkasten: dice lo que el texto no dice por sí solo, cada enlace lleva el motivo que lo hace útil, y solo falta cuando todavía no hay nada que enlazar; un nombre con que se la nombra de otra forma va en `aliases`. `scope` (solo si la nota tiene ámbito) y `author` (el de `Valores`, si lo hay) van en el frontmatter para que un agente pueda filtrar por ellos.
+Una idea o un dato que vale más allá de un día, en su propio archivo de `notas/`. Lo escribe `tuku note create`, que deja además un registro del día. Cuando una nota deja de estar vigente, `tuku note archive` la mueve a `notas/ARCHIVADOS/`, marca `status: deprecated` (y `superseded_by` si otra la reemplaza) en su frontmatter y recalcula todos los enlaces del vault. `## Ver además` conecta la nota con las que se relacionan y con su ámbito, como en un Zettelkasten: dice lo que el texto no dice por sí solo, cada enlace lleva el motivo que lo hace útil, y solo falta cuando todavía no hay nada que enlazar; un nombre con que se la nombra de otra forma va en `aliases`. `scope` (solo si la nota tiene ámbito) y `author` (el de `Valores`, si lo hay) van en el frontmatter para que un agente pueda filtrar por ellos.
 
 > [!example] Ejemplo
 > `notas/plazos-de-importadora-andina.md`, con su ámbito `personal`:

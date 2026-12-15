@@ -143,10 +143,10 @@ Crea y reorganiza el árbol de `ambitos/`. `move`, `rename` y `archive` recalcul
 ```text
 tuku note create TÍTULO (--body | --body-file) [--scope [--why]] [--alias…]
 tuku note rename TÍTULO NUEVO
-tuku note archive TÍTULO                                            # pendiente
+tuku note archive NOTA [--superseded-by] [--batch]
 ```
 
-Escribe la nota en `notas/` y deja su constancia en la bitácora. Capítulo Nota.
+Escribe la nota en `notas/` y deja su constancia en la bitácora. `rename` y `archive` recalculan los links de todo el vault. Capítulo Nota.
 
 ## process
 
