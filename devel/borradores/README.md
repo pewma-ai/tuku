@@ -17,7 +17,7 @@ Cada borrador lleva en su front matter el `status` (borrador, en evaluación, en
 | --- | --- |
 | [cadencias.md](cadencias.md) | `CADENCIAS.md`: formato, la gramática de `Cuándo`, cómo se emiten y lo que mostró tuku-jpgil |
 | [flujo-informacion.md](flujo-informacion.md) | Del dictado a los comandos, las entidades subordinadas y la ambigüedad |
-| [asistente.md](asistente.md) | El hito 2 desde mac-jpgil: tick diario, cadencias de TUKU y del usuario, el período en curso, la bitácora interna de TUKU y el reporte del período |
+| [asistente.md](asistente.md) | El equipo de agentes: el asistente y cinco agentes con nombre, personalidad y skills, que reemplazan a `tuku assistant` |
 | [reenfoque-grafo.md](reenfoque-grafo.md) | El vault como grafo: nodos gratis, `AHORA.md` con vistas IA, ventanas coherentes con el ámbito |
 | [tuku-jpgil.md](tuku-jpgil.md) | TUKU desde el uso: tuku-jpgil en uso, el desarrollo desde su fricción y las sesiones de armonización |
 
@@ -25,7 +25,11 @@ Cada borrador lleva en su front matter el `status` (borrador, en evaluación, en
 
 Es la única lista de lo que el diseño no decide todavía.
 
-- **El asistente** ([asistente.md](asistente.md)):
+- **El equipo de agentes** ([asistente.md](asistente.md)):
+  - **El nombre del agente del recuento:** contralor o cronista.
+  - **La guía de agentes:** dónde vive y qué forma tiene para servir al asistente y al usuario.
+  - **Las caritas:** fijas en TUKU o cambiables por vault.
+  - **El reloj del asistente en el chat:** cada cuánto revisa la cola (unos 15 minutos) y cómo lo hace cada arnés.
   - **Qué es un hook:** dónde se configura, qué lo dispara y qué puede correr. Por ahora solo se señala el punto donde se engancha.
 - **Por dónde se comunican el autor y las entidades subordinadas.** [flujo-informacion.md](flujo-informacion.md) dice qué devuelve cada entidad (alerta, reporte, propuesta) y que la respuesta del autor entra como una entrada más, pero no por dónde viaja nada:
   - **De la entidad al autor:** un archivo del vault, un mensaje en el canal de conversación, o ambos.
