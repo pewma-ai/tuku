@@ -150,9 +150,10 @@ def _scope(vault: Path) -> str:
 
     lineas = []
     for a in scope_tree.leer(vault):
-        ruta = a.directorio.relative_to(vault / "ambitos").as_posix()
+        partes = a.directorio.relative_to(vault / "ambitos").parts
+        sangria = "  " * (len(partes) - 1)
         palabras = f": {', '.join(a.keywords)}" if a.keywords else ""
-        lineas.append(f"- {ruta}{palabras}")
+        lineas.append(f"{sangria}- {a.nombre}{palabras}")
     return "\n".join(lineas) or "sin ámbitos."
 
 

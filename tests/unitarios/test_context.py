@@ -94,10 +94,16 @@ def test_entry_lee_los_dias_desde_since_tambien_en_un_ciclo_cerrado(vault: Path)
 
 
 def test_scope_y_todo(vault: Path) -> None:
-    assert (
-        "- colegio-los-robles: don-rodolfo, lr"
-        in context.del_vault(vault, "scope", now=AHORA).mensaje
+    scope.crear(
+        vault,
+        "compras",
+        padre=vault / "ambitos" / "personal",
+        palabras=["comprar"],
     )
+    ambitos = context.del_vault(vault, "scope", now=AHORA).mensaje
+    assert "- colegio-los-robles: don-rodolfo, lr" in ambitos
+    assert "- personal\n  - compras: comprar" in ambitos
+    assert "personal/compras" not in ambitos
     pendientes = context.del_vault(vault, "todo", now=AHORA).mensaje
     assert (
         "- con fecha, vence 2026-08-11, atrasado: enviar la cotización (personal)" in pendientes
