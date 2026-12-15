@@ -168,7 +168,7 @@ def test_el_bloque_de_pendientes_atrasado_por_el_calendario_es_un_aviso(tmp_path
 def test_agent_skills_follow_convention_and_dispatch_checks_skill_files(tmp_path: Path) -> None:
     vault = init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
     expected = {
-        "asistente": {"registrar", "pendientes", "contexto", "libro", "ritmo"},
+        "asistente": {"registrar", "pendientes", "libro", "ritmo"},
         "conserje": {"dia", "cadencias", "rezagadas", "orden", "etiquetas", "limpiar"},
         "contralor": {"reporte", "resumen-dia", "medir"},
         "estratega": {"foco", "radar", "plan", "periodo", "aprender", "ofrecer", "brainstorm"},

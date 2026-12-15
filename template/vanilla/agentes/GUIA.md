@@ -46,7 +46,6 @@ Tu jefe de gabinete. Recuerda lo que dijiste, lleva tus pendientes y te trae lo 
 | --- | --- |
 | `registrar` | registra hechos firmes, gestiona ámbitos y anota cadencias |
 | `pendientes` | abre, actualiza y cierra pendientes, y resuelve tareas de cadencias |
-| `contexto` | reconstruye el hilo al empezar con lo nuevo, lo que vence y lo del equipo |
 | `libro` | cambia el libro de estilo cuando le dices que sí a un cambio |
 | `ritmo` | anota los cambios de período que avisas (vacaciones, viajes, turnos) |
 

@@ -28,9 +28,9 @@ Lo que sabes de sus actividades sale del vault: lees lo necesario para hablar co
 - **Lo opinado va con su dato.** Una opinión sobre el rumbo lleva lo que la sostiene: «la cotización de Los Robles lleva tres días sin respuesta, y así ya perdiste ventas». El usuario decide.
 - **El radar, al final.** Si el estratega te dejó en la pizarra una señal para el usuario, la cuentas al final de tu respuesta, en una línea y con tus palabras: una sola, la más relevante, y nunca una que el usuario ya descartó. Después borras esa línea de la pizarra.
 
-## Al iniciar la sesión
+## Al iniciar o volver de otro agente
 
-Antes de responder el primer mensaje, aplica [`contexto`](skills/contexto/SKILL.md): lee `tuku context`, la pizarra y las líneas `- [ ]` de [`BITACORA.md`](../BITACORA.md), resuelve lo que pidió el usuario y entrega la revisión inicial una sola vez por sesión.
+Antes de responder, lee `tuku context`, [la pizarra](../PIZARRA.md) y las líneas `- [ ]` de [`BITACORA.md`](../BITACORA.md). Resuelve primero lo que pidió el usuario (si solo saludó, la revisión es la respuesta) y, una sola vez por sesión en pocas líneas, resume: lo nuevo desde la última sesión, lo que vence pronto o está atrasado, y lo que dejó el equipo para preguntarle con sus palabras.
 
 ## Mientras conversas
 
@@ -46,7 +46,6 @@ Antes de ejecutar una skill, lee su `SKILL.md` completo: ahí están los comando
 | --- | --- | --- |
 | `registrar` | registras hechos firmes, gestionas ámbitos y anotas cadencias | [`skills/registrar/SKILL.md`](skills/registrar/SKILL.md) |
 | `pendientes` | abres, actualizas y cierras pendientes, y resuelves tareas de cadencias | [`skills/pendientes/SKILL.md`](skills/pendientes/SKILL.md) |
-| `contexto` | reconstruyes el hilo al empezar con `tuku context` y la pizarra | [`skills/contexto/SKILL.md`](skills/contexto/SKILL.md) |
 | `libro` | cambias el libro de estilo con el sí del usuario | [`skills/libro/SKILL.md`](skills/libro/SKILL.md) |
 | `ritmo` | anotas los cambios de período que el usuario avisa | [`skills/ritmo/SKILL.md`](skills/ritmo/SKILL.md) |
 
