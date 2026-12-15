@@ -161,20 +161,23 @@ def add_to_year(
     claves: Sequence[int | None] | None = None,
     *,
     reemplazar: bool = False,
+    period: str | None = None,
+    overwrite_period: bool = False,
 ) -> str:
     """`texto` (a yearly logbook) with `registros` under the day `fecha`, none repeated.
 
     With `reemplazar` they are the whole day: the ones the logbook had are dropped.
 
-    The day goes under its month, `## Noviembre` then `### 2026-11-05`, both newest first;
+    The day goes under its month, `## Noviembre` then `### 2026-11-05` (or
+    `### 2026-11-05 (turno)` when `period` is set), both newest first;
     a month or a day the logbook lacks is created in its place. The records of a day it
     already has are interleaved by hour (`entry.intercalar`).
     """
     from tuku import entry
 
     lineas = texto.splitlines()
-    dia = f"### {fecha.isoformat()}"
-    ini = next((i for i, x in enumerate(lineas) if x.strip() == dia), None)
+    dia = f"### {fecha.isoformat()} ({period})" if period else f"### {fecha.isoformat()}"
+    ini = next((i for i, x in enumerate(lineas) if fecha_iso(x) == fecha), None)
     if ini is None:
         mes = f"## {MESES[fecha.month - 1].capitalize()}"
         m_ini = next((i for i, x in enumerate(lineas) if x.strip() == mes), None)
@@ -201,6 +204,8 @@ def add_to_year(
             while antes_de > m_ini + 1 and not lineas[antes_de - 1].strip():
                 antes_de -= 1
         lineas, ini = _insertar(lineas, antes_de, [dia])
+    elif period and overwrite_period:
+        lineas[ini] = dia
     fin = next(
         (
             i
@@ -236,8 +241,7 @@ def _del_dia(lineas: list[str], ini: int) -> tuple[int, list[str]]:
 def _registros_del_dia(texto: str, fecha: date) -> list[str]:
     """The records a yearly logbook has under the day `fecha`, in file order."""
     lineas = texto.splitlines()
-    dia = f"### {fecha.isoformat()}"
-    ini = next((i for i, x in enumerate(lineas) if x.strip() == dia), None)
+    ini = next((i for i, x in enumerate(lineas) if fecha_iso(x) == fecha), None)
     return [] if ini is None else _del_dia(lineas, ini)[1]
 
 
@@ -283,9 +287,11 @@ def plan_archive(
     and `AHORA.md` carries no leftover of the cycles.
     """
     from tuku import entry
+    from tuku import period as period_mod
 
     vacio = Change({}, "")
     original = logbook
+    periodo_actual = period_mod.read(logbook)
     logbook = without_cycle(logbook)
     inicio = window_start(today, weeks)
     lineas = logbook.splitlines()
@@ -302,8 +308,15 @@ def plan_archive(
         if registros:
             path, texto = destination(work, fecha)
             movidos = [link.rebasar(x, "AHORA.md", path) for x in registros]
+            p_dia = periodo_actual if fecha == today else None
             nuevo = add_to_year(
-                texto, fecha, movidos, entry.claves_de(registros), reemplazar=True
+                texto,
+                fecha,
+                movidos,
+                entry.claves_de(registros),
+                reemplazar=True,
+                period=p_dia,
+                overwrite_period=p_dia is not None,
             )
             if nuevo != texto:
                 n += len(registros)
@@ -369,6 +382,7 @@ def stamp(
     today: date,
     weeks: int = SEMANAS_POR_DEFECTO,
     claves: Sequence[int | None] | None = None,
+    period: str | None = None,
 ) -> Placement | Resultado:
     """`lines` under `day`: in `AHORA.md` and its copy, or only in the logbook of its year.
 
@@ -377,6 +391,7 @@ def stamp(
     that carry no hour (`entry.intercalar`).
     """
     from tuku import entry
+    from tuku import period as period_mod
 
     if day > today:
         return Resultado.rechazo(
@@ -395,12 +410,35 @@ def stamp(
                 [],
             )
             copia = [link.rebasar(x, "AHORA.md", path) for x in entero]
-            nuevo = add_to_year(texto, day, copia, entry.claves_de(entero), reemplazar=True)
+            p_eff = period
+            if p_eff is None and day == today:
+                p_eff = period_mod.read(logbook)
+            nuevo = add_to_year(
+                texto,
+                day,
+                copia,
+                entry.claves_de(entero),
+                reemplazar=True,
+                period=p_eff,
+                overwrite_period=p_eff is not None,
+            )
             return Placement(stamped, {path: nuevo})
         if not lines:
             return Placement(logbook, {})
         movidas = [link.rebasar(x, "AHORA.md", path) for x in lines]
-        return Placement(logbook, {path: add_to_year(texto, day, movidas, claves)})
+        return Placement(
+            logbook,
+            {
+                path: add_to_year(
+                    texto,
+                    day,
+                    movidas,
+                    claves,
+                    period=period,
+                    overwrite_period=period is not None,
+                )
+            },
+        )
     except ValueError as e:
         return Resultado.rechazo(f"{path}: {e}")
 

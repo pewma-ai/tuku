@@ -16,8 +16,8 @@ from datetime import date
 from tuku.init import DIAS, MESES
 
 _DIA = re.compile(r"^## \w+ (\d{1,2}) de (\w+)")
-#: El día de una bitácora anual: `### 2026-11-05`, con su fecha completa.
-_DIA_ISO = re.compile(r"^### (\d{4}-\d{2}-\d{2})\s*$")
+#: El día de una bitácora anual: `### 2026-11-05` o `### 2026-11-05 (turno)`.
+_DIA_ISO = re.compile(r"^### (\d{4}-\d{2}-\d{2})(?:\s+\([^)]+\))?\s*$")
 _CAMPO = re.compile(r"^(from|to):\s*(\d{4}-\d{2}-\d{2})\s*$")
 
 

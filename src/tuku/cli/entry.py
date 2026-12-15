@@ -40,6 +40,7 @@ def _cmd_entry_create(args: argparse.Namespace) -> int:
                 tabla=tabla,
                 scope=args.scope or ambito_por_defecto(args.vault),
                 day=args.at.dia,
+                period=args.period,
                 now=args.now,
             ),
             "tuku entry create",
@@ -51,6 +52,7 @@ def _cmd_entry_create(args: argparse.Namespace) -> int:
             scope=args.scope or ambito_por_defecto(args.vault),
             day=args.at.dia,
             hour=args.at.hora,
+            period=args.period,
             now=args.now,
         ),
         "tuku entry create",
@@ -166,6 +168,12 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         "cuándo: AAAA-MM-DD HH:MM, AAAA-MM-DD, HH:MM o una hora vaga (mañana, tarde, "
         "noche). Sin --at, hoy y ahora; con un día y sin hora, el registro queda sin hora. "
         "Con --table, solo el día"
+    )
+    create_p.add_argument(
+        "--period",
+        default=None,
+        metavar="PERÍODO",
+        help="período del día en la bitácora histórica (de `periods` en LIBRO-DE-ESTILO.md)",
     )
 
     update_p = entry_v.add_parser(

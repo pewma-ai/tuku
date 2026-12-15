@@ -210,6 +210,18 @@ def componer(
     return f"- {ambito}{inicio}{todo_core.canonizar(body)}"
 
 
+def _validar_periodo(period: str | None, periods: tuple[str, ...]) -> Resultado | None:
+    if period is None:
+        return None
+    if periods and period not in periods:
+        validos = ", ".join(periods)
+        return Resultado.rechazo(
+            f"«{period}» no está en `periods` de LIBRO-DE-ESTILO.md "
+            f"(valores válidos: {validos})."
+        )
+    return None
+
+
 def plan_add(
     state: State,
     *,
@@ -218,6 +230,8 @@ def plan_add(
     day: date | None,
     hour: str | None,
     now: datetime,
+    period: str | None = None,
+    periods: tuple[str, ...] = (),
 ) -> Change | Resultado:
     """The change of `tuku entry create`: one record in `AHORA.md`, or the rejection.
 
@@ -230,6 +244,8 @@ def plan_add(
     from tuku.ahora import encabezado_de
 
     today = now.date()
+    if (err := _validar_periodo(period, periods)) is not None:
+        return err
     if day is not None and day > today:
         return Resultado.rechazo(
             f"el {day.isoformat()} todavía no llega: un registro cuenta lo que ya pasó. "
@@ -253,7 +269,13 @@ def plan_add(
     if marca is not None:
         return Resultado.rechazo(rechazo_de_marca(marca, scope=scope, day=day, hour=hour))
     placed = archive.stamp(
-        state.logbook, state.history, [linea], day=when, today=today, weeks=state.weeks
+        state.logbook,
+        state.history,
+        [linea],
+        day=when,
+        today=today,
+        weeks=state.weeks,
+        period=period,
     )
     if isinstance(placed, Resultado):
         return placed
@@ -271,6 +293,7 @@ def add_al_vault(
     scope: str | None = None,
     day: date | None = None,
     hour: str | None = None,
+    period: str | None = None,
     now: datetime,
 ) -> Resultado:
     """Escribe un registro en `AHORA.md` y propaga lo que se deriva de él.
@@ -285,7 +308,7 @@ def add_al_vault(
     La decisión es de `plan_add`; acá solo se lee el vault y se aplica.
     """
     from tuku import scope_tree as ambitos
-    from tuku.config import archivo_vault, semanas_de_archivo
+    from tuku.config import archivo_vault, periodos, semanas_de_archivo
 
     archive.archivar_en_vault(vault, now.date())
     state = State(
@@ -296,7 +319,16 @@ def add_al_vault(
     )
     return apply(
         vault,
-        plan_add(state, body=body, scope=scope, day=day, hour=hour, now=now),
+        plan_add(
+            state,
+            body=body,
+            scope=scope,
+            day=day,
+            hour=hour,
+            now=now,
+            period=period,
+            periods=periodos(vault),
+        ),
         today=now.date(),
     )
 
@@ -417,6 +449,8 @@ def plan_batch(
     scope: str | None,
     day: date | None,
     now: datetime,
+    period: str | None = None,
+    periods: tuple[str, ...] = (),
 ) -> Change | Resultado:
     """The change of `tuku entry create --table`: the rows of one day, or every rejection.
 
@@ -431,6 +465,8 @@ def plan_batch(
     from tuku.ahora import encabezado_de
 
     today = now.date()
+    if (err := _validar_periodo(period, periods)) is not None:
+        return err
     if day is not None and day > today:
         return Resultado.rechazo(
             f"el {day.isoformat()} todavía no llega: un registro cuenta lo que ya pasó."
@@ -478,6 +514,7 @@ def plan_batch(
         today=today,
         weeks=state.weeks,
         claves=claves[::-1],
+        period=period,
     )
     if isinstance(placed, Resultado):
         return placed
@@ -495,6 +532,7 @@ def add_tabla_al_vault(
     tabla: str,
     scope: str | None = None,
     day: date | None = None,
+    period: str | None = None,
     now: datetime,
 ) -> Resultado:
     """Escribe en `AHORA.md` las filas de la tabla de un lote, de un solo día.
@@ -503,7 +541,7 @@ def add_tabla_al_vault(
     registro, con todos los de la tabla a la vez y todo o nada.
     """
     from tuku import scope_tree as ambitos
-    from tuku.config import archivo_vault, semanas_de_archivo
+    from tuku.config import archivo_vault, periodos, semanas_de_archivo
 
     filas, errores = leer_tabla(tabla)
     if errores:
@@ -519,7 +557,15 @@ def add_tabla_al_vault(
     )
     return apply(
         vault,
-        plan_batch(state, filas, scope=scope, day=day, now=now),
+        plan_batch(
+            state,
+            filas,
+            scope=scope,
+            day=day,
+            now=now,
+            period=period,
+            periods=periodos(vault),
+        ),
         today=now.date(),
     )
 
@@ -851,16 +897,16 @@ def _fuente(vault: Path, ahora: Path, dia: date | None) -> Path:
 
 def _bitacora_de(vault: Path, dia: date) -> Path | None:
     """La bitácora cuyo `from`–`to` contiene `dia`."""
-    from tuku.ahora import encabezado_de, rango
+    from tuku.ahora import encabezado_de, fecha_iso, rango
 
-    titulos = {f"### {dia.isoformat()}", encabezado_de(dia)}
+    titulo = encabezado_de(dia)
     for ruta in sorted((vault / "bitacoras").glob("*.md")):
         texto = archivo.leer(ruta)
         limites = rango(texto)
         if (
             limites is not None
             and limites[0] <= dia <= limites[1]
-            and any(x.strip() in titulos for x in texto.splitlines())
+            and any(fecha_iso(x) == dia or x.strip() == titulo for x in texto.splitlines())
         ):
             return ruta
     return None

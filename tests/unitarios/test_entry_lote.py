@@ -292,3 +292,49 @@ def test_los_dias_fuera_de_la_ventana_salen_de_ahora_y_quedan_en_el_historico(
     assert "## Lunes 14 de diciembre" not in _leer(vault, "AHORA.md")
     assert "Revisé el correo" in _leer(vault, "bitacoras/2026.md")
     assert "Un mes después" in _leer(vault, "bitacoras/2027.md")
+
+
+# --- el período del día en la bitácora ---------------------------------------------
+
+
+def test_period_marca_el_dia_en_la_bitacora_y_el_registro_sigue_leyendose(vault: Path) -> None:
+    assert (
+        _tuku(vault, "entry", "create", "--body", "Abrí el local", "--period", "semana laboral")
+        == EXITO
+    )
+    anual = _leer(vault, ANIO)
+    assert "### 2026-12-15 (semana laboral)" in anual
+    assert _tuku(vault, "entry", "create", "--body", "Cerré la caja") == EXITO
+    anual = _leer(vault, ANIO)
+    assert anual.count("### 2026-12-15") == 1, "el día no se duplica por llevar período"
+    assert "Abrí el local" in anual and "Cerré la caja" in anual
+    assert archive.lint_history({ANIO: anual}) == []
+
+
+def test_period_fuera_de_periods_se_rechaza_y_no_escribe(
+    vault: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    antes = _leer(vault, "AHORA.md")
+    assert _tuku(vault, "entry", "create", "--body", "x", "--period", "feriado") != EXITO
+    assert "periods" in capsys.readouterr().err
+    assert _leer(vault, "AHORA.md") == antes
+
+
+def test_period_tambien_vale_en_un_lote(vault: Path) -> None:
+    archivo_tabla = vault.parent / "lote.md"
+    archivo_tabla.write_text("| 08:00 | personal | Madrugué. |\n", encoding="utf-8")
+    assert (
+        _tuku(
+            vault,
+            "entry",
+            "create",
+            "--at",
+            "2026-12-14",
+            "--period",
+            "fin de semana",
+            "--table",
+            str(archivo_tabla),
+        )
+        == EXITO
+    )
+    assert "### 2026-12-14 (fin de semana)" in _leer(vault, ANIO)

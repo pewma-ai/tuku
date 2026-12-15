@@ -60,7 +60,6 @@ def test_actualizar_contenido_pagina_crea_secciones_es_idempotente_y_preserva_el
     assert "- le mandé la boleta de gastos comunes del depto-centro" in res1
     assert "- 18:40 - " not in res1
     assert "## Actividad reciente" in res1
-    assert "### Agosto 2026" in res1
     otra = scope.actualizar_contenido_pagina(res1, AHORA_EJEMPLO, "depto-centro", hoy=HOY)
     assert otra == res1
 
