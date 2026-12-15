@@ -33,13 +33,13 @@ Un compromiso abierto, en infinitivo. Lo abre `tuku todo open` y lo cierra `tuku
 > - [personal](ambitos/personal/personal.md): (10:20) **Pendiente:** enviar la cotización a Colegio Los Robles
 > - [personal](ambitos/personal/personal.md): (16:05) **Pendiente:** ~~enviar la cotización a Colegio Los Robles~~ se la envié por correo
 
-`PENDIENTES.md` guarda los abiertos, con su fecha o su horizonte (`esta semana`, `próxima semana`, `fin de mes`). Lo que vence en los próximos días se ve arriba de `AHORA.md`, en el recuadro «Pendientes de los próximos 7 días»; un día aparece en `AHORA.md` solo cuando tiene registros:
+`PENDIENTES.md` guarda los abiertos, con su fecha o su horizonte (`esta semana`, `próxima semana`, `fin de mes`, `más adelante`). Arriba de `AHORA.md` aparecen el período actual (`Estoy en <período>`, si `period` está en el frontmatter), los `Pendientes atrasados` y los `Pendientes de los próximos 7 días`; un día aparece en `AHORA.md` solo cuando tiene registros:
 
 > [!example] Ejemplo
-> | Horizonte   | Vence            | Creado     | Ámbito                                   | Detalle                                       |
-> | ----------- | ---------------- | ---------- | ---------------------------------------- | --------------------------------------------- |
-> | con fecha   | 2026-08-13 19:00 | 2026-08-10 | [personal](ambitos/personal/personal.md) | asistir a la reunión de apoderados de Emilia  |
-> | esta semana |                  | 2026-08-10 | [personal](ambitos/personal/personal.md) | confirmar a Gloria la mercadería de marzo     |
+> | Horizonte   | Vence            | Creado     | Autor | Ámbito                                   | Detalle                                       |
+> | ----------- | ---------------- | ---------- | ----- | ---------------------------------------- | --------------------------------------------- |
+> | con fecha   | 2026-08-13 19:00 | 2026-08-10 | jpgil | [personal](ambitos/personal/personal.md) | asistir a la reunión de apoderados de Emilia  |
+> | esta semana |                  | 2026-08-10 | jpgil | [personal](ambitos/personal/personal.md) | confirmar a Gloria la mercadería de marzo     |
 
 ## Cadencias
 
@@ -49,10 +49,11 @@ Lo que vuelve cada cierto tiempo: el pago del día 10, la reunión de cada jueve
 > ```markdown
 > ---
 > type: Cadences
+> scope: personal
 > description: "Lo que vuelve en personal."
 > ---
 >
-> ## Gastos comunes
+> ## 1. Gastos comunes
 >
 > **Cuándo:** el día 10 de cada mes
 > **Emite:** pendiente con fecha
@@ -132,7 +133,7 @@ context_since_days: 2            # cuántos días atrás lee `tuku context`
 window_days: 7                   # cuántos días adelante muestra AHORA.md
 archive_weeks: 2                 # semanas que conserva AHORA.md antes de archivar
 date_format: MMM/DD              # cómo se ven las fechas en las vistas
-horizons: [esta semana, próxima semana, fin de mes]
+horizons: [esta semana, próxima semana, fin de mes, más adelante]
 scope_suggestion: {mentions: 2, days: 7}   # cuándo sugerir un ámbito nuevo
 day_starts: "06:00"                # desde qué hora cuenta el día nuevo para el asistente
 periods: [semana laboral, fin de semana]   # los períodos que el asistente marca en AHORA.md; el ritmo va en El autor

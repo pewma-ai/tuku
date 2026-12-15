@@ -198,12 +198,14 @@ def _cadence(vault: Path) -> str:
     bloques = []
     for ruta in cadence.files(vault):
         origen = ruta.relative_to(vault)
-        for cap in capitulos.separar(archivo.leer(ruta)):
+        caps = capitulos.separar(archivo.leer(ruta))
+        if not caps:
+            continue
+        secciones = [f"# {origen.parent.as_posix()} (origen: {origen.as_posix()})"]
+        for cap in caps:
             cuerpo = "\n".join(cap.cuerpo).strip("\n")
-            bloques.append(
-                f"## {cap.nombre}\n\norigen: {origen.as_posix()}; "
-                f"alcance: {origen.parent.as_posix()}\n\n{cuerpo}"
-            )
+            secciones.append(f"## {cap.nombre}\n{cuerpo}")
+        bloques.append("\n\n".join(secciones))
     return "\n\n".join(bloques) or "sin cadencias declaradas."
 
 

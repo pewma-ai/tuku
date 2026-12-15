@@ -127,7 +127,7 @@ def test_scope_rename_arrastra_carpeta_links_y_ancla(
         "gastos",
         "lcu",
     ]
-    assert "^depto-playa" in _leer(vault, "ambitos", "PENDIENTES-AMBITOS.md")
+    assert "^depto-playa" in _leer(vault, "ambitos", "RESUMEN-AMBITOS.md")
     capsys.readouterr()
     assert _tuku(vault, "doctor", "scope") == EXITO
     assert "sin hallazgos" in capsys.readouterr().out
@@ -158,3 +158,63 @@ def test_entry_update_corrige_tambien_la_fila_del_pendiente(vault: Path) -> None
     pendientes = _leer(vault, "PENDIENTES.md")
     assert "pagar la sesión de terapia" in pendientes
     assert "psicólogo" not in pendientes
+
+
+def test_batch_mode_skips_ahora_and_views_and_is_idempotent(
+    vault: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    ahora_antes = (vault / "AHORA.md").read_bytes()
+    vista_antes = (vault / "ambitos" / "RESUMEN-AMBITOS.md").read_bytes()
+
+    # scope create --batch
+    scope_cmd = ("scope", "create", "proyecto-x", "--keyword", "alpha", "--batch")
+    assert _tuku(vault, *scope_cmd) == EXITO
+    assert (vault / "ambitos" / "proyecto-x" / "proyecto-x.md").is_file()
+    assert (vault / "AHORA.md").read_bytes() == ahora_antes
+    assert (vault / "ambitos" / "RESUMEN-AMBITOS.md").read_bytes() == vista_antes
+    foto = _foto(vault)
+    assert _tuku(vault, *scope_cmd) == EXITO
+    assert _foto(vault) == foto
+
+    # todo open --batch
+    todo_cmd = (
+        "todo",
+        "open",
+        "--scope",
+        "proyecto-x",
+        "--body",
+        "preparar el plan de migración",
+        "--batch",
+    )
+    assert _tuku(vault, *todo_cmd) == EXITO
+    assert "preparar el plan de migración" in _leer(vault, "PENDIENTES.md")
+    assert (vault / "AHORA.md").read_bytes() == ahora_antes
+    assert (vault / "ambitos" / "RESUMEN-AMBITOS.md").read_bytes() == vista_antes
+    foto = _foto(vault)
+    assert _tuku(vault, *todo_cmd) == EXITO
+    assert _foto(vault) == foto
+
+    # note create --batch
+    note_cmd = (
+        "note",
+        "create",
+        "Notas de migración",
+        "--scope",
+        "proyecto-x",
+        "--body",
+        "Contenido importado en lote.",
+        "--batch",
+    )
+    assert _tuku(vault, *note_cmd) == EXITO
+    assert (vault / "notas" / "notas-de-migracion.md").is_file()
+    assert (vault / "AHORA.md").read_bytes() == ahora_antes
+    assert (vault / "ambitos" / "RESUMEN-AMBITOS.md").read_bytes() == vista_antes
+    foto = _foto(vault)
+    assert _tuku(vault, *note_cmd) == EXITO
+    assert _foto(vault) == foto
+
+    # Después de regenerar, doctor todo pasa limpio aunque el pendiente no esté en AHORA.md
+    assert _tuku(vault, "regenerate") == EXITO
+    capsys.readouterr()
+    assert _tuku(vault, "doctor", "todo") == EXITO
+    assert "sin hallazgos" in capsys.readouterr().out

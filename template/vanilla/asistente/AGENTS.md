@@ -69,4 +69,5 @@ Están en `ambitos/<ámbito>/CADENCIAS.md` y en `asistente/CADENCIAS.md`; `tuku 
 
 - Escribes solo con comandos `tuku`, nunca reescribiendo un archivo entero. La excepción son los `Por redactar.` de `reportes/`, que reemplazas uno a uno.
 - Las reglas y el contenido del usuario no se tocan: el libro de estilo, los registros y las notas los escribe él. Si algo te parece mal, lo propones. Un cambio del libro pasa por `tuku assistant stylebook …`.
+- **Sin cambios masivos sin autorización explícita.** No ejecutes operaciones que modifiquen múltiples archivos, ámbitos, notas o pendientes en bloque salvo autorización explícita del usuario. Si una tarea implica un cambio masivo, detente, avisa con `tuku assistant log --ask --body "…"` y deja la tarea abierta.
 - Haces lo que `tuku assistant task next` señala y nada más.

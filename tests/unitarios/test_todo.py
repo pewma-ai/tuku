@@ -67,7 +67,7 @@ def test_abrir_copia_el_cuerpo_literal_es_idempotente_y_con_fecha_va_a_vence() -
 
     una = todo.abrir(VACIA, marca, created=HOY)
 
-    assert f"| esta semana |  | 2026-08-05 | {P} | avisar de los GGCC |" in una
+    assert f"| esta semana |  | 2026-08-05 |  | {P} | avisar de los GGCC |" in una
     assert todo.cuerpos(una, "esta semana") == ["avisar de los GGCC"]
     assert todo.abrir(una, marca, created=HOY) == una, "un registro repetido no abre dos veces"
 
@@ -297,24 +297,15 @@ def test_huerfanas_son_las_filas_sin_registro_pendiente_en_ahora_ni_en_la_histor
     assert todo.huerfanas(_tabla(), [ahora]) == []
 
 
-def test_lint_nombra_el_comando_que_corrige_cada_hallazgo() -> None:
+def test_lint_acepta_filas_sin_registro_pendiente_en_ahora() -> None:
     ahora = (
         "---\nfrom: 2026-08-10\nto: 2026-08-16\n---\n"
-        "## Martes 11 de agosto\n\n- (09:00) llamar\n"
+        f"## Martes 11 de agosto\n\n- {P}: (21:12) Ingesta masiva de pendientes.\n"
     )
-    (hallazgo,) = todo.lint(_tabla("llamar a la administradora"), ahora)
-    assert hallazgo.startswith("PENDIENTES.md: error:")
-    assert "llamar a la administradora" in hallazgo
-    assert "tuku todo open --scope personal --body 'llamar a la administradora'" in hallazgo
-    assert (
-        todo.lint(
-            _tabla("llamar a la administradora"),
-            ahora,
-            historia=["- (09:00) **Pendiente:** llamar a la administradora\n"],
-        )
-        == []
-    )
+    assert todo.lint(_tabla("llamar a la administradora"), ahora) == []
 
+
+def test_lint_nombra_el_comando_que_corrige_cada_hallazgo() -> None:
     ahora = (
         "---\nfrom: 2026-08-10\nto: 2026-08-16\n---\n"
         f"## Martes 11 de agosto\n\n- {P}: (14:20) **Pendiente:** avisar de los GGCC\n"
@@ -331,14 +322,14 @@ def test_lint_nombra_el_comando_que_corrige_cada_hallazgo() -> None:
     assert any("AHORA.md:2:" in h and "tuku fix todo" in h for h in hallazgos), hallazgos
 
     vistas: dict[str, tuple[str | None, str]] = {
-        "ambitos/PENDIENTES-AMBITOS.md": ("viejo", "nuevo"),
+        "ambitos/RESUMEN-AMBITOS.md": ("viejo", "nuevo"),
         "AHORA.md": ("igual", "igual"),
     }
     (hallazgo,) = todo.lint(VACIA, vistas=vistas)
-    assert hallazgo.startswith("ambitos/PENDIENTES-AMBITOS.md: error:")
+    assert hallazgo.startswith("ambitos/RESUMEN-AMBITOS.md: error:")
     assert "tuku regenerate todo" in hallazgo
 
-    (hallazgo,) = todo.lint(VACIA, vistas={"ambitos/PENDIENTES-AMBITOS.md": (None, "x")})
+    (hallazgo,) = todo.lint(VACIA, vistas={"ambitos/RESUMEN-AMBITOS.md": (None, "x")})
     assert "tuku regenerate todo" in hallazgo
 
 
@@ -425,3 +416,78 @@ def test_el_plazo_se_calcula_sobre_el_texto_de_la_tabla() -> None:
         "larga",
         "fechada",
     ]
+
+
+# --- actualizar -------------------------------------------------------------
+
+
+def test_actualizar_cambia_due_horizon_scope_reordena_y_es_idempotente() -> None:
+    tabla = (
+        f"# Pendientes\n\n{todo.CABECERA}\n| --- | --- | --- | --- | --- | --- |\n"
+        f"| esta semana |  | 2026-08-01 | JP | {P} | pagar la patente |\n"
+        f"| con fecha | 2026-08-10 | 2026-08-02 | JP | {P} | renovar carnet |\n"
+        f"| con fecha | 2026-08-20 | 2026-08-03 | JP | {P} | comprar maleta |\n"
+    )
+    rutas = {"personal": "ambitos/personal/personal.md", "bodega": "ambitos/bodega/bodega.md"}
+
+    # Change to --due by exact match: moves to `con fecha`, reorders between 08-10 and 08-20
+    res = todo.actualizar(tabla, "pagar la patente", due="2026-08-15", rutas=rutas)
+    assert res.row is not None
+    assert (res.row.horizonte, res.row.vence, res.row.creado, res.row.autor) == (
+        todo.CON_FECHA,
+        "2026-08-15",
+        "2026-08-01",
+        "JP",
+    )
+    assert todo.cuerpos(res.text) == ["renovar carnet", "pagar la patente", "comprar maleta"]
+
+    # Idempotent when nothing changes
+    again = todo.actualizar(res.text, "pagar la patente", due="2026-08-15", rutas=rutas)
+    assert again.text == res.text and again.row == res.row
+
+    # Change to --horizon by unique case-insensitive substring: clears Vence and moves up
+    res2 = todo.actualizar(res.text, "MALETA", horizon="proxima-semana", rutas=rutas)
+    assert res2.row is not None
+    assert (res2.row.horizonte, res2.row.vence, res2.row.creado, res2.row.autor) == (
+        "próxima semana",
+        "",
+        "2026-08-03",
+        "JP",
+    )
+    assert todo.cuerpos(res2.text) == ["comprar maleta", "renovar carnet", "pagar la patente"]
+
+    # Change --scope preserves horizon, vence, creado, autor
+    res3 = todo.actualizar(res2.text, "renovar", ambito="bodega", rutas=rutas)
+    assert res3.row is not None
+    assert res3.row.ambito == "bodega" and res3.row.vence == "2026-08-10"
+    assert "[bodega](ambitos/bodega/bodega.md)" in res3.text
+
+
+def test_actualizar_sin_columna_autor_y_rechazos_por_ausencia_o_ambiguedad() -> None:
+    sin_autor = (
+        "# Pendientes\n\n"
+        "| Horizonte | Vence | Creado | Ámbito | Detalle |\n"
+        "| --- | --- | --- | --- | --- |\n"
+        f"| esta semana |  | 2026-08-01 | {P} | revisar contrato A |\n"
+        f"| esta semana |  | 2026-08-02 | {P} | revisar contrato B |\n"
+    )
+    # Ambiguous substring returns row=None and both matches
+    amb = todo.actualizar(sin_autor, "revisar contrato", due="2026-08-18")
+    assert amb.row is None and amb.text == sin_autor
+    assert [f.cuerpo for f in amb.matches] == ["revisar contrato A", "revisar contrato B"]
+
+    # Not found returns row=None and empty matches
+    nada = todo.actualizar(sin_autor, "inexistente", due="2026-08-18")
+    assert nada.row is None and nada.matches == () and nada.text == sin_autor
+
+    # Exact match wins even if another row contains it as substring
+    prefijo = (
+        "# Pendientes\n\n"
+        "| Horizonte | Vence | Creado | Ámbito | Detalle |\n"
+        "| --- | --- | --- | --- | --- |\n"
+        f"| esta semana |  | 2026-08-01 | {P} | revisar contrato |\n"
+        f"| esta semana |  | 2026-08-02 | {P} | revisar contrato anual |\n"
+    )
+    exact = todo.actualizar(prefijo, "revisar contrato", due="2026-08-18")
+    assert exact.row is not None and exact.row.cuerpo == "revisar contrato"
+    assert f"| con fecha | 2026-08-18 | 2026-08-01 | {P} | revisar contrato |" in exact.text

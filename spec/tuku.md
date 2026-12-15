@@ -121,7 +121,7 @@ Escribe y corrige registros de la bitácora, en orden de hora. `--match` ubica e
 ```text
 tuku todo open --body [--scope] [--at] [--due | --horizon]
 tuku todo close TEXTO [--scope] [--at]
-tuku todo update TEXTO [--horizon] [--due]                          # pendiente
+tuku todo update TEXTO [--due | --horizon] [--scope]
 ```
 
 Abre y cierra pendientes: el registro en la bitácora y la fila en `PENDIENTES.md`, sincronizados. `todo update` posterga un pendiente y corrige su `Vence`. Capítulo Pendiente.

@@ -36,6 +36,7 @@ def _cmd_note_create(args: argparse.Namespace) -> int:
             day=args.at.dia,
             hour=args.at.hora,
             record=not args.no_record,
+            batch=args.batch,
             aliases=_aliases(args.alias),
             why=args.why,
             now=args.now,
@@ -128,6 +129,11 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         dest="no_record",
         action="store_true",
         help="no agrega registro de constancia en AHORA.md",
+    )
+    note_create_p.add_argument(
+        "--batch",
+        action="store_true",
+        help="modo lote: solo crea la nota, sin registrar en AHORA.md ni regenerar vistas",
     )
     crear.vault("vault destino")
 

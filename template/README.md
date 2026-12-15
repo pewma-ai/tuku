@@ -26,7 +26,7 @@ Lo que trae `vanilla/` y nada más: el vault de simulación `tuku-pyme` recién 
 | `AHORA.md` | El encabezado, sin días: `tuku init` escribe el primer registro, «Instalé Tuku» |
 | `PENDIENTES.md` | La tabla de pendientes, vacía |
 | `ambitos/AGENTS.md` | La tabla de `tuku scope` y las reglas de ámbito |
-| `ambitos/PENDIENTES-AMBITOS.md` | La vista de pendientes por ámbito, que cada página de ámbito transcluye |
+| `ambitos/RESUMEN-AMBITOS.md` | El resumen por ámbito (estado, foco y pendientes), que cada página de ámbito transcluye |
 | `ambitos/personal/personal.md` | El único ámbito inicial, donde cae todo hasta que haya otros |
 
 No hay `reglas/`: lo configurable vive en los `Valores` del libro, y lo que falta ahí toma el valor de fábrica. Notas, cadencias y capacidad vuelven al template cuando el uso las pida.

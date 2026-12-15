@@ -27,7 +27,7 @@ def test_los_lectores_leen_el_link_markdown_y_sacan_el_ambito_de_su_nombre() -> 
 
 def test_los_escritores_producen_markdown_con_la_ruta_completa() -> None:
     fila = todo.Fila("esta semana", "", "2026-08-05", "personal", "comprar pan")
-    assert fila.linea() == f"| esta semana |  | 2026-08-05 | {MD} | comprar pan |"
+    assert fila.linea() == f"| esta semana |  | 2026-08-05 |  | {MD} | comprar pan |"
     cabecera = "| Horizonte | Vence | Creado | Ámbito | Detalle |\n| - | - | - | - | - |"
     tabla = f"{cabecera}\n{fila.linea()}\n"
     assert todo.filas(tabla) == [fila]
@@ -36,7 +36,7 @@ def test_los_escritores_producen_markdown_con_la_ruta_completa() -> None:
     anidada = todo.Fila("con fecha", "2026-09-08", "2026-09-01", "pewma", "x")
     assert "[pewma](ambitos/trabajo/pewma/pewma.md)" in anidada.linea(rutas)
     assert regenerate.linea_de_la_ventana(anidada, date(2026, 9, 1), rutas) == (
-        "- [pewma](ambitos/trabajo/pewma/pewma.md): (Sep/08) x"
+        "- *(Sep/08)* [pewma](ambitos/trabajo/pewma/pewma.md): x"
     )
 
 

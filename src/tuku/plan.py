@@ -39,6 +39,7 @@ class State:
     todo: str = ""
     horizons: tuple[str, ...] = ()
     default_scope: str | None = None
+    author: str = ""
     history: Mapping[str, str] = field(default_factory=dict)
     weeks: int = SEMANAS_POR_DEFECTO
 

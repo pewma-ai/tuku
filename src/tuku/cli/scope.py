@@ -19,6 +19,7 @@ def _cmd_scope_create(args: argparse.Namespace) -> int:
             hour=args.at.hora,
             palabras=args.keyword,
             since=args.since,
+            batch=args.batch,
             now=args.now,
         ),
         "tuku scope create",
@@ -74,7 +75,7 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         description=(
             "Crea `ambitos/<nombre>/` con su página `<nombre>.md` (`type: Scope`, "
             "`keywords: []` y la transclusión de su callout en "
-            "`ambitos/PENDIENTES-AMBITOS.md`). Con `--parent`, la carpeta va dentro de la "
+            "`ambitos/RESUMEN-AMBITOS.md`). Con `--parent`, la carpeta va dentro de la "
             "del ámbito padre, que debe existir. Registra en `AHORA.md` "
             "`**Decisión:** abrí el ámbito` (con `--parent`, `bajo` el padre) y no cambia "
             "nada de lo ya escrito. Sobre un ámbito existente no escribe nada. Sin "
@@ -97,6 +98,11 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
             "desde cuándo buscar registros que nombran al ámbito: un número de días o "
             "AAAA-MM-DD; por defecto, 7 días"
         ),
+    )
+    scope_create_p.add_argument(
+        "--batch",
+        action="store_true",
+        help="modo lote: solo crea el ámbito, sin registrar en AHORA.md ni regenerar vistas",
     )
     Opciones(scope_create_p).parent()
     Opciones(scope_create_p).at("cuándo se abre, para la constancia; lo que falte, hoy y ahora")

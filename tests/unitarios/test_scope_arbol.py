@@ -71,9 +71,9 @@ def _con_ruta_vieja(vault: Path, ruta: str) -> list[str]:
 
 
 def _callouts(vault: Path) -> dict[str, list[str]]:
-    """Las líneas del callout de cada ámbito en `PENDIENTES-AMBITOS.md`, por ancla."""
+    """Las líneas del callout de cada ámbito en `RESUMEN-AMBITOS.md`, por ancla."""
     salida: dict[str, list[str]] = {}
-    for bloque in _leer(vault, "ambitos", "PENDIENTES-AMBITOS.md").split("\n\n"):
+    for bloque in _leer(vault, "ambitos", "RESUMEN-AMBITOS.md").split("\n\n"):
         lineas = bloque.strip().splitlines()
         if lineas and lineas[0].startswith("> [!todo] Pendientes en"):
             salida[lineas[0].rsplit("^", 1)[1]] = lineas
@@ -107,7 +107,7 @@ def test_un_ambito_bajo_otro_vive_en_su_carpeta_y_se_enlaza_con_su_ruta_completa
 ) -> None:
     _con_faena(vault)
     pagina = vault / "ambitos" / "faena" / "faena-ai" / "faena-ai.md"
-    assert "![[../../PENDIENTES-AMBITOS.md#^faena-ai]]" in pagina.read_text(encoding="utf-8")
+    assert "![[../../RESUMEN-AMBITOS.md#^faena-ai]]" in pagina.read_text(encoding="utf-8")
     constancia = (
         "[faena-ai](ambitos/faena/faena-ai/faena-ai.md): (18:45) "
         "**Decisión:** abrí el ámbito bajo [faena](ambitos/faena/faena.md)"
@@ -131,7 +131,7 @@ def test_el_documento_de_ambitos_sigue_el_arbol_y_cada_callout_lleva_solo_lo_suy
     ], "un ámbito sin pendientes lleva solo el título"
     callouts = [
         linea
-        for linea in _leer(vault, "ambitos", "PENDIENTES-AMBITOS.md").splitlines()
+        for linea in _leer(vault, "ambitos", "RESUMEN-AMBITOS.md").splitlines()
         if linea.startswith("> [!todo]")
     ]
     assert callouts == [
@@ -189,7 +189,7 @@ def test_mover_un_ambito_arrastra_todo_es_idempotente_y_se_deshace_sin_padre(
 
     assert not (vault / "ambitos" / "faena-ai").exists()
     pagina = vault / "ambitos" / "faena" / "faena-ai" / "faena-ai.md"
-    assert "![[../../PENDIENTES-AMBITOS.md#^faena-ai]]" in pagina.read_text(encoding="utf-8")
+    assert "![[../../RESUMEN-AMBITOS.md#^faena-ai]]" in pagina.read_text(encoding="utf-8")
     for archivo in ("AHORA.md", "PENDIENTES.md"):
         texto = _leer(vault, archivo)
         assert "ambitos/faena-ai/" not in texto, archivo

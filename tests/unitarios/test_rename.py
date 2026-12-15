@@ -14,8 +14,8 @@ def test_renombrar_enlaces_cambia_solo_el_nombre_entero() -> None:
     )
     # lo que va tras el nombre apunta a una parte del destino, no al destino
     assert renombrar_enlaces(
-        "![[PENDIENTES-AMBITOS.md#^personal]] y [[personal|lo mío]]", "personal", "propio"
-    ) == ("![[PENDIENTES-AMBITOS.md#^personal]] y [[propio|lo mío]]", 1)
+        "![[RESUMEN-AMBITOS.md#^personal]] y [[personal|lo mío]]", "personal", "propio"
+    ) == ("![[RESUMEN-AMBITOS.md#^personal]] y [[propio|lo mío]]", 1)
     assert renombrar_enlaces(
         "[[depto]] y [[depto-centro]] y [[mi-depto]]", "depto", "casa"
     ) == (
@@ -52,9 +52,9 @@ def test_renombrar_enlaces_sin_nada_que_cambiar() -> None:
 
 def test_renombrar_ancla_y_titulo() -> None:
     assert renombrar_ancla(
-        "![[ambitos/PENDIENTES-AMBITOS.md#^personal]]", "personal", "propio"
+        "![[ambitos/RESUMEN-AMBITOS.md#^personal]]", "personal", "propio"
     ) == (
-        "![[ambitos/PENDIENTES-AMBITOS.md#^propio]]",
+        "![[ambitos/RESUMEN-AMBITOS.md#^propio]]",
         1,
     )
     assert renombrar_ancla("^personal ^personal-2", "personal", "propio")[1] == 1

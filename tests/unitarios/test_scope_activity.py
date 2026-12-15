@@ -52,7 +52,7 @@ def test_actualizar_contenido_pagina_crea_secciones_es_idempotente_y_preserva_el
 ):
     base = (
         "---\ntype: Scope\nkeywords: [depto-centro]\n---\n"
-        "# depto-centro\n\n![[../PENDIENTES-AMBITOS.md#^depto-centro]]"
+        "# depto-centro\n\n![[../RESUMEN-AMBITOS.md#^depto-centro]]"
     )
     res1 = scope.actualizar_contenido_pagina(base, AHORA_EJEMPLO, "depto-centro", hoy=HOY)
     assert "## Esta semana" in res1
@@ -66,7 +66,7 @@ def test_actualizar_contenido_pagina_crea_secciones_es_idempotente_y_preserva_el
 
     con_resumen = (
         "---\ntype: Scope\nkeywords: [depto-centro]\n---\n# depto-centro\n\n"
-        "![[../PENDIENTES-AMBITOS.md#^depto-centro]]\n\n"
+        "![[../RESUMEN-AMBITOS.md#^depto-centro]]\n\n"
         "## Esta semana\n\n"
         "## Actividad reciente\n"
         "### Julio 2026\n"

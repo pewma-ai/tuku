@@ -19,6 +19,7 @@ def _cmd_todo_open(args: argparse.Namespace) -> int:
             horizon=args.horizon,
             due=args.due.celda(),
             regenerar=not args.no_regenerate,
+            batch=args.batch,
             day=args.at.dia,
             hour=args.at.hora,
             now=args.now,
@@ -40,6 +41,21 @@ def _cmd_todo_close(args: argparse.Namespace) -> int:
             now=args.now,
         ),
         "todo close",
+    )
+
+
+def _cmd_todo_update(args: argparse.Namespace) -> int:
+    return traducir(
+        core_todo.actualizar_en_vault(
+            args.vault,
+            texto=args.texto,
+            scope=args.scope,
+            horizon=args.horizon,
+            due=args.due.celda(),
+            regenerar=not args.no_regenerate,
+            now=args.now,
+        ),
+        "todo update",
     )
 
 
@@ -118,8 +134,54 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
                     "del libro de estilo; por defecto, el primero"
                 ),
             )
+            p.add_argument(
+                "--batch",
+                action="store_true",
+                help=(
+                    "modo lote: solo escribe en PENDIENTES.md, sin registrar en AHORA.md "
+                    "ni regenerar vistas"
+                ),
+            )
+
+    p_update = todo_v.add_parser(
+        "update",
+        help="actualiza plazo, horizonte o ámbito de un pendiente en PENDIENTES.md",
+        description=(
+            "Actualiza en `PENDIENTES.md` la fila que coincide con `TEXTO` (coincidencia "
+            "exacta o subcadena única sin distinguir mayúsculas): cambia `--due` (pasa a "
+            "`con fecha`), `--horizon` (limpia `Vence`) o `--scope`, reordena la tabla y "
+            "regenera las vistas como `tuku regenerate todo`. Conserva `Creado`, `Autor` "
+            "y el texto del pendiente."
+        ),
+    )
+    p_update.add_argument(
+        "texto",
+        metavar="TEXTO",
+        type=cuerpo_de_registro,
+        help="el texto del pendiente o un fragmento único para ubicarlo",
+    )
+    o_update = Opciones(p_update)
+    o_update.vault()
+    o_update.scope()
+    plazo_update = p_update.add_mutually_exclusive_group()
+    o_update.due(plazo_update)
+    plazo_update.add_argument(
+        "--horizon",
+        dest="horizon",
+        default=None,
+        help=(
+            "escalón del pendiente sin fecha, de `horizons` en los Valores "
+            "del libro de estilo; limpia `Vence`"
+        ),
+    )
+    p_update.add_argument(
+        "--no-regenerate",
+        action="store_true",
+        help="no regenera las vistas de pendientes; para el lote, que regenera al final",
+    )
 
     return {
         ("todo", "open"): _cmd_todo_open,
         ("todo", "close"): _cmd_todo_close,
+        ("todo", "update"): _cmd_todo_update,
     }

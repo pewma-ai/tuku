@@ -176,6 +176,8 @@ def crear(
     padre: Path | None = None,
     palabras: Sequence[str] = (),
     today: date | None = None,
+    *,
+    regenerar: bool = True,
 ) -> Path:
     """Crea el ámbito `name` en la carpeta `padre`, o bajo `ambitos/`. Idempotente.
 
@@ -190,7 +192,7 @@ def crear(
 
     pagina = page_of(directorio)
     if not pagina.exists():
-        rel = os.path.relpath(vault / "ambitos" / "PENDIENTES-AMBITOS.md", directorio)
+        rel = os.path.relpath(vault / "ambitos" / "RESUMEN-AMBITOS.md", directorio)
         rel = rel.replace(os.sep, "/")
         lista = ", ".join(merge_keywords([], palabras, valor))
         base = f"---\ntype: Scope\nkeywords: [{lista}]\n---\n# {valor}\n\n![[{rel}#^{valor}]]\n"
@@ -201,7 +203,7 @@ def crear(
         )
         archivo.escribir(pagina, texto)
 
-    if (vault / "PENDIENTES.md").is_file():
+    if regenerar and (vault / "PENDIENTES.md").is_file():
         from tuku import regenerate
 
         regenerate.rehacer(vault, ["ambitos/", "AHORA.md", "bitacoras/"], hoy=today)
@@ -637,12 +639,12 @@ def lint_transclusiones(vault: Path) -> list[str]:
     for a in leer(vault):
         pagina = a.directorio / f"{a.nombre}.md"
         contenido = archivo.leer(pagina)
-        patron = rf"!\[\[[^\]]*PENDIENTES-AMBITOS(?:\.md)?#\^{re.escape(a.nombre)}\]\]"
+        patron = rf"!\[\[[^\]]*RESUMEN-AMBITOS(?:\.md)?#\^{re.escape(a.nombre)}\]\]"
         if not re.search(patron, contenido):
-            rel = os.path.relpath(vault / "ambitos" / "PENDIENTES-AMBITOS.md", a.directorio)
+            rel = os.path.relpath(vault / "ambitos" / "RESUMEN-AMBITOS.md", a.directorio)
             ruta_rel = pagina.relative_to(vault)
             hallazgos.append(
-                f"{ruta_rel}: error: falta la transclusión a PENDIENTES-AMBITOS.md "
+                f"{ruta_rel}: error: falta la transclusión a RESUMEN-AMBITOS.md "
                 f"(esperada: '![[{rel}#^{a.nombre}]]')."
             )
     return hallazgos
@@ -666,11 +668,11 @@ def lint_parent(vault: Path) -> list[str]:
 
 
 def lint_callouts(vault: Path) -> list[str]:
-    """Comprueba que en PENDIENTES-AMBITOS.md exista un callout por cada ámbito."""
-    ruta = vault / "ambitos" / "PENDIENTES-AMBITOS.md"
+    """Comprueba que en RESUMEN-AMBITOS.md exista un callout por cada ámbito."""
+    ruta = vault / "ambitos" / "RESUMEN-AMBITOS.md"
     if not ruta.is_file():
         return [
-            "ambitos/PENDIENTES-AMBITOS.md: error: falta el archivo. "
+            "ambitos/RESUMEN-AMBITOS.md: error: falta el archivo. "
             "Corre `tuku regenerate todo` para generarlo."
         ]
     contenido = archivo.leer(ruta)
@@ -679,7 +681,7 @@ def lint_callouts(vault: Path) -> list[str]:
         patron = rf">\s*\[!todo\].*\^{re.escape(a.nombre)}(?:\s|$)"
         if not re.search(patron, contenido):
             hallazgos.append(
-                f"ambitos/PENDIENTES-AMBITOS.md: error: falta el callout para el ámbito "
+                f"ambitos/RESUMEN-AMBITOS.md: error: falta el callout para el ámbito "
                 f"'{a.nombre}' (esperado: '^{a.nombre}'). Corre `tuku regenerate todo`."
             )
     return hallazgos
@@ -693,7 +695,7 @@ def lint(
     """Linter del árbol de ámbitos.
 
     Si recibe un Path (vault), revisa registros contra categorías, transclusiones
-    en páginas de ámbito y callouts en PENDIENTES-AMBITOS.md. Si recibe str, revisa
+    en páginas de ámbito y callouts en RESUMEN-AMBITOS.md. Si recibe str, revisa
     registros contra categorías.
     """
     if isinstance(vault_o_ahora, str):
@@ -754,6 +756,7 @@ def crear_con_constancia(
     hour: str | None = None,
     palabras: Sequence[str] = (),
     since: str | None = None,
+    batch: bool = False,
     now: datetime,
 ) -> Resultado:
     """Crea el ámbito y deja constancia. No modifica nada de lo ya escrito.
@@ -784,7 +787,8 @@ def crear_con_constancia(
     """
     from tuku import context, todo_core
 
-    archive.archivar_en_vault(vault, now.date())
+    if not batch:
+        archive.archivar_en_vault(vault, now.date())
     nombre = normalizar(nombre)
     if (rechazo := _rechazo_de_nombre(nombre)) is not None:
         return rechazo
@@ -823,7 +827,7 @@ def crear_con_constancia(
     nuevo = existente is None
     when = day or now.date()
     hora = hour or now.strftime("%H:%M")
-    if nuevo and ahora_path.is_file():
+    if not batch and nuevo and ahora_path.is_file():
         fits = archive.stamp(archivo.leer(ahora_path), {}, [], day=when, today=now.date())
         if isinstance(fits, Resultado):
             return fits
@@ -834,6 +838,7 @@ def crear_con_constancia(
         existente.parent if existente is not None else padre,
         palabras,
         today=now.date(),
+        regenerar=not batch,
     )
     if padre is not None:
         refrescar_hijos(padre)
@@ -843,13 +848,12 @@ def crear_con_constancia(
         r = actualizar(vault, nombre, palabras)
         if not r.ok:
             return r
+        previos = "" if batch else _registros_previos(vault, nombre, inicio, now.date())
         return Resultado.hecho(
-            "\n".join(
-                filter(None, (r.mensaje, _registros_previos(vault, nombre, inicio, now.date())))
-            ),
+            "\n".join(filter(None, (r.mensaje, previos))),
             avisos=r.avisos,
         )
-    if ahora_path.is_file() and pagina_path.is_file():
+    if not batch and ahora_path.is_file() and pagina_path.is_file():
         original = archivo.leer(ahora_path)
         texto = original
         if nuevo:
@@ -889,7 +893,7 @@ def crear_con_constancia(
     mensaje = f"ámbito creado en {directorio}." if nuevo else f"el ámbito {nombre} ya existe."
     if nuevo and not palabras:
         mensaje += "\n" + _pedir_keywords(nombre)
-    if previos := _registros_previos(vault, nombre, inicio, now.date()):
+    if not batch and (previos := _registros_previos(vault, nombre, inicio, now.date())):
         mensaje += "\n" + previos
     avisos = avisos_de_keywords(vault, nombre, palabras) if nuevo else ()
     return Resultado.hecho(mensaje, avisos=avisos)
@@ -1154,7 +1158,7 @@ def renombrar_en_vault(
         if salida != texto:
             archivo.escribir(ruta, salida)
 
-    # El callout de `PENDIENTES-AMBITOS.md` lleva el nombre legible del ámbito,
+    # El callout de `RESUMEN-AMBITOS.md` lleva el nombre legible del ámbito,
     # y quien sabe componerlo es la propagación: se regenera en vez de parchear.
     if (vault / "PENDIENTES.md").is_file():
         regenerate.rehacer(vault, ["ambitos/", "AHORA.md", "bitacoras/"])

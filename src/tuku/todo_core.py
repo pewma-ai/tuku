@@ -42,15 +42,19 @@ _CIERRE = re.compile(r"^~~(?P<texto>.+?)~~(?: (?P<explicacion>.+))?$")
 _CELDA = r"(?:[^|\n\\]|\\.)*"
 
 
-#: Una fila de la tabla: cinco celdas. La cabecera y el separador tienen la misma
-#: forma y se descartan aparte.
+#: Una fila de la tabla: seis celdas (con `Autor`) o cinco (legado sin `Autor`).
+#: La cabecera y el separador tienen la misma forma y se descartan aparte.
+_FILA_CON_AUTOR = re.compile(
+    rf"^\|(?P<horizonte>{_CELDA})\|(?P<vence>{_CELDA})\|(?P<creado>{_CELDA})\|"
+    rf"(?P<autor>{_CELDA})\|(?P<ambito>{_CELDA})\|(?P<cuerpo>{_CELDA})\|\s*$"
+)
 _FILA = re.compile(
     rf"^\|(?P<horizonte>{_CELDA})\|(?P<vence>{_CELDA})\|(?P<creado>{_CELDA})\|"
     rf"(?P<ambito>{_CELDA})\|(?P<cuerpo>{_CELDA})\|\s*$"
 )
 
 
-CABECERA = "| Horizonte | Vence | Creado | Ámbito | Detalle |"
+CABECERA = "| Horizonte | Vence | Creado | Autor | Ámbito | Detalle |"
 
 
 #: Cuántos días dan el primer y el segundo escalón de la escalera, contados desde
@@ -94,6 +98,7 @@ class Fila:
     creado: str
     ambito: str | None
     cuerpo: str
+    autor: str = ""
 
     @property
     def creado_dia(self) -> date | None:
@@ -117,10 +122,15 @@ class Fila:
         partes = self.vence.split()
         return partes[1] if len(partes) == 2 else None
 
-    def linea(self, rutas: Mapping[str, str] | None = None) -> str:
+    def linea(self, rutas: Mapping[str, str] | None = None, *, con_autor: bool = True) -> str:
         """La fila como línea de la tabla; el link se escribe desde `PENDIENTES.md`."""
         ambito = link.enlace_ambito(self.ambito, "PENDIENTES.md", rutas) if self.ambito else ""
         cuerpo = self.cuerpo.replace("|", r"\|")
+        if con_autor:
+            return (
+                f"| {self.horizonte} | {self.vence} | {self.creado} | "
+                f"{self.autor} | {ambito} | {cuerpo} |"
+            )
         return f"| {self.horizonte} | {self.vence} | {self.creado} | {ambito} | {cuerpo} |"
 
 
@@ -250,23 +260,40 @@ def _es_separador(linea: str) -> bool:
     return bool(linea.strip()) and set(linea.strip()) <= set("| -:")
 
 
+def _match_fila(linea: str) -> re.Match[str] | None:
+    return _FILA_CON_AUTOR.match(linea) or _FILA.match(linea)
+
+
+def _tiene_autor(lineas: list[str], ini: int) -> bool:
+    """Whether the table header before row `ini` includes the `Autor` column."""
+    if ini >= 2:
+        cab = lineas[ini - 2]
+        if _FILA_CON_AUTOR.match(cab):
+            return True
+        if _FILA.match(cab):
+            return False
+    return True
+
+
 def _parsear_fila(linea: str) -> Fila | None:
     """La fila de datos de una línea, o `None` si es cabecera, separador u otra cosa."""
     if _es_separador(linea):
         return None
-    m = _FILA.match(linea)
+    m = _match_fila(linea)
     if m is None:
         return None
     horizonte = m.group("horizonte").strip()
     if horizonte == "Horizonte" and m.group("cuerpo").strip() == "Detalle":
         return None
     ambito = m.group("ambito").strip()
+    autor = m.group("autor").strip() if "autor" in m.groupdict() else ""
     return Fila(
         horizonte,
         m.group("vence").strip(),
         m.group("creado").strip(),
         link.nombre_de(ambito) if ambito else None,
         m.group("cuerpo").strip().replace(r"\|", "|"),
+        autor,
     )
 
 
@@ -321,6 +348,7 @@ def abrir(
     created: date,
     escalera: tuple[str, ...] = ESCALERA,
     rutas: Mapping[str, str] | None = None,
+    autor: str = "",
 ) -> str:
     """Copia el cuerpo del registro como fila. Idempotente.
 
@@ -339,6 +367,7 @@ def abrir(
         creado=created.isoformat(),
         ambito=marca.ambito,
         cuerpo=marca.cuerpo,
+        autor=autor.strip(),
     )
     lineas = pendientes.splitlines()
     ini, fin = _rango_tabla(lineas)
@@ -352,7 +381,8 @@ def abrir(
         (i for i, f in enumerate(existentes) if _clave(f, escalera) > clave), len(existentes)
     )
     corte = ini + desplazamiento
-    nuevas = [*lineas[:corte], fila.linea(rutas), *lineas[corte:]]
+    nueva = fila.linea(rutas, con_autor=_tiene_autor(lineas, ini))
+    nuevas = [*lineas[:corte], nueva, *lineas[corte:]]
     texto = "\n".join(nuevas)
     return texto + "\n" if pendientes.endswith("\n") else texto
 
@@ -377,7 +407,7 @@ def reemplazar_cuerpo(pendientes: str, viejo: str, nuevo: str) -> tuple[str, boo
     buscado = clave(viejo)
     for i, linea in enumerate(lineas):
         fila = _parsear_fila(linea.rstrip("\n"))
-        m = _FILA.match(linea.rstrip("\n"))
+        m = _match_fila(linea.rstrip("\n"))
         if fila is not None and m is not None and clave(fila.cuerpo) == buscado:
             lineas[i] = linea[: m.start("cuerpo")] + f" {nuevo} " + linea[m.end("cuerpo") :]
             return "".join(lineas), True
@@ -395,7 +425,7 @@ def cambiar_ambito(
     buscado = clave(cuerpo)
     for i, linea in enumerate(lineas):
         fila = _parsear_fila(linea.rstrip("\n"))
-        m = _FILA.match(linea.rstrip("\n"))
+        m = _match_fila(linea.rstrip("\n"))
         if fila is not None and m is not None and clave(fila.cuerpo) == buscado:
             enlace = link.enlace_ambito(ambito, "PENDIENTES.md", rutas)
             lineas[i] = linea[: m.start("ambito")] + f" {enlace} " + linea[m.end("ambito") :]
@@ -583,6 +613,90 @@ def duplicados(pendientes: str) -> list[str]:
     return [cuerpo for cuerpo, veces in vistos.items() if veces > 1]
 
 
+@dataclass(frozen=True)
+class UpdateResult:
+    """Outcome of `actualizar`: updated table text, target row, and all matched rows."""
+
+    text: str
+    row: Fila | None
+    matches: tuple[Fila, ...] = ()
+
+
+def actualizar(
+    pendientes: str,
+    texto: str,
+    *,
+    horizon: str | None = None,
+    due: str | None = None,
+    ambito: str | None = None,
+    escalera: tuple[str, ...] = ESCALERA,
+    rutas: Mapping[str, str] | None = None,
+) -> UpdateResult:
+    """Update a row in `PENDIENTES.md` by exact body or unique case-insensitive substring.
+
+    Keeps `creado`, `cuerpo`, and `autor` intact, respects whether the table has an
+    `Autor` column, and reorders the updated row by `_clave`. Idempotent when nothing
+    changes. If 0 or more than 1 rows match, returns the table unchanged with `row=None`
+    and `matches` listing the candidates.
+    """
+    lineas = pendientes.splitlines()
+    ini, fin = _rango_tabla(lineas)
+    existentes = [f for linea in lineas[ini:fin] if (f := _parsear_fila(linea))]
+
+    buscado = clave(texto)
+    encontradas = [(i, f) for i, f in enumerate(existentes) if clave(f.cuerpo) == buscado]
+    if not encontradas:
+        needle = buscado.casefold()
+        encontradas = [
+            (i, f)
+            for i, f in enumerate(existentes)
+            if needle and needle in clave(f.cuerpo).casefold()
+        ]
+    if len(encontradas) != 1:
+        return UpdateResult(pendientes, None, tuple(f for _, f in encontradas))
+
+    idx, original = encontradas[0]
+    nuevo_horizonte = original.horizonte
+    nuevo_vence = original.vence
+    if due and due.strip():
+        nuevo_horizonte = CON_FECHA
+        nuevo_vence = due.strip()
+    elif horizon is not None:
+        nuevo_horizonte = canonico(horizon, escalera)
+        nuevo_vence = ""
+    nuevo_ambito = ambito if ambito is not None else original.ambito
+
+    actualizada = Fila(
+        horizonte=nuevo_horizonte,
+        vence=nuevo_vence,
+        creado=original.creado,
+        ambito=nuevo_ambito,
+        cuerpo=original.cuerpo,
+        autor=original.autor,
+    )
+    if actualizada == original:
+        return UpdateResult(pendientes, actualizada, (original,))
+
+    restantes_filas = [*existentes[:idx], *existentes[idx + 1 :]]
+    restantes_lineas = [*lineas[ini : ini + idx], *lineas[ini + idx + 1 : fin]]
+    clave_nueva = _clave(actualizada, escalera)
+    desplazamiento = next(
+        (i for i, f in enumerate(restantes_filas) if _clave(f, escalera) > clave_nueva),
+        len(restantes_filas),
+    )
+    nueva_linea = actualizada.linea(rutas, con_autor=_tiene_autor(lineas, ini))
+    tabla_nueva = [
+        *restantes_lineas[:desplazamiento],
+        nueva_linea,
+        *restantes_lineas[desplazamiento:],
+    ]
+    nuevas = [*lineas[:ini], *tabla_nueva, *lineas[fin:]]
+    salida = "\n".join(nuevas)
+    if pendientes.endswith("\n"):
+        salida += "\n"
+    return UpdateResult(salida, actualizada, (original,))
+
+
 def cerrar(pendientes: str, marca: Marca) -> tuple[str, bool]:
     """Borra la fila cuyo detalle coincide. Devuelve el texto y si hubo pareja.
 
@@ -612,7 +726,7 @@ def lint(
 ) -> list[str]:
     """Los hallazgos de `tuku doctor todo`, cada uno con su corrección. No lee disco.
 
-    Cinco revisiones:
+    Cuatro revisiones:
 
     1. Un detalle en más de una fila (regla 1).
     2. Una marca de `ahora` que la tabla no refleja (`sin_consecuencia`). La
@@ -622,9 +736,11 @@ def lint(
        escribiría; si difieren, la que está mal es la vista.
     4. Un pendiente abierto y cerrado el mismo día: sobra el registro que lo
        abrió, y lo quita `tuku fix todo`.
-    5. Una fila sin registro `**Pendiente:**` en `ahora` ni en `historia` (los
-       textos de las bitácoras): `huerfanas`.
+
+    Las filas de `PENDIENTES.md` sin registro `**Pendiente:**` en `ahora` ni en
+    `historia` (por ejemplo, tras una ingesta en lote con `--batch`) son válidas.
     """
+    _ = historia
     hallazgos = [
         f"PENDIENTES.md: error: {cuerpo!r} aparece en más de una fila. "
         f"Déjalo en una sola: un pendiente está en exactamente un horizonte."
@@ -641,13 +757,6 @@ def lint(
             f"AHORA.md:{a.linea}: error: {a.cuerpo!r} se abrió y se cerró el {a.dia}: "
             "sobra el registro que lo abrió. Corre `tuku fix todo`."
             for a in cerrados_el_mismo_dia(ahora)
-        ]
-    if ahora is not None:
-        hallazgos += [
-            f"PENDIENTES.md: error: la fila {f.cuerpo!r} no tiene registro "
-            f"{ABRE} en AHORA.md ni en las bitácoras. "
-            f"Corre `{comando_de(ABRE, f.cuerpo, ambito=f.ambito)}`."
-            for f in huerfanas(pendientes, [ahora, *historia])
         ]
     for vista, (actual, esperado) in (vistas or {}).items():
         if actual != esperado:

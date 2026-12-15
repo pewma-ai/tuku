@@ -276,6 +276,7 @@ def crear_con_constancia(
     day: date | None = None,
     hour: str | None = None,
     record: bool = True,
+    batch: bool = False,
     aliases: Sequence[str] = (),
     why: str = "",
     now: datetime,
@@ -287,19 +288,21 @@ def crear_con_constancia(
     es la línea, y por eso la constancia va acá y no en un comando aparte.
 
     Repetir la operación no duplica nada: la nota no se reescribe si ya existe, y
-    la constancia solo se añade si no estaba. `record=False` la omite. La decisión
-    es de `plan_create`.
+    la constancia solo se añade si no estaba. `record=False` la omite; `batch=True`
+    omite además el archivado y la regeneración de vistas. La decisión es de
+    `plan_create`.
     """
-    archive.archivar_en_vault(vault, now.date())
+    if not batch:
+        archive.archivar_en_vault(vault, now.date())
     dir_notas = vault / "notas"
     ahora_path = vault / "AHORA.md"
     state = NoteState(
         read_tree(vault),
-        logbook=archivo.leer(ahora_path) if ahora_path.is_file() else None,
+        logbook=None if batch else (archivo.leer(ahora_path) if ahora_path.is_file() else None),
         notes=frozenset(p.name for p in dir_notas.glob("*.md"))
         if dir_notas.is_dir()
         else frozenset(),
-        history=archive.read_history(vault),
+        history={} if batch else archive.read_history(vault),
         weeks=semanas_de_archivo(vault),
         autor=leer_preferencias(vault).autor,
     )
@@ -310,7 +313,7 @@ def crear_con_constancia(
         scope=scope,
         day=day,
         hour=hour,
-        record=record,
+        record=record and not batch,
         aliases=aliases,
         why=why,
         now=now,

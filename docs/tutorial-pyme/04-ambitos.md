@@ -42,6 +42,6 @@ Las **keywords** son las palabras que delatan el ámbito sin nombrarlo: «hablé
 > [!check] Qué debería pasar
 > - Los dos registros del lunes apuntan a `colegio-los-robles`, con su hora y su texto intactos.
 > - La fila del pendiente en `PENDIENTES.md` también cambió de ámbito.
-> - La página del ámbito muestra el pendiente, traído de `ambitos/PENDIENTES-AMBITOS.md`.
+> - La página del ámbito muestra el pendiente, traído de `ambitos/RESUMEN-AMBITOS.md`.
 
 Siguiente: [5. Cerrar](05-cerrar.md).

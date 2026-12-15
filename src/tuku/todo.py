@@ -19,7 +19,7 @@ mueve o edita una fila, y nunca crea ni destruye secciones.
 **Qué lee y escribe:** las funciones de este módulo solo tocan `PENDIENTES.md`,
 que es la fuente de verdad. Los casos de uso `abrir_en_vault` y `cerrar_en_vault`
 escriben además el registro en `AHORA.md` y regeneran las dos vistas derivadas,
-la ventana de `AHORA.md` y `ambitos/PENDIENTES-AMBITOS.md`, llamando
+la ventana de `AHORA.md` y `ambitos/RESUMEN-AMBITOS.md`, llamando
 a `tuku.regenerate`; con `--no-regenerate` no las rehace y el lote regenera
 una sola vez al final.
 **A mano:** agregar la fila con su horizonte, o borrarla al cerrarlo, y copiar
@@ -39,6 +39,7 @@ from tuku.config import (
     archivo_vault,
     escalera,
     leer_config,
+    leer_preferencias,
     semanas_de_archivo,
 )
 from tuku.entry import componer
@@ -81,7 +82,13 @@ from tuku.todo_core import (
     SinTabla as SinTabla,
 )
 from tuku.todo_core import (
+    UpdateResult as UpdateResult,
+)
+from tuku.todo_core import (
     abrir as abrir,
+)
+from tuku.todo_core import (
+    actualizar as actualizar,
 )
 from tuku.todo_core import (
     atrasada as atrasada,
@@ -201,8 +208,13 @@ def plan_open(
     day: date | None,
     hour: str | None,
     now: datetime,
+    batch: bool = False,
 ) -> Change | Resultado:
-    """The change of `tuku todo open`: the record and the row, or the rejection."""
+    """The change of `tuku todo open`: the record and the row, or the rejection.
+
+    With `batch=True`, only writes the row in `PENDIENTES.md`, skipping the
+    logbook record and view regeneration.
+    """
     if day is not None and day > now.date():
         return Resultado.rechazo(
             f"el {day.isoformat()} todavía no llega: `--at` es cuándo se prometió. "
@@ -217,6 +229,24 @@ def plan_open(
     marca = Marca(ABRE, limpio_scope, body.strip())
     escalera = escalera_de(state.horizons)
     horizon = CON_FECHA if due else canonico(horizon or escalera[0], escalera)
+
+    rows = abrir(
+        state.todo,
+        marca,
+        horizon=horizon,
+        due=due,
+        created=day or now.date(),
+        escalera=escalera,
+        rutas=state.tree.paths,
+        autor=state.author,
+    )
+    if batch:
+        return Change(
+            {"PENDIENTES.md": rows},
+            f"pendiente abierto en «{horizon}»: {marca.cuerpo}",
+            warnings=avisos_de_plazo(due, day, hour, now),
+            regenerate=(),
+        )
 
     logbook = state.logbook
     extra: Mapping[str, str] = {}
@@ -237,15 +267,6 @@ def plan_open(
         if isinstance(placed, Resultado):
             return placed
         logbook, extra = placed.logbook, placed.extra
-    rows = abrir(
-        state.todo,
-        marca,
-        horizon=horizon,
-        due=due,
-        created=day or now.date(),
-        escalera=escalera,
-        rutas=state.tree.paths,
-    )
     return Change(
         {"AHORA.md": logbook, "PENDIENTES.md": rows, **extra},
         f"pendiente abierto en «{horizon}»: {marca.cuerpo}",
@@ -262,6 +283,7 @@ def abrir_en_vault(
     horizon: str | None = None,
     due: str = "",
     regenerar: bool = True,
+    batch: bool = False,
     day: date | None = None,
     hour: str | None = None,
     now: datetime,
@@ -276,7 +298,8 @@ def abrir_en_vault(
     Regenerar es parte de abrir: si la vista quedara para un segundo comando, el
     pendiente existiría sin aparecer en su día, que es la falla silenciosa que
     `spec/pendientes.md` persigue. `regenerar=False` es la escotilla del lote,
-    que regenera una sola vez al final.
+    que regenera una sola vez al final. Con `batch=True`, además omite estampar
+    `AHORA.md` y no regenera vistas.
 
     `day` y `hour` son cuándo se prometió y `due`, para cuándo es, como se
     escribe en la columna `Vence`: `AAAA-MM-DD` o `AAAA-MM-DD HH:MM`
@@ -286,19 +309,35 @@ def abrir_en_vault(
     después. Con `due`, el horizonte es `con fecha`; sin ninguno de los dos, el
     primer escalón del autor. La decisión es de `plan_open`.
     """
-    archive.archivar_en_vault(vault, now.date())
+    if not batch:
+        archive.archivar_en_vault(vault, now.date())
+    cfg = leer_config(vault)
     state = State(
         ambitos.read_tree(vault),
-        logbook=archivo.leer(archivo_vault(vault, "AHORA.md")),
+        logbook="" if batch else archivo.leer(archivo_vault(vault, "AHORA.md")),
         todo=archivo.leer(archivo_vault(vault, "PENDIENTES.md")),
-        horizons=tuple(leer_config(vault).horizontes),
-        history=archive.read_history(vault),
+        horizons=tuple(cfg.horizontes),
+        author=leer_preferencias(vault).autor or "",
+        history={} if batch else archive.read_history(vault),
         weeks=semanas_de_archivo(vault),
     )
     plan = plan_open(
-        state, body=body, scope=scope, horizon=horizon, due=due, day=day, hour=hour, now=now
+        state,
+        body=body,
+        scope=scope,
+        horizon=horizon,
+        due=due,
+        day=day,
+        hour=hour,
+        now=now,
+        batch=batch,
     )
-    return apply(vault, plan, skip=() if regenerar else ("todo",), today=now.date())
+    return apply(
+        vault,
+        plan,
+        skip=() if (regenerar and not batch) else ("todo",),
+        today=now.date(),
+    )
 
 
 def plan_close(
@@ -400,6 +439,87 @@ def cerrar_en_vault(
         weeks=semanas_de_archivo(vault),
     )
     plan = plan_close(state, body=body, scope=scope, day=day, hour=hour, now=now, reason=reason)
+    return apply(vault, plan, skip=() if regenerar else ("todo",), today=now.date())
+
+
+def plan_update(
+    state: State,
+    *,
+    texto: str,
+    scope: str | None,
+    horizon: str | None,
+    due: str,
+    now: datetime,
+) -> Change | Resultado:
+    """The change of `tuku todo update`: updated row in `PENDIENTES.md`, or a rejection."""
+    if not due and horizon is None and scope is None:
+        return Resultado.rechazo("indica qué cambiar: --due, --horizon o --scope.")
+    if due and horizon is not None:
+        return Resultado.rechazo("indica --due o --horizon, no ambos.")
+    limpio_scope = None
+    if scope is not None:
+        resolved = ambitos.resolve_scope(state.tree, scope)
+        if isinstance(resolved, Resultado):
+            return resolved
+        limpio_scope = resolved
+
+    res = actualizar(
+        state.todo,
+        texto,
+        horizon=horizon,
+        due=due or None,
+        ambito=limpio_scope,
+        escalera=escalera_de(state.horizons),
+        rutas=state.tree.paths,
+    )
+    if res.row is None:
+        if not res.matches:
+            return Resultado.rechazo(
+                f"no encontré ningún pendiente que coincida con {texto!r}. "
+                "Revisa los pendientes abiertos con `tuku context todo`."
+            )
+        candidatos = "; ".join(repr(f.cuerpo) for f in res.matches)
+        return Resultado.rechazo(
+            f"{texto!r} coincide con {len(res.matches)} pendientes ({candidatos}). "
+            "Pasa un fragmento más específico o el texto completo."
+        )
+
+    fila = res.row
+    destino = f"{fila.horizonte} ({fila.vence})" if fila.vence else fila.horizonte
+    avisos = avisos_de_plazo(due, None, None, now) if due else ()
+    return Change(
+        {"PENDIENTES.md": res.text},
+        f"pendiente actualizado en «{destino}»: {fila.cuerpo}",
+        warnings=avisos,
+        regenerate=("PENDIENTES.md",),
+    )
+
+
+def actualizar_en_vault(
+    vault: Path,
+    *,
+    texto: str,
+    scope: str | None = None,
+    horizon: str | None = None,
+    due: str = "",
+    regenerar: bool = True,
+    now: datetime,
+) -> Resultado:
+    """Update a pending item's due date, horizon, or scope and regenerate todo views."""
+    cfg = leer_config(vault)
+    state = State(
+        ambitos.read_tree(vault),
+        todo=archivo.leer(archivo_vault(vault, "PENDIENTES.md")),
+        horizons=tuple(cfg.horizontes),
+    )
+    plan = plan_update(
+        state,
+        texto=texto,
+        scope=scope,
+        horizon=horizon,
+        due=due,
+        now=now,
+    )
     return apply(vault, plan, skip=() if regenerar else ("todo",), today=now.date())
 
 

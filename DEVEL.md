@@ -46,7 +46,7 @@ Antes de cambiar un artefacto del vault, esta tabla dice qué más se toca. La p
 |---|---|---|---|
 | `AHORA.md` y `bitacoras/` | Registro, AHORA.md y las bitácoras | [`entry.py`](src/tuku/entry.py), [`ahora.py`](src/tuku/ahora.py), [`archive.py`](src/tuku/archive.py), [`regenerate.py`](src/tuku/regenerate.py) | `tuku entry create`; el archivado, cualquier comando que escribe; la ventana de pendientes, `tuku regenerate` (tema `todo`) |
 | `PENDIENTES.md` | Pendiente | [`todo.py`](src/tuku/todo.py) | `tuku todo open`, `tuku todo close` |
-| `ambitos/PENDIENTES-AMBITOS.md` | Pendiente, Ámbito | [`regenerate.py`](src/tuku/regenerate.py) | `tuku regenerate` (tema `todo`) |
+| `ambitos/RESUMEN-AMBITOS.md` | Pendiente, Ámbito | [`regenerate.py`](src/tuku/regenerate.py) | `tuku regenerate` (tema `todo`) |
 | `ambitos/<nombre>/<nombre>.md` | Ámbito | [`scope.py`](src/tuku/scope.py), [`link.py`](src/tuku/link.py) | `tuku scope create`, `tuku scope rename`; la actividad, `tuku regenerate` (tema `scope`) |
 | `LIBRO-DE-ESTILO.md` | todos, con ejemplos; `El autor` arriba y `Valores` al final | [`config.py`](src/tuku/config.py) (los `Valores`), [`lint.py`](src/tuku/lint.py) (sus clasificaciones) | el autor; `tuku doctor` revisa el vault contra él y que `Valores` sea YAML válido, y `tuku doctor libro` avisa los capítulos y valores del template que le faltan, con su texto, para que el agente del vault los incorpore |
 | `AGENTS.md`, `ambitos/AGENTS.md` | — | [`doctor.py`](src/tuku/doctor.py) | el autor; `tuku doctor` revisa que los comandos que nombra existan |

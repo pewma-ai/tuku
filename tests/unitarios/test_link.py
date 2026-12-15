@@ -126,7 +126,7 @@ def test_convertir_deja_intacto_lo_ambiguo_lo_inexistente_la_transclusion_y_el_c
     assert "no existe" in d.motivo
 
     texto = (
-        "![[ambitos/PENDIENTES-AMBITOS.md#^x]] `[[depto-centro]]`\n```\n[[depto-centro]]\n```\n"
+        "![[ambitos/RESUMEN-AMBITOS.md#^x]] `[[depto-centro]]`\n```\n[[depto-centro]]\n```\n"
     )
     r = link.convertir(texto, "AHORA.md", IDX)
     assert r.texto == texto and r.convertidos == 0 and r.decisiones == []
@@ -174,9 +174,9 @@ def test_reubicar_recalcula_los_links_de_lo_movido_y_no_toca_el_resto() -> None:
     ) == ("ver [nota](nota.md)"), "entre hermanos que se mueven juntos"
     assert (
         link.reubicar(
-            "![[../PENDIENTES-AMBITOS.md#^a]]", "ambitos/a/a.md", "ambitos/g/a/a.md", MOVIDO
+            "![[../RESUMEN-AMBITOS.md#^a]]", "ambitos/a/a.md", "ambitos/g/a/a.md", MOVIDO
         )
-        == "![[../../PENDIENTES-AMBITOS.md#^a]]"
+        == "![[../../RESUMEN-AMBITOS.md#^a]]"
     ), "la transclusión"
 
     for texto in (

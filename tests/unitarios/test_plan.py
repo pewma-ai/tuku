@@ -414,16 +414,138 @@ def test_apply_writes_only_what_differs_and_regenerates(tmp_path: Path) -> None:
     assert abrir().ok
     assert ahora.stat().st_mtime_ns == 1, "abrir dos veces no reescribe AHORA.md"
 
-    vista = vault / "ambitos" / "PENDIENTES-AMBITOS.md"
+    vista = vault / "ambitos" / "RESUMEN-AMBITOS.md"
     antes = vista.read_bytes()
     assert abrir("otro", regenerar=False).ok
     assert vista.read_bytes() == antes, "--no-regenerate deja las vistas como estaban"
 
     assert abrir("con hora", due="2026-08-13 09:00").ok
-    assert "> - (Ago/13 09:00) con hora" in vista.read_text(encoding="utf-8")
+    assert "> - *(Ago/13 09:00)* con hora" in vista.read_text(encoding="utf-8")
     assert todo.cerrar_en_vault(vault, body="otro", day=DIA, hour="19:05", now=AHORA).ok
     assert entry.add_al_vault(vault, body="comí", day=DIA, hour="20:00", now=AHORA).ok
 
     rechazo = Resultado.rechazo("no")
     assert apply(vault, rechazo) is rechazo
     assert apply(vault, Change({}, "nada"), skip=("todo",)).mensaje == "nada"
+
+
+def test_plan_open_batch_only_writes_pendientes_and_skips_regeneration() -> None:
+    c = change(
+        todo.plan_open(
+            state(),
+            body="revisar inventario",
+            scope="personal",
+            horizon=None,
+            due="",
+            day=DIA,
+            hour="14:20",
+            now=AHORA,
+            batch=True,
+        )
+    )
+    assert set(c.files) == {"PENDIENTES.md"}
+    assert "revisar inventario" in c.files["PENDIENTES.md"]
+    assert c.regenerate == ()
+
+
+# --- todo update --------------------------------------------------------------
+
+
+def test_plan_update_changes_due_horizon_scope_and_validates() -> None:
+    tabla = (
+        TODO
+        + f"| esta semana |  | 2026-08-11 | {PERSONAL} | pagar la patente |\n"
+        + f"| con fecha | 2026-08-20 | 2026-08-11 | {PERSONAL} | pagar la luz |\n"
+    )
+    st = state(rows=tabla)
+
+    # Rejects when no change is requested
+    msg = rejection(
+        todo.plan_update(st, texto="patente", scope=None, horizon=None, due="", now=AHORA)
+    )
+    assert "--due" in msg and "--horizon" in msg and "--scope" in msg
+
+    # Rejects ambiguous fragment
+    msg = rejection(
+        todo.plan_update(
+            st, texto="pagar la", scope=None, horizon=None, due="2026-08-18", now=AHORA
+        )
+    )
+    assert "coincide con 2 pendientes" in msg
+
+    # Rejects not found
+    msg = rejection(
+        todo.plan_update(
+            st, texto="no existe", scope=None, horizon=None, due="2026-08-18", now=AHORA
+        )
+    )
+    assert "no encontré" in msg
+
+    # Updates due and scope together, sets regenerate=("PENDIENTES.md",)
+    c = change(
+        todo.plan_update(
+            st, texto="patente", scope="bodega", horizon=None, due="2026-08-15", now=AHORA
+        )
+    )
+    assert set(c.files) == {"PENDIENTES.md"}
+    assert c.regenerate == ("PENDIENTES.md",)
+    assert c.warnings == ()
+    assert rows(c.files["PENDIENTES.md"]) == [
+        f"| con fecha | 2026-08-15 | 2026-08-11 | {BODEGA} | pagar la patente |",
+        f"| con fecha | 2026-08-20 | 2026-08-11 | {PERSONAL} | pagar la luz |",
+    ]
+
+    # Past due emits warning
+    c_past = change(
+        todo.plan_update(
+            st, texto="patente", scope=None, horizon=None, due="2026-08-01", now=AHORA
+        )
+    )
+    assert c_past.warnings and "ya pasó" in c_past.warnings[0]
+
+    # Changing to horizon clears Vence
+    c_hor = change(
+        todo.plan_update(
+            st, texto="pagar la luz", scope=None, horizon="próxima semana", due="", now=AHORA
+        )
+    )
+    assert f"| próxima semana |  | 2026-08-11 | {PERSONAL} | pagar la luz |" in c_hor.files[
+        "PENDIENTES.md"
+    ]
+
+
+def test_actualizar_en_vault_regenerates_views_and_respects_no_regenerate(
+    tmp_path: Path,
+) -> None:
+    vault = init.init(tmp_path / "v", home=RAIZ_REPO)
+    assert todo.abrir_en_vault(
+        vault,
+        body="pagar la patente",
+        scope="personal",
+        due="2026-08-14",
+        day=DIA,
+        hour="14:20",
+        now=AHORA,
+    ).ok
+
+    r = todo.actualizar_en_vault(
+        vault,
+        texto="patente",
+        due="2026-08-18",
+        now=AHORA,
+    )
+    assert r.ok
+    assert "2026-08-18" in (vault / "PENDIENTES.md").read_text(encoding="utf-8")
+    vista = vault / "ambitos" / "RESUMEN-AMBITOS.md"
+    assert "> - *(Ago/18)* pagar la patente" in vista.read_text(encoding="utf-8")
+
+    antes = vista.read_bytes()
+    r2 = todo.actualizar_en_vault(
+        vault,
+        texto="patente",
+        horizon="esta semana",
+        regenerar=False,
+        now=AHORA,
+    )
+    assert r2.ok
+    assert vista.read_bytes() == antes, "--no-regenerate keeps views untouched"

@@ -481,7 +481,7 @@ def test_entering_a_period_opens_the_pendings_of_its_event_cadences() -> None:
     tasks = tasks_with(("2026-10-10", "vacaciones", "iniciar vacaciones"))
     change = files_of(day(SAT, ahora=ahora_with("fin de semana"), tasks=tasks, cadences=EVENTS))
     rows = {
-        line.split("|")[5].strip(): line.split("|")[2].strip()
+        line.split("|")[6].strip(): line.split("|")[2].strip()
         for line in change["PENDIENTES.md"].splitlines()
         if ("|" in line and "avisar" in line) or "pasaje" in line
     }

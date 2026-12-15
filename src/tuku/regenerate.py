@@ -3,7 +3,7 @@
 Lo derivado no es fuente de verdad: se regenera, no se repara, y regenerarlo
 desde el conjunto canónico devuelve lo mismo byte a byte. Por tema:
 
-- `todo`: el bloque de los próximos días de `AHORA.md` y `ambitos/PENDIENTES-AMBITOS.md`,
+- `todo`: el bloque de los próximos días de `AHORA.md` y `ambitos/RESUMEN-AMBITOS.md`,
   desde `PENDIENTES.md` y el árbol de `ambitos/`.
 - `scope`: la actividad de cada página de ámbito, desde `AHORA.md`, y su lista
   de hijos, desde las carpetas de `ambitos/`.
@@ -27,7 +27,7 @@ Las dos vistas:
 | Vista | Dónde | Qué contiene |
 | --- | --- | --- |
 | La ventana | Arriba de `AHORA.md` | Lo que vence en `window_days` días y lo atrasado |
-| El ámbito | `ambitos/PENDIENTES-AMBITOS.md` | Un callout por ámbito del árbol |
+| El ámbito | `ambitos/RESUMEN-AMBITOS.md` | Estado, foco y callout por ámbito |
 
 **Un día de `AHORA.md` lleva solo sus registros.** Un pendiente con fecha no se
 copia bajo su día: está en la ventana. Lo que un día traiga antes de su primer
@@ -37,7 +37,7 @@ registro sale al regenerar, y un día sin registros sale entero.
 en el nombre y este no, porque siempre dice el estado de ahora. Tiene un callout
 por cada ámbito que exista en `ambitos/`, tenga pendientes o no, y el que no
 tiene queda solo con su título. Que el callout exista siempre es el punto: la
-transclusión `![[PENDIENTES-AMBITOS.md#^personal.md]]` de cada página de ámbito
+transclusión `![[RESUMEN-AMBITOS.md#^personal]]` de cada página de ámbito
 nunca queda apuntando a un ancla que no existe, que es la falla silenciosa que
 este rediseño persigue.
 
@@ -48,7 +48,7 @@ entero en `PENDIENTES.md`, y en la ventana si vence pronto; aterrizarlo en
 un ámbito es lo que lo hace aparecer acá.
 
 **Qué lee y escribe:** lee `PENDIENTES.md` y el árbol `ambitos/`; escribe
-`AHORA.md` y `ambitos/PENDIENTES-AMBITOS.md`.
+`AHORA.md` y `ambitos/RESUMEN-AMBITOS.md`.
 **A mano:** listar arriba de `AHORA.md` los pendientes de los próximos días, y
 mantener el archivo de ámbitos con un callout por carpeta de `ambitos/`.
 """
@@ -57,10 +57,13 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterable, Mapping
+from dataclasses import dataclass
 from datetime import date, timedelta
 from pathlib import Path
 
-from tuku import archive, archivo, link, scope, scope_tree, todo_core
+import yaml
+
+from tuku import archive, archivo, link, period, scope, scope_tree, todo_core
 from tuku.ahora import dias
 from tuku.config import (
     FORMATO_FECHA,
@@ -182,22 +185,27 @@ def rehacer(
 #: primero (un callout de una versión anterior) sale al regenerar.
 _REGISTRO = re.compile(r"^- ")
 
-ARCHIVO_AMBITOS = Path("ambitos") / "PENDIENTES-AMBITOS.md"
+ARCHIVO_AMBITOS = Path("ambitos") / "RESUMEN-AMBITOS.md"
 
 _ENCABEZADO_AMBITOS = (
     "---\n"
     "type: Derived\n"
+    'description: "Resumen por ámbito (estado, foco y pendientes), '
+    'derivado de PENDIENTES.md y ambitos/."\n'
     "origin: PENDIENTES.md\n"
     "command: tuku regenerate todo\n"
     "---\n\n"
-    "# Pendientes por ámbito\n\n"
+    "# Resumen de ámbitos\n\n"
     "> [!warning] Vista derivada\n"
     "> No modificar este archivo directamente. Los cambios se realizan en "
-    "[PENDIENTES.md](../PENDIENTES.md) y se reflejan aquí mediante propagación automática.\n"
+    "[PENDIENTES.md](../PENDIENTES.md) y en las páginas de ámbito, y se reflejan aquí "
+    "mediante propagación automática.\n"
 )
 
 
-_VENTANA = re.compile(r"^> \[!todo\] Pendientes de ")
+_VENTANA = re.compile(
+    r"^> \[(?:!todo\][+-]? Pendientes de |!warning\][+-]? Pendientes atrasados)"
+)
 
 
 def en_la_ventana(
@@ -225,14 +233,16 @@ def linea_de_la_ventana(
     escalera: tuple[str, ...] = todo_core.ESCALERA,
     formato: str = FORMATO_FECHA,
 ) -> str:
-    """The row as a window line: `- [ambito](ruta): (<fecha>) detalle`, late ones marked."""
+    """The row as a window line: `- *(<fecha|horizonte>)* [ambito](ruta): detalle`."""
     fecha = fila.dia
-    cuando = ""
-    if fecha is not None:
-        cuando = f"({fecha_corta(fecha, formato)}{f' {fila.hora}' if fila.hora else ''}) "
+    vence = (
+        f"{fecha_corta(fecha, formato)}{f' {fila.hora}' if fila.hora else ''}"
+        if fecha is not None
+        else fila.horizonte.strip()
+    )
+    cuando = f"*({vence})* " if vence else ""
     ambito = f"{link.enlace_ambito(fila.ambito, 'AHORA.md', rutas)}: " if fila.ambito else ""
-    atrasada = " (atrasado)" if todo_core.atrasada(fila, hoy, escalera) else ""
-    return f"- {ambito}{cuando}{fila.cuerpo}{atrasada}"
+    return f"- {cuando}{ambito}{fila.cuerpo}"
 
 
 def region_de_la_ventana(
@@ -243,15 +253,30 @@ def region_de_la_ventana(
     escalera: tuple[str, ...] = todo_core.ESCALERA,
     formato: str = FORMATO_FECHA,
 ) -> list[str]:
-    """The callout `[!todo] Pendientes de los próximos N días`, or nothing if no row enters."""
-    items = [
+    """Callouts de atrasados (`[!warning]`) y próximos N días (`[!todo]`)."""
+    atrasados = [
         linea_de_la_ventana(f, hoy, rutas, escalera, formato)
         for f in filas
-        if en_la_ventana(f, hoy, ventana, escalera)
+        if todo_core.atrasada(f, hoy, escalera)
     ]
-    if not items:
-        return []
-    return [f"> [!todo] Pendientes de los próximos {ventana} días", *(f"> {x}" for x in items)]
+    proximos = [
+        linea_de_la_ventana(f, hoy, rutas, escalera, formato)
+        for f in filas
+        if not todo_core.atrasada(f, hoy, escalera) and en_la_ventana(f, hoy, ventana, escalera)
+    ]
+    bloques: list[str] = []
+    if atrasados:
+        bloques.extend(["> [!warning]- Pendientes atrasados", *(f"> {x}" for x in atrasados)])
+    if proximos:
+        if bloques:
+            bloques.append("")
+        bloques.extend(
+            [
+                f"> [!todo]+ Pendientes de los próximos {ventana} días",
+                *(f"> {x}" for x in proximos),
+            ]
+        )
+    return bloques
 
 
 def _fin_de_seccion(lineas: list[str], ini: int) -> int:
@@ -266,6 +291,32 @@ def _fin_de_seccion(lineas: list[str], ini: int) -> int:
     )
 
 
+_MODO = re.compile(r"^>\s*\[!(?:important|info)\]\s*Estoy en\b", re.IGNORECASE)
+
+
+def _con_el_modo(lineas: list[str], titulo: int, modo: str | None) -> list[str]:
+    """`lineas` con el callout `> [!important] Estoy en <modo>` al comienzo del preámbulo."""
+    fin = _fin_de_seccion(lineas, titulo)
+    pre = lineas[titulo + 1 : fin]
+    bloque = [f"> [!important] Estoy en {modo}"] if modo else []
+    i = next((k for k, x in enumerate(pre) if _MODO.match(x)), None)
+    if i is not None:
+        j = i
+        while j < len(pre) and pre[j].startswith(">"):
+            j += 1
+        pre[i:j] = ["", *bloque, ""]
+    elif bloque:
+        pre[0:0] = ["", *bloque, ""]
+    limpio: list[str] = []
+    for x in pre:
+        if x.strip() or (limpio and limpio[-1].strip()):
+            limpio.append(x)
+    while limpio and not limpio[-1].strip():
+        limpio.pop()
+    lineas[titulo + 1 : fin] = ["", *limpio, ""] if limpio else [""]
+    return lineas
+
+
 def _con_la_ventana(lineas: list[str], titulo: int, bloque: list[str]) -> list[str]:
     """`lineas` con el bloque de la ventana en el preámbulo, bajo el título.
 
@@ -275,14 +326,21 @@ def _con_la_ventana(lineas: list[str], titulo: int, bloque: list[str]) -> list[s
     """
     fin = _fin_de_seccion(lineas, titulo)
     pre = lineas[titulo + 1 : fin]
-    i = next((k for k, x in enumerate(pre) if _VENTANA.match(x)), None)
-    if i is not None:
-        j = i
-        while j < len(pre) and pre[j].startswith(">"):
-            j += 1
-        pre[i:j] = ["", *bloque, ""]
-    elif bloque:
-        pre[0:0] = ["", *bloque, ""]
+    primero: int | None = None
+    k = 0
+    while k < len(pre):
+        if _VENTANA.match(pre[k]):
+            if primero is None:
+                primero = k
+            j = k + 1
+            while j < len(pre) and pre[j].startswith(">"):
+                j += 1
+            del pre[k:j]
+        else:
+            k += 1
+    if bloque:
+        pos = primero if primero is not None else 0
+        pre[pos:pos] = ["", *bloque, ""]
     limpio: list[str] = []
     for x in pre:
         if x.strip() or (limpio and limpio[-1].strip()):
@@ -337,6 +395,8 @@ def vistas_en_ahora(
     if titulo is not None and hoy is not None:
         bloque = region_de_la_ventana(todas, hoy, ventana, rutas, escalera, formato)
         lineas = _con_la_ventana(lineas, titulo, bloque)
+    if titulo is not None:
+        lineas = _con_el_modo(lineas, titulo, period.read(ahora))
 
     texto = "\n".join(lineas)
     return texto + "\n" if ahora.endswith("\n") and not texto.endswith("\n") else texto
@@ -377,18 +437,73 @@ def _orden_en_el_ambito(fila: todo_core.Fila) -> tuple[int, str]:
 
 
 def linea_del_ambito(fila: todo_core.Fila, formato: str = FORMATO_FECHA) -> str:
-    """La fila, como línea del callout de su ámbito: `(<fecha>) detalle`, o solo el detalle.
+    """La fila, como línea del callout de su ámbito: `(<fecha|horizonte>) detalle`.
 
-    La fecha va con el `date_format` del vault y el ámbito no va, porque el
-    callout ya es el del ámbito. El detalle se escribió para `PENDIENTES.md`
-    y el callout vive en `ambitos/`, así que sus links se rebasan.
+    La fecha va con el `date_format` del vault (o el horizonte si no tiene fecha) y el
+    ámbito no va, porque el callout ya es el del ámbito. El detalle se escribió para
+    `PENDIENTES.md` y el callout vive en `ambitos/`, así que sus links se rebasan.
     """
     cuerpo = link.rebasar(fila.cuerpo, "PENDIENTES.md", str(ARCHIVO_AMBITOS.as_posix()))
     fecha = fila.dia
     vence = fecha_corta(fecha, formato) if fecha else fila.vence.strip()
     if fecha and fila.hora:
         vence = f"{vence} {fila.hora}"
-    return f"({vence}) {cuerpo}" if vence else cuerpo
+    cuando = vence or fila.horizonte.strip()
+    return f"*({cuando})* {cuerpo}" if cuando else cuerpo
+
+
+@dataclass(frozen=True)
+class ScopeMeta:
+    """Optional summary metadata read from a scope page's frontmatter."""
+
+    status: str = ""
+    focus: str = ""
+    rule: str = ""
+
+
+def _scalar_value(data: Mapping[str, object], key: str) -> str:
+    """Extract a single-line string value from parsed frontmatter, or empty string."""
+    val = data.get(key)
+    if val is None:
+        return ""
+    if isinstance(val, list):
+        items = [str(item).strip() for item in val if item is not None and str(item).strip()]
+        return ", ".join(items)
+    return " ".join(str(val).split())
+
+
+def scope_meta(page_text: str | None) -> ScopeMeta:
+    """Read optional `status`, `focus`, and `x-tuku-rule` from a scope page frontmatter."""
+    if not page_text:
+        return ScopeMeta()
+    fm = _frontmatter(page_text)
+    if fm is None:
+        return ScopeMeta()
+    try:
+        parsed = yaml.safe_load("\n".join(fm[0]))
+    except yaml.YAMLError:
+        return ScopeMeta()
+    if not isinstance(parsed, dict):
+        return ScopeMeta()
+    return ScopeMeta(
+        status=_scalar_value(parsed, "status"),
+        focus=_scalar_value(parsed, "focus"),
+        rule=_scalar_value(parsed, "x-tuku-rule"),
+    )
+
+
+def _meta_lines(meta: ScopeMeta) -> list[str]:
+    """Summary lines rendered under `## <scope>` and outside the todo callout."""
+    lines: list[str] = []
+    if meta.status:
+        lines.append(f"- **Estado:** {meta.status}")
+    if meta.focus:
+        lines.append(f"- **Foco:** {meta.focus}")
+        if meta.rule and meta.rule != meta.focus:
+            lines.append(f"- **Regla:** {meta.rule}")
+    elif meta.rule:
+        lines.append(f"- **Foco:** {meta.rule}")
+    return lines
 
 
 def documento_ambitos(
@@ -396,38 +511,53 @@ def documento_ambitos(
     ambitos: list[str],
     display_names: dict[str, str] | None = None,
     formato: str = FORMATO_FECHA,
+    metadata: Mapping[str, ScopeMeta] | None = None,
 ) -> str:
-    """`ambitos/PENDIENTES-AMBITOS.md` entero: un callout por ámbito, en orden.
+    """`ambitos/RESUMEN-AMBITOS.md` entero: una sección por ámbito, en orden.
 
-    Dentro de cada callout van primero los pendientes con fecha, de la más
-    próxima a la más lejana, y después los demás en el orden de la tabla.
+    Cada ámbito lleva su encabezado `## <nombre>`, opcionalmente estado y foco
+    fuera del callout, y el callout `> [!todo]` con ancla `^<slug>`. Dentro de
+    cada callout van primero los pendientes con fecha, de la más próxima a la
+    más lejana, y después los demás en el orden de la tabla.
     """
     nombres_display = display_names or {}
+    meta_por_ambito = metadata or {}
     por_ambito: dict[str, list[todo_core.Fila]] = {nombre: [] for nombre in ambitos}
     for fila in todo_core.filas(pendientes):
         if fila.ambito in por_ambito:
             por_ambito[fila.ambito].append(fila)
-    bloques = [
-        callout(
+    bloques: list[str] = []
+    for nombre, filas_ in por_ambito.items():
+        disp = nombres_display.get(nombre) or nombre.replace("-", " ").title()
+        bloque_callout = callout(
             nombre,
             [linea_del_ambito(f, formato) for f in sorted(filas_, key=_orden_en_el_ambito)],
-            display_name=nombres_display.get(nombre),
+            display_name=disp,
         )
-        for nombre, filas_ in por_ambito.items()
-    ]
+        partes = [f"## {disp}"]
+        if lineas_meta := _meta_lines(meta_por_ambito.get(nombre, ScopeMeta())):
+            partes.append("\n".join(lineas_meta))
+        partes.append(bloque_callout)
+        bloques.append("\n\n".join(partes))
     if not bloques:
         return _ENCABEZADO_AMBITOS
     return _ENCABEZADO_AMBITOS + "\n" + "\n\n".join(bloques) + "\n"
 
 
 def documento_del_vault(vault: Path, pendientes: str) -> str:
-    """El `ambitos/PENDIENTES-AMBITOS.md` que corresponde al árbol y a la tabla."""
+    """El `ambitos/RESUMEN-AMBITOS.md` que corresponde al árbol y a la tabla."""
     ambitos_objs = scope_tree.leer(vault)
     raiz = vault / "ambitos"
+    paginas: dict[Path, str | None] = {}
+
+    def pagina_texto(directorio: Path) -> str | None:
+        if directorio not in paginas:
+            pag = directorio / f"{directorio.name}.md"
+            paginas[directorio] = archivo.leer(pag) if pag.is_file() else None
+        return paginas[directorio]
 
     def titulo(directorio: Path) -> str:
-        pag = directorio / f"{directorio.name}.md"
-        return display_name(directorio.name, archivo.leer(pag) if pag.is_file() else None)
+        return display_name(directorio.name, pagina_texto(directorio))
 
     def camino(directorio: Path) -> str:
         partes = directorio.relative_to(raiz).parts
@@ -435,11 +565,13 @@ def documento_del_vault(vault: Path, pendientes: str) -> str:
 
     # Un ámbito anidado lleva en el título el camino hasta él: `Faena / Faena Ai`.
     disp_map = {a.nombre: camino(a.directorio) for a in ambitos_objs}
+    meta_map = {a.nombre: scope_meta(pagina_texto(a.directorio)) for a in ambitos_objs}
     documento = documento_ambitos(
         pendientes,
         [a.nombre for a in ambitos_objs],
         display_names=disp_map,
         formato=formato_fecha(vault),
+        metadata=meta_map,
     )
     previo = vault / ARCHIVO_AMBITOS
     return conservar_claves(documento, archivo.leer(previo) if previo.is_file() else None)
