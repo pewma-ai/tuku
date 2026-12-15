@@ -45,6 +45,7 @@ Y debajo, una o dos líneas con el porqué. Cuando te toca editar un archivo a t
 | 9 | [Cadencias](09-cadencias.md) | Lo que vuelve cada mes se dicta una vez y el asistente abre su pendiente |
 | 10 | [El tick](10-el-tick.md) | El asistente corre su día cada mañana, lo anota en su bitácora y no recupera lo que durmió |
 | 11 | [Períodos](11-periodos.md) | El asistente marca el período en curso, lo prepara cada día para el siguiente y abre lo que trae uno nuevo |
+| 12 | [El reporte](12-el-reporte.md) | Al cerrar un período el asistente escribe su reporte y el plan del siguiente, y te deja un pendiente para revisarlos |
 
 ## Para desarrollo
 

@@ -54,13 +54,14 @@ DIAS = {
 }
 #: El tutorial de `tuku-pyme`: el lunes 10 de agosto (1 a 3), el martes 11 (4 y 5)
 #: y el miércoles 12 (6 a 9; el 9 salta al 4 de septiembre al editar `AGENTS.md`); el 10 parte
-#: del 4 de septiembre y el 11 del viernes 9 de octubre.
+#: del 4 de septiembre, el 11 del viernes 9 de octubre y el 12 del viernes 23 de octubre.
 DIAS_PYME = (
     {n: "2026-08-10" for n in (1, 2, 3)}
     | {n: "2026-08-11" for n in (4, 5)}
     | {n: "2026-08-12" for n in (6, 7, 8, 9)}
     | {10: "2026-09-04"}
     | {11: "2026-10-09"}
+    | {12: "2026-10-23"}
 )
 
 

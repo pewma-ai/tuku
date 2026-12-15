@@ -20,7 +20,7 @@ Solo lee. Sin tema van `style`, `entry`, `scope` y `todo`, en ese orden:
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
@@ -60,17 +60,16 @@ def _archivos_de_registros(vault: Path) -> list[Path]:
     return [*cerradas, vault / "AHORA.md"]
 
 
-def registros_desde(
-    vault: Path, inicio: date, hoy: date | None = None
-) -> list[tuple[date, str, list[str]]]:
-    """Los días desde `inicio` con sus líneas de registro, del más nuevo al más viejo.
+def _recorrer(
+    vault: Path, inicio: date, hoy: date | None
+) -> Iterator[tuple[date, str, str, str]]:
+    """Cada registro desde `inicio` como `(fecha, día, línea, archivo)`, en el orden de lectura.
 
-    `hoy` fecha los días de `AHORA.md`, que no declara rango.
+    `archivo` es la ruta, relativa al vault, del archivo de la línea: sus links parten de él.
     """
     from tuku.ahora import fecha_del_dia, limites_de, rango
     from tuku.entry import registros
 
-    dias: list[tuple[date, str, list[str]]] = []
     for ruta in _archivos_de_registros(vault):
         if not ruta.is_file():
             continue
@@ -84,9 +83,32 @@ def registros_desde(
             fecha = fecha_del_dia(f"## {r.dia}", *limites)
             if fecha is None or fecha < inicio:
                 continue
-            if not dias or dias[-1][1] != r.dia:
-                dias.append((fecha, r.dia, []))
-            dias[-1][2].append(lineas[r.linea])
+            yield fecha, r.dia, lineas[r.linea], ruta.relative_to(vault).as_posix()
+
+
+def registros_con_origen(
+    vault: Path, inicio: date, hoy: date | None = None
+) -> list[tuple[date, str, str, str]]:
+    """Los registros desde `inicio` como `(fecha, día, línea, archivo)`, del más viejo al nuevo.
+
+    La misma lectura que `registros_desde`, sin agrupar: el reporte necesita de qué archivo
+    sale cada línea para reescribir sus links.
+    """
+    return sorted(_recorrer(vault, inicio, hoy), key=lambda r: r[0])
+
+
+def registros_desde(
+    vault: Path, inicio: date, hoy: date | None = None
+) -> list[tuple[date, str, list[str]]]:
+    """Los días desde `inicio` con sus líneas de registro, del más nuevo al más viejo.
+
+    `hoy` fecha los días de `AHORA.md`, que no declara rango.
+    """
+    dias: list[tuple[date, str, list[str]]] = []
+    for fecha, dia, linea, _ in _recorrer(vault, inicio, hoy):
+        if not dias or dias[-1][1] != dia:
+            dias.append((fecha, dia, []))
+        dias[-1][2].append(linea)
     # Del más nuevo al más viejo, como `AHORA.md`.
     dias.sort(key=lambda d: d[0], reverse=True)
     return dias

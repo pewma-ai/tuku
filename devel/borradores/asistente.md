@@ -3,11 +3,11 @@ type: Draft
 title: El asistente
 description: "Tick diario, cadencias, períodos y reportes: el hito 2 traído desde mac-jpgil."
 status: en implementación
-progress: 67   # % estimado: fases 0 a 3 hechas de 6; faltan plan y reporte, y los niveles superiores
+progress: 83   # % estimado: fases 0 a 4 hechas de 6; faltan los niveles superiores y el aprendizaje
 Created: 2026-12-14
 Updated: 2026-12-14
 origin: conversación del 2026-12-14 sobre mac-jpgil
-next: fase 4, plan y reporte (`tuku assistant report`)
+next: fase 5, niveles superiores (trimestre y año) y `APRENDIDO.md`; la línea por ámbito de `tuku regenerate`
 related: [cadencias.md, ../roadmap.md, ../../src/tuku/cadence.py]
 ---
 
@@ -183,7 +183,7 @@ Se implementa con subagentes, una fase por vez, con commit y push al cerrar cada
 1. **Cadencias de calendario, sin LLM:** formato, gramática con unitarios (el borde de mes, los meses, lo anual), emisión idempotente con cursor, `tuku context cadence`. Un capítulo de `tutorial-pyme` con Previred el día 10, y el traspaso de `estrategia/Cadencias.md` a tuku-jpgil como validación.
 2. **El tick y el rincón de TUKU (hecho, 2026-12-14):** `tuku assistant day` con cursor y `day_starts`, `asistente/` con `TAREAS.md` y `BITACORA.md`, `tuku assistant task …`, la política de lo atrasado. Decisiones de implementación [abajo](#fase-2-decisiones-de-implementación); capítulo 10 de `tutorial-pyme`.
 3. **Períodos (hecho, 2026-12-14):** el ritmo en El autor, las tareas de período, `period` en `AHORA.md`, el vocabulario en el libro, las cadencias de evento. Decisiones de implementación [abajo](#fase-3-decisiones-de-implementación); capítulo 11 de `tutorial-pyme`.
-4. **Plan y reporte:** `tuku assistant report`, el borrador del plan y del cierre con su pendiente de revisión, la línea por ámbito.
+4. **Plan y reporte (hecho, 2026-12-14):** `tuku assistant report` y `tuku assistant plan`, las tareas del tick, el pendiente de revisión, la línea por ámbito (en el reporte; `tuku regenerate` queda sin tocar). Decisiones de implementación [abajo](#fase-4-decisiones-de-implementación); capítulo 12 de `tutorial-pyme`.
 5. **Niveles superiores y aprendizaje:** trimestre y año, `APRENDIDO.md`.
 
 ### Fase 2: decisiones de implementación
@@ -216,6 +216,21 @@ En [`period.py`](../../src/tuku/period.py) (`period` de `AHORA.md` y campo de la
 - **El `AGENTS.md` de la raíz** solo ganó una frase de enrutamiento (un aviso sobre el ritmo lo anota el asistente según `asistente/AGENTS.md#un-dictado-del-autor`) y no nombra comandos `tuku assistant`. `asistente/AGENTS.md` explica el período de mañana y el dictado.
 
 - **Capítulo 11 con Haiku (2026-12-14):** CUMPLE sin ajustar las reglas de `asistente/AGENTS.md`. La primera corrida salió PARCIAL por un `check` mío que el juez no podía verificar (el archivo no estaba en el delta), y con el `check` reescrito la segunda salió CUMPLE. El agente dejó el período de mañana, entendió el dictado «mañana parto mis vacaciones hasta el 22» y escribió la cadencia de evento en el ámbito del colegio. En la corrida de 1 a 11 salieron CUMPLE 1, 3, 5, 8, 9 y 10, y PARCIAL 4, 6 y 7; el 2 salió ERROR, por conducta del modelo como en las corridas anteriores.
+
+### Fase 4: decisiones de implementación
+
+En [`report_core.py`](../../src/tuku/report_core.py) (núcleo puro), [`report.py`](../../src/tuku/report.py) (planners y casos de uso), [`assistant_core.py`](../../src/tuku/assistant_core.py) (`plan_day` abre las tareas) y [`cli/assistant.py`](../../src/tuku/cli/assistant.py).
+
+- **`reports` en `Valores`:** lista de `período`, `mes`, `trimestre` y `año`; cualquier otro valor se rechaza con la lista válida (`config.problemas_de_valores`). Sin la clave rige `[período]`, y `doctor libro` la avisa si falta. Solo `período` hace algo en esta fase.
+- **`tuku assistant plan` y no `report plan`:** argparse no admite `report` con opciones propias y un subverbo, y un verbo aparte es más corto. Es un desvío de la propuesta.
+- **El rango sale de la bitácora:** `report_core.spans` lee las líneas `período: X desde FECHA (antes: Y)` y un período termina el día antes de que empiece el siguiente. Sin opciones se reporta el último cerrado; `--period` elige el último cerrado de ese nombre; con `--from` y `--to` manda el rango (`--to` es hoy si falta, y un `--to` solo se rechaza). El período de un rango lo dice la bitácora en el día de `--from`, o `AHORA.md`, o hay que pasar `--period`.
+- **Un archivo por período, compartido por el plan y el reporte:** `reportes/AAAA-MM-DD-<período>.md`, con la fecha de inicio y el nombre sin tildes ni espacios. `plan` escribe el capítulo `Plan` y `report` suma el resto; los capítulos van siempre en el orden del libro. `Desglose por ámbito` y `Wins y Señales` se rehacen en cada corrida y los demás se conservan si ya existen, de modo que lo redactado queda. `Plan` no se reescribe una vez que existe: sus listas son del día en que empezó el período.
+- **Marcador `Por redactar.`:** una línea visible, sin comentarios HTML. Dentro de `Plan` va bajo cada `###` que pide juicio, así un reemplazo con su título delante es único. `report` y `plan` dicen en qué capítulos quedan marcadores.
+- **Qué entra en el desglose:** los registros del rango leídos con `context.registros_con_origen` (la misma lectura que `registros_desde`, con el archivo de cada línea para rehacer los links desde `reportes/`); las señales son los `**Señal:**`; los wins son los pendientes cerrados del rango; los abiertos y atrasados son las filas de `PENDIENTES.md` creadas hasta el último día del rango, y atrasada es la que ya había vencido ese día. Un pendiente que se cerró después del rango deja de aparecer como abierto cuando el desglose se rehace.
+- **La línea por ámbito** va en `Wins y Señales` (conteos por ámbito con actividad), no en un capítulo propio. `tuku regenerate` no la copia todavía a la página de cada ámbito: **queda pendiente** y es lo que reemplaza `actividad/actividad.md`.
+- **Los pendientes de revisión** (`revisar el reporte del período X (desde AAAA-MM-DD)` y `revisar el plan …`) los abre el comando por `todo.plan_open`, en el ámbito por defecto del libro, y anota en la bitácora `abrí el pendiente «…»`. No se reabren si hay uno abierto o si la bitácora dice que ya se abrió (así un pendiente cerrado no vuelve). El texto lleva la fecha de inicio para que dos períodos del mismo nombre no se confundan.
+- **El tick abre las tareas** `redactar el reporte del período X terminado` (solo si había período anterior) y `redactar el plan del período Y` al aplicar un cambio de período, nivel reportero, vencen hoy, y las anota en la bitácora. Las dos dependen de que `reports` incluya `período`: es un desvío de la propuesta, que abría la del plan siempre. Quedó así para que un vault que pidió otro nivel no reciba tareas que no pidió.
+- **`asistente/AGENTS.md`** dice cómo atender cada tarea: correr el comando, leer el archivo, reemplazar solo los `Por redactar.` con lo que el esqueleto sostiene y cerrar la tarea. `APRENDIDO.md` queda para la fase 5.
 
 Fuera por ahora: la capacidad (`estrategia/Capacidad.md`), la propagación a `org/` y limpiar los wikilinks para compartir un reporte.
 

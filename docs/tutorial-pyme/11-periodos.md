@@ -4,6 +4,8 @@
 
 Un **período** es el tipo de tiempo que vives: `semana laboral`, `fin de semana`, `vacaciones`. Los nombres los declara el libro de estilo (`periods` en `Valores`) y el ritmo de Andrea está en su capítulo «El autor»: de lunes a viernes trabaja, y el sábado y el domingo descansa. El período en curso es `period` en el frontmatter de `AHORA.md`. Lo cambia una **tarea de período**: una fila de `asistente/TAREAS.md` con `(período: …)` al final, que vence el día en que ese período empieza y que `tuku assistant day` aplica esa mañana.
 
+Al entrar en un período el tick también abre las tareas de reporte y de plan, y el agente las hace con el resto; el [capítulo 12](12-el-reporte.md) las explica.
+
 ## El viernes
 
 Pasa al viernes 9 de octubre. El asistente corrió hasta ayer, y ayer dejó la tarea que empieza la semana laboral hoy:

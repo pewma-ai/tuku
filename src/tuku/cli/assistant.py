@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import argparse
 
-from tuku import assistant
+from tuku import assistant, report
 from tuku.assistant_core import LEVELS, MAX_ATTEMPTS, STATES
 from tuku.cli.helpers import Handler, Subparsers, traducir
 from tuku.cli.opciones import Opciones, cuerpo_de_registro
@@ -24,6 +24,22 @@ def _cmd_assistant_log(args: argparse.Namespace) -> int:
     return traducir(
         assistant.log_in_vault(args.vault, body=args.body, ask=args.ask, now=args.now),
         "tuku assistant log",
+    )
+
+
+def _cmd_assistant_report(args: argparse.Namespace) -> int:
+    return traducir(
+        report.write_in_vault(
+            args.vault, start=args.start, end=args.end, period_name=args.period, now=args.now
+        ),
+        "tuku assistant report",
+    )
+
+
+def _cmd_assistant_plan(args: argparse.Namespace) -> int:
+    return traducir(
+        report.plan_in_vault(args.vault, period_name=args.period, now=args.now),
+        "tuku assistant plan",
     )
 
 
@@ -148,6 +164,73 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         ),
     )
     Opciones(day_p).vault()
+
+    report_p = verbs.add_parser(
+        "report",
+        help="escribe el esqueleto del reporte de un período en reportes/",
+        description=(
+            "Sin LLM y sin git. Escribe `reportes/AAAA-MM-DD-<período>.md` (la fecha es el día "
+            "en que el período empezó) con `type: Report` y los capítulos `TL;DR`, `Plan`, "
+            "`Intenciones`, `Desglose por ámbito`, `Emergentes` y `Wins y Señales`. Sin "
+            "opciones reporta el último período cerrado de `asistente/BITACORA.md`, donde "
+            "`tuku assistant day` anota `período: X desde FECHA`; con `--from` y `--to`, ese "
+            "rango (`--to` es hoy si falta). `Desglose por ámbito` se llena solo: por cada "
+            "ámbito, los registros del rango de `AHORA.md` y `bitacoras/` con sus enlaces, las "
+            "señales (`**Señal:**`), los pendientes cerrados (los wins), los abiertos y los "
+            "atrasados de `PENDIENTES.md`. `Wins y Señales` lleva una línea por ámbito con "
+            "actividad. `TL;DR`, `Intenciones` y `Emergentes` quedan como `Por redactar.` para "
+            "el agente. Volver a correrlo rehace solo los dos capítulos derivados y deja lo "
+            "redactado. Abre una vez el pendiente `revisar el reporte del período X (desde "
+            "AAAA-MM-DD)`, con el ámbito por defecto: el cierre va al revés, primero el "
+            "reporte y después la revisión. Rechaza si el vault no tiene ni período ni rango."
+        ),
+    )
+    ro = Opciones(report_p)
+    ro.vault()
+    report_p.add_argument(
+        "--from",
+        dest="start",
+        metavar="AAAA-MM-DD",
+        default=None,
+        help="primer día del rango; por defecto, el inicio del último período cerrado",
+    )
+    report_p.add_argument(
+        "--to",
+        dest="end",
+        metavar="AAAA-MM-DD",
+        default=None,
+        help="último día del rango; hoy si hay `--from` y falta",
+    )
+    report_p.add_argument(
+        "--period",
+        metavar="VALOR",
+        default=None,
+        help="el período reportado, de `periods`; por defecto, el que dice la bitácora",
+    )
+
+    plan_p = verbs.add_parser(
+        "plan",
+        help="escribe el borrador del plan del período que empieza en reportes/",
+        description=(
+            "Sin LLM y sin git. Escribe el capítulo `Plan` de "
+            "`reportes/AAAA-MM-DD-<período>.md`, "
+            "el mismo archivo que después recibe el reporte, con los pendientes abiertos con "
+            "fecha dentro del período, las cadencias que emiten en él y lo que quedó atrasado "
+            "del anterior; la intención, lo que no entra y las señales a vigilar quedan como "
+            "`Por redactar.`. Sin `--period` planea el período en curso de `AHORA.md`; su fin "
+            "es el día antes de la siguiente tarea de período, o `window_days` días si no hay "
+            "ninguna. Si el capítulo `Plan` ya existe no lo toca. Abre una vez el pendiente "
+            "`revisar el plan del período X (desde AAAA-MM-DD)`, con el ámbito por defecto."
+        ),
+    )
+    po = Opciones(plan_p)
+    po.vault()
+    plan_p.add_argument(
+        "--period",
+        metavar="VALOR",
+        default=None,
+        help="el período a planear, de `periods`; por defecto, el que está en curso",
+    )
 
     log_p = verbs.add_parser(
         "log",
@@ -322,6 +405,8 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
     return {
         ("assistant", "cadence emit"): _cmd_assistant_cadence_emit,
         ("assistant", "day"): _cmd_assistant_day,
+        ("assistant", "report"): _cmd_assistant_report,
+        ("assistant", "plan"): _cmd_assistant_plan,
         ("assistant", "log"): _cmd_assistant_log,
         ("assistant", "task open"): _cmd_assistant_task_open,
         ("assistant", "task close"): _cmd_assistant_task_close,

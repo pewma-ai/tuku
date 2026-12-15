@@ -18,7 +18,14 @@ from pathlib import Path
 
 from tuku import archive, archivo, assistant_core, cadence, stylebook
 from tuku import period as period_mod
-from tuku.config import LIBRO, archivo_vault, inicio_del_dia, periodos, ventana_de_dias
+from tuku.config import (
+    LIBRO,
+    archivo_vault,
+    inicio_del_dia,
+    periodos,
+    reportes,
+    ventana_de_dias,
+)
 from tuku.plan import Change, apply
 from tuku.resultado import Resultado
 
@@ -154,6 +161,7 @@ def day_in_vault(vault: Path, *, now: datetime) -> Resultado:
         day_starts=start,
         now=now,
         periods=periodos(vault),
+        reports=reportes(vault),
     )
     return apply(vault, plan, today=now.date())
 

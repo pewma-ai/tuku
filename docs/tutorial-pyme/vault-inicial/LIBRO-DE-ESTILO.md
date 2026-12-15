@@ -103,6 +103,19 @@ Una idea o un dato que vale más allá de un día, en su propio archivo de `nota
 
 Un frente con identidad propia: una carpeta de `ambitos/` con su página, como `ambitos/personal/personal.md`. Todo cae en `personal` hasta que haya otros. La página tiene arriba el texto del usuario y abajo lo que escribe `tuku`. Los crea, mueve y renombra `tuku scope`.
 
+## Reporte
+
+El asistente cierra cada período con un reporte, un archivo de `reportes/` con el nombre `AAAA-MM-DD-<período>.md` (la fecha es el día en que el período empezó) y `type: Report`. Lo escribe `tuku assistant report` y el agente redacta lo que pide juicio. Sus capítulos, en este orden:
+
+- `TL;DR`: lo logrado, lo que se desvió y lo aprendido.
+- `Plan`: la intención del período, lo que no entra y las señales a vigilar. Es el borrador que `tuku assistant plan` dejó al empezar.
+- `Intenciones`: cada una con su veredicto y la siguiente acción.
+- `Desglose por ámbito`: por ámbito, los registros, las señales, los pendientes cerrados, abiertos y atrasados, con sus enlaces.
+- `Emergentes`: lo que no estaba en el plan.
+- `Wins y Señales`: una línea por ámbito con actividad.
+
+Lo que aún espera al agente dice `Por redactar.`. Al escribir el reporte o el plan, queda un pendiente para que lo revises.
+
 ## Sin decidir
 
 - Los tipos de nota, y las personas.
@@ -123,4 +136,5 @@ horizons: [esta semana, próxima semana, fin de mes]
 scope_suggestion: {mentions: 2, days: 7}   # cuándo sugerir un ámbito nuevo
 day_starts: "06:00"                # desde qué hora cuenta el día nuevo para el asistente
 periods: [semana laboral, fin de semana, vacaciones]   # los períodos que el asistente marca en AHORA.md; el ritmo va en El autor
+reports: [período]               # los reportes que escribe el asistente: período (uno por cada período de periods)
 ```

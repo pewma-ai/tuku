@@ -82,6 +82,16 @@ DECIDE_PERIOD_TASK = "decidir el período de hoy"
 MAX_ATTEMPTS = 3
 
 
+def report_task(period_name: str) -> str:
+    """The task that asks for the report of a period that just ended."""
+    return f"redactar el reporte del período {period_name} terminado"
+
+
+def plan_task(period_name: str) -> str:
+    """The task that asks for the plan of the period that just began."""
+    return f"redactar el plan del período {period_name}"
+
+
 def decide_task(cadence_name: str) -> str:
     """The task of a cadence whose previous occurrence is still open."""
     return f"decidir qué hacer con el pendiente anterior de {cadence_name}"
@@ -511,13 +521,13 @@ def record_emission(
     return tasks, log
 
 
-def _opened(tasks: str, detail: str, today: date) -> str:
-    """`tasks` with a janitor task due today, unless the table already has it."""
+def _opened(tasks: str, detail: str, today: date, level: str = "janitor") -> str:
+    """`tasks` with a task due today (janitor by default), unless the table already has it."""
     plan = plan_task_open(
         tasks,
         detail=detail,
         due=today.isoformat(),
-        level="janitor",
+        level=level,
         now=datetime.combine(today, time()),
     )
     return plan.files.get(TASKS_FILE, tasks) if isinstance(plan, Change) else tasks
@@ -656,6 +666,7 @@ def plan_day(
     day_starts: time,
     now: datetime,
     periods: tuple[str, ...] = (),
+    reports: tuple[str, ...] = (),
 ) -> Change | Resultado:
     """The change of `tuku assistant day`: today's emission, its log and the cursor.
 
@@ -664,7 +675,9 @@ def plan_day(
     emitted is not emitted: the log says how many days did not run and the task
     `preguntar cuánto ponerse al día` opens. The period is applied first (`plan_period`),
     and when it changes the event cadences of the period entered are emitted along with
-    the calendar ones. The second run of a day changes nothing.
+    the calendar ones. If `reports` has `período`, entering a period also opens, at the
+    reporter level and due today, the tasks to write the report of the period that ended (if
+    there was one) and the plan of the one that began. The second run of a day changes nothing.
     """
     if early := not_started(now, day_starts):
         return early
@@ -701,6 +714,17 @@ def plan_day(
     new_tasks, new_log = record_emission(step.tasks, step.log, emission, now=now)
     assert new_tasks is not None and new_log is not None
     notes = list(step.notes)
+    if step.entered is not None and "período" in reports:
+        entered_name, _, before = step.entered
+        wanted = [*([report_task(before)] if before else []), plan_task(entered_name)]
+        for detail in wanted:
+            with_task = _opened(new_tasks, detail, today, "reportero")
+            if with_task != new_tasks:
+                new_tasks = with_task
+                new_log = add_log_lines(
+                    new_log, today, [LogLine(f"abrí la tarea «{detail}».")], at=now.time()
+                )
+                notes.append(f"tarea abierta: {detail}")
     if emission.opened:
         notes.append(f"pendientes abiertos: {'; '.join(map(str, emission.opened))}")
     if emission.blocked:

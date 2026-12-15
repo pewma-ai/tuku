@@ -65,7 +65,7 @@ def test_the_chain_runs_from_a_friday_decision_to_the_saturday_tick(vault: Path)
 
     assert assistant.day_in_vault(vault, now=SAT).ok
     assert ahora_period(vault) == "fin de semana"
-    assert tasks_of(vault) == []
+    assert [t.detail for t in tasks_of(vault)] == ["redactar el plan del período fin de semana"]
     log = (vault / assistant_core.LOG_FILE).read_text("utf-8")
     assert "período: fin de semana desde 2026-10-10" in log
     rows = [
