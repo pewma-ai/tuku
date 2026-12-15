@@ -321,8 +321,34 @@ def _fin_de_seccion(lineas: list[str], ini: int) -> int:
 _MODO = re.compile(r"^>\s*\[!(?:important|info)\][+-]?\s*Estoy en\b", re.IGNORECASE)
 
 
+#: The key of `AHORA.md` that lists the scopes in focus. It was `x-tuku-focus`, the
+#: same key a scope page uses for its own focus text, so `regenerate` renames it.
+FOCUS_SCOPES = "x-tuku-focus-scopes"
+_LEGACY_FOCUS = "x-tuku-focus"
+
+
+def renombrar_focus_legado(ahora: str) -> str:
+    """`ahora` with its legacy `x-tuku-focus:` key renamed to `x-tuku-focus-scopes:`.
+
+    Only when the new key is absent; the value, list or block, stays as it is.
+    """
+    fm = _frontmatter(ahora)
+    if fm is None:
+        return ahora
+    claves = {linea.split(":", 1)[0] for linea in fm[0] if ":" in linea}
+    if _LEGACY_FOCUS not in claves or FOCUS_SCOPES in claves:
+        return ahora
+    lineas = [
+        FOCUS_SCOPES + linea[len(_LEGACY_FOCUS) :]
+        if linea.split(":", 1)[0] == _LEGACY_FOCUS
+        else linea
+        for linea in fm[0]
+    ]
+    return "---\n" + "\n".join(lineas) + "\n---\n" + fm[1]
+
+
 def _period_focus_scopes(ahora: str) -> list[str]:
-    """Read optional `x-tuku-focus` scope names from `AHORA.md` frontmatter."""
+    """Read optional `x-tuku-focus-scopes` scope names from `AHORA.md` frontmatter."""
     fm = _frontmatter(ahora)
     if fm is None:
         return []
@@ -332,7 +358,7 @@ def _period_focus_scopes(ahora: str) -> list[str]:
         return []
     if not isinstance(parsed, dict):
         return []
-    raw = parsed.get("x-tuku-focus")
+    raw = parsed.get(FOCUS_SCOPES)
     if isinstance(raw, list):
         return [str(item).strip() for item in raw if item is not None and str(item).strip()]
     if isinstance(raw, str) and raw.strip():
@@ -345,7 +371,7 @@ def _period_focus_lines(
     rutas: Mapping[str, str] | None,
     metadata: Mapping[str, ScopeMeta] | None,
 ) -> list[str]:
-    """Build bullet lines for the period callout from `x-tuku-focus` scopes."""
+    """Build bullet lines for the period callout from `x-tuku-focus-scopes`."""
     meta_map = metadata or {}
     lines: list[str] = []
     for name in scopes:
@@ -442,6 +468,7 @@ def vistas_en_ahora(
 
     Sin `hoy` el bloque de la ventana no se toca. Regenerar dos veces da lo mismo.
     """
+    ahora = renombrar_focus_legado(ahora)
     todas = todo_core.filas(pendientes)
     lineas = ahora.splitlines()
 
@@ -475,7 +502,11 @@ def vistas_en_ahora(
 
 
 def display_name(nombre: str, pagina_texto: str | None = None) -> str:
-    """Nombre legible de un ámbito para el callout."""
+    """Nombre legible de un ámbito: el `# Título` de su página, o su nombre tal cual.
+
+    Sin un título propio en la página, se muestra el nombre de la carpeta sin
+    inventarle mayúsculas: `asdo-etap-eso-ai` y no `Asdo Etap Eso Ai`.
+    """
     if pagina_texto:
         for linea in pagina_texto.splitlines():
             if linea.startswith("# "):
@@ -483,7 +514,7 @@ def display_name(nombre: str, pagina_texto: str | None = None) -> str:
                 tit = re.sub(r"^(?:Ambito|Ámbito):\s*", "", tit, flags=re.IGNORECASE).strip()
                 if tit and tit != nombre:
                     return tit
-    return nombre.replace("-", " ").title()
+    return nombre
 
 
 def callout(
@@ -498,7 +529,7 @@ def callout(
     un ancla ausente falla en silencio, y ese es justo el modo de falla que este
     archivo elimina. Un ámbito sin pendientes lleva solo el título.
     """
-    disp = display_name or ambito.replace("-", " ").title()
+    disp = display_name or ambito
     lineas = [f"> [!todo] Pendientes en **{disp}** ^{ambito}"]
     lineas += [f"> - {c}" for c in cuerpos]
     return "\n".join(lineas)
@@ -610,7 +641,7 @@ def documento_ambitos(
             por_ambito[fila.ambito].append(fila)
     bloques: list[str] = []
     for nombre, filas_ in por_ambito.items():
-        disp = nombres_display.get(nombre) or nombre.replace("-", " ").title()
+        disp = nombres_display.get(nombre) or nombre
         bloque_callout = callout(
             nombre,
             [linea_del_ambito(f, formato) for f in sorted(filas_, key=_orden_en_el_ambito)],

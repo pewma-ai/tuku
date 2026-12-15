@@ -401,8 +401,24 @@ class _Check:
         return archivo_opcional(self.vault, relative)
 
 
+#: The line the template leaves in a chapter the author still has to write. The
+#: install interview, or the author, replaces it with the real text.
+POR_ESCRIBIR = "Por escribir."
+
+
+def por_escribir(libro: str) -> list[str]:
+    """Warnings for the chapters of `libro` that still carry the template's default text."""
+    return [
+        f"LIBRO-DE-ESTILO.md:{cap.linea}: aviso: el capítulo `## {cap.nombre}` sigue con el "
+        f"texto por defecto «{POR_ESCRIBIR}». Escríbelo con el usuario, con sus palabras, "
+        "en lugar de esa línea."
+        for cap in capitulos.separar(libro)
+        if any(linea.strip() == POR_ESCRIBIR for linea in cap.cuerpo)
+    ]
+
+
 def revisar_libro(libro: str | None, del_template: str | None) -> Revision:
-    """Los capítulos y los Valores del libro del template que al libro del vault le faltan.
+    """Lo que el libro del vault no completó: textos por defecto y lo que falta del template.
 
     Es un aviso, nunca un error: el libro es del autor y puede haber quitado un
     capítulo a propósito. Cada faltante sale con el texto del template, para que
@@ -414,7 +430,7 @@ def revisar_libro(libro: str | None, del_template: str | None) -> Revision:
     if libro is None or del_template is None:
         return Revision("libro", "libro: sin template con el que comparar.", True)
     propios = {c.nombre for c in capitulos.separar(libro)}
-    avisos = []
+    avisos = por_escribir(libro)
     for cap in capitulos.separar(del_template):
         if cap.nombre in propios:
             continue

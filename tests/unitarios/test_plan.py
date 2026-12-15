@@ -428,3 +428,32 @@ def test_apply_writes_only_what_differs_and_regenerates(tmp_path: Path) -> None:
     rechazo = Resultado.rechazo("no")
     assert apply(vault, rechazo) is rechazo
     assert apply(vault, Change({}, "nada"), skip=("todo",)).mensaje == "nada"
+
+
+def test_update_moves_one_row_and_rejects_what_it_cannot_resolve() -> None:
+    st = state(
+        rows=TODO
+        + f"| esta semana |  | 2026-08-11 | jpgil | {PERSONAL} | pagar la patente |\n"
+        + f"| con fecha | 2026-08-20 | 2026-08-11 | jpgil | {PERSONAL} | pagar la luz |\n"
+    )
+
+    def update(texto: str, **cambios: str | None) -> Change | Resultado:
+        args: dict[str, str | None] = {"scope": None, "horizon": None, "due": ""} | cambios
+        return todo.plan_update(st, texto=texto, now=AHORA, **args)  # type: ignore[arg-type]
+
+    assert "--due" in rejection(update("patente"))
+    assert "coincide con 2 pendientes" in rejection(update("pagar la", due="2026-08-18"))
+    assert "no encontré" in rejection(update("no existe", due="2026-08-18"))
+
+    movido = change(update("patente", scope="bodega", due="2026-08-15"))
+    assert movido.regenerate == ("PENDIENTES.md",)
+    assert rows(movido.files["PENDIENTES.md"]) == [
+        f"| con fecha | 2026-08-15 | 2026-08-11 | jpgil | {BODEGA} | pagar la patente |",
+        f"| con fecha | 2026-08-20 | 2026-08-11 | jpgil | {PERSONAL} | pagar la luz |",
+    ]
+    assert "ya pasó" in change(update("patente", due="2026-08-01")).warnings[0]
+    sin_fecha = change(update("pagar la luz", horizon="próxima semana"))
+    assert (
+        f"| próxima semana |  | 2026-08-11 | jpgil | {PERSONAL} | pagar la luz |"
+        in sin_fecha.files["PENDIENTES.md"]
+    )

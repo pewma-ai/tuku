@@ -127,7 +127,7 @@ def test_el_documento_de_ambitos_sigue_el_arbol_y_cada_callout_lleva_solo_lo_suy
 ) -> None:
     _con_faena(vault)
     assert _callouts(vault)["faena-ai"] == [
-        "> [!todo] Pendientes en **Faena / Faena Ai** ^faena-ai"
+        "> [!todo] Pendientes en **faena / faena-ai** ^faena-ai"
     ], "un ámbito sin pendientes lleva solo el título"
     callouts = [
         linea
@@ -135,8 +135,8 @@ def test_el_documento_de_ambitos_sigue_el_arbol_y_cada_callout_lleva_solo_lo_suy
         if linea.startswith("> [!todo]")
     ]
     assert callouts == [
-        "> [!todo] Pendientes en **Faena** ^faena",
-        "> [!todo] Pendientes en **Faena / Faena Ai** ^faena-ai",
+        "> [!todo] Pendientes en **faena** ^faena",
+        "> [!todo] Pendientes en **faena / faena-ai** ^faena-ai",
         "> [!todo] Pendientes en **Personal** ^personal",
     ]
 
@@ -144,7 +144,7 @@ def test_el_documento_de_ambitos_sigue_el_arbol_y_cada_callout_lleva_solo_lo_suy
     assert _tuku(vault, *argv) == EXITO
     bloques = _callouts(vault)
     assert CUERPO in "\n".join(bloques["faena-ai"])
-    assert bloques["faena"] == ["> [!todo] Pendientes en **Faena** ^faena"]
+    assert bloques["faena"] == ["> [!todo] Pendientes en **faena** ^faena"]
 
 
 def test_crear_bajo_el_mismo_padre_es_idempotente_y_lo_imposible_se_rechaza_sin_escribir(
@@ -221,7 +221,7 @@ def test_renombrar_un_ambito_anidado_arrastra_todo(vault: Path) -> None:
 
     assert _tuku(vault, "scope", "rename", "faena", "trabajo") == EXITO
     assert _hijos(vault, "ambitos", "trabajo", "trabajo.md") == [
-        "> [!abstract]+ En **Trabajo**:",
+        "> [!abstract]+ En **trabajo**:",
         "> - [faena-ia](faena-ia/faena-ia.md)",
     ], "renombrar el padre retitula su callout"
 
@@ -244,13 +244,13 @@ def test_la_pagina_del_padre_lista_sus_hijos_directos_y_los_sigue_al_moverlos(
     assert _crear(vault, "faena-uno", "--parent", "faena") == EXITO
     assert _crear(vault, "nieto", "--parent", "faena-ai") == EXITO
     assert _hijos(vault, *pagina) == [
-        "> [!abstract]+ En **Faena**:",
+        "> [!abstract]+ En **faena**:",
         "> - [faena-ai](faena-ai/faena-ai.md)",
         "> - [faena-uno](faena-uno/faena-uno.md)",
     ]
     assert _leer(vault, *pagina).index("![[") < _leer(vault, *pagina).index("> [!abstract]")
     assert _hijos(vault, "ambitos", "faena", "faena-ai", "faena-ai.md") == [
-        "> [!abstract]+ En **Faena Ai**:",
+        "> [!abstract]+ En **faena-ai**:",
         "> - [nieto](nieto/nieto.md)",
     ]
     assert _hijos(vault, "ambitos", "personal", "personal.md") == []
@@ -264,7 +264,7 @@ def test_la_pagina_del_padre_lista_sus_hijos_directos_y_los_sigue_al_moverlos(
 
     assert _tuku(vault, "scope", "move", "faena-dos", "--parent", "faena-ai") == EXITO
     assert _hijos(vault, *pagina) == [
-        "> [!abstract]+ En **Faena**:",
+        "> [!abstract]+ En **faena**:",
         "> - [faena-ai](faena-ai/faena-ai.md)",
     ]
     assert "> - [faena-dos](../faena-dos/faena-dos.md)" not in _hijos(vault, *pagina)
@@ -287,7 +287,7 @@ def test_al_abrir_el_callout_entran_los_hijos_que_ya_tenia_el_padre(vault: Path)
 
     assert _crear(vault, "faena-dos", "--parent", "faena") == EXITO
     assert _hijos(vault, "ambitos", "faena", "faena.md") == [
-        "> [!abstract]+ En **Faena**:",
+        "> [!abstract]+ En **faena**:",
         "> - [faena-ai](faena-ai/faena-ai.md)",
         "> - [faena-dos](faena-dos/faena-dos.md)",
     ]
@@ -309,7 +309,7 @@ def test_regenerate_scope_recrea_la_lista_de_hijos_de_cada_padre(vault: Path) ->
     hoja.write_text(
         hoja.read_text(encoding="utf-8").replace(
             "## Esta semana",
-            "> [!abstract]+ En **Faena Dos**:\n> - [x](x/x.md)\n\n## Esta semana",
+            "> [!abstract]+ En **faena-dos**:\n> - [x](x/x.md)\n\n## Esta semana",
         ),
         encoding="utf-8",
     )
@@ -341,15 +341,15 @@ def test_el_callout_lista_los_ambitos_y_despues_las_categorias_anidadas_y_plegab
         assert _crear(vault, nombre, "--parent", padre) == EXITO
 
     esperado = [
-        "> [!abstract]+ En **Negocio**:",
+        "> [!abstract]+ En **negocio**:",
         "> - [bodega](bodega/bodega.md)",
         "> - [temporada-marzo](temporada-marzo/temporada-marzo.md)",
         "> ---",
-        "> > [!abstract]+ Clientes",
+        "> > [!abstract]+ clientes",
         "> > - [colegio-los-robles](clientes/colegio-los-robles/colegio-los-robles.md)",
         "> > - [jardin-semillita](clientes/jardin-semillita/jardin-semillita.md)",
         "> ---",
-        "> > [!abstract]+ Proveedores",
+        "> > [!abstract]+ proveedores",
         "> > - [importadora-andina](proveedores/importadora-andina/importadora-andina.md)",
         "> > - [papelera-del-sur](proveedores/papelera-del-sur/papelera-del-sur.md)",
     ]
@@ -451,7 +451,7 @@ def test_parent_acepta_la_ruta_y_la_exige_si_el_nombre_es_ambiguo(
         "negocio/clientes"
     )
     assert not (vault / "ambitos" / "negocio" / "clientes" / "clientes.md").exists()
-    assert "> > [!abstract]+ Clientes" in _leer(vault, "ambitos", "negocio", "negocio.md")
+    assert "> > [!abstract]+ clientes" in _leer(vault, "ambitos", "negocio", "negocio.md")
     assert any(
         x.endswith(
             "**Decisión:** abrí el ámbito bajo [negocio](ambitos/negocio/negocio.md), "

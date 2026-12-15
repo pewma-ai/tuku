@@ -53,6 +53,11 @@ def test_el_libro_avisa_lo_que_le_falta_del_template_con_su_texto() -> None:
     assert "`window_days`" in revision.salida
     assert "capítulo `## El autor`" not in revision.salida
 
-    al_dia = revisar_libro(template, template)
+    sin_autor = revisar_libro(template, template)
+    assert sin_autor.sano and sin_autor.aviso, "un capítulo por escribir es un aviso"
+    assert "`## El autor` sigue con el texto por defecto" in sin_autor.salida
+    assert "falta el capítulo" not in sin_autor.salida
+
+    al_dia = revisar_libro(template.replace("Por escribir.", "Andrea."), template)
     assert al_dia.sano and not al_dia.aviso
     assert not revisar_libro(vault, None).aviso

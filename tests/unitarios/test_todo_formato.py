@@ -55,7 +55,7 @@ def test_vistas_en_ahora_pone_callouts_de_periodo_y_atrasados() -> None:
     from tuku.regenerate import documento_ambitos, scope_meta, vistas_en_ahora
 
     ahora = (
-        "---\nperiod: turno\nx-tuku-focus: [tuku, personal, externo]\n---\n\n"
+        "---\nperiod: turno\nx-tuku-focus-scopes: [tuku, personal, externo]\n---\n\n"
         "# Actividad diaria\n\n## Lunes 10 de agosto\n- hecho\n"
     )
     pendientes = (
@@ -74,9 +74,7 @@ def test_vistas_en_ahora_pone_callouts_de_periodo_y_atrasados() -> None:
         ),
         "personal": scope_meta("---\nstatus: stable\n---\n"),
     }
-    nuevo = vistas_en_ahora(
-        ahora, pendientes, rutas, hoy=date(2026, 8, 10), metadata=meta
-    )
+    nuevo = vistas_en_ahora(ahora, pendientes, rutas, hoy=date(2026, 8, 10), metadata=meta)
     esperado_periodo = (
         "> [!important] Estoy en turno\n"
         "> - [tuku](ambitos/tuku/tuku.md): cerrar v0.2\n"
@@ -85,8 +83,7 @@ def test_vistas_en_ahora_pone_callouts_de_periodo_y_atrasados() -> None:
     )
     assert esperado_periodo in nuevo
     assert (
-        "> [!tip] Pendientes de hoy: ¡A por ello!\n"
-        "> - *(Ago/10 14:00)* enviar informe" in nuevo
+        "> [!tip] Pendientes de hoy: ¡A por ello!\n> - *(Ago/10 14:00)* enviar informe" in nuevo
     )
     assert "> [!warning]- Pendientes atrasados\n> - *(Ago/05)* pagar patente" in nuevo
     assert (
@@ -105,9 +102,9 @@ def test_vistas_en_ahora_pone_callouts_de_periodo_y_atrasados() -> None:
 
     resumen = documento_ambitos(pendientes, ["tuku", "personal"], metadata=meta)
     assert (
-        "## Tuku\n\n- **Estado:** activo\n\n> [!important] Foco: cerrar v0.2\n\n> [!todo]"
+        "## tuku\n\n- **Estado:** activo\n\n> [!important] Foco: cerrar v0.2\n\n> [!todo]"
         in resumen
     )
-    assert "## Personal\n\n> [!todo]" in resumen
+    assert "## personal\n\n> [!todo]" in resumen
     assert "draft" not in resumen
     assert "stable" not in resumen

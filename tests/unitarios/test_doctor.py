@@ -126,6 +126,11 @@ def test_cada_tema_de_doctor_es_el_nombre_de_una_revision(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     vault = init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
+    libro = vault / "LIBRO-DE-ESTILO.md"
+    libro.write_text(
+        libro.read_text(encoding="utf-8").replace("Por escribir.", "Soy Andrea."),
+        encoding="utf-8",
+    )
     for tema in doctor.TEMAS:
         assert main(["doctor", tema, "--vault", str(vault)], now=AHORA) == EXITO, tema
         assert capsys.readouterr().out.strip() == f"doctor {tema}: sin hallazgos."
