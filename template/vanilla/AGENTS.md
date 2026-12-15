@@ -31,19 +31,18 @@ Este vault es un bundle [OKF 0.3](https://github.com/open-knowledge-format/open-
 
 Lo que el usuario cuenta como hecho firme lo registras de inmediato, sin preguntar: es lo que pasó. Lo demás lo propones y el usuario lo ratifica: un pendiente que no pidió, un ámbito, una corrección de lo ya escrito. Escribes con `tuku`, que deja cada cosa en su lugar y rehace las vistas. `AHORA.md`, `PENDIENTES.md` y las vistas se escriben solo con estos comandos:
 
-| Para | Comando |
-| --- | --- |
-| registrar un hecho | `tuku entry create --body "texto" --scope ámbito` |
-| corregir un registro | `tuku entry update --match "fragmento" --body "texto nuevo"` |
-| cambiar de ámbito un registro | `tuku entry move --match "fragmento" --scope ámbito` |
-| abrir un pendiente | `tuku todo open --body "texto" --scope ámbito`, con `--due` si tiene fecha |
-| actualizar un pendiente | `tuku todo update "texto o fragmento"`, con `--due`, `--horizon` o `--scope` |
-| cerrar un pendiente | `tuku todo close "texto del pendiente"`, con `--reason "qué pasó"` si hay algo que contar |
-| escribir, renombrar o archivar una nota | `tuku note …`, en el [`AGENTS.md`](notas/AGENTS.md) de `notas/` |
-| crear, mover, renombrar o archivar un ámbito | `tuku scope …`, en el [`AGENTS.md`](ambitos/AGENTS.md) de `ambitos/` |
-| leer todo lo que el vault sabe ahora: el autor, lo reciente, los ámbitos y los pendientes | `tuku context` |
-| releer antes de cerrar un pendiente o de elegir un ámbito, si la sesión ya es larga | `tuku context todo`, `tuku context scope` o `tuku context entry` |
-| revisar el vault | `tuku doctor`: lo que señala lo arreglas con su salida y el libro |
+```bash
+tuku entry create --body "<texto>" --scope <ámbito>
+tuku entry update --match "<fragmento>" --body "<texto nuevo>"
+tuku entry move --match "<fragmento>" --scope <ámbito>
+tuku todo open --body "<texto>" --scope <ámbito> [--due <fecha>]
+tuku todo update "<texto o fragmento>" [--due <fecha>] [--horizon <horizonte>] [--scope <ámbito>]
+tuku todo close "<texto del pendiente>" [--reason "<qué pasó>"]
+tuku note create|rename|archive ...
+tuku scope create|update|move|rename|archive ...
+tuku context [todo|scope|entry]
+tuku doctor [<tema>]
+```
 
 Las cadencias, lo que vuelve cada cierto tiempo, son archivos del usuario y no tienen comando: cuando acepta una («todos los 10 pago Previred»), agregas su capítulo a `ambitos/<ámbito>/CADENCIAS.md` con el formato del capítulo [Cadencias](LIBRO-DE-ESTILO.md#cadencias), con solo lo que el usuario dijo (`Cuándo`, `Emite`, `Texto`; sin `Procedimiento`, `Historia` ni `Emitida hasta`: el cursor lo escribe solo el asistente), y no abres tú sus pendientes: los abre el asistente al acercarse el día.
 
@@ -53,6 +52,16 @@ Tres reglas al escribir:
 - **Se escribe lo ratificado.** Lo que el usuario piensa en voz alta, lo que retira («olvida eso») y una frase que puede ser dos cosas («quedamos al día con la Patricia»: ¿un registro, o cierra un pendiente y cuál?) no se escriben. Preguntas, y escribes con su respuesta.
 
 Qué es cada cosa está en el [libro de estilo](LIBRO-DE-ESTILO.md), y los parámetros de cada comando en `tuku <comando> -h`. Lee el capítulo de lo que vas a escribir una vez por sesión, antes de la primera escritura: [Registro](LIBRO-DE-ESTILO.md#registro), [Pendientes](LIBRO-DE-ESTILO.md#pendientes) o [Ámbito](LIBRO-DE-ESTILO.md#ámbito).
+
+## Cada carpeta con reglas
+
+Antes de escribir o crear algo en una carpeta que tenga su `AGENTS.md`, lo lees: sus reglas valen en esa carpeta. Hoy son [`notas/`](notas/AGENTS.md) y [`ambitos/`](ambitos/AGENTS.md), y vale igual para cualquier otra que el vault agregue.
+
+## Revisar el vault
+
+`tuku doctor` revisa el vault entero contra el libro de estilo y no escribe nada: cada hallazgo dice el archivo, la línea y cómo corregirlo. Lo que señala lo arreglas tú, con los comandos de arriba y el libro como referencia, en lugar de reportarlo y seguir. Con un tema (`tuku doctor todo`, `tuku doctor scope`; `tuku doctor -h` los lista) revisa una sola parte. Un error se corrige; un aviso se resuelve con el usuario.
+
+`tuku doctor stylebook` avisa del propio libro: los capítulos con una línea `#todo:` bajo el título y los capítulos o valores del template que le faltan. Cada uno se resuelve con el usuario, con sus palabras, y al terminar se borra la línea `#todo:`.
 
 ## Al iniciar la sesión
 
