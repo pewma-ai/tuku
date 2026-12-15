@@ -66,6 +66,24 @@ def capitulo(texto: str, nombre: str) -> Capitulo | None:
     return next((c for c in separar(texto) if c.nombre == nombre), None)
 
 
+_TODO = re.compile(r"^#todo:\s*(?P<texto>.*\S)\s*$")
+
+
+def por_resolver(texto: str) -> list[tuple[Capitulo, str]]:
+    """The chapters whose first line of text is `#todo: ...`, each with that to-do's text.
+
+    The marker sits right under the heading and says what the chapter still needs
+    (`personalizar este capítulo`, `el usuario debe revisar este capítulo`). Whoever
+    resolves the chapter with the user deletes the line.
+    """
+    resultado = []
+    for cap in separar(texto):
+        primera = next((linea.strip() for linea in cap.cuerpo if linea.strip()), "")
+        if marca := _TODO.match(primera):
+            resultado.append((cap, marca.group("texto")))
+    return resultado
+
+
 def _celdas(linea: str) -> list[str]:
     return [c.strip() for c in linea.strip().strip("|").split("|")]
 

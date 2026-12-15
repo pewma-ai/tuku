@@ -40,5 +40,5 @@ Es la única lista de lo que el diseño no decide todavía.
   - **Las vistas redactadas por IA en `AHORA.md`** (Plan, Compromisos, Último mes): lo que entró fueron recuadros deterministas. Falta decidir si los párrafos siguen siendo la meta.
   - **Foco u objetivos:** `x-tuku-focus` cubre hoy lo que iba a ser `## Objetivos`. Falta decidir si la sección en prosa sigue en el diseño.
 - **TUKU desde el uso** ([tuku-jpgil.md](tuku-jpgil.md)):
-  - **La entrevista de instalación** (idea del autor): instalar es una entrevista al usuario, y con sus respuestas se escriben los capítulos del libro que vienen con `#todo:` bajo el título (hoy `El autor`). `tuku doctor stylebook` ya avisa los capítulos con `#todo:` bajo el título; falta quién conduce la entrevista y qué pregunta.
+  - **Qué más pregunta la entrevista de instalación.** `tuku context` ya la entrega cuando el libro tiene capítulos con `#todo:` bajo el título (hoy solo `El autor`, con sus preguntas); falta decidir qué otros capítulos del template la piden (por ejemplo `Valores`: períodos, `day_starts`) y si la entrevista crea ámbitos iniciales.
   - **Instalación en Mac, Windows y Linux:** cómo se instala `tuku` y cómo se configura el agente en cada sistema. Se suma al ítem de configuración del agente de [TODO.md](../../TODO.md).

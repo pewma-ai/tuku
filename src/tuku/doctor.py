@@ -401,27 +401,19 @@ class _Check:
         return archivo_opcional(self.vault, relative)
 
 
-#: Marks a chapter of the stylebook that still waits for the user: a line that starts
-#: with `#todo:` right under its heading, like `#todo: personalizar este capítulo`
-#: (the template's default) or `#todo: el usuario debe revisar este capítulo` (a
-#: chapter copied from the template into the vault). The install interview, or the
-#: author, writes the chapter and deletes the line.
-_TODO_BAJO_EL_TITULO = re.compile(r"^#todo:\s*(?P<texto>.*\S)\s*$")
-
-
 def capitulos_por_resolver(libro: str) -> list[str]:
-    """Warnings for the chapters of `libro` with a `#todo:` line right under the heading."""
-    avisos = []
-    for cap in capitulos.separar(libro):
-        primera = next((linea for linea in cap.cuerpo if linea.strip()), "")
-        marca = _TODO_BAJO_EL_TITULO.match(primera.strip())
-        if marca:
-            avisos.append(
-                f"LIBRO-DE-ESTILO.md:{cap.linea}: aviso: el capítulo `## {cap.nombre}` tiene "
-                f"pendiente «{marca.group('texto')}». Resuélvelo con el usuario, con sus "
-                "palabras, y borra la línea `#todo:` al terminar."
-            )
-    return avisos
+    """Warnings for the chapters of `libro` with a `#todo:` line right under the heading.
+
+    The line is `#todo: personalizar este capítulo` (the template's default) or
+    `#todo: el usuario debe revisar este capítulo` (a chapter copied from the template).
+    The install interview, or the author, writes the chapter and deletes the line.
+    """
+    return [
+        f"LIBRO-DE-ESTILO.md:{cap.linea}: aviso: el capítulo `## {cap.nombre}` tiene "
+        f"pendiente «{texto}». Resuélvelo con el usuario, con sus palabras, y borra la "
+        "línea `#todo:` al terminar. `tuku context` trae la entrevista para hacerlo."
+        for cap, texto in capitulos.por_resolver(libro)
+    ]
 
 
 def revisar_stylebook(libro: str | None, del_template: str | None) -> Revision:

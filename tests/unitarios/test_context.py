@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from conftest import AHORA
+from conftest import AHORA, resolver_el_libro
 from tuku import context, entry, init, scope, todo
 from tuku.cli import EXITO, main
 
@@ -19,6 +19,7 @@ DIA = date(2026, 8, 10)
 @pytest.fixture
 def vault(tmp_path: Path) -> Path:
     v = init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
+    resolver_el_libro(v)
     scope.crear(v, "colegio-los-robles", palabras=["don Rodolfo", "LR"])
     (v / "bitacoras").mkdir()
     (v / "bitacoras" / "bitacora-2026-08-03-2026-08-09.md").write_text(
@@ -201,3 +202,20 @@ def test_chapter_sin_el_tema_style_es_un_error_de_uso(
     assert e.value.code == 2
     assert "--chapter solo vale con el tema `style`" in capsys.readouterr().err
     assert main(["context", "style", "--chapter", "Pendientes", "--vault", str(vault)]) == EXITO
+
+
+def test_con_un_todo_en_el_libro_context_trae_la_entrevista_y_no_el_contexto(
+    tmp_path: Path,
+) -> None:
+    v = init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
+    sin_tema = context.del_vault(v, now=AHORA).mensaje
+    assert sin_tema.startswith("# Antes de trabajar: entrevista de instalación")
+    assert "ENTREVISTA" in sin_tema and "UNA pregunta por vez" in sin_tema
+    assert "métodos nativos" in sin_tema
+    assert "`## El autor`: personalizar este capítulo" in sin_tema
+    assert "tuku assistant stylebook set-periods" in sin_tema
+    assert "# AHORA.md" not in sin_tema
+    assert "#todo:" in context.del_vault(v, "style", now=AHORA).mensaje
+
+    resolver_el_libro(v)
+    assert "# El autor" in context.del_vault(v, now=AHORA).mensaje

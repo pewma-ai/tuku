@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from conftest import AHORA
+from conftest import AHORA, resolver_el_libro
 from tuku import archive, config, context, init, period, stylebook
 from tuku.cli import EXITO, RECHAZO, main
 from tuku.doctor import revisar_periodo, revisar_stylebook
@@ -146,7 +146,9 @@ def test_archiving_a_day_keeps_the_period_of_the_logbook() -> None:
 
 @pytest.fixture
 def vault(tmp_path: Path) -> Path:
-    return init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
+    v = init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
+    resolver_el_libro(v)
+    return v
 
 
 def test_context_without_a_topic_says_the_period_in_course(vault: Path) -> None:

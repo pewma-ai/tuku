@@ -43,3 +43,13 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
 
 #: El instante que los tests le dan a los casos de uso: miércoles 12 de agosto de 2026, 09:00.
 AHORA = datetime(2026, 8, 12, 9, 0)
+
+
+def resolver_el_libro(vault: Path) -> None:
+    """Deletes the `#todo:` lines of the vault's stylebook, as the install interview does."""
+    libro = vault / "LIBRO-DE-ESTILO.md"
+    texto = libro.read_text(encoding="utf-8")
+    libro.write_text(
+        "\n".join(x for x in texto.splitlines() if not x.startswith("#todo:")) + "\n",
+        encoding="utf-8",
+    )

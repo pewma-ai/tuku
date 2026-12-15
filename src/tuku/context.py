@@ -12,6 +12,10 @@ Solo lee. Sin tema van `style`, `entry` y `scope`, en ese orden:
 | `cadence` | Las cadencias vivas y su origen (solo con el tema) | `asistente/`, `ambitos/` |
 | `learned` | Las inferencias del asistente con su evidencia (solo con el tema) | `asistente/` |
 
+Sin tema, si el libro de estilo tiene capítulos con una línea `#todo:` bajo el título,
+`context` no trae el contexto: trae la entrevista que el agente debe hacerle al usuario
+para resolverlos, y después se vuelve a leer.
+
 `--since` es un número de días o una fecha (`AAAA-MM-DD`); sin él, los
 `context_since_days` de los Valores del libro (2 por defecto).
 
@@ -278,6 +282,65 @@ def _note(vault: Path) -> str:
     return "sin tipos de nota: las notas todavía no están en el libro de estilo."
 
 
+#: What to ask for each chapter that can wait for the user; any other chapter gets the
+#: generic question. `El autor` is the one the template ships with a `#todo:`.
+_PREGUNTAS = {
+    "El autor": (
+        "quién es y a qué se dedica; cómo habla (tuteo, voseo o formal) y con qué voz se "
+        "escribe su vault; su ritmo (qué períodos vive, como turno y descanso, y cuándo "
+        "empiezan y terminan: si cambian, se ajustan con `tuku assistant stylebook "
+        "set-periods`); y cuánto quiere que intervenga el agente y en qué temas"
+    ),
+}
+
+
+def _entrevista(vault: Path) -> str | None:
+    """The install interview when the stylebook has `#todo:` chapters, or `None`."""
+    from tuku.config import LIBRO, archivo_vault
+
+    ruta = archivo_vault(vault, LIBRO)
+    if not ruta.is_file():
+        return None
+    pendientes = capitulos.por_resolver(capitulos.sin_frontmatter(archivo.leer(ruta)))
+    if not pendientes:
+        return None
+    lista = "\n".join(
+        f"- `## {cap.nombre}`: {texto}"
+        + (f". Pregunta: {_PREGUNTAS[cap.nombre]}." if cap.nombre in _PREGUNTAS else "")
+        for cap, texto in pendientes
+    )
+    return "\n".join(
+        [
+            "# Antes de trabajar: entrevista de instalación",
+            "",
+            f"El libro de estilo (`{LIBRO}`) tiene capítulos con una línea `#todo:` bajo su",
+            "título. Esto es una ENTREVISTA al usuario: hazla ahora, antes de registrar o",
+            "abrir cualquier cosa, y no leas más contexto hasta terminarla.",
+            "",
+            lista,
+            "",
+            "Cómo entrevistar:",
+            '1. Lee cada capítulo con `tuku context style --chapter "<nombre>"`: su texto',
+            "   dice qué debe contener.",
+            "2. Pregunta UNA pregunta por vez y espera la respuesta antes de hacer la",
+            "   siguiente. Nunca una lista de preguntas juntas.",
+            "3. Usa tus métodos nativos para preguntarle al usuario (la herramienta de",
+            "   preguntas o de entrevista de tu entorno, con opciones de respuesta cuando",
+            "   las haya), y si no tienes una, pregunta en el chat, de a una.",
+            "4. No inventes ni infieras lo que no dijo: escribe lo que responde, con sus",
+            f"   palabras y en su voz, en `{LIBRO}`, en lugar del texto guía del capítulo.",
+            "5. Si no quiere responder algo, déjalo fuera del capítulo y pregúntale si quita",
+            "   igualmente la línea `#todo:` o la deja para después.",
+            "6. Al terminar, borra la línea `#todo:` de cada capítulo resuelto y corre",
+            "   `tuku doctor stylebook`, que debe quedar sin avisos.",
+            "7. Vuelve a leer `tuku context`: con el libro resuelto trae el contexto de",
+            "   trabajo, y ahí empiezas. Si el usuario prefiere postergar la entrevista,",
+            "   puedes leer `tuku context entry`, `tuku context scope` y `tuku context todo`",
+            "   por separado.",
+        ]
+    )
+
+
 def del_vault(
     vault: Path,
     tema: str | None = None,
@@ -315,6 +378,8 @@ def del_vault(
     }
     if tema == "style":
         return _libro(vault, chapter)
+    if tema is None and (entrevista := _entrevista(vault)) is not None:
+        return Resultado.hecho(entrevista)
     temas = [tema] if tema else list(EN_TODOS)
     if len(temas) == 1:
         return Resultado.hecho(secciones[temas[0]][1]())
