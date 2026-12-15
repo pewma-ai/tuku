@@ -120,7 +120,6 @@ Los niveles superiores resumen al de abajo. `reports` de los [Valores](#valores)
 ## Sin decidir
 
 - Los tipos de nota, y las personas.
-- Quién mantiene `index.md` y `log.md` (el formato es el de OKF 0.3) y con qué comando.
 
 ## Valores
 
