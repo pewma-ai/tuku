@@ -254,7 +254,7 @@ def region_de_la_ventana(
     escalera: tuple[str, ...] = todo_core.ESCALERA,
     formato: str = FORMATO_FECHA,
 ) -> list[str]:
-    """Overdue (`[!warning]`), due-today (`[!tip]`), and upcoming (`[!todo]`) callouts."""
+    """Overdue (`[!warning]`), upcoming (`[!todo]`), and due-today (`[!tip]`) callouts."""
     atrasados = [
         linea_de_la_ventana(f, hoy, rutas, escalera, formato)
         for f in filas
@@ -275,12 +275,6 @@ def region_de_la_ventana(
     bloques: list[str] = []
     if atrasados:
         bloques.extend(["> [!warning]- Pendientes atrasados", *(f"> {x}" for x in atrasados)])
-    if due_today:
-        if bloques:
-            bloques.append("")
-        bloques.extend(
-            ["> [!tip]+ Pendientes de hoy: ¡A por ello!", *(f"> {x}" for x in due_today)]
-        )
     if proximos:
         if bloques:
             bloques.append("")
@@ -289,6 +283,12 @@ def region_de_la_ventana(
                 f"> [!todo]+ Pendientes de los próximos {ventana} días",
                 *(f"> {x}" for x in proximos),
             ]
+        )
+    if due_today:
+        if bloques:
+            bloques.append("")
+        bloques.extend(
+            ["> [!tip]+ Pendientes de hoy: ¡A por ello!", *(f"> {x}" for x in due_today)]
         )
     return bloques
 

@@ -71,5 +71,11 @@ def test_vistas_en_ahora_pone_callouts_de_periodo_y_atrasados() -> None:
     assert (
         "> [!todo]+ Pendientes de los próximos 7 días\n> - *(Ago/13)* llamar al banco" in nuevo
     )
+    assert (
+        nuevo.index("> [!important] Estoy en turno")
+        < nuevo.index("> [!warning]- Pendientes atrasados")
+        < nuevo.index("> [!todo]+ Pendientes de los próximos 7 días")
+        < nuevo.index("> [!tip]+ Pendientes de hoy: ¡A por ello!")
+    )
     assert nuevo.count("enviar informe") == 1
     assert vistas_en_ahora(nuevo, pendientes, hoy=date(2026, 8, 10)) == nuevo
