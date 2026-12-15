@@ -1,13 +1,13 @@
 """tuku context: lo que el agente necesita para decidir, sin abrir archivos.
 
-Solo lee. Sin tema van `style`, `entry`, `scope` y `todo`, en ese orden:
+Solo lee. Sin tema van `style`, `entry` y `scope`, en ese orden:
 
 | Tema | Qué trae | De dónde |
 | --- | --- | --- |
 | `style` | Sin tema, `El autor` y el período; con el tema, el libro o un `--chapter` | libro |
-| `entry` | Los registros desde `--since`, bajo su día | `AHORA.md` y las bitácoras que cruza |
+| `entry` | Cabecera viva de `AHORA.md` y registros desde `--since` | `AHORA.md`, `bitacoras/` |
 | `scope` | Cada ámbito con su ruta y sus keywords | `ambitos/` |
-| `todo` | Los pendientes abiertos, atrasados marcados (`--late`: solo esos) | `PENDIENTES.md` |
+| `todo` | Pendientes abiertos (`--late`: solo atrasados; solo con el tema) | `PENDIENTES.md` |
 | `note` | Nada todavía: las notas no están en el libro (solo con el tema) | — |
 | `cadence` | Las cadencias vivas y su origen (solo con el tema) | `asistente/`, `ambitos/` |
 | `learned` | Las inferencias del asistente con su evidencia (solo con el tema) | `asistente/` |
@@ -30,8 +30,8 @@ from tuku.resultado import Resultado
 
 TEMAS = ("entry", "scope", "todo", "style", "note", "cadence", "learned")
 
-#: Los temas que entran sin pedir uno. `note`, `cadence` y `learned` esperan a que se pidan.
-EN_TODOS = ("style", "entry", "scope", "todo")
+#: Temas sin argumento; `todo`, `note`, `cadence` y `learned` entran solo si se piden.
+EN_TODOS = ("style", "entry", "scope")
 
 #: Días hacia atrás que lee `entry` sin `--since` ni `context_since_days` en el libro.
 DESDE_POR_DEFECTO = 2
@@ -115,11 +115,34 @@ def registros_desde(
     return dias
 
 
+def _ahora_header(vault: Path) -> str:
+    """Return the live preamble of `AHORA.md` up to the first `## ` heading."""
+    ahora_path = vault / "AHORA.md"
+    if not ahora_path.is_file():
+        return ""
+    lines = capitulos.sin_frontmatter(archivo.leer(ahora_path)).splitlines()
+    start = next(
+        (i + 1 for i, line in enumerate(lines) if line.strip() == "# Actividad diaria"),
+        None,
+    )
+    if start is None:
+        return ""
+    end = next(
+        (i for i in range(start, len(lines)) if lines[i].startswith("## ")),
+        len(lines),
+    )
+    return "\n".join(lines[start:end]).strip()
+
+
 def _entry(vault: Path, inicio: date, hoy: date) -> str:
+    header = _ahora_header(vault)
     dias = registros_desde(vault, inicio, hoy)
-    if not dias:
-        return f"sin registros desde el {inicio.isoformat()}."
-    return "\n\n".join(f"## {dia}\n" + "\n".join(lineas) for _, dia, lineas in dias)
+    days_text = (
+        "\n\n".join(f"## {dia}\n" + "\n".join(lineas) for _, dia, lineas in dias)
+        if dias
+        else f"sin registros desde el {inicio.isoformat()}."
+    )
+    return f"{header}\n\n{days_text}" if header else days_text
 
 
 def _scope(vault: Path) -> str:

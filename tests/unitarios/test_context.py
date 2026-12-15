@@ -58,7 +58,26 @@ def test_since_es_un_numero_de_dias_o_una_fecha() -> None:
 
 
 def test_entry_lee_los_dias_desde_since_tambien_en_un_ciclo_cerrado(vault: Path) -> None:
+    from tuku import regenerate
+
+    ahora_path = vault / "AHORA.md"
+    ahora_path.write_text(
+        ahora_path.read_text(encoding="utf-8").replace(
+            "---\n",
+            "---\nperiod: turno\nx-tuku-focus:\n  - colegio-los-robles\n",
+            1,
+        ),
+        encoding="utf-8",
+    )
+    regenerate.regenerar(vault, tema="todo", hoy=HOY)
+
     salida = context.del_vault(vault, "entry", "3", now=AHORA).mensaje
+    assert "> [!important] Estoy en turno" in salida
+    assert "[colegio-los-robles](ambitos/colegio-los-robles/colegio-los-robles.md)" in salida
+    assert "> [!warning]- Pendientes atrasados" in salida
+    assert salida.index("> [!important] Estoy en turno") < salida.index(
+        "## Miércoles 12 de agosto"
+    )
     assert "## Domingo 9 de agosto" in salida and "(18:00) revisé las cuentas" in salida
     assert "llamé a don Rodolfo" in salida
     assert "entregué los cuadernos" not in salida
@@ -139,10 +158,10 @@ def test_sin_tema_trae_todos_y_since_malo_rechaza(vault: Path) -> None:
     for titulo in (
         "# Registros desde",
         "# Ámbitos",
-        "# Pendientes",
         "# El autor",
     ):
         assert titulo in todo_junto
+    assert "# Pendientes" not in todo_junto
     assert not context.del_vault(vault, since="ayer", now=AHORA).ok
     assert main(["context", "scope", "--vault", str(vault)]) == EXITO
 
