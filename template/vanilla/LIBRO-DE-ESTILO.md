@@ -11,7 +11,12 @@ description: "Cómo se escribe en el vault, con ejemplos."
 
 #todo: personalizar este capítulo
 
-Quién eres, a qué te dedicas, cómo hablas y tu ritmo (qué períodos vives, como `periods` en `Valores`, y cuándo empiezan y terminan), y cuánto quieres que intervenga el agente y en qué temas. Lo escribes tú; el agente te propone lo que aprende de ti y lo agrega con tu sí.
+Entrevista al usuario para escribir este capítulo, que dice quién es y cuánto quiere que intervenga el agente. Escribe sus respuestas aquí, con sus palabras y en su voz, en lugar de este texto guía, y borra la línea `#todo:`. Pregunta, una cosa por vez:
+
+- quién es y a qué se dedica;
+- cómo habla (tuteo, voseo o formal) y con qué voz se escribe su vault;
+- su ritmo: qué períodos vive (como turno y descanso) y cuándo empiezan y terminan. Si cambian los `periods` de `Valores`, se ajustan con `tuku assistant stylebook set-periods`;
+- cuánto quiere que intervenga el agente y en qué temas.
 
 ## Registro
 
