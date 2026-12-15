@@ -169,14 +169,31 @@ def test_agent_skills_follow_convention_and_dispatch_checks_skill_files(tmp_path
     vault = init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
     expected = {
         "asistente": {"registrar", "pendientes", "libro", "ritmo"},
-        "conserje": {"dia", "cadencias", "rezagadas", "orden", "etiquetas", "limpiar"},
+        "conserje": {
+            "dia",
+            "revisar-cadencias",
+            "rezagadas",
+            "proximo-periodo",
+            "orden",
+            "etiquetas",
+            "limpiar",
+        },
         "contralor": {"reporte", "resumen-dia", "medir"},
-        "estratega": {"foco", "radar", "plan", "periodo", "aprender", "ofrecer", "brainstorm"},
+        "estratega": {
+            "foco",
+            "radar",
+            "plan",
+            "periodo",
+            "aprender",
+            "ofrecer",
+            "brainstorm",
+            "sugerir-cadencias",
+        },
         "escriba": {"nota", "buscar", "idea", "persona"},
         "cuñado": set(),
     }
     for agent, skills in expected.items():
-        skills_dir = vault / "agentes" / agent / "skills"
+        skills_dir = vault / "agents" / agent / "skills"
         assert skills_dir.is_dir(), agent
         found = {p.parent.name for p in skills_dir.glob("*/SKILL.md")}
         assert found == skills, agent
@@ -185,12 +202,12 @@ def test_agent_skills_follow_convention_and_dispatch_checks_skill_files(tmp_path
             assert f"name: {skill}\n" in text
             assert "description:" in text
 
-    bad_skill = vault / "agentes" / "asistente" / "skills" / "registrar" / "SKILL.md"
+    bad_skill = vault / "agents" / "asistente" / "skills" / "registrar" / "SKILL.md"
     bad_skill.write_text(
         bad_skill.read_text(encoding="utf-8") + "\n`tuku inventado foo`\n",
         encoding="utf-8",
     )
     res = doctor.revisar_vault(vault, tema="dispatch", comandos=frozenset({"entry create"}))
     assert not res.ok
-    assert "agentes/asistente/skills/registrar/SKILL.md" in res.mensaje
+    assert "agents/asistente/skills/registrar/SKILL.md" in res.mensaje
     assert "`tuku inventado foo`" in res.mensaje

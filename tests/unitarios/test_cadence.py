@@ -229,7 +229,7 @@ def test_hasta_ends_a_temporary_cadence(vault: Path) -> None:
 
 
 def test_context_cadence_lists_the_assistants_and_skips_archived_scopes(vault: Path) -> None:
-    (vault / "agentes" / "CADENCIAS.md").write_text(
+    (vault / "agents" / "CADENCIAS_AGENTES.md").write_text(
         "## Plan del período\n\n**Cuándo:** cada viernes\n**Emite:** tarea\n", encoding="utf-8"
     )
     archived = vault / "ambitos" / "ARCHIVADOS" / "viejo"
@@ -241,7 +241,7 @@ def test_context_cadence_lists_the_assistants_and_skips_archived_scopes(vault: P
     assert result.ok
     assert (
         "## Plan del período" in result.mensaje
-        and "origen: agentes/CADENCIAS.md" in result.mensaje
+        and "origen: agents/CADENCIAS_AGENTES.md" in result.mensaje
     )
     assert "## Gastos comunes" in result.mensaje
     assert "Viejos" not in result.mensaje

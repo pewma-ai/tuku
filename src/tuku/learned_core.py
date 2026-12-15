@@ -3,7 +3,7 @@
 Pure functions from text to text: they read no disk and no clock. `assistant` holds the use
 cases that read the vault (`devel/borradores/agentes.md`, «Fase 5»).
 
-`agentes/APRENDIDO.md` has one `##` section per inference. The heading is the rule, in one
+`agents/APRENDIDO.md` has one `##` section per inference. The heading is the rule, in one
 line; under it the `Estado:` (`propuesta`, `ofrecida`, `aceptada` or `descartada`), an optional
 `Tema:` and the `Evidencia:` list, one `- AAAA-MM-DD: registro` per record that holds it up:
 
@@ -36,23 +36,23 @@ from tuku.assistant_core import LOG_FILE, LogLine, add_log_lines
 from tuku.plan import Change
 from tuku.resultado import Resultado
 
-LEARNED_FILE = "agentes/APRENDIDO.md"
+LEARNED_FILE = "agents/APRENDIDO.md"
 
 STATUSES = ("propuesta", "ofrecida", "aceptada", "descartada")
 
 #: The statuses `learn mark` sets: a new inference is always `propuesta`.
 MARKS = STATUSES[1:]
 
-#: The file as `tuku init` seeds it; `template/vanilla/agentes/` holds the same text.
+#: The file as `tuku init` seeds it; `template/vanilla/agents/` holds the same text.
 EMPTY_LEARNED = (
     "---\n"
     "type: Learned\n"
-    'description: "Lo que el estratega infirió del autor, '
+    'description: "Lo que el ESTRATEGA infirió del autor, '
     'con los registros que lo sostienen."\n'
     "---\n"
     "\n"
     "Una sección por inferencia: la regla en el título, su `Estado:` y su `Evidencia:`. "
-    "Se lee cuando hace falta (`tuku context learned`), no en cada sesión.\n"
+    "Se lee cuando hace falta, no en cada sesión.\n"
 )
 
 _EVIDENCE = re.compile(r"^- (?P<d>\d{4}-\d{2}-\d{2}): (?P<t>\S.*)$")

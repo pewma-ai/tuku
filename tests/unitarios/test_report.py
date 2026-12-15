@@ -392,7 +392,7 @@ def test_plan_report_has_no_review_pending_without_a_scope_to_resolve() -> None:
         "revisar el reporte del período vacaciones (desde 2026-10-10)"
         in change.files["PENDIENTES.md"]
     )
-    assert "abrí el pendiente" in change.files["agentes/BITACORA.md"]
+    assert "abrí el pendiente" in change.files["agents/BITACORA.md"]
 
 
 # ------------------------------------------------------------- over a vault

@@ -16,10 +16,10 @@ from tuku.scope_tree import ARCHIVED
 _IGNORED_NOTE_FILES = frozenset({"index.md", "AGENTS.md"})
 _DAILY_FILES = ("AHORA.md", "PENDIENTES.md", "ambitos/RESUMEN-AMBITOS.md")
 _ASSISTANT_FILES = (
-    "agentes/GUIA.md",
-    "agentes/TAREAS.md",
-    "agentes/PIZARRA.md",
-    "agentes/BITACORA.md",
+    "agents/GUIA_DE_AGENTES.md",
+    "agents/TAREAS.md",
+    "agents/PIZARRA.md",
+    "agents/BITACORA.md",
 )
 
 

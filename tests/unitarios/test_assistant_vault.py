@@ -53,8 +53,8 @@ def tasks_of(vault: Path) -> list[assistant_core.Task]:
 
 
 def test_init_seeds_the_corner_and_the_doctor_accepts_it(vault: Path) -> None:
-    assert (vault / "agentes" / "TAREAS.md").is_file()
-    assert (vault / "agentes" / "BITACORA.md").is_file()
+    assert (vault / "agents" / "TAREAS.md").is_file()
+    assert (vault / "agents" / "BITACORA.md").is_file()
     assert main(["doctor", "--vault", str(vault)], now=AHORA) == EXITO
 
 
@@ -83,7 +83,7 @@ def test_the_tick_opens_the_pending_logs_it_and_leaves_no_trace_the_second_time(
 
 def test_the_tick_works_in_a_vault_without_the_corner_and_creates_it(vault: Path) -> None:
     for name in ("TAREAS.md", "BITACORA.md"):
-        (vault / "agentes" / name).unlink()
+        (vault / "agents" / name).unlink()
     assert assistant.day_in_vault(vault, now=datetime(2026, 9, 5, 6, 0)).ok
     assert assistant_core.log_cursor(log_of(vault)) == date(2026, 9, 5)
     assert tasks_of(vault) == []

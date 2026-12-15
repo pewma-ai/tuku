@@ -3,7 +3,7 @@
 Pure functions from text to text: they read no disk and no clock. `assistant` holds the
 use cases that read the vault, call these planners and hand the `Change` to `plan.apply`.
 
-The assistant's corner is `agentes/` (`devel/borradores/agentes.md`):
+The assistant's corner is `agents/` (`devel/borradores/agentes.md`):
 
 - `TAREAS.md`: its work plan, one table with the columns `Estado`, `Vence`, `Nivel`,
   `Intentos` and `Detalle`. A done task leaves the table and stays in the log.
@@ -26,7 +26,7 @@ later period task already says when it changes: the worst case is a period one d
 late, never an empty one. Once per day: with the cursor on today only a task due since
 the last run is applied.
 
-**What it reads and writes:** `agentes/TAREAS.md` and `agentes/BITACORA.md`, `AHORA.md`
+**What it reads and writes:** `agents/TAREAS.md` and `agents/BITACORA.md`, `AHORA.md`
 (its `period`) and what the cadence emission touches. **By hand:** add or delete a row of
 the table, write the line of the log under its day, and set the cursor.
 """
@@ -43,8 +43,8 @@ from tuku import period as period_mod
 from tuku.plan import Change, State
 from tuku.resultado import Resultado
 
-TASKS_FILE = "agentes/TAREAS.md"
-LOG_FILE = "agentes/BITACORA.md"
+TASKS_FILE = "agents/TAREAS.md"
+LOG_FILE = "agents/BITACORA.md"
 
 STATES = ("abierta", "en curso", "bloqueada")
 #: The agents of the team (`devel/borradores/agentes.md`); a task names the one that does it.
@@ -52,7 +52,7 @@ LEVELS = ("asistente", "conserje", "contralor", "estratega", "escriba", "cuñado
 
 HEADER = "| Estado | Vence | Agente | Intentos | Detalle |"
 
-#: The files as `tuku init` seeds them; `template/vanilla/agentes/` holds the same text.
+#: The files as `tuku init` seeds them; `template/vanilla/agents/` holds the same text.
 _STATES_LINE = (
     "Estados: abierta, en curso, bloqueada. "
     "Agentes: asistente, conserje, contralor, estratega, escriba, cuñado."
@@ -78,7 +78,7 @@ description: "Qué hizo el equipo de agentes, cuándo, y lo que falló o lo sorp
 
 **Último día procesado:** nunca
 
-Una sección `## AAAA-MM-DD` por día. `- [ ]` es lo que necesita al autor.
+Una sección `## AAAA-MM-DD` por día. Conserva la última semana (7 días).
 """
 
 CATCH_UP_TASK = "preguntar cuánto ponerse al día"
