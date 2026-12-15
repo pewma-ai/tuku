@@ -156,7 +156,7 @@ def test_late_sin_el_tema_todo_es_un_error_de_uso(
 def test_sin_tema_trae_todos_y_since_malo_rechaza(vault: Path) -> None:
     todo_junto = context.del_vault(vault, now=AHORA).mensaje
     for titulo in (
-        "# Registros desde",
+        "# AHORA.md hasta el 2026-08-10 (inclusive)",
         "# Ámbitos",
         "# El autor",
     ):
