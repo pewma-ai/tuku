@@ -308,7 +308,7 @@ def opened(change: Change) -> list[tuple[str, str]]:
 
 def test_crossing_the_end_of_a_quarter_opens_its_report_task_for_the_strategist() -> None:
     change = tick("2026-12-31", NOW, ("período", "trimestre"))
-    assert opened(change) == [("estratega", "redactar el reporte del trimestre 2026-T4")]
+    assert opened(change) == [("contralor", "redactar el reporte del trimestre 2026-T4")]
     log = change.files[assistant_core.LOG_FILE]
     assert "abrí la tarea «redactar el reporte del trimestre 2026-T4»" in log
     assert "tarea abierta: redactar el reporte del trimestre 2026-T4" in change.message
@@ -325,7 +325,7 @@ def test_the_first_day_of_a_year_opens_the_month_quarter_and_year_tasks_in_order
 
 def test_a_level_the_book_does_not_ask_for_opens_nothing() -> None:
     assert opened(tick("2026-12-31", NOW, ("período", "año"))) == [
-        ("estratega", "redactar el reporte del año 2026")
+        ("contralor", "redactar el reporte del año 2026")
     ]
     assert opened(tick("2026-12-31", NOW, ("período",))) == []
 
@@ -338,7 +338,7 @@ def test_a_tick_without_a_crossing_or_without_cursor_opens_nothing() -> None:
 
 def test_a_tick_that_slept_months_opens_the_last_finished_report_and_logs_the_others() -> None:
     change = tick("2026-05-03", datetime(2026, 10, 2, 6, 30), ("período", "trimestre"))
-    assert opened(change)[:1] == [("estratega", "redactar el reporte del trimestre 2026-T3")]
+    assert opened(change)[:1] == [("contralor", "redactar el reporte del trimestre 2026-T3")]
     assert [d for _, d in opened(change)].count(
         "redactar el reporte del trimestre 2026-T2"
     ) == 0

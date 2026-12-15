@@ -182,5 +182,11 @@ def test_reubicar_recalcula_los_links_de_lo_movido_y_no_toca_el_resto() -> None:
     for texto in (
         "[web](https://x.y) [aca](#seccion) `[a](ambitos/a/a.md)`",
         "- 09:12 - [personal](ambitos/personal/personal.md) cuerpo",
+        "carpeta [`skills/`](skills/)",
     ):
         assert link.reubicar(texto, "AHORA.md", "AHORA.md", MOVIDO) == texto
+
+    assert (
+        link.reubicar("ver [`a.md`](ambitos/a/a.md)", "AHORA.md", "AHORA.md", MOVIDO)
+        == "ver [`a.md`](ambitos/g/a/a.md)"
+    ), "conserva el código en la etiqueta al reescribir un link"

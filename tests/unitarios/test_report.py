@@ -464,7 +464,11 @@ def test_the_tick_opens_the_report_and_plan_tasks_when_the_period_changes(vault:
         "redactar el plan del período fin de semana",
     ]
     tasks = (vault / assistant_core.TASKS_FILE).read_text("utf-8")
-    assert all(t.level == "contralor" for t in assistant_core.parse_tasks(tasks))
+    assert [(t.level, t.detail) for t in assistant_core.parse_tasks(tasks)] == [
+        ("estratega", "redactar el plan del período semana laboral"),
+        ("contralor", "redactar el reporte del período semana laboral terminado"),
+        ("estratega", "redactar el plan del período fin de semana"),
+    ]
     log = (vault / assistant_core.LOG_FILE).read_text("utf-8")
     assert "abrí la tarea «redactar el reporte del período semana laboral terminado»" in log
     before = snapshot(vault)

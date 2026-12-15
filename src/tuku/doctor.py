@@ -109,30 +109,33 @@ def inexistentes(nombrados: list[str], comandos: frozenset[str]) -> list[str]:
     """Los nombrados que no son un comando del CLI.
 
     `context scope` o `doctor todo` existen: son un comando sin verbos seguido
-    de su TEMA. `scope` solo también: nombra la familia de `tuku scope create`,
-    `move` y los demás.
+    de su TEMA. Un prefijo de comando (`scope`, `assistant task`, `assistant
+    stylebook`) también: nombra la familia de sus subcomandos.
     """
-    sustantivos = {c.split()[0] for c in comandos}
+    prefijos = {
+        " ".join(partes[:i])
+        for c in comandos
+        for partes in (c.split(),)
+        for i in range(1, len(partes))
+    }
     return [
         c
         for c in nombrados
-        if c not in comandos and c.split()[0] not in comandos and c not in sustantivos
+        if c not in comandos and c.split()[0] not in comandos and c not in prefijos
     ]
 
 
-def revisar_despacho(agents_md: str | None, comandos: frozenset[str]) -> Revision:
-    """Verifica que la tabla de despacho no nombre comandos que no existen.
+def revisar_despacho(
+    agents_md: str | None,
+    comandos: frozenset[str],
+    *,
+    extra_files: dict[str, str] | None = None,
+) -> Revision:
+    """Verify that AGENTS.md and agent SKILL.md files only name real CLI commands.
 
-    Es la revisión más barata del epic 003 y la que más sostiene: el `AGENTS.md`
-    es lo único que hace que un agente cualquiera opere el vault igual, y si
-    nombra un comando que no existe, ningún agente lo arregla. Un modelo que
-    encuentra `tuku entry create` en la tabla lo va a correr, va a recibir un
-    error de uso, y va a improvisar: casi siempre editando el archivo a mano,
-    que es lo único que el vault prohíbe.
-
-    Al revés no se afirma nada. Que el CLI tenga comandos que la tabla no nombra
-    es lo normal: la tabla enruta lo que el autor dice, no documenta la
-    superficie (`spec/despacho.md`).
+    Root `AGENTS.md` is always required. When `extra_files` is provided (such as
+    `agentes/**/AGENTS.md` and `agentes/**/SKILL.md`), commands named across all
+    of them are checked and any unknown command is reported against its file.
     """
     if agents_md is None:
         return Revision(
@@ -142,8 +145,29 @@ def revisar_despacho(agents_md: str | None, comandos: frozenset[str]) -> Revisio
             False,
         )
 
-    nombrados = comandos_de_despacho(agents_md)
-    if not nombrados:
+    files: list[tuple[str, str]] = [("AGENTS.md", agents_md)]
+    if extra_files:
+        files.extend(sorted(extra_files.items()))
+
+    vistos: list[str] = []
+    problemas: list[str] = []
+    for ruta, texto in files:
+        nombrados = comandos_de_despacho(texto)
+        for cmd in nombrados:
+            if cmd not in vistos:
+                vistos.append(cmd)
+        faltan = inexistentes(nombrados, comandos)
+        if faltan:
+            lista = ", ".join(f"`tuku {c}`" for c in faltan)
+            problemas.append(
+                f"{ruta}: error: nombra comandos que no existen: {lista}. "
+                f"Corrige el archivo, o agrega el comando al CLI si es el que falta."
+            )
+
+    if problemas:
+        return Revision("dispatch", "\n".join(problemas), False)
+
+    if not vistos:
         return Revision(
             "dispatch",
             "AGENTS.md: error: no nombra ningún comando. La tabla de despacho es "
@@ -151,17 +175,7 @@ def revisar_despacho(agents_md: str | None, comandos: frozenset[str]) -> Revisio
             False,
         )
 
-    faltan = inexistentes(nombrados, comandos)
-    if faltan:
-        lista = ", ".join(f"`tuku {c}`" for c in faltan)
-        return Revision(
-            "dispatch",
-            f"AGENTS.md: error: nombra comandos que no existen: {lista}. "
-            f"Corrige la tabla, o agrega el comando al CLI si es el que falta.",
-            False,
-        )
-
-    return Revision("dispatch", f"dispatch: {len(nombrados)} comandos, todos existen.", True)
+    return Revision("dispatch", f"dispatch: {len(vistos)} comandos, todos existen.", True)
 
 
 def tipo_declarado(texto: str) -> str | None:
@@ -479,7 +493,14 @@ def _check_frontmatter(c: _Check) -> list[Revision]:
 def _check_dispatch(c: _Check) -> list[Revision]:
     if c.comandos is None:
         return []
-    return [revisar_despacho(c.read("AGENTS.md"), c.comandos)]
+    extra = {
+        rel: contenido
+        for rel in archivos_md(c.vault)
+        if rel != "AGENTS.md"
+        and Path(rel).name in {"AGENTS.md", "SKILL.md"}
+        and (contenido := c.read(rel)) is not None
+    }
+    return [revisar_despacho(c.read("AGENTS.md"), c.comandos, extra_files=extra)]
 
 
 def _check_link(c: _Check) -> list[Revision]:

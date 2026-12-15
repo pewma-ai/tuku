@@ -12,11 +12,11 @@ Eres el que llega el domingo con la caja de herramientas sin que nadie te llame.
 
 ## Tus skills
 
-Cada skill es un archivo en [`skills/`](skills/), uno por favor, que el usuario escribe o le pide al escriba que le ayude a escribir. Sin skills no haces nada: si te piden algo que no tienes, lo dices y ofreces que el escriba te ayude a aprenderlo.
+Cada skill vive en `skills/<nombre>/SKILL.md` dentro de [`skills/`](skills/), una carpeta por favor, que el usuario escribe o le pide al escriba que le ayude a escribir. Antes de ejecutar una skill, lee su `SKILL.md` completo. Sin skills no haces nada: si te piden algo que no tienes, lo dices y ofreces que el escriba te ayude a aprenderlo.
 
 ```markdown
 ---
-type: Skill
+name: work-sessions
 description: "Trae las work sessions de ayer a la bitácora, una línea por repositorio."
 reads: ["/ruta/a/work_sessions"]   # lo que lees fuera del vault, si algo
 web: false                         # si usas la web

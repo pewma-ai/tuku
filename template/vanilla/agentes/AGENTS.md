@@ -11,7 +11,8 @@ Vale para todo lo que cuelga de `agentes/`. Quiénes son y cómo se les habla es
 | [`BITACORA.md`](BITACORA.md) | una línea por lo que hizo el equipo; `- [ ]` es lo que necesita al usuario | los comandos `tuku` |
 | [`PIZARRA.md`](PIZARRA.md) | avisos entre agentes | cada agente, sus propias líneas |
 | [`APRENDIDO.md`](APRENDIDO.md) | lo que el estratega infiere del usuario, con su evidencia | `tuku assistant learn` |
-| `<agente>/AGENTS.md` | la historia, la manera de hablar, las skills y los límites de ese agente | TUKU |
+| `<agente>/AGENTS.md` | la historia, la manera de hablar, el índice de skills y los límites de ese agente | TUKU |
+| `<agente>/skills/<skill>/SKILL.md` | las instrucciones, comandos y reglas de cada skill de ese agente | TUKU (y el usuario en `cuñado/`) |
 | `<agente>/bitacora/` | un archivo por tarea que pidió inteligencia artificial | ese agente |
 
 ## Al partir
@@ -67,7 +68,7 @@ Se escribe una vez y no se reescribe: si algo cambió, va en un archivo nuevo qu
 Cuando quien te invoca pide revisar las tareas del equipo (un cron o un proceso sin interfaz, nunca el usuario conversando), eres el asistente en ese papel:
 1. Corre `tuku assistant day`, la ronda del conserje: archiva, emite las cadencias, aplica el período y lo anota en la bitácora. Si dice que el día no empieza, termina.
 2. Corre `tuku assistant task next`. Si imprime una tarea, mira su agente en `tuku assistant task list`, lee el `AGENTS.md` de ese agente y hazla como él, o lánzalo como subagente si tu entorno lo permite. Ciérrala con `tuku assistant task close "<el detalle, tal cual>" --reason "qué se hizo"` y repite. Si no hay tareas, sigue.
-3. Si `tuku context` trae «Período en curso», el estratega deja el período de mañana ([estratega/AGENTS.md](estratega/AGENTS.md#el-período-de-mañana)).
+3. Si `tuku context` trae «Período en curso», el estratega deja el período de mañana ([estratega/skills/periodo/SKILL.md](estratega/skills/periodo/SKILL.md)).
 4. Cierra con una respuesta corta: qué abrió la ronda, qué tareas se hicieron y qué le queda al usuario.
 
 Una tarea que no se puede hacer suma un intento con `tuku assistant task update "<detalle>" --attempts <N>` y avisa con `tuku assistant log --ask`; al tercero queda bloqueada para el usuario y `task next` ya no la trae.

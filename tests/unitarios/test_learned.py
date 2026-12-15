@@ -36,7 +36,7 @@ def text_of(change: Change | Resultado) -> str:
 
 
 def test_the_seed_of_the_file_is_the_template() -> None:
-    assert (TEMPLATE / "asistente" / "APRENDIDO.md").read_text("utf-8") == lc.EMPTY_LEARNED
+    assert (TEMPLATE / "agentes" / "APRENDIDO.md").read_text("utf-8") == lc.EMPTY_LEARNED
     assert lc.parse(lc.EMPTY_LEARNED) == []
     assert lc.problems(lc.EMPTY_LEARNED) == []
 

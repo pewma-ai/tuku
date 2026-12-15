@@ -387,7 +387,7 @@ def test_without_a_task_the_tick_keeps_the_period_and_opens_the_decision() -> No
     assert period.read(change["AHORA.md"]) == "semana laboral"
     [task] = core.parse_tasks(change[core.TASKS_FILE])
     assert (task.level, task.due, task.detail) == (
-        "conserje",
+        "estratega",
         "2026-10-10",
         core.DECIDE_PERIOD_TASK,
     )

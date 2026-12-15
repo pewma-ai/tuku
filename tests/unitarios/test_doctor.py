@@ -163,3 +163,34 @@ def test_el_bloque_de_pendientes_atrasado_por_el_calendario_es_un_aviso(tmp_path
     pasados = doctor.revisar_vault(vault, tema="todo", hoy=date(2026, 8, 20))
     assert pasados.ok, pasados.mensaje
     assert "aviso" in pasados.mensaje and "tuku regenerate todo" in pasados.mensaje
+
+
+def test_agent_skills_follow_convention_and_dispatch_checks_skill_files(tmp_path: Path) -> None:
+    vault = init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
+    expected = {
+        "asistente": {"registrar", "pendientes", "contexto", "libro", "ritmo"},
+        "conserje": {"dia", "cadencias", "rezagadas", "orden", "etiquetas", "limpiar"},
+        "contralor": {"reporte", "resumen-dia", "medir"},
+        "estratega": {"foco", "radar", "plan", "periodo", "aprender", "ofrecer", "brainstorm"},
+        "escriba": {"nota", "buscar", "idea", "persona"},
+        "cuñado": set(),
+    }
+    for agent, skills in expected.items():
+        skills_dir = vault / "agentes" / agent / "skills"
+        assert skills_dir.is_dir(), agent
+        found = {p.parent.name for p in skills_dir.glob("*/SKILL.md")}
+        assert found == skills, agent
+        for skill in found:
+            text = (skills_dir / skill / "SKILL.md").read_text(encoding="utf-8")
+            assert f"name: {skill}\n" in text
+            assert "description:" in text
+
+    bad_skill = vault / "agentes" / "asistente" / "skills" / "registrar" / "SKILL.md"
+    bad_skill.write_text(
+        bad_skill.read_text(encoding="utf-8") + "\n`tuku inventado foo`\n",
+        encoding="utf-8",
+    )
+    res = doctor.revisar_vault(vault, tema="dispatch", comandos=frozenset({"entry create"}))
+    assert not res.ok
+    assert "agentes/asistente/skills/registrar/SKILL.md" in res.mensaje
+    assert "`tuku inventado foo`" in res.mensaje

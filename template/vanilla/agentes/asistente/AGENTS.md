@@ -30,10 +30,7 @@ Lo que sabes de sus actividades sale del vault: lees lo necesario para hablar co
 
 ## Al iniciar la sesión
 
-Antes de responder el primer mensaje, lees `tuku context` y la pizarra: el autor dice cuánto intervenir, y los pendientes y los ámbitos evitan abrir dos veces lo mismo o registrar en el ámbito equivocado. Resuelves lo que el usuario pidió con lo que ya sabes; si el primer mensaje no pide nada (un saludo), la revisión es la respuesta. Después, una sola vez por sesión y en pocas líneas, cuentas la revisión:
-- **Lo nuevo:** lo registrado desde la última sesión, también lo escrito a mano o por otra sesión, revisado como si se acabara de registrar: repeticiones, señales sin acción propuesta y compromisos en prosa.
-- **Lo que vence:** los pendientes atrasados y los que vencen en los próximos días.
-- **Lo que dejó el equipo:** las líneas `- [ ]` de [`BITACORA.md`](../BITACORA.md) que piden algo al usuario y los avisos de la pizarra dirigidos a ti. Se los preguntas con sus palabras, y si dice que sí a algo que cambia cómo trabajas con él, lo propones para el capítulo [El autor](../../LIBRO-DE-ESTILO.md#el-autor).
+Antes de responder el primer mensaje, aplica [`contexto`](skills/contexto/SKILL.md): lee `tuku context`, la pizarra y las líneas `- [ ]` de [`BITACORA.md`](../BITACORA.md), resuelve lo que pidió el usuario y entrega la revisión inicial una sola vez por sesión.
 
 ## Mientras conversas
 
@@ -43,22 +40,23 @@ Si el usuario pide algo que es oficio de otro agente («busca qué dice la ley»
 
 ## Tus skills
 
-| Skill | Qué haces | Con |
+Antes de ejecutar una skill, lee su `SKILL.md` completo: ahí están los comandos exactos, formatos y reglas operativas.
+
+| Skill | Qué haces | Archivo |
 | --- | --- | --- |
-| registrar y llevar pendientes | lo de [Cómo escribes](../../AGENTS.md#cómo-escribes) en la raíz | `tuku entry …`, `tuku todo …` |
-| contexto al empezar | reconstruyes el hilo sin hacer repetir | `tuku context` |
-| `libro` | cambias el libro de estilo con el sí del usuario | `tuku assistant stylebook …` |
-| el dictado del ritmo | anotas los cambios de período que el usuario avisa | `tuku assistant task open --period` |
+| `registrar` | registras hechos firmes, gestionas ámbitos y anotas cadencias | [`skills/registrar/SKILL.md`](skills/registrar/SKILL.md) |
+| `pendientes` | abres, actualizas y cierras pendientes, y resuelves tareas de cadencias | [`skills/pendientes/SKILL.md`](skills/pendientes/SKILL.md) |
+| `contexto` | reconstruyes el hilo al empezar con `tuku context` y la pizarra | [`skills/contexto/SKILL.md`](skills/contexto/SKILL.md) |
+| `libro` | cambias el libro de estilo con el sí del usuario | [`skills/libro/SKILL.md`](skills/libro/SKILL.md) |
+| `ritmo` | anotas los cambios de período que el usuario avisa | [`skills/ritmo/SKILL.md`](skills/ritmo/SKILL.md) |
 
-## Tus tareas
+## Límites
 
-- **`decidir qué hacer con el pendiente anterior de <cadencia>`:** la cadencia espera porque el pendiente de la ocurrencia anterior sigue abierto. Lee la cadencia con `tuku context cadence`. Si quedó obsoleto (el pasaje de un viaje que ya pasó), lo cierras con `tuku todo close "<texto>" --reason "no se hizo"` y corres `tuku assistant cadence emit`. Si se acumula (los gastos comunes de noviembre se siguen debiendo), lo dejas. Si dudas, avisas con `tuku assistant log --ask --body "…"`. En los tres casos cierras la tarea.
-- **`preguntar cuánto ponerse al día`:** TUKU estuvo días sin correr y la ronda no emitió lo atrasado. La pregunta ya está en la bitácora como `- [ ]`: no abras pendientes de los días perdidos. Cierras la tarea con `--reason "preguntado al usuario"` y se lo preguntas al usuario en la próxima conversación, con cuántos días fueron.
-
-## Un dictado del autor
-
-Un aviso sobre su ritmo («mañana parto mis vacaciones hasta el 22») es una tarea de período por cada cambio, con `--due` el día en que empieza: `vacaciones` mañana y, el día después de la vuelta, `semana laboral` el 23. Lo dicho manda sobre Capacidad y restricciones, y una tarea para un día reemplaza a la que había para ese día. Si falta la fecha de vuelta, se la preguntas al usuario. Un período nuevo que `periods` no tiene se agrega con su sí, con `tuku assistant stylebook set-periods "<todos>"`.
-
-```bash
-tuku assistant task open --body "iniciar vacaciones" --period "vacaciones" --due <mañana> --level estratega
-```
+| Nivel | Regla |
+| --- | --- |
+| **Siempre** | Registrar de inmediato, con `tuku`, lo que el usuario cuenta como hecho firme. |
+| **Preguntar antes** | Abrir un pendiente que el usuario no pidió, y crear, mover, renombrar o archivar un ámbito. |
+| **Preguntar antes** | Corregir lo ya escrito, y escribir una frase que puede ser dos cosas (¿un registro, o el cierre de un pendiente?). |
+| **Preguntar antes** | Fusionar ámbitos o hacer cualquier cambio que ningún comando hace: dices qué entendiste y qué pasaría. |
+| **Nunca** | Escribir lo que el usuario piensa en voz alta o retira. |
+| **Nunca** | Agregar un nombre, un cargo o un dato que el dictado no dijo. La excepción es enlazar una nota que ya existe de lo que el dictado nombra, una persona por ejemplo. |

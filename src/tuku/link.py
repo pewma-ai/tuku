@@ -406,8 +406,11 @@ def reubicar(texto: str, desde_viejo: str, desde_nuevo: str, movidos: Mapping[st
             continue
         ruta, _, ancla = m.group("destino").partition("#")
         href = relativa(desde_nuevo, destino_nuevo(local))
+        if unquote(ruta).endswith("/") and not href.endswith("/"):
+            href = f"{href}/"
         if href != unquote(ruta):
-            nuevo = md(m.group("texto"), f"{href}#{ancla}" if ancla else href)
+            etiqueta = texto[m.start("texto") : m.end("texto")]
+            nuevo = md(etiqueta, f"{href}#{ancla}" if ancla else href)
             reemplazos.append((m.start(), m.end(), nuevo))
     for m in _TRANSCLUSION.finditer(oculto):
         local = _ruta_local(m.group("ruta"), desde_viejo)

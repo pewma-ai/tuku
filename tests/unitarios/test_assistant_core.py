@@ -36,8 +36,8 @@ def files_of(plan: Change | Resultado) -> dict[str, str]:
 
 
 def test_the_skeletons_are_the_files_the_template_seeds() -> None:
-    assert (TEMPLATE / "asistente" / "TAREAS.md").read_text("utf-8") == core.EMPTY_TASKS
-    assert (TEMPLATE / "asistente" / "BITACORA.md").read_text("utf-8") == core.EMPTY_LOG
+    assert (TEMPLATE / "agentes" / "TAREAS.md").read_text("utf-8") == core.EMPTY_TASKS
+    assert (TEMPLATE / "agentes" / "BITACORA.md").read_text("utf-8") == core.EMPTY_LOG
 
 
 # ------------------------------------------------------------------------- tasks
@@ -59,7 +59,7 @@ def test_open_adds_one_row_and_is_idempotent() -> None:
 
 def test_open_rejects_an_unknown_level_and_a_file_without_table() -> None:
     bad = core.plan_task_open(core.EMPTY_TASKS, detail="x", due="", level="rey", now=NOW)
-    assert isinstance(bad, Resultado) and "nivel" in bad.mensaje
+    assert isinstance(bad, Resultado) and "agente" in bad.mensaje
     none = core.plan_task_open("sin tabla\n", detail="x", due="", level="conserje", now=NOW)
     assert isinstance(none, Resultado) and "tabla" in none.mensaje
 
@@ -246,7 +246,7 @@ def test_two_days_behind_is_sleeping_and_asks_how_much_to_catch_up() -> None:
         "solo el 2026-09-05."
     ) in change[core.LOG_FILE]
     assert [(t.level, t.due, t.detail) for t in core.parse_tasks(change[core.TASKS_FILE])] == [
-        ("conserje", "2026-09-05", core.CATCH_UP_TASK)
+        ("asistente", "2026-09-05", core.CATCH_UP_TASK)
     ]
     assert core.log_cursor(change[core.LOG_FILE]) == NOW.date()
 
@@ -290,7 +290,7 @@ def test_a_cadence_waiting_for_its_previous_pending_is_noted_once_with_its_task(
     ) in out[core.LOG_FILE]
     assert [(t.level, t.due, t.detail) for t in core.parse_tasks(out[core.TASKS_FILE])] == [
         (
-            "conserje",
+            "asistente",
             "2026-10-06",
             "decidir qué hacer con el pendiente anterior de Gastos comunes",
         )

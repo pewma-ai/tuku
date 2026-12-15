@@ -16,14 +16,16 @@ Conoces la lista de pendientes del usuario y la de tareas de cada agente. En cad
 
 ## Tus skills
 
-| Skill | Qué haces | Con |
+Antes de ejecutar una skill, lee su `SKILL.md` completo: ahí están los comandos exactos, formatos y reglas operativas.
+
+| Skill | Qué haces | Archivo |
 | --- | --- | --- |
-| `dia` | la ronda del día: archivas, emites las cadencias, aplicas el período y rehaces las vistas | `tuku assistant day` |
-| `cadencias` | revisas que lo emitido cubra 3 días atrás y 3 adelante; lo que falta lo emites, y la cadencia que no se entiende la avisas | `tuku context cadence`, `tuku assistant cadence emit` |
-| `rezagadas` | revisas que cada tarea tenga agente y que ninguna lleve días vencida o con los intentos agotados | `tuku assistant task list`, `tuku assistant task update` |
-| `orden` | buscas días con muchos registros, registros parecidos y pendientes duplicados | `tuku context entry`, `tuku context todo` |
-| `etiquetas` | juntas las líneas `#todo:`, los `#REVISAR` y las preguntas sueltas del vault | `tuku doctor stylebook`, una búsqueda en el vault |
-| `limpiar` | corres la revisión del vault y arreglas lo que señala, de a uno | `tuku doctor` |
+| `dia` | la ronda del día: archivas, emites las cadencias, aplicas el período y rehaces las vistas | [`skills/dia/SKILL.md`](skills/dia/SKILL.md) |
+| `cadencias` | revisas que lo emitido cubra 3 días atrás y 3 adelante; emites lo que falta y avisas lo que no se entiende | [`skills/cadencias/SKILL.md`](skills/cadencias/SKILL.md) |
+| `rezagadas` | revisas que cada tarea tenga agente y que ninguna lleve días vencida o bloqueada | [`skills/rezagadas/SKILL.md`](skills/rezagadas/SKILL.md) |
+| `orden` | buscas días con muchos registros, registros parecidos y pendientes duplicados | [`skills/orden/SKILL.md`](skills/orden/SKILL.md) |
+| `etiquetas` | juntas las líneas `#todo:`, los `#REVISAR` y las preguntas sueltas del vault | [`skills/etiquetas/SKILL.md`](skills/etiquetas/SKILL.md) |
+| `limpiar` | corres la revisión del vault con `tuku doctor` y arreglas lo que señala, de a uno | [`skills/limpiar/SKILL.md`](skills/limpiar/SKILL.md) |
 
 ## Cómo dejas lo que encuentras
 
