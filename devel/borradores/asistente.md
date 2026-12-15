@@ -1,14 +1,14 @@
 ---
-type: Draft
-title: El asistente
+type: "Draft"
+title: "El asistente"
 description: "Tick diario, cadencias, períodos y reportes: el hito 2 traído desde mac-jpgil."
-status: en implementación
-progress: 95   # % estimado: fases 0 a 5 hechas; faltan la línea por ámbito de `tuku regenerate`, la capacidad y `org/`
-Created: 2026-12-14
-Updated: 2026-12-14
-origin: conversación del 2026-12-14 sobre mac-jpgil
-next: usar el asistente en tuku-jpgil y ajustar lo que el uso diga; pendientes fuera de alcance: la línea por ámbito de `tuku regenerate`, la capacidad y `org/`
-related: [cadencias.md, ../roadmap.md, ../../src/tuku/cadence.py]
+status: "en implementación"
+progress: "95"   # % estimado: fases 0 a 5 hechas; faltan la línea por ámbito de `tuku regenerate`, la capacidad y `org/`
+Created: "2026-12-14"
+Updated: "2026-12-14"
+origin: "conversación del 2026-12-14 sobre mac-jpgil"
+next: "usar el asistente en tuku-jpgil y ajustar lo que el uso diga; pendientes fuera de alcance: la línea por ámbito de `tuku regenerate`, la capacidad y `org/`"
+related: ["cadencias.md", "../roadmap.md", "../../src/tuku/cadence.py"]
 ---
 
 # El asistente: tick diario, cadencias, períodos y reportes

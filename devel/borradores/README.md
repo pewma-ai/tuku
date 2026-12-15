@@ -1,10 +1,10 @@
 ---
-type: Index
-title: Borradores
+type: "Index"
+title: "Borradores"
 description: "Índice de los diseños que todavía se piensan y de la lista única de decisiones abiertas."
-status: vigente
-Created: 2026-11-02
-Updated: 2026-12-14
+status: "vigente"
+Created: "2026-11-02"
+Updated: "2026-12-14"
 ---
 
 # borradores

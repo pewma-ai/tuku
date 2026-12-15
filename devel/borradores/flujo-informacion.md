@@ -1,13 +1,13 @@
 ---
-type: Draft
-title: Flujo de la información
+type: "Draft"
+title: "Flujo de la información"
 description: "Del dictado a los comandos, las entidades subordinadas y la ambigüedad."
-status: borrador
-progress: 0   # % estimado: es un marco, no tiene implementación propia
-Created: 2026-09-04
-Updated: 2026-12-13
-next: revisarlo contra el uso en tuku-jpgil
-related: [../../docs/principios.md, tuku-jpgil.md]
+status: "borrador"
+progress: "0"   # % estimado: es un marco, no tiene implementación propia
+Created: "2026-09-04"
+Updated: "2026-12-13"
+next: "revisarlo contra el uso en tuku-jpgil"
+related: ["../../docs/principios.md", "tuku-jpgil.md"]
 ---
 
 # spec · flujo de la información

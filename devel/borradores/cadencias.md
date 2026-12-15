@@ -1,14 +1,14 @@
 ---
-type: Draft
-title: Cadencias
+type: "Draft"
+title: "Cadencias"
 description: "CADENCIAS.md: su ciclo de vida, qué emite una cadencia y su trigger."
-status: en implementación
-progress: 50   # % estimado: el calendario está hecho (fase 1 del asistente); faltan eventos y las de TUKU
-Created: 2026-08-23
-Updated: 2026-12-14
-origin: conversación sobre mac-jpgil/estrategia/Cadencias.md
-superseded_by: asistente.md   # manda donde se contradigan
-related: [asistente.md, ../../src/tuku/cadence.py]
+status: "en implementación"
+progress: "50"   # % estimado: el calendario está hecho (fase 1 del asistente); faltan eventos y las de TUKU
+Created: "2026-08-23"
+Updated: "2026-12-14"
+origin: "conversación sobre mac-jpgil/estrategia/Cadencias.md"
+superseded_by: "asistente.md"   # manda donde se contradigan
+related: ["asistente.md", "../../src/tuku/cadence.py"]
 ---
 
 # spec · cadencias
