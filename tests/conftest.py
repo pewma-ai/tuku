@@ -43,5 +43,3 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
 
 #: El instante que los tests le dan a los casos de uso: miércoles 12 de agosto de 2026, 09:00.
 AHORA = datetime(2026, 8, 12, 9, 0)
-
-

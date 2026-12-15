@@ -21,9 +21,6 @@ from typing import Any, TextIO
 RAIZ_REPO = Path(__file__).resolve().parents[3]
 
 
-
-
-
 @dataclass
 class Esperado:
     """Lo que la tabla del escenario espera de un turno."""
@@ -52,30 +49,6 @@ class Plan:
     def ahora_en(self, n: int) -> str:
         """El reloj simulado del turno `n`: el de su fence, o el del plan."""
         return (self.ahoras[n - 1] if n <= len(self.ahoras) else "") or self.ahora
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 _RESET = "\033[0m"
@@ -399,12 +372,6 @@ def correr_doctor(vault: Path) -> tuple[int, str]:
         check=False,
     )
     return p.returncode, (p.stdout + p.stderr).strip()
-
-
-
-
-
-
 
 
 def con_cronometro(f: Callable[[], str]) -> tuple[str, float]:

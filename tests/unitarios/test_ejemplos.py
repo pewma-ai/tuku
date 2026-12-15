@@ -24,4 +24,3 @@ def test_cada_ejemplo_es_una_invocacion_valida() -> None:
 
 def test_los_comandos_de_la_tabla_existen_en_el_cli() -> None:
     assert not [c for c in EJEMPLOS if c not in cli.comandos()]
-

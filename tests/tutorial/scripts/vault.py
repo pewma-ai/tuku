@@ -91,5 +91,3 @@ def delta(antes: dict[str, bytes], despues: dict[str, bytes]) -> dict[str, str]:
             "nuevo" if anterior is None else "borrado" if posterior is None else "modificado"
         )
     return cambios
-
-

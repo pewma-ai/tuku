@@ -170,10 +170,7 @@ def test_sin_dias_antiguos_no_hay_cambio() -> None:
 
 
 def test_un_dia_sin_registros_se_descarta_sin_crear_bitacora() -> None:
-    vacio = (
-        "---\ntype: Logbook\n---\n# Actividad diaria\n\n"
-        "## Lunes 19 de octubre\n\n"
-    )
+    vacio = "---\ntype: Logbook\n---\n# Actividad diaria\n\n## Lunes 19 de octubre\n\n"
     plan = _plan(vacio, date(2026, 11, 9))
     assert set(plan.files) == {"AHORA.md"} and "## Lunes 19" not in plan.files["AHORA.md"]
 

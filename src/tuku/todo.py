@@ -399,9 +399,7 @@ def cerrar_en_vault(
         history=archive.read_history(vault),
         weeks=semanas_de_archivo(vault),
     )
-    plan = plan_close(
-        state, body=body, scope=scope, day=day, hour=hour, now=now, reason=reason
-    )
+    plan = plan_close(state, body=body, scope=scope, day=day, hour=hour, now=now, reason=reason)
     return apply(vault, plan, skip=() if regenerar else ("todo",), today=now.date())
 
 

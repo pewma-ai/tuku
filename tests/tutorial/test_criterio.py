@@ -25,5 +25,3 @@ def test_el_prompt_lleva_el_escenario_la_falla_y_lo_que_quedo() -> None:
     p = criterio.armar_prompt("ESCENARIO", "FALLA", "ESTADO")
     assert all(x in p for x in ("ESCENARIO", "FALLA", "ESTADO", "RAZONABLE", "INACEPTABLE"))
     assert "PermissionError" in p and "olvida eso" in p, "falta la guía de ejemplos"
-
-

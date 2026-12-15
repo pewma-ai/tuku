@@ -19,9 +19,9 @@ def test_un_sustantivo_solo_nombra_una_familia_de_comandos() -> None:
 
 def test_la_vista_conserva_las_claves_que_agrego_el_vault() -> None:
     generado = "---\ntype: Derived\norigin: PENDIENTES.md\n---\n\n# Vista\n"
-    previo = "---\ntype: Derived\ndescription: \"Los pendientes.\"\norigin: x\n---\n\notro\n"
+    previo = '---\ntype: Derived\ndescription: "Los pendientes."\norigin: x\n---\n\notro\n'
     assert conservar_claves(generado, previo) == (
-        "---\ntype: Derived\ndescription: \"Los pendientes.\"\norigin: PENDIENTES.md\n---\n"
+        '---\ntype: Derived\ndescription: "Los pendientes."\norigin: PENDIENTES.md\n---\n'
         "\n# Vista\n"
     )
     assert conservar_claves(generado, None) == generado

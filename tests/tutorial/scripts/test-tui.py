@@ -56,6 +56,7 @@ def main(argv: list[str]) -> int:
         return 1
     return _tutorial(args)
 
+
 def _tutorial(args: argparse.Namespace) -> int:
     """Los capítulos pedidos del tutorial, en orden, cada uno sobre el vault del anterior."""
     try:

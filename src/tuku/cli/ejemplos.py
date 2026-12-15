@@ -41,7 +41,7 @@ EJEMPLOS: dict[str, tuple[str, ...]] = {
     "scope rename": ("tuku scope rename colegio-los-robles colegio-robles",),
     "note create": (
         'tuku note create "Reunión con Viana" --body "Quedamos en revisar la cotización." '
-        "--scope negocio --why \"Define el plazo de la cotización del ámbito\"",
+        '--scope negocio --why "Define el plazo de la cotización del ámbito"',
         'tuku note create "Patricia Lillo" --alias Patty --body-file patricia.md '
         "--scope liceo-tecnico-andes",
     ),

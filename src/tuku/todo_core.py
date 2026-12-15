@@ -72,8 +72,6 @@ ESCALERA = (
 )
 
 
-
-
 CON_FECHA = "con fecha"
 
 

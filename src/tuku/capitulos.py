@@ -96,5 +96,3 @@ def sin_frontmatter(texto: str) -> str:
     if fin == -1:
         return texto
     return texto[fin + 4 :].removeprefix("\n")
-
-

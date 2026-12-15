@@ -20,8 +20,6 @@ def test_lo_que_devel_nombra_existe() -> None:
     # MaC workspace, which another checkout or CI does not have.
     propios = [e for e in enlaces if "://" not in e and not e.startswith("../")]
     faltan = [e for e in propios if not (RAIZ / e).exists()]
-    faltan += inexistentes(
-        [c.removeprefix("tuku ") for c in sorted(comandos)], cli
-    )
+    faltan += inexistentes([c.removeprefix("tuku ") for c in sorted(comandos)], cli)
     assert any(f.startswith("| `PENDIENTES.md`") for f in DEVEL.splitlines())
     assert not faltan, faltan

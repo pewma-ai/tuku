@@ -24,9 +24,7 @@ def _vault(tmp_path: Path, archivos: dict[str, str]) -> Path:
 def test_doctor_link_reporta_wikilinks_y_rotos_e_ignora_transclusiones_y_codigo(
     tmp_path: Path,
 ) -> None:
-    assert doctor.revisar_links(
-        init.init(tmp_path / "v", home=RAIZ_REPO)
-    ).sano
+    assert doctor.revisar_links(init.init(tmp_path / "v", home=RAIZ_REPO)).sano
 
     wiki = doctor.revisar_links(
         _vault(

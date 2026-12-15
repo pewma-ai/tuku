@@ -72,9 +72,7 @@ def test_actualizar_contenido_pagina_crea_secciones_es_idempotente_y_preserva_el
         "### Julio 2026\n"
         "- Resumen generado por LLM que debe conservarse intacto.\n"
     )
-    res = scope.actualizar_contenido_pagina(
-        con_resumen, AHORA_EJEMPLO, "depto-centro", hoy=HOY
-    )
+    res = scope.actualizar_contenido_pagina(con_resumen, AHORA_EJEMPLO, "depto-centro", hoy=HOY)
     assert "### Julio 2026" in res
     assert "- Resumen generado por LLM que debe conservarse intacto." in res
     assert "### Martes 11 de agosto" in res

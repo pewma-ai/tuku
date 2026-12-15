@@ -119,8 +119,7 @@ def test_el_frontmatter_lleva_scope_y_author_solo_si_los_hay() -> None:
 
 def test_el_enlace_al_ambito_se_suma_al_ver_ademas_del_cuerpo() -> None:
     cuerpo = (
-        "Es la contraparte.\n\n## Ver además\n\n"
-        "* [Cómo cotizo](como-cotizo.md): para cotizarle"
+        "Es la contraparte.\n\n## Ver además\n\n* [Cómo cotizo](como-cotizo.md): para cotizarle"
     )
     texto = note.compose(
         title="Patricia Soto",

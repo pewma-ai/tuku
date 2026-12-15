@@ -98,9 +98,7 @@ def test_un_ambito_nuevo_lleva_solo_su_pagina(
     nombres = sorted(p.name for p in (vault / "ambitos" / "depto-centro").iterdir())
     assert nombres == ["depto-centro.md"]
 
-    assert sorted(p.name for p in (vault / "ambitos" / "personal").iterdir()) == [
-        "personal.md"
-    ]
+    assert sorted(p.name for p in (vault / "ambitos" / "personal").iterdir()) == ["personal.md"]
     assert (vault / "ambitos" / "AGENTS.md").is_file()
 
 

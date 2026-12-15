@@ -203,7 +203,3 @@ def cerrar(v: Path, slug: str, titulo: str) -> Path | None:
     """Escribe el log en el vault y archiva el resultado en `playground/`."""
     escribir_log(v, _cargar(v), titulo)
     return vault.archivar(slug)
-
-
-
-

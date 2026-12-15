@@ -845,9 +845,7 @@ def crear_con_constancia(
             return r
         return Resultado.hecho(
             "\n".join(
-                filter(
-                    None, (r.mensaje, _registros_previos(vault, nombre, inicio, now.date()))
-                )
+                filter(None, (r.mensaje, _registros_previos(vault, nombre, inicio, now.date())))
             ),
             avisos=r.avisos,
         )
