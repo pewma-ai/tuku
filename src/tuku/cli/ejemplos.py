@@ -27,6 +27,10 @@ EJEMPLOS: dict[str, tuple[str, ...]] = {
         "tuku entry move --match cuadernos --scope colegio-los-robles",
         "tuku entry move 2026-08-11 --match contador --scope negocio",
     ),
+    "entry merge": (
+        'tuku entry merge --match "40 cuadernos" --match "otros 5" --body "entregué 45"',
+        'tuku entry merge 2026-08-11 --match contador --match F29 --body "hablé con él"',
+    ),
     "todo open": (
         'tuku todo open --body "pagar la patente" --due 2026-08-20',
         'tuku todo open --body "renovar el seguro del local" --horizon "próxima semana"',

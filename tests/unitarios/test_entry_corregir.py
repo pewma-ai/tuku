@@ -220,3 +220,92 @@ def test_create_en_un_dia_pasado_sin_hora_no_inventa_una(vault: Path) -> None:
     )
     assert r.ok
     assert "- [personal](ambitos/personal/personal.md): llamé a Rodolfo" in _ahora(vault)
+
+
+def _add(v: Path, cuerpo: str, hora: str, ambito: str = "faena") -> None:
+    entry.add_al_vault(v, body=cuerpo, scope=ambito, day=AHORA.date(), hour=hora, now=AHORA)
+
+
+def _vault_faena(tmp_path: Path) -> Path:
+    v = init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
+    scope.crear(v, "faena")
+    return v
+
+
+def test_merge_combina_en_un_registro_con_el_rango_de_horas(tmp_path: Path) -> None:
+    v = _vault_faena(tmp_path)
+    _add(v, "armé el informe", "09:10")
+    _add(v, "revisé el informe", "11:40")
+    _add(v, "envié el informe", "10:05")
+    r = entry.combinar_en_vault(
+        v,
+        matches=["armé", "revisé", "envié"],
+        body="Armé, revisé y envié el informe.",
+        now=AHORA,
+    )
+    assert r.ok, r.mensaje
+    lineas = [x for x in _ahora(v).splitlines() if "informe" in x]
+    assert len(lineas) == 1
+    assert "(09:10-11:40) Armé, revisé y envié el informe." in lineas[0]
+    assert "[faena]" in lineas[0], "conserva el ámbito"
+    assert entry.ubicar(_ahora(v), "envié el informe", hora="09:10-11:40") is not None
+
+
+def test_merge_rechaza_ambitos_distintos_pendientes_abiertos_y_fragmentos_ambiguos(
+    tmp_path: Path,
+) -> None:
+    v = _vault_faena(tmp_path)
+    scope.crear(v, "casa")
+    _add(v, "pinté la reja", "09:00")
+    _add(v, "pinté la puerta", "09:30", "casa")
+    r = entry.combinar_en_vault(v, matches=["reja", "puerta"], body="pinté", now=AHORA)
+    assert not r.ok and "ámbitos distintos" in r.mensaje
+
+    todo.abrir_en_vault(
+        v,
+        body="comprar pintura",
+        scope="faena",
+        due="2026-08-14",
+        day=AHORA.date(),
+        hour="10:00",
+        now=AHORA,
+    )
+    r = entry.combinar_en_vault(v, matches=["reja", "comprar pintura"], body="x", now=AHORA)
+    assert not r.ok and "pendiente abierto" in r.mensaje
+
+    _add(v, "pinté el techo", "12:00")
+    r = entry.combinar_en_vault(v, matches=["pinté", "techo"], body="x", now=AHORA)
+    assert not r.ok and "calza con" in r.mensaje, "un fragmento ambiguo no se adivina"
+    r = entry.combinar_en_vault(v, matches=["reja"], body="x", now=AHORA)
+    assert not r.ok and "al menos dos" in r.mensaje
+    r = entry.combinar_en_vault(v, matches=["reja", "reja"], body="x", now=AHORA)
+    assert not r.ok and "el mismo registro" in r.mensaje
+    r = entry.combinar_en_vault(
+        v, matches=["reja", "techo"], body="**Pendiente:** x", now=AHORA
+    )
+    assert not r.ok and "no abre pendientes" in r.mensaje
+
+
+def test_merge_acepta_un_pendiente_cerrado(tmp_path: Path) -> None:
+    v = _vault_faena(tmp_path)
+    todo.abrir_en_vault(
+        v,
+        body="comprar pintura",
+        scope="faena",
+        due="2026-08-14",
+        day=AHORA.date(),
+        hour="08:00",
+        now=AHORA,
+    )
+    todo.cerrar_en_vault(
+        v, body="comprar pintura", reason="la compré", day=AHORA.date(), hour="08:30", now=AHORA
+    )
+    _add(v, "fui a la ferretería", "08:45")
+    r = entry.combinar_en_vault(
+        v,
+        matches=["comprar pintura", "ferretería"],
+        body="Compré la pintura en la ferretería.",
+        now=AHORA,
+    )
+    assert r.ok, r.mensaje
+    assert "(08:30-08:45) Compré la pintura en la ferretería." in _ahora(v)

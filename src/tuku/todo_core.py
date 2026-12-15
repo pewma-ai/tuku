@@ -27,7 +27,7 @@ CIERRA = "**Pendiente:** ~~texto~~"
 #: Un registro con marca de la ontología cerrada.
 _REGISTRO = re.compile(
     rf"^- (?:(?P<ambito>{link.ENLACE}): )?"
-    r"(?:\(\d{2}:\d{2}\) )?"
+    rf"(?:\({link.HORA}\) )?"
     r"(?P<marca>\*\*Pendiente:\*\*) "
     r"(?P<cuerpo>.+)$"
 )

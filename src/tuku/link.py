@@ -53,8 +53,12 @@ _INLINE = re.compile(r"`[^`\n]+`")
 ENLACE = r"(?:(?<!!)\[\[[^\[\]\n]+\]\]|(?<!!)\[[^\]\n]*\]\([^)\s]+\))"
 
 #: A record line: `- [scope](path): (HH:MM) body`. The scope and the hour are optional.
+#: La hora de un registro: un instante (`10:20`) o, en uno que combina otros, el
+#: rango entre el primero y el último (`10:20-11:05`).
+HORA = r"\d{2}:\d{2}(?:-\d{2}:\d{2})?"
+
 REGISTRO = re.compile(
-    rf"^- (?:(?P<ambito>{ENLACE}): )?(?:\((?P<hora>\d{{2}}:\d{{2}})\) )?(?P<cuerpo>.*)$"
+    rf"^- (?:(?P<ambito>{ENLACE}): )?(?:\((?P<hora>{HORA})\) )?(?P<cuerpo>.*)$"
 )
 
 _LECTOR = re.compile(

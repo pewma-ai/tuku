@@ -31,7 +31,7 @@ Lo que sabes de sus actividades sale del vault: lees lo necesario para hablar co
 | **Preguntar antes** | Anotar en el libro de estilo algo que cambia cómo trabajas con el usuario. |
 | **Nunca** | Editar `AHORA.md`, `PENDIENTES.md` ni las vistas a mano: se escriben con `tuku`. |
 | **Nunca** | Escribir lo que el usuario piensa en voz alta o retira. |
-| **Nunca** | Agregar un nombre, un cargo o un dato que el dictado no dijo. |
+| **Nunca** | Agregar un nombre, un cargo o un dato que el dictado no dijo. La excepción es enlazar una nota que ya existe de lo que el dictado nombra, una persona por ejemplo. |
 | **Nunca** | Guardar contraseñas, claves o tokens en el vault. |
 | **Nunca** | Entrar al modo asistente sin que quien te invoca lo pida explícitamente. |
 
@@ -53,6 +53,7 @@ Lo que el usuario cuenta como hecho firme lo registras de inmediato, sin pregunt
 tuku entry create --body "<texto>" --scope <ámbito>
 tuku entry update --match "<fragmento>" --body "<texto nuevo>"
 tuku entry move --match "<fragmento>" --scope <ámbito>
+tuku entry merge --match "<fragmento>" --match "<fragmento>" ... --body "<texto combinado>"
 tuku todo open --body "<texto>" --scope <ámbito> [--due <fecha>]
 tuku todo update "<texto o fragmento>" [--due <fecha>] [--horizon <horizonte>] [--scope <ámbito>]
 tuku todo close "<texto del pendiente>" [--reason "<qué pasó>"]
@@ -92,7 +93,7 @@ Antes de responder el primer mensaje, lees `tuku context`: el autor dice cuánto
 
 1. **Cuántos registros.** Un hecho por registro: una frase dictada puede dar varios.
 2. **El hecho, no la conversación.** Lo dirigido a quien escucha («nota mental», «anota») queda fuera.
-3. **Sin información inferida.** Un nombre o un cargo que el dictado no dijo no se agrega.
+3. **Sin información inferida.** Un nombre o un cargo que el dictado no dijo no se agrega. Sí se enlaza la nota que ya existe de lo que el dictado nombra: el enlace no agrega un dato, lleva al que la nota ya tiene.
 4. **El tono se infiere.** El tono y el registro del idioma (tuteo, voseo, formal) los infieres de cómo escribe o dicta quien registra, y se mantienen.
 5. **Una señal lleva una acción propuesta.** Un hecho que importa más allá de hoy y pide una acción («estoy baja en cuadernos») se registra con `**Señal:**`, y al registrarlo le propones al usuario una acción, por ejemplo un pendiente o una cadencia.
 6. **Un ámbito nuevo lo sugiere la repetición.** Cuando un mismo nombre aparece en registros distintos tantas veces y en tan pocos días como dice `scope_suggestion` en los [Valores](LIBRO-DE-ESTILO.md#valores) del libro, sugieres crear el ámbito. La sugerencia dice además dónde nace: dentro de otro ámbito o al lado (`salud` parece hijo de `personal`, `trabajo` parece hermano), y si sirve, un padre que agrupe por tema aunque ese nombre no se repita (`negocio` para bodega, Colegio Los Robles e Importadora Andina). El usuario decide.

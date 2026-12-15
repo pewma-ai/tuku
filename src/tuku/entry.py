@@ -27,7 +27,7 @@ from tuku.resultado import Resultado
 if TYPE_CHECKING:
     from tuku.todo_core import Marca
 
-_HORA = re.compile(rf"^- (?:{link.ENLACE}: )?\((\d{{2}}):(\d{{2}})\) ")
+_HORA = re.compile(rf"^- (?:{link.ENLACE}: )?\((\d{{2}}):(\d{{2}})(?:-\d{{2}}:\d{{2}})?\) ")
 
 
 def _claves(lineas: list[str]) -> list[tuple[int, int]]:
@@ -462,6 +462,114 @@ def actualizar_en_vault(
 
     detalle = " y su fila en PENDIENTES.md" if filas else ""
     return Resultado.hecho(f"corregí el registro {_donde(r)}{detalle}:\n{prefijo}{cuerpo}")
+
+
+def _un_registro_por_fragmento(
+    registros_: list[Registro], fragmento: str, archivo_nombre: str
+) -> Registro | Resultado:
+    """El único registro que contiene `fragmento`; si hay más de uno, no se adivina."""
+    buscado = _comparable(fragmento)
+    calzan = [r for r in registros_ if buscado in _comparable(r.cuerpo)]
+    if not calzan:
+        return _no_calza(fragmento, archivo_nombre, None, None)
+    if len(calzan) > 1:
+        donde = "; ".join(_donde(r) for r in calzan)
+        return Resultado.rechazo(
+            f"«{fragmento}» calza con {len(calzan)} registros ({donde}). "
+            "Pasa en --match un fragmento que distinga a cada uno."
+        )
+    return calzan[0]
+
+
+def combinar_en_vault(
+    vault: Path,
+    *,
+    matches: list[str],
+    body: str,
+    day: date | None = None,
+    now: datetime | None = None,
+) -> Resultado:
+    """Combina varios registros de un mismo día y ámbito en uno solo.
+
+    El caso de uso de `tuku entry merge`. Cada `--match` ubica un registro y tiene que
+    calzar con uno solo. Los registros combinados son del mismo día y del mismo ámbito,
+    y ninguno es un pendiente abierto (uno tachado, cerrado, sí). La hora del registro
+    nuevo sale de los combinados, el rango entre la más temprana y la más tardía, y
+    el registro queda donde estaba el más temprano. El cuerpo lo escribe quien invoca.
+    """
+    from tuku import regenerate, todo_core
+    from tuku.config import archivo_vault
+
+    if len(matches) < 2:
+        return Resultado.rechazo("combinar pide al menos dos --match, uno por registro.")
+    if not todo_core.canonizar(body):
+        return Resultado.rechazo("falta el cuerpo combinado. Pasa --body con el texto nuevo.")
+    if todo_core.prefijo_de_marca(body):
+        return Resultado.rechazo(
+            "un registro combinado no abre pendientes: quita `**Pendiente:**` del --body."
+        )
+    ahora_path = archivo_vault(vault, "AHORA.md")
+    if now is not None:
+        archive.archivar_en_vault(vault, now.date())
+    ruta = _fuente(vault, ahora_path, day)
+    relativa = ruta.relative_to(vault).as_posix()
+    texto = archivo.leer(ruta)
+    todos = registros(texto)
+    elegidos: list[Registro] = []
+    for fragmento in matches:
+        r = _un_registro_por_fragmento(todos, fragmento, relativa)
+        if isinstance(r, Resultado):
+            return r
+        if r in elegidos:
+            return Resultado.rechazo(
+                f"dos --match ubican el mismo registro ({_donde(r)}). "
+                "Cada --match es un registro distinto."
+            )
+        elegidos.append(r)
+    if len({r.dia for r in elegidos}) > 1:
+        return Resultado.rechazo(
+            "los registros son de días distintos: combinar es dentro de un día."
+        )
+    if len({r.ambito for r in elegidos}) > 1:
+        ambitos = ", ".join(sorted({r.ambito or "sin ámbito" for r in elegidos}))
+        return Resultado.rechazo(
+            f"los registros son de ámbitos distintos ({ambitos}). Combinar es dentro de un "
+            "ámbito: pasa antes uno con `tuku entry move`."
+        )
+    lineas = texto.splitlines(keepends=True)
+    for r in elegidos:
+        marca = todo_core.parsear(lineas[r.linea].rstrip("\n"))
+        if marca is not None and marca.marca == todo_core.ABRE:
+            return Resultado.rechazo(
+                f"el registro {_donde(r)} es un pendiente abierto: ciérralo con "
+                "`tuku todo close` antes de combinarlo."
+            )
+
+    horas = [h for r in elegidos if r.hora for h in r.hora.split("-")]
+    hora = ""
+    if horas:
+        inicio, fin = min(horas), max(horas)
+        hora = inicio if inicio == fin else f"{inicio}-{fin}"
+    con_hora = [r for r in elegidos if r.hora]
+    ancla = (
+        min(con_hora, key=lambda r: (r.hora.split("-")[0], -r.linea))
+        if con_hora
+        else max(elegidos, key=lambda r: r.linea)
+    )
+    enlace = _REGISTRO.match(lineas[ancla.linea].rstrip("\n"))
+    ambito = enlace.group("ambito") if enlace else None
+    cuerpo = todo_core.canonizar(link.rebasar(body, "AHORA.md", relativa))
+    nueva = _linea(Registro(ancla.linea, ancla.dia, hora, ancla.ambito, cuerpo), ambito)
+    final = "\n" if lineas[ancla.linea].endswith("\n") else ""
+    lineas[ancla.linea] = nueva + final
+    for r in sorted(elegidos, key=lambda r: r.linea, reverse=True):
+        if r.linea != ancla.linea:
+            del lineas[r.linea]
+    archivo.escribir(ruta, "".join(lineas))
+    regenerate.rehacer(vault, [relativa, "PENDIENTES.md"], hoy=now.date() if now else None)
+    return Resultado.hecho(
+        f"combiné {len(elegidos)} registros del {ancla.dia} en uno:\n{nueva}"
+    )
 
 
 def _fuente(vault: Path, ahora: Path, dia: date | None) -> Path:

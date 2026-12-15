@@ -52,6 +52,15 @@ def _cmd_entry_move(args: argparse.Namespace) -> int:
     )
 
 
+def _cmd_entry_merge(args: argparse.Namespace) -> int:
+    return traducir(
+        entry.combinar_en_vault(
+            args.vault, matches=args.match, body=args.body, day=args.at.dia, now=args.now
+        ),
+        "tuku entry merge",
+    )
+
+
 def _ubicacion(o: Opciones) -> None:
     """`CUÁNDO` y `--match`: cómo `update` y `move` encuentran el registro."""
     o.parser.add_argument(
@@ -141,8 +150,40 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
     move_p.add_argument("--scope", required=True, help="el ámbito al que pasa el registro")
     move.vault()
 
+    merge_p = entry_v.add_parser(
+        "merge",
+        help="combina varios registros de un día y ámbito en uno",
+        description=(
+            "Reemplaza los registros que ubica cada `--match` por uno solo, con el "
+            "`--body`. Los registros son del mismo día y del mismo ámbito, y ninguno es un "
+            "pendiente abierto (uno ya cerrado sí). La hora del nuevo es el rango entre la "
+            "más temprana y la más tardía de los combinados, y queda donde estaba el más "
+            "temprano. Cada `--match` calza con un solo registro. `CUÁNDO` busca en una "
+            "bitácora de `bitacoras/` si el día ya salió de `AHORA.md`."
+        ),
+    )
+    merge = Opciones(merge_p)
+    merge_p.add_argument(
+        "at",
+        nargs="?",
+        metavar="CUÁNDO",
+        default=Momento(),
+        type=momento_pasado,
+        help="el día donde buscar: AAAA-MM-DD",
+    )
+    merge_p.add_argument(
+        "--match",
+        action="append",
+        required=True,
+        metavar="TEXTO",
+        help="un fragmento del cuerpo de un registro a combinar; se repite, una por registro",
+    )
+    merge.body("el cuerpo del registro combinado")
+    merge.vault()
+
     return {
         ("entry", "create"): _cmd_entry_create,
         ("entry", "update"): _cmd_entry_update,
         ("entry", "move"): _cmd_entry_move,
+        ("entry", "merge"): _cmd_entry_merge,
     }

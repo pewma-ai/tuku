@@ -35,7 +35,7 @@ Lo que el usuario corrige después se agrega como una línea con su fecha, por e
 
 ## Registro
 
-Lo que pasa, día a día, en `AHORA.md`. Un hecho por línea, en pasado y primera persona, con su ámbito y, si fue en un momento preciso, su hora. Lo escribe `tuku entry create`.
+Lo que pasa, día a día, en `AHORA.md`. Un hecho por línea, en pasado y primera persona, con su ámbito y, si fue en un momento preciso, su hora. Lo escribe `tuku entry create`. Varios registros de un mismo día y ámbito se combinan en uno con `tuku entry merge`, que pone como hora el rango entre el primero y el último, `(09:10-11:40)`.
 
 > [!example] Ejemplo
 > ## Lunes 10 de agosto

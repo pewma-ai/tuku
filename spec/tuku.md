@@ -112,9 +112,10 @@ Copia el template al directorio sin tocar la red y siembra `AHORA.md` con el foc
 tuku entry create --body [--scope] [--at]
 tuku entry update [CUÁNDO] --match TEXTO --body
 tuku entry move [CUÁNDO] --match TEXTO --scope
+tuku entry merge [CUÁNDO] --match TEXTO… --body
 ```
 
-Escribe y corrige registros de la bitácora, en orden de hora. `--match` ubica el último registro que calza, y `CUÁNDO` busca en una bitácora. Un registro de fecha antigua va a la bitácora semanal de ese día; un día futuro se rechaza. Qué es un registro y cómo se escribe está en el capítulo Registro del libro.
+Escribe y corrige registros de la bitácora, en orden de hora. `--match` ubica el último registro que calza, y `CUÁNDO` busca en una bitácora. `merge` combina varios registros en uno: cada `--match` calza con un solo registro, los registros son del mismo día y del mismo ámbito, y ninguno es un pendiente abierto (uno cerrado sí). La hora del registro nuevo es el rango `HH:MM-HH:MM` entre la más temprana y la más tardía de los combinados, y queda donde estaba el más temprano; el cuerpo lo escribe quien invoca. Un registro de fecha antigua va a la bitácora semanal de ese día; un día futuro se rechaza. Qué es un registro y cómo se escribe está en el capítulo Registro del libro.
 
 ## todo
 
