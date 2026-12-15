@@ -26,12 +26,16 @@ def vault(tmp_path: Path) -> Path:
         "## Sábado 8 de agosto\n\n- [personal](../ambitos/personal/personal.md): (10:00) "
         "entregué los cuadernos\n\n"
         "## Domingo 9 de agosto\n\n- [personal](../ambitos/personal/personal.md): (18:00) "
-        "revisé las cuentas\n",
+        "revisé las cuentas en [balance](../notas/balance.md)\n",
         encoding="utf-8",
     )
     entry.add_al_vault(
         v,
-        body="llamé a don Rodolfo",
+        body=(
+            "llamé a don Rodolfo y revisé [la minuta](notas/minuta.md), "
+            "[otra vieja](notas/ARCHIVADOS/vieja.md), "
+            "[antiguo](ambitos/ARCHIVADOS/antiguo.md) y [web](https://example.com)"
+        ),
         scope="colegio-los-robles",
         day=date(2026, 8, 11),
         hour="07:41",
@@ -73,12 +77,18 @@ def test_entry_lee_los_dias_desde_since_tambien_en_un_ciclo_cerrado(vault: Path)
 
     salida = context.del_vault(vault, "entry", "3", now=AHORA).mensaje
     assert "> [!important] Estoy en turno" in salida
-    assert "[colegio-los-robles](ambitos/colegio-los-robles/colegio-los-robles.md)" in salida
+    assert "[ambito: colegio-los-robles]" in salida
+    assert "ambitos/colegio-los-robles/colegio-los-robles.md" not in salida
     assert "> [!warning]- Pendientes atrasados" in salida
     assert salida.index("> [!important] Estoy en turno") < salida.index(
         "## Miércoles 12 de agosto"
     )
-    assert "## Domingo 9 de agosto" in salida and "(18:00) revisé las cuentas" in salida
+    assert "## Domingo 9 de agosto" in salida
+    assert "- [ambito: personal]: (18:00) revisé las cuentas en [nota: balance.md]" in salida
+    assert "[nota: minuta.md]" in salida
+    assert "[nota: ARCHIVADOS/vieja.md]" in salida
+    assert "[ambito: ARCHIVADOS/antiguo]" in salida
+    assert "[web](https://example.com)" in salida
     assert "llamé a don Rodolfo" in salida
     assert "entregué los cuadernos" not in salida
 

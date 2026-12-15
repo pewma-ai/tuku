@@ -21,9 +21,10 @@ Solo lee. Sin tema van `style`, `entry` y `scope`, en ese orden:
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable, Iterator
 from datetime import date, datetime, timedelta
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from tuku import archivo, capitulos, period
 from tuku.resultado import Resultado
@@ -134,6 +135,36 @@ def _ahora_header(vault: Path) -> str:
     return "\n".join(lines[start:end]).strip()
 
 
+_ENLACE_MD = re.compile(r"(?<!!)\[[^\]]+\]\(([^)]+)\)")
+
+
+def _compactar_enlaces(texto: str) -> str:
+    """Compact local `ambitos/` and `notas/` Markdown links to save tokens."""
+
+    def _reemplazar(match: re.Match[str]) -> str:
+        destino = match.group(1)
+        rel = destino
+        while rel.startswith("../"):
+            rel = rel[3:]
+        if not rel.endswith(".md"):
+            return match.group(0)
+        if rel.startswith("ambitos/"):
+            partes = PurePosixPath(rel).parts
+            if len(partes) < 3:
+                return match.group(0)
+            nombre = PurePosixPath(rel).stem
+            if partes[1] == "ARCHIVADOS":
+                return f"[ambito: ARCHIVADOS/{nombre}]"
+            if partes[-2] == nombre:
+                return f"[ambito: {nombre}]"
+            return match.group(0)
+        if rel.startswith("notas/"):
+            return f"[nota: {rel.removeprefix('notas/')}]"
+        return match.group(0)
+
+    return _ENLACE_MD.sub(_reemplazar, texto)
+
+
 def _entry(vault: Path, inicio: date, hoy: date) -> str:
     header = _ahora_header(vault)
     dias = registros_desde(vault, inicio, hoy)
@@ -142,7 +173,8 @@ def _entry(vault: Path, inicio: date, hoy: date) -> str:
         if dias
         else f"sin registros desde el {inicio.isoformat()}."
     )
-    return f"{header}\n\n{days_text}" if header else days_text
+    salida = f"{header}\n\n{days_text}" if header else days_text
+    return _compactar_enlaces(salida)
 
 
 def _scope(vault: Path) -> str:
