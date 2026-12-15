@@ -18,7 +18,8 @@ SPEC = Path(__file__).resolve().parent.parent.parent / "spec" / "tuku.md"
 #: Opciones que no son parte de ninguna firma: la ayuda, y `--vault`, que vale en todos.
 _IMPLICITAS = {"--help", "--vault"}
 
-_TOKEN = re.compile(r"--?[\w-]+|[A-ZÁÉÍÓÚÑ]{2,}|[a-z]+")
+_VERBO = r"[a-z]+(?:-[a-z]+)*"
+_TOKEN = re.compile(rf"--?[\w-]+|[A-ZÁÉÍÓÚÑ]{{2,}}|{_VERBO}")
 
 
 @dataclass
@@ -33,7 +34,7 @@ def firma(linea: str) -> Firma:
     texto, _, comentario = linea.partition("#")
     tokens = _TOKEN.findall(texto.removeprefix("tuku"))
     ruta: list[str] = []
-    while tokens and re.fullmatch(r"[a-z]+", tokens[0]):
+    while tokens and re.fullmatch(_VERBO, tokens[0]):
         ruta.append(tokens.pop(0))
     return Firma(
         " ".join(ruta),
@@ -91,6 +92,8 @@ def test_lee_comandos_opciones_y_pendientes() -> None:
     assert f.opciones == {"--body", "--body-file", "--scope", "--alias"}
     assert firma("tuku todo update TEXTO [--horizon]    # pendiente").pendiente
     assert firma("tuku context").ruta == "context"
+    f = firma("tuku assistant stylebook set-periods VALOR…")
+    assert f.ruta == "assistant stylebook set-periods" and not f.opciones
 
 
 def test_la_spec_tiene_firmas() -> None:

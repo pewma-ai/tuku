@@ -4,7 +4,7 @@ Solo lee. Sin tema van `style`, `entry`, `scope` y `todo`, en ese orden:
 
 | Tema | Qué trae | De dónde |
 | --- | --- | --- |
-| `style` | Sin tema, `El autor`; con el tema, el libro o un `--chapter` | libro |
+| `style` | Sin tema, `El autor` y el período; con el tema, el libro o un `--chapter` | libro |
 | `entry` | Los registros desde `--since`, bajo su día | `AHORA.md` y las bitácoras que cruza |
 | `scope` | Cada ámbito con su ruta y sus keywords | `ambitos/` |
 | `todo` | Los pendientes abiertos, atrasados marcados (`--late`: solo esos) | `PENDIENTES.md` |
@@ -24,7 +24,7 @@ from collections.abc import Callable
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-from tuku import archivo, capitulos
+from tuku import archivo, capitulos, period
 from tuku.resultado import Resultado
 
 TEMAS = ("entry", "scope", "todo", "style", "note", "cadence")
@@ -140,7 +140,10 @@ def _style(vault: Path) -> str:
     libro = capitulos.sin_frontmatter(archivo.leer(ruta)) if ruta.is_file() else ""
     autor = capitulos.capitulo(libro, "El autor")
     cuerpo = "\n".join(autor.cuerpo).strip() if autor is not None else ""
-    return cuerpo or "el libro no tiene el capítulo «El autor»."
+    cuerpo = cuerpo or "el libro no tiene el capítulo «El autor»."
+    ahora = vault / "AHORA.md"
+    periodo = period.read(archivo.leer(ahora)) if ahora.is_file() else None
+    return f"{cuerpo}\n\nPeríodo en curso: {periodo}." if periodo else cuerpo
 
 
 def _libro(vault: Path, capitulo: str | None) -> Resultado:

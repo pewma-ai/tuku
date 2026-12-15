@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 
 from tuku import assistant
-from tuku.assistant_core import LEVELS
+from tuku.assistant_core import LEVELS, MAX_ATTEMPTS, STATES
 from tuku.cli.helpers import Handler, Subparsers, traducir
 from tuku.cli.opciones import Opciones, cuerpo_de_registro
 
@@ -35,8 +35,30 @@ def _cmd_assistant_task_open(args: argparse.Namespace) -> int:
             due=args.due.celda(),
             level=args.level,
             now=args.now,
+            period_name=args.period,
         ),
         "tuku assistant task open",
+    )
+
+
+def _cmd_assistant_task_update(args: argparse.Namespace) -> int:
+    return traducir(
+        assistant.update_task_in_vault(
+            args.vault,
+            detail=args.texto,
+            status=args.status,
+            attempts=args.attempts,
+            due=args.due.celda(),
+            now=args.now,
+        ),
+        "tuku assistant task update",
+    )
+
+
+def _cmd_assistant_stylebook_set_periods(args: argparse.Namespace) -> int:
+    return traducir(
+        assistant.set_periods_in_vault(args.vault, names=args.valores, now=args.now),
+        "tuku assistant stylebook set-periods",
     )
 
 
@@ -112,6 +134,15 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
             "está a dos o más días de hoy (TUKU durmió), no emite lo atrasado: procesa solo "
             "hoy, anota con `- [ ]` cuántos días no corrieron y abre la tarea `preguntar "
             "cuánto ponerse al día`. Sin cursor es la primera vez y nada está atrasado. "
+            "Aplica el período: busca en `asistente/TAREAS.md` las tareas de período que "
+            "vencen hoy o antes (`(período: VALOR)` al final del detalle), toma la última, "
+            "escribe `period: VALOR` en el frontmatter de `AHORA.md`, anota en la bitácora "
+            "`período: VALOR desde AAAA-MM-DD` y cierra la tarea. Al cambiar de período "
+            "abre también los pendientes de las cadencias de evento de ese período "
+            "(`Cuándo: al entrar en VALOR`, o `al entrar en VALOR, el jueves del período`). "
+            "Sin tarea de período y si `AHORA.md` ya tiene `period`, lo conserva y abre la "
+            "tarea `decidir el período de hoy` (janitor, vence hoy), salvo que otra tarea "
+            "de período futura ya diga cuándo cambia. "
             "Crea `asistente/TAREAS.md` y `asistente/BITACORA.md` si faltan. Correrlo otra "
             "vez el mismo día no cambia nada."
         ),
@@ -154,7 +185,12 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
             "Agrega al final de la tabla de `asistente/TAREAS.md` la fila "
             "`| abierta | VENCE | NIVEL | 0 | DETALLE |`, y crea el archivo si falta. "
             "`--due` es cuándo vence (hoy por defecto) y `--level`, qué agente la hace "
-            "(janitor por defecto). Si ya hay una tarea con el mismo detalle, no la repite."
+            "(janitor por defecto). Si ya hay una tarea con el mismo detalle, no la repite. "
+            "Con `--period` es una tarea de período: el detalle termina en "
+            "`(período: VALOR)` y vence el día en que ese período empieza (`--due`, sin "
+            "hora); `tuku assistant day` la aplica ese día. VALOR debe estar en `periods` de "
+            "los Valores del libro. Otra tarea del mismo período y día es la misma; una de "
+            "otro período para ese día se reemplaza, porque manda la última."
         ),
     )
     o = Opciones(open_p)
@@ -167,6 +203,44 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         default="janitor",
         help="nivel del agente que la hace; por defecto, janitor",
     )
+    open_p.add_argument(
+        "--period",
+        metavar="VALOR",
+        default=None,
+        help="tarea de período: el período que empieza el día de `--due`, de `periods`",
+    )
+
+    update_p = task_actions.add_parser(
+        "update",
+        help="cambia el estado, los intentos o el vencimiento de una tarea",
+        description=(
+            "Cambia en `asistente/TAREAS.md` la fila cuyo detalle coincide palabra por "
+            "palabra: `--status` (abierta, en curso o bloqueada), `--attempts` (los "
+            "intentos fallidos, en total) o `--due` (el nuevo `Vence`). Con "
+            f"{MAX_ATTEMPTS} intentos la tarea pasa a `bloqueada`, `task next` la omite y "
+            "queda en `asistente/BITACORA.md` como `- [ ]` para el autor. Repetir el mismo "
+            "cambio no hace nada."
+        ),
+    )
+    update_p.add_argument(
+        "texto",
+        metavar="TEXTO",
+        type=cuerpo_de_registro,
+        help="el detalle de la tarea a cambiar",
+    )
+    update_p.add_argument(
+        "--status", choices=STATES, default=None, help="el estado nuevo de la tarea"
+    )
+    update_p.add_argument(
+        "--attempts",
+        type=int,
+        default=None,
+        metavar="N",
+        help=f"los intentos fallidos en total; con {MAX_ATTEMPTS} queda bloqueada",
+    )
+    uo = Opciones(update_p)
+    uo.vault()
+    uo.due()
 
     close_p = task_actions.add_parser(
         "close",
@@ -216,12 +290,43 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
     )
     Opciones(next_p).vault()
 
+    stylebook_p = verbs.add_parser(
+        "stylebook",
+        help="cambios del libro de estilo que hace el asistente",
+        description=(
+            "Todo cambio que el asistente hace en `LIBRO-DE-ESTILO.md` pasa por aquí, para "
+            "poder enganchar hooks. Cada uno conserva el resto del libro y comprueba que "
+            "`## Valores` siga siendo YAML válido."
+        ),
+    )
+    stylebook_actions = stylebook_p.add_subparsers(dest="subverb", required=True)
+    periods_p = stylebook_actions.add_parser(
+        "set-periods",
+        help="fija el vocabulario de períodos del libro",
+        description=(
+            "Escribe `periods: [VALOR, …]` en el bloque YAML de `## Valores` de "
+            "`LIBRO-DE-ESTILO.md`: reemplaza la línea si existe (con su comentario) y si no la "
+            "agrega al final del bloque. Los demás valores quedan como estaban. Rechaza "
+            "vacíos, repetidos y un bloque que no quede legible. Avisa si el período en curso "
+            "de `AHORA.md` o una tarea de período abierta ya no están en la lista."
+        ),
+    )
+    periods_p.add_argument(
+        "valores",
+        metavar="VALOR",
+        nargs="+",
+        help='los períodos, uno por argumento (`"fin de semana"` va entre comillas)',
+    )
+    Opciones(periods_p).vault()
+
     return {
         ("assistant", "cadence emit"): _cmd_assistant_cadence_emit,
         ("assistant", "day"): _cmd_assistant_day,
         ("assistant", "log"): _cmd_assistant_log,
         ("assistant", "task open"): _cmd_assistant_task_open,
         ("assistant", "task close"): _cmd_assistant_task_close,
+        ("assistant", "task update"): _cmd_assistant_task_update,
+        ("assistant", "stylebook set-periods"): _cmd_assistant_stylebook_set_periods,
         ("assistant", "task list"): _cmd_assistant_task_list,
         ("assistant", "task next"): _cmd_assistant_task_next,
     }

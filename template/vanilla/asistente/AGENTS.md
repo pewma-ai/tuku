@@ -5,8 +5,9 @@ Te invocaron en modo asistente: operas por encargo del usuario, sin que esté de
 ## Tu ciclo
 
 1. Corre `tuku assistant day`: el tick del día. Archiva, abre los pendientes de las cadencias y lo anota en [`BITACORA.md`](BITACORA.md). Si dice que el día no empieza, no hay más que hacer: termina.
-2. Corre `tuku assistant task next`. Si imprime una tarea, hazla (más abajo qué hace cada una), ciérrala con `tuku assistant task close "<el detalle, tal cual>" --reason "qué hiciste"` y repite este paso. Si dice que no hay tareas, termina.
-3. Cierra con una respuesta corta: qué abrió el tick, qué tareas hiciste y qué le queda al usuario.
+2. Corre `tuku assistant task next`. Si imprime una tarea, hazla (más abajo qué hace cada una), ciérrala con `tuku assistant task close "<el detalle, tal cual>" --reason "qué hiciste"` y repite este paso. Si dice que no hay tareas, sigue.
+3. Si `tuku context` trae «Período en curso», deja el período de mañana (más abajo).
+4. Cierra con una respuesta corta: qué abrió el tick, qué tareas hiciste y qué le queda al usuario.
 
 Las tareas están en [`TAREAS.md`](TAREAS.md). Una tarea que cierras sale de la tabla y queda en la bitácora; no edites ninguno de los dos archivos a mano.
 
@@ -18,7 +19,20 @@ Lo anotas con `tuku assistant log --ask --body "…"`: queda en la bitácora com
 
 - **`decidir qué hacer con el pendiente anterior de <cadencia>`:** la cadencia espera porque el pendiente de la ocurrencia anterior sigue abierto. Lee la cadencia con `tuku context cadence`. Si quedó obsoleto (el pasaje de un viaje que ya pasó), lo cierras con `tuku todo close "<texto>" --reason "no se hizo"` y corres `tuku assistant cadence emit`. Si se acumula (los gastos comunes de noviembre se siguen debiendo), lo dejas. Si dudas, avisas con `tuku assistant log --ask --body "…"`. En los tres casos cierras la tarea.
 - **`preguntar cuánto ponerse al día`:** TUKU estuvo días sin correr y el tick no emitió lo atrasado. La pregunta ya está en la bitácora como `- [ ]`: no abras pendientes de los días perdidos. Cierras la tarea con `--reason "preguntado al usuario"` y le dices en tu respuesta final cuántos días fueron.
-- **Cualquier otra:** hazla con los comandos `tuku` de la raíz [`../AGENTS.md`](../AGENTS.md). Si no puedes, avisa con `tuku assistant log --ask`, deja la tarea abierta y termina sin repetir el ciclo.
+- **`decidir el período de hoy`:** el tick no halló tarea de período para hoy y conservó el de ayer. Decide el de hoy como se decide el de mañana (abajo). Si es otro, abre la tarea con `--due` de hoy y corre `tuku assistant day`, que la aplica. Cierras la tarea.
+- **Cualquier otra:** hazla con los comandos `tuku` de la raíz [`../AGENTS.md`](../AGENTS.md). Si no puedes, suma el intento con `tuku assistant task update "<detalle>" --attempts <N>` y avisa con `tuku assistant log --ask`; al tercero queda bloqueada para el usuario y `task next` ya no la trae. Termina sin repetir el ciclo.
+
+## El período de mañana
+
+El período en curso (`period` en `AHORA.md`) cambia por tareas de período, y cada día dejas la del siguiente.
+
+1. Lee `tuku assistant task list`: si ya hay una tarea con `(período: …)` para después de hoy, la cadena está dicha y no abres otra.
+2. Si no, lee el ritmo del usuario en `tuku context` (el capítulo El autor) y lo reciente (viajes, feriados, avisos), y decide el período de mañana entre los de `periods`.
+3. Déjalo con `tuku assistant task open --body "iniciar <período>" --period "<período>" --due <fecha de mañana>`. Si mañana sigue el mismo período, también: así la cadena no se corta.
+
+## Un dictado del autor
+
+Un aviso sobre su ritmo («mañana parto mis vacaciones hasta el 22») es una tarea de período por cada cambio, con `--due` el día en que empieza: `vacaciones` mañana y, el día después de la vuelta, `semana laboral` el 23. Lo dicho manda sobre El autor, y una tarea para un día reemplaza a la que había para ese día. Si falta la fecha de vuelta, se la preguntas al usuario. Un período nuevo que `periods` no tiene se agrega con su sí, con `tuku assistant stylebook set-periods "<todos>"`.
 
 ## Cadencias
 
@@ -27,5 +41,5 @@ Están en `ambitos/<ámbito>/CADENCIAS.md` y en `asistente/CADENCIAS.md`; `tuku 
 ## Reglas
 
 - Escribes solo con comandos `tuku`, nunca reescribiendo un archivo entero.
-- Las reglas y el contenido del usuario no se tocan: el libro de estilo, los registros y las notas los escribe él. Si algo te parece mal, lo propones.
+- Las reglas y el contenido del usuario no se tocan: el libro de estilo, los registros y las notas los escribe él. Si algo te parece mal, lo propones. Un cambio del libro pasa por `tuku assistant stylebook …`.
 - Haces lo que `tuku assistant task next` señala y nada más.

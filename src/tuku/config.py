@@ -112,6 +112,9 @@ HORIZONTES_POR_DEFECTO = ("esta semana", "próxima semana", "fin de mes")
 #: A qué hora empieza el día del asistente sin `day_starts`.
 INICIO_DEL_DIA_POR_DEFECTO = "06:00"
 
+#: Los períodos que acepta el asistente sin `periods`: ninguno, hasta que el libro los declare.
+PERIODOS_POR_DEFECTO: tuple[str, ...] = ()
+
 #: Cuándo sugerir un ámbito sin `scope_suggestion`: menciones y días.
 SUGERENCIA_POR_DEFECTO = (2, 7)
 
@@ -159,6 +162,7 @@ class Preferencias:
     horizontes: tuple[str, ...] = HORIZONTES_POR_DEFECTO
     sugerencia: tuple[int, int] = SUGERENCIA_POR_DEFECTO
     day_starts: str = INICIO_DEL_DIA_POR_DEFECTO
+    periods: tuple[str, ...] = PERIODOS_POR_DEFECTO
     datos: dict[str, Any] = field(default_factory=dict)
 
 
@@ -181,6 +185,16 @@ def _es_hora(valor: object) -> bool:
     return len(valor.strip()) == 5
 
 
+def _es_lista_de_textos(valor: object) -> bool:
+    """Si `valor` es una lista no vacía de textos no vacíos y sin repetir."""
+    return (
+        isinstance(valor, list)
+        and bool(valor)
+        and all(isinstance(v, str) and v.strip() for v in valor)
+        and len({v.strip() for v in valor}) == len(valor)
+    )
+
+
 #: The keys the `Valores` block may hold. Any other is a typo that would be ignored.
 CLAVES_DE_VALORES = (
     "scope_default",
@@ -192,6 +206,7 @@ CLAVES_DE_VALORES = (
     "horizons",
     "scope_suggestion",
     "day_starts",
+    "periods",
 )
 
 
@@ -212,6 +227,10 @@ def problemas_de_valores(datos: dict[str, Any]) -> list[str]:
     if "day_starts" in datos and not _es_hora(datos["day_starts"]):
         problemas.append(
             '`day_starts` debe ser una hora entre comillas, como `day_starts: "06:00"`.'
+        )
+    if "periods" in datos and not _es_lista_de_textos(datos["periods"]):
+        problemas.append(
+            "`periods` debe ser una lista de textos, como `periods: [turno, descanso]`."
         )
     horizontes = datos.get("horizons", ["esta semana"])
     if not (
@@ -259,6 +278,9 @@ def leer_preferencias(vault: Path | None = None, *, texto: str | None = None) ->
         context_since_days=_entero(datos.get("context_since_days"), DESDE_POR_DEFECTO),
         horizontes=tuple(horizontes) if horizontes else HORIZONTES_POR_DEFECTO,
         day_starts=str(datos.get("day_starts", INICIO_DEL_DIA_POR_DEFECTO)).strip(),
+        periods=tuple(v.strip() for v in datos["periods"])
+        if "periods" in datos
+        else PERIODOS_POR_DEFECTO,
         sugerencia=(
             _entero(sugerencia.get("mentions"), SUGERENCIA_POR_DEFECTO[0]),
             _entero(sugerencia.get("days"), SUGERENCIA_POR_DEFECTO[1]),
@@ -275,6 +297,11 @@ def ventana_de_dias(vault: Path) -> int:
 def inicio_del_dia(vault: Path) -> time:
     """El `day_starts` del libro como hora, o las 06:00 si falta o no es `HH:MM`."""
     return time.fromisoformat(leer_preferencias(vault).day_starts)
+
+
+def periodos(vault: Path) -> tuple[str, ...]:
+    """El vocabulario `periods` del libro, o ninguno si no lo declara."""
+    return leer_preferencias(vault).periods
 
 
 def semanas_de_archivo(vault: Path) -> int:

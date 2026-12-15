@@ -17,19 +17,29 @@ cursor is two or more days behind (TUKU slept), the days in between are not emit
 log says how many did not run and a task asks how much to catch up. Without a cursor
 (the first run) nothing is behind.
 
-**What it reads and writes:** `asistente/TAREAS.md` and `asistente/BITACORA.md`, and what
-the cadence emission touches. **By hand:** add or delete a row of the table, write the
-line of the log under its day, and set the cursor.
+**The periods.** A task whose `Detalle` ends with `(período: descanso)` is a period task,
+due the day the period starts. The tick applies the latest one due today or before: it
+sets `period` in the frontmatter of `AHORA.md`, logs which period and since when, fires
+the event cadences (`al entrar en descanso`) and closes it. Without a period task for
+today the tick keeps yesterday's period and opens `decidir el período de hoy`, unless a
+later period task already says when it changes: the worst case is a period one day
+late, never an empty one. Once per day: with the cursor on today only a task due since
+the last run is applied.
+
+**What it reads and writes:** `asistente/TAREAS.md` and `asistente/BITACORA.md`, `AHORA.md`
+(its `period`) and what the cadence emission touches. **By hand:** add or delete a row of
+the table, write the line of the log under its day, and set the cursor.
 """
 
 from __future__ import annotations
 
 import re
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime, time, timedelta
 
 from tuku import cadence, todo_core
+from tuku import period as period_mod
 from tuku.plan import Change, State
 from tuku.resultado import Resultado
 
@@ -66,6 +76,10 @@ Una sección `## AAAA-MM-DD` por día. `- [ ]` es lo que necesita al autor.
 """
 
 CATCH_UP_TASK = "preguntar cuánto ponerse al día"
+DECIDE_PERIOD_TASK = "decidir el período de hoy"
+
+#: Failed attempts after which a task is blocked and waits for the author.
+MAX_ATTEMPTS = 3
 
 
 def decide_task(cadence_name: str) -> str:
@@ -88,6 +102,18 @@ class Task:
     level: str
     attempts: int
     detail: str
+
+    @property
+    def period(self) -> str | None:
+        """The `(período: X)` field of the detail: a period task, or `None`."""
+        return period_mod.field_of(self.detail)
+
+    def due_day(self) -> date | None:
+        """The day of `Vence`, or `None` if it has none that can be read."""
+        try:
+            return date.fromisoformat(self.due.split()[0])
+        except IndexError, ValueError:
+            return None
 
     def line(self) -> str:
         detail = self.detail.replace("|", r"\|")
@@ -158,12 +184,40 @@ def _same(a: str, b: str) -> bool:
     return todo_core.clave(a) == todo_core.clave(b)
 
 
+def _declared(period_name: str, periods: tuple[str, ...]) -> str | Resultado:
+    """The name of the period as the book writes it, or the rejection."""
+    wanted = period_name.strip().lower()
+    found = next((p for p in periods if p.lower() == wanted), None)
+    if found is not None:
+        return found
+    if not periods:
+        return Resultado.rechazo(
+            "el libro de estilo no declara `periods`. Decláralos con "
+            "`tuku assistant stylebook set-periods VALOR…`."
+        )
+    return Resultado.rechazo(
+        f"«{period_name}» no es un período del libro. "
+        f"Usa uno de {', '.join(f'«{p}»' for p in periods)}."
+    )
+
+
 def plan_task_open(
-    tasks: str, *, detail: str, due: str, level: str, now: datetime
+    tasks: str,
+    *,
+    detail: str,
+    due: str,
+    level: str,
+    now: datetime,
+    period_name: str | None = None,
+    periods: tuple[str, ...] = (),
 ) -> Change | Resultado:
     """The change of `tuku assistant task open`: a row at the end of the table.
 
     Idempotent: a task with the same detail already in the table is not added again.
+    With `period_name` it is a period task: `Detalle` ends with `(período: X)` (X as `periods`
+    writes it), it is due the day the period starts (`due` without the hour), and it is the
+    same task as another with the same period and day whatever its text. A period task
+    already due that day for another period is replaced: the last word is the author's.
     """
     if level not in LEVELS:
         return Resultado.rechazo(
@@ -173,11 +227,34 @@ def plan_task_open(
     end = _table_end(lines)
     if end is None:
         return _no_table()
-    if any(_same(t.detail, detail) for t in parse_tasks(tasks)):
+    replaced: list[Task] = []
+    if period_name is not None:
+        declared = _declared(period_name, periods)
+        if isinstance(declared, Resultado):
+            return declared
+        due = due.split()[0] if due.split() else due
+        detail = period_mod.with_field(detail, declared)
+        for t in parse_tasks(tasks):
+            if t.period is not None and t.due.split()[:1] == due.split()[:1]:
+                if t.period == declared:
+                    return Change({}, f"la tarea ya estaba abierta: {t.detail}")
+                replaced.append(t)
+    elif any(_same(t.detail, detail) for t in parse_tasks(tasks)):
         return Change({}, f"la tarea ya estaba abierta: {detail}")
     row = Task("abierta", due, level, 0, detail).line()
-    return Change(
-        {TASKS_FILE: _joined([*lines[:end], row, *lines[end:]])}, f"tarea abierta: {detail}"
+    kept = [x for x in lines[:end] if not any(x == r.line() for r in replaced)]
+    new = _joined([*kept, row, *lines[end:]])
+    message = f"tarea abierta: {detail}"
+    if replaced:
+        message += f". Reemplaza: {'; '.join(t.detail for t in replaced)}"
+    return Change({TASKS_FILE: new}, message)
+
+
+def _not_found(tasks: str, detail: str) -> Resultado:
+    abiertas = "; ".join(t.detail for t in parse_tasks(tasks)) or "ninguna"
+    return Resultado.rechazo(
+        f"no hay una tarea con el detalle «{detail}». Abiertas: {abiertas}. "
+        "Repite el texto de `tuku assistant task list`."
     )
 
 
@@ -195,15 +272,72 @@ def plan_task_close(
     if found is None:
         if any(b == body or b.startswith(f"{body}. ") for b in _bodies(log)):
             return Change({}, f"la tarea ya estaba cerrada: {detail}")
-        abiertas = "; ".join(t.detail for t in parse_tasks(tasks)) or "ninguna"
-        return Resultado.rechazo(
-            f"no hay una tarea con el detalle «{detail}». Abiertas: {abiertas}. "
-            "Repite el texto de `tuku assistant task list`."
-        )
+        return _not_found(tasks, detail)
     del lines[found]
     note = f"{body}. {reason.strip()}" if reason.strip() else body
     new_log = add_log_lines(log, now.date(), [LogLine(note)], at=now.time())
     return Change({TASKS_FILE: _joined(lines), LOG_FILE: new_log}, f"tarea cerrada: {detail}")
+
+
+def plan_task_update(
+    tasks: str,
+    log: str,
+    *,
+    detail: str,
+    status: str | None,
+    attempts: int | None,
+    due: str,
+    now: datetime,
+) -> Change | Resultado:
+    """The change of `tuku assistant task update`: the row of `detail` with new fields.
+
+    `due` empty leaves `Vence` as it is. A task that reaches `MAX_ATTEMPTS` failed attempts is
+    blocked whatever `status` says: `next` skips it and the log asks for the author with
+    `- [ ]`. Idempotent: the same call a second time changes nothing.
+    """
+    if status is None and attempts is None and not due:
+        return Resultado.rechazo(
+            "no hay nada que cambiar: indica `--status`, `--attempts` o `--due`."
+        )
+    if status is not None and status not in STATES:
+        return Resultado.rechazo(
+            f"`{status}` no es un estado. Usa uno de {', '.join(f'`{n}`' for n in STATES)}."
+        )
+    if attempts is not None and attempts < 0:
+        return Resultado.rechazo("`--attempts` es un número de intentos: 0 o más.")
+    lines = tasks.splitlines()
+    if _table_end(lines) is None:
+        return _no_table()
+    found = next(
+        (i for i, x in enumerate(lines) if (t := _task_of(x)) and _same(t.detail, detail)), None
+    )
+    if found is None:
+        return _not_found(tasks, detail)
+    old = _task_of(lines[found])
+    assert old is not None
+    new = replace(
+        old,
+        state=status or old.state,
+        attempts=old.attempts if attempts is None else attempts,
+        due=due or old.due,
+    )
+    if attempts is not None and new.attempts >= MAX_ATTEMPTS:
+        new = replace(new, state="bloqueada")
+    if new == old:
+        return Change({}, f"la tarea ya estaba así: {old.detail}")
+    lines[found] = new.line()
+    files = {TASKS_FILE: _joined(lines)}
+    message = f"tarea actualizada: {old.detail} ({new.state}, {new.attempts} intento(s))"
+    if new.state == "bloqueada" and old.state != "bloqueada":
+        body = (
+            f"tarea bloqueada tras {new.attempts} intento(s) fallido(s): {old.detail}. "
+            "Necesita al autor."
+        )
+        files[LOG_FILE] = add_log_lines(
+            log, now.date(), [LogLine(body, needs_author=True)], at=now.time()
+        )
+        message += ": quedó en la bitácora para el autor"
+    return Change(files, message)
 
 
 def next_task(tasks: str, now: datetime) -> Task | None:
@@ -402,6 +536,115 @@ def not_started(now: datetime, day_starts: time) -> Resultado | None:
     )
 
 
+@dataclass(frozen=True)
+class PeriodStep:
+    """What the tick decided about the period: the tasks and log after it, the period entered.
+
+    `entered` is `(name, since, before)` when the period changes, else `None`.
+    """
+
+    tasks: str
+    log: str
+    entered: tuple[str, date, str | None] | None
+    notes: tuple[str, ...] = ()
+
+
+def _drop(tasks: str, task: Task) -> str:
+    """`tasks` without the first row that is exactly `task`."""
+    lines = tasks.splitlines()
+    for i, line in enumerate(lines):
+        if line == task.line():
+            del lines[i]
+            break
+    return _joined(lines)
+
+
+def _block(tasks: str, task: Task) -> str:
+    """`tasks` with the first row that is exactly `task` set to `bloqueada`."""
+    lines = tasks.splitlines()
+    for i, line in enumerate(lines):
+        if line == task.line():
+            lines[i] = replace(task, state="bloqueada").line()
+            break
+    return _joined(lines)
+
+
+def plan_period(
+    tasks: str,
+    log: str,
+    ahora: str,
+    *,
+    periods: tuple[str, ...],
+    cursor: date | None,
+    now: datetime,
+) -> PeriodStep:
+    """The period step of the tick: apply the period task due, or keep the period.
+
+    The latest period task due today or before wins (the last row of the table among the
+    same day); every other one due is closed as superseded. A task whose period the book no
+    longer declares is blocked and asked of the author. Without a task due, and only the
+    first time the tick processes the day, a vault that uses periods (`AHORA.md` has
+    `period`) keeps the period and opens `decidir el período de hoy`, unless a later
+    period task already says when it changes. Nothing changes if the cursor is already on
+    today and no task is due: that is what makes the second run empty.
+    """
+    today = now.date()
+    current = period_mod.read(ahora)
+    rows = [t for t in parse_tasks(tasks) if t.period is not None and t.state != "bloqueada"]
+    notes: list[str] = []
+    due: list[Task] = []
+    for t in rows:
+        day = t.due_day()
+        if day is not None and day > today:
+            continue
+        assert t.period is not None
+        if isinstance(rejected := _declared(t.period, periods), Resultado):
+            body = (
+                f"la tarea «{t.detail}» pide un período que el libro no declara: "
+                f"{rejected.mensaje} Corrige `periods` o la tarea."
+            )
+            log = add_log_lines(log, today, [LogLine(body, needs_author=True)], at=now.time())
+            tasks = _block(tasks, t)
+            notes.append(f"período «{t.period}» no declarado")
+            continue
+        due.append(t)
+    if due:
+        ordered = sorted(enumerate(due), key=lambda p: (p[1].due_day() or today, p[0]))
+        winner = ordered[-1][1]
+        declared = _declared(winner.period or "", periods)
+        assert isinstance(declared, str)
+        since = winner.due_day() or today
+        for _, t in ordered:
+            tasks = _drop(tasks, t)
+            reason = "aplicada" if t is winner else f"reemplazada por «{winner.period}»"
+            log = add_log_lines(
+                log,
+                today,
+                [LogLine(f"tarea cerrada: {t.detail}. {reason}")],
+                at=now.time(),
+            )
+        entered = None
+        if declared != current:
+            before = f" (antes: {current})" if current else ""
+            body = f"período: {declared} desde {since.isoformat()}{before}"
+            log = add_log_lines(log, today, [LogLine(body)], at=now.time())
+            notes.append(f"período {declared} desde {since.isoformat()}")
+            entered = (declared, since, current)
+        return PeriodStep(tasks, log, entered, tuple(notes))
+    later = any(t.due_day() is not None and (t.due_day() or today) > today for t in rows)
+    first_time_today = cursor is None or cursor < today
+    if periods and current is not None and first_time_today and not later:
+        log = add_log_lines(
+            log,
+            today,
+            [LogLine(f"sin tarea de período para hoy: sigo en «{current}».")],
+            at=now.time(),
+        )
+        tasks = _opened(tasks, DECIDE_PERIOD_TASK, today)
+        notes.append(f"sin tarea de período: sigo en {current}")
+    return PeriodStep(tasks, log, None, tuple(notes))
+
+
 def plan_day(
     state: State,
     texts: Mapping[str, str],
@@ -412,26 +655,54 @@ def plan_day(
     window_days: int,
     day_starts: time,
     now: datetime,
+    periods: tuple[str, ...] = (),
 ) -> Change | Resultado:
     """The change of `tuku assistant day`: today's emission, its log and the cursor.
 
     Before `day_starts` the day has not begun and nothing is decided. Otherwise only today
     is processed; if the cursor is two or more days behind, what those days would have
     emitted is not emitted: the log says how many days did not run and the task
-    `preguntar cuánto ponerse al día` opens. The second run of a day changes nothing.
+    `preguntar cuánto ponerse al día` opens. The period is applied first (`plan_period`),
+    and when it changes the event cadences of the period entered are emitted along with
+    the calendar ones. The second run of a day changes nothing.
     """
     if early := not_started(now, day_starts):
         return early
     today = now.date()
     cursor = log_cursor(log)
-    emit, emission = cadence.plan_emit(state, texts, scopes, window_days=window_days, now=now)
-    new_tasks, new_log = record_emission(tasks, log, emission, now=now)
-    assert new_tasks is not None and new_log is not None
-    notes = (
-        [f"pendientes abiertos: {'; '.join(map(str, emission.opened))}"]
-        if emission.opened
-        else []
+    emit, emission = cadence.plan_emit(
+        state, texts, scopes, window_days=window_days, now=now, periods=periods
     )
+    step = plan_period(
+        tasks, log, emit.files["AHORA.md"], periods=periods, cursor=cursor, now=now
+    )
+    files = dict(emit.files)
+    warnings = list(emit.warnings)
+    if step.entered is not None:
+        name, since, _ = step.entered
+        after = replace(
+            state,
+            logbook=emit.files["AHORA.md"],
+            todo=emit.files["PENDIENTES.md"],
+            history={
+                **state.history,
+                **{k: v for k, v in emit.files.items() if k.startswith("bitacoras/")},
+            },
+        )
+        after, fired, event_warnings = cadence.plan_events(
+            after, texts, scopes, entering=name, start=since, periods=periods, now=now
+        )
+        files |= cadence.state_files(after)
+        files["AHORA.md"] = period_mod.with_period(files["AHORA.md"], name)
+        warnings += event_warnings
+        emission = cadence.Emission(
+            emission.opened + fired.opened, emission.blocked + fired.blocked
+        )
+    new_tasks, new_log = record_emission(step.tasks, step.log, emission, now=now)
+    assert new_tasks is not None and new_log is not None
+    notes = list(step.notes)
+    if emission.opened:
+        notes.append(f"pendientes abiertos: {'; '.join(map(str, emission.opened))}")
     if emission.blocked:
         notes.append(f"esperan al pendiente anterior: {'; '.join(map(str, emission.blocked))}")
     if cursor is not None and (today - cursor).days >= 2:
@@ -457,13 +728,13 @@ def plan_day(
     if cursor is None or cursor < today:
         new_log = with_log_cursor(new_log, today)
         notes.append(f"día {today.isoformat()} procesado")
-    files = {**emit.files, TASKS_FILE: new_tasks, LOG_FILE: new_log}
+    files |= {TASKS_FILE: new_tasks, LOG_FILE: new_log}
     message = (
         ". ".join(notes) + "." if notes else f"el día {today.isoformat()} ya estaba al día."
     )
     return Change(
         files,
         message,
-        warnings=emit.warnings,
+        warnings=tuple(warnings),
         regenerate=("AHORA.md", "PENDIENTES.md"),
     )

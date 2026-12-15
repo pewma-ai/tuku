@@ -23,8 +23,20 @@ Calendar grammar of `Cuándo` (lowercase, one of):
 
 A day past the end of a month falls on the last day of that month (the 31st of
 February is the 28th). In a window the pending is emitted when it opens and is due
-when it closes. A `Cuándo` that starts with `al ` is an event (`al entrar en
-descanso`) and waits for the periods; any other text is a warning.
+when it closes. Any other text is a warning.
+
+Event grammar of `Cuándo` (`parse_event`), which `assistant day` fires when a period
+change is applied and the new period is the one named:
+
+| Form | Example |
+| --- | --- |
+| `al entrar en PERÍODO` | `al entrar en vacaciones` |
+| `al entrar en PERÍODO, el DÍA del período` | `al entrar en descanso, el jueves del período` |
+
+The pending is due the day the period starts or, with a weekday, the first such weekday
+from the start on (the start itself counts), so within the first 7 days. `PERÍODO` must
+be in `periods` of the style book. An event is emitted once per entry, and never by
+`cadence emit`: the entry is applied once, so no cursor is needed.
 
 **What it reads and writes:** `CADENCIAS.md` of `asistente/` and of every living scope
 (`ambitos/`, not `ARCHIVADOS`), `AHORA.md`, `PENDIENTES.md` and `bitacoras/`; it writes
@@ -42,7 +54,13 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from tuku import archive, archivo, capitulos, scope_tree, todo
-from tuku.config import archivo_vault, leer_config, semanas_de_archivo, ventana_de_dias
+from tuku.config import (
+    archivo_vault,
+    leer_config,
+    periodos,
+    semanas_de_archivo,
+    ventana_de_dias,
+)
 from tuku.plan import Change, State, apply
 from tuku.resultado import Resultado
 
@@ -305,6 +323,7 @@ def plan_emit(
     *,
     window_days: int,
     now: datetime,
+    periods: tuple[str, ...] = (),
 ) -> tuple[Change, Emission]:
     """The change of `tuku assistant cadence emit`, and what it opened and left blocked.
 
@@ -322,7 +341,7 @@ def plan_emit(
     blocked: list[Stuck] = []
     for path, text in texts.items():
         for cadence in parse(text, path, scopes.get(path)):
-            outcome = _emit_one(state, cadence, now, horizon, warnings)
+            outcome = _emit_one(state, cadence, now, horizon, warnings, periods)
             if outcome is None:
                 continue
             state, cursor, new, stuck = outcome
@@ -332,12 +351,7 @@ def plan_emit(
                 cadence.emitted_until is None or cursor > cadence.emitted_until
             ):
                 changed[path] = with_cursor(changed[path], cadence.name, cursor)
-    files_out = {
-        **changed,
-        "AHORA.md": state.logbook,
-        "PENDIENTES.md": state.todo,
-        **dict(state.history),
-    }
+    files_out = {**changed, **state_files(state)}
     if not opened and not blocked and changed == dict(texts):
         message = "sin cadencias que emitir."
     else:
@@ -356,26 +370,81 @@ def plan_emit(
     return change, Emission(tuple(opened), tuple(blocked))
 
 
+def state_files(state: State) -> dict[str, str]:
+    """The files of the state that an emission touches, by path."""
+    return {"AHORA.md": state.logbook, "PENDIENTES.md": state.todo, **dict(state.history)}
+
+
+def _try_open(
+    state: State, cadence: Cadence, due: str, now: datetime, warnings: list[str]
+) -> tuple[State, Opened | None, Stuck | None, bool]:
+    """Opens the pending of the occurrence due on `due`, if it is not open already.
+
+    Returns the new state, what it opened, what it left waiting (the pending of the
+    previous occurrence is still open) and whether the cadence must stop here.
+    """
+    same = [
+        f for f in todo.filas(state.todo) if todo.clave(f.cuerpo) == todo.clave(cadence.text)
+    ]
+    if any(f.vence[:10] == due for f in same):
+        return state, None, None, False
+    if same:
+        return state, None, Stuck(cadence.name, cadence.text, due, same[0].vence[:10]), True
+    plan = todo.plan_open(
+        state,
+        body=cadence.text,
+        scope=cadence.scope,
+        horizon=None,
+        due=due,
+        day=None,
+        hour=None,
+        now=now,
+    )
+    if isinstance(plan, Resultado):
+        warnings.append(f"{cadence.path}: «{cadence.name}»: {plan.mensaje}")
+        return state, None, None, True
+    state = replace(
+        state,
+        logbook=plan.files["AHORA.md"],
+        todo=plan.files["PENDIENTES.md"],
+        history={
+            **state.history,
+            **{k: v for k, v in plan.files.items() if k.startswith("bitacoras/")},
+        },
+    )
+    return state, Opened(cadence.name, cadence.text, due), None, False
+
+
+def _emits_a_pending(cadence: Cadence, warnings: list[str]) -> bool:
+    if "pendiente" in cadence.emits.lower() and cadence.text:
+        return True
+    warnings.append(
+        f"{cadence.path}: «{cadence.name}»: solo emite «pendiente con fecha», con `Texto`."
+    )
+    return False
+
+
 def _emit_one(
     state: State,
     cadence: Cadence,
     now: datetime,
     horizon: date,
     warnings: list[str],
+    periods: tuple[str, ...] = (),
 ) -> tuple[State, date | None, list[Opened], list[Stuck]] | None:
     schedule = parse_when(cadence.when)
     if schedule is None:
+        # An event: `plan_events` emits it at its period; here only its form is checked.
+        event = parse_event(cadence.when, periods)
+        if isinstance(event, str):
+            warnings.append(f"{cadence.path}: «{cadence.name}»: {event}")
         return None
     if isinstance(schedule, str):
         warnings.append(f"{cadence.path}: «{cadence.name}»: {schedule}")
         return None
-    if "pendiente" not in cadence.emits.lower() or not cadence.text:
-        warnings.append(
-            f"{cadence.path}: «{cadence.name}»: solo emite «pendiente con fecha», con `Texto`."
-        )
+    if not _emits_a_pending(cadence, warnings):
         return None
     today = now.date()
-    scope = cadence.scope
     opened: list[Opened] = []
     stuck: list[Stuck] = []
     cursor = horizon
@@ -384,43 +453,104 @@ def _emit_one(
             break
         if cadence.emitted_until is not None and occ.start <= cadence.emitted_until:
             continue
-        due = occ.due.isoformat()
-        same = [
-            f
-            for f in todo.filas(state.todo)
-            if todo.clave(f.cuerpo) == todo.clave(cadence.text)
-        ]
-        if any(f.vence[:10] == due for f in same):
-            continue
-        if same:
-            stuck.append(Stuck(cadence.name, cadence.text, due, same[0].vence[:10]))
+        state, new, waits, stop = _try_open(state, cadence, occ.due.isoformat(), now, warnings)
+        if new:
+            opened.append(new)
+        if waits:
+            stuck.append(waits)
+        if stop:
             cursor = occ.start - timedelta(days=1)
             break
-        plan = todo.plan_open(
-            state,
-            body=cadence.text,
-            scope=scope,
-            horizon=None,
-            due=due,
-            day=None,
-            hour=None,
-            now=now,
-        )
-        if isinstance(plan, Resultado):
-            warnings.append(f"{cadence.path}: «{cadence.name}»: {plan.mensaje}")
-            cursor = occ.start - timedelta(days=1)
-            break
-        state = replace(
-            state,
-            logbook=plan.files["AHORA.md"],
-            todo=plan.files["PENDIENTES.md"],
-            history={
-                **state.history,
-                **{k: v for k, v in plan.files.items() if k.startswith("bitacoras/")},
-            },
-        )
-        opened.append(Opened(cadence.name, cadence.text, due))
     return state, cursor, opened, stuck
+
+
+@dataclass(frozen=True)
+class Event:
+    """The event form of a `Cuándo`: entering `period`, optionally on a weekday of it."""
+
+    period: str
+    weekday: int | None = None
+
+    def due(self, start: date) -> date:
+        """The day its pending is due, given the day the period starts."""
+        if self.weekday is None:
+            return start
+        return start + timedelta(days=(self.weekday - start.weekday()) % 7)
+
+
+_EVENT = re.compile(rf"^al entrar en (?P<p>[^,]+?)(?:, el (?P<w>{_WEEKDAY}) del período)?$")
+
+
+def parse_event(text: str, periods: tuple[str, ...]) -> Event | str | None:
+    """The `Event` of a `Cuándo` that starts with `al `; `None` if it is not one; else why not.
+
+    The period is matched against `periods` of the style book, ignoring case, and the
+    returned `Event` carries the name as the book writes it.
+    """
+    clean = text.strip().rstrip(".")
+    if not clean.lower().startswith("al "):
+        return None
+    m = _EVENT.match(clean.lower())
+    if m is None:
+        return (
+            f"no entiendo «{text.strip()}». Las formas de evento son: "
+            "«al entrar en vacaciones» y «al entrar en descanso, el jueves del período»."
+        )
+    wanted = m["p"].strip()
+    declared = next((p for p in periods if p.lower() == wanted), None)
+    if declared is None:
+        known = ", ".join(f"«{p}»" for p in periods)
+        return (
+            f"el período «{wanted}» no está en `periods` del libro de estilo ({known})."
+            if periods
+            else f"el libro de estilo no declara `periods`, y «{wanted}» no es un período."
+        )
+    weekday = None
+    if m["w"]:
+        names = [w.replace("é", "e").replace("á", "a") for w in WEEKDAYS]
+        weekday = names.index(m["w"].replace("é", "e").replace("á", "a"))
+    return Event(declared, weekday)
+
+
+def plan_events(
+    state: State,
+    texts: Mapping[str, str],
+    scopes: Mapping[str, str | None],
+    *,
+    entering: str,
+    start: date,
+    periods: tuple[str, ...],
+    now: datetime,
+) -> tuple[State, Emission, list[str]]:
+    """The state after emitting the event cadences of the period `entering`, from `start`.
+
+    Each cadence whose `Cuándo` is `al entrar en <entering>` opens its pending through
+    `todo.plan_open`, due on `Event.due(start)` (never in the past: a period applied late
+    is due today). If the pending of the previous entry is still open the cadence waits,
+    as a calendar one does. Calling it again with the same state opens nothing.
+    """
+    warnings: list[str] = []
+    opened: list[Opened] = []
+    blocked: list[Stuck] = []
+    for path, text in texts.items():
+        for cadence in parse(text, path, scopes.get(path)):
+            event = parse_event(cadence.when, periods)
+            if isinstance(event, str):
+                warnings.append(f"{cadence.path}: «{cadence.name}»: {event}")
+                continue
+            if event is None or event.period != entering:
+                continue
+            if cadence.until is not None and start > cadence.until:
+                continue
+            if not _emits_a_pending(cadence, warnings):
+                continue
+            due = max(event.due(start), now.date()).isoformat()
+            state, new, waits, _ = _try_open(state, cadence, due, now, warnings)
+            if new:
+                opened.append(new)
+            if waits:
+                blocked.append(waits)
+    return state, Emission(tuple(opened), tuple(blocked)), warnings
 
 
 def read_inputs(vault: Path) -> tuple[State, dict[str, str], dict[str, str | None]]:
@@ -443,5 +573,12 @@ def emit_in_vault(vault: Path, *, now: datetime) -> Resultado:
     """Opens the pendings of the cadences that fell in the horizon and moves their cursors."""
     archive.archivar_en_vault(vault, now.date())
     state, texts, scopes = read_inputs(vault)
-    plan, _ = plan_emit(state, texts, scopes, window_days=ventana_de_dias(vault), now=now)
+    plan, _ = plan_emit(
+        state,
+        texts,
+        scopes,
+        window_days=ventana_de_dias(vault),
+        now=now,
+        periods=periodos(vault),
+    )
     return apply(vault, plan, today=now.date())

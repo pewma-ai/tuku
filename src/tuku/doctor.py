@@ -517,6 +517,36 @@ def _check_logbook(c: _Check) -> list[Revision]:
     ]
 
 
+def revisar_periodo(ahora: str | None, periodos: tuple[str, ...]) -> Revision:
+    """Que el `period` del frontmatter de `AHORA.md`, si hay, esté en `periods` del libro."""
+    from tuku import period
+
+    actual = period.read(ahora) if ahora else None
+    if actual is None:
+        return Revision("period", "period: AHORA.md no declara un período.", True)
+    if actual.lower() in {p.lower() for p in periodos}:
+        return Revision("period", f"period: «{actual}».", True)
+    if not periodos:
+        problema = (
+            "el libro no declara `periods` en `## Valores`. Decláralos con "
+            "`tuku assistant stylebook set-periods VALOR…`."
+        )
+    else:
+        hay = ", ".join(f"«{p}»" for p in periodos)
+        problema = (
+            f"«{actual}» no está en `periods` de `## Valores` ({hay}). Cambia el período con "
+            "una tarea de período o agrégalo con `tuku assistant stylebook set-periods`."
+        )
+    texto = f"AHORA.md: aviso: `period: {actual}`: {problema}"
+    return Revision("period", texto, True, aviso=True)
+
+
+def _check_period(c: _Check) -> list[Revision]:
+    from tuku.config import leer_preferencias
+
+    return [revisar_periodo(c.read("AHORA.md"), leer_preferencias(c.vault).periods)]
+
+
 def _check_todo(c: _Check) -> list[Revision]:
     if c.read("PENDIENTES.md") is None:
         return [ausente("todo", "PENDIENTES.md")]
@@ -557,6 +587,7 @@ _CHECKS: tuple[tuple[tuple[str, ...], Callable[[_Check], list[Revision]]], ...] 
     (("dispatch",), _check_dispatch),
     (("link",), _check_link),
     (("archive", "entry"), _check_logbook),
+    (("period",), _check_period),
     (("todo",), _check_todo),
     (("scope",), _check_scope),
     (("note",), _check_note),

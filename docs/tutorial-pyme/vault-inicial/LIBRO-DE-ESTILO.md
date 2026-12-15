@@ -9,9 +9,11 @@ description: "Cómo se escribe en el vault, con ejemplos."
 
 ## El autor
 
-Quién eres, a qué te dedicas, cómo hablas y tu ritmo, y cuánto quieres que intervenga el agente y en qué temas. Lo escribes tú; el agente te propone lo que aprende de ti y lo agrega con tu sí.
+Quién eres, a qué te dedicas, cómo hablas y tu ritmo (qué períodos vives, como `periods` en `Valores`, y cuándo empiezan y terminan), y cuánto quieres que intervenga el agente y en qué temas. Lo escribes tú; el agente te propone lo que aprende de ti y lo agrega con tu sí.
 
 Andrea Bustos tiene una pyme de distribución de material educacional: Insumos Kelluwün.
+
+Su ritmo: trabaja de lunes a viernes y despacha esos días. El sábado y el domingo no atiende ni despacha, y descansa. Cuando se va de vacaciones lo avisa con la fecha de vuelta, y esos días son un período aparte: nada se despacha hasta que vuelve, y vuelve a su semana laboral un día de semana.
 
 ## Registro
 
@@ -72,6 +74,7 @@ Lo que vuelve cada cierto tiempo: el pago del día 10, la reunión de cada jueve
 - `el día 10 de abril, junio y noviembre`, o `el día 26 de octubre` si es anual.
 - `cada jueves`.
 - `del día 31 al día 4 de cada mes`: el pendiente se abre el 31 y vence el 4.
+- `al entrar en vacaciones`: cuando empieza ese período (uno de `periods` en `Valores`), vence el día en que empieza. Con `, el jueves del período` vence el primer jueves desde que empieza, el mismo día si empieza en jueves.
 
 Un día que el mes no tiene cae en su último día (el 31 en febrero es el 28).
 
@@ -119,4 +122,5 @@ date_format: MMM/DD              # cómo se ven las fechas en las vistas
 horizons: [esta semana, próxima semana, fin de mes]
 scope_suggestion: {mentions: 2, days: 7}   # cuándo sugerir un ámbito nuevo
 day_starts: "06:00"                # desde qué hora cuenta el día nuevo para el asistente
+periods: [semana laboral, fin de semana, vacaciones]   # los períodos que el asistente marca en AHORA.md; el ritmo va en El autor
 ```

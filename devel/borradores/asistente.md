@@ -3,11 +3,11 @@ type: Draft
 title: El asistente
 description: "Tick diario, cadencias, períodos y reportes: el hito 2 traído desde mac-jpgil."
 status: en implementación
-progress: 50   # % estimado: fases 0, 1 y 2 hechas de 6; faltan períodos, reportes y niveles superiores
+progress: 67   # % estimado: fases 0 a 3 hechas de 6; faltan plan y reporte, y los niveles superiores
 Created: 2026-12-14
 Updated: 2026-12-14
 origin: conversación del 2026-12-14 sobre mac-jpgil
-next: fase 3, los períodos
+next: fase 4, plan y reporte (`tuku assistant report`)
 related: [cadencias.md, ../roadmap.md, ../../src/tuku/cadence.py]
 ---
 
@@ -182,7 +182,7 @@ Se implementa con subagentes, una fase por vez, con commit y push al cerrar cada
 0. **El router (hecho):** el `AGENTS.md` de la raíz del template abre con la sección Modo: conversación por defecto, y `asistente/AGENTS.md` solo si la invocación pide explícitamente el modo asistente. La conducta de cara al usuario se queda en la raíz, sin salto extra, para que un modelo barato no pierda el hilo.
 1. **Cadencias de calendario, sin LLM:** formato, gramática con unitarios (el borde de mes, los meses, lo anual), emisión idempotente con cursor, `tuku context cadence`. Un capítulo de `tutorial-pyme` con Previred el día 10, y el traspaso de `estrategia/Cadencias.md` a tuku-jpgil como validación.
 2. **El tick y el rincón de TUKU (hecho, 2026-12-14):** `tuku assistant day` con cursor y `day_starts`, `asistente/` con `TAREAS.md` y `BITACORA.md`, `tuku assistant task …`, la política de lo atrasado. Decisiones de implementación [abajo](#fase-2-decisiones-de-implementación); capítulo 10 de `tutorial-pyme`.
-3. **Períodos:** el ritmo en El autor, las tareas de período, `period` en `AHORA.md`, el vocabulario en el libro, las cadencias de evento.
+3. **Períodos (hecho, 2026-12-14):** el ritmo en El autor, las tareas de período, `period` en `AHORA.md`, el vocabulario en el libro, las cadencias de evento. Decisiones de implementación [abajo](#fase-3-decisiones-de-implementación); capítulo 11 de `tutorial-pyme`.
 4. **Plan y reporte:** `tuku assistant report`, el borrador del plan y del cierre con su pendiente de revisión, la línea por ámbito.
 5. **Niveles superiores y aprendizaje:** trimestre y año, `APRENDIDO.md`.
 
@@ -199,6 +199,23 @@ Lo que el diseño dejaba abierto y la implementación fijó, en [`assistant_core
 - **`day_starts`** entra en `Valores` como texto `HH:MM` entre comillas (`config.inicio_del_dia`); un valor inválido se reporta en `tuku doctor` y rige el de fábrica, 06:00. Antes de esa hora el tick no escribe ni archiva. Un tick corrido a las 05:59 y otro a las 06:00 del mismo día dan el mismo resultado que uno solo a las 06:00.
 - **`cadence emit` a mano** anota en la bitácora y abre la tarea de la cadencia que espera solo si esos archivos existen; no los crea. El tick sí los crea si faltan, desde `EMPTY_TASKS` y `EMPTY_LOG`, que un unitario compara con los de `template/`.
 - **Sin git:** el tick no lee commits ni `git status`; su estado es el cursor.
+
+### Fase 3: decisiones de implementación
+
+En [`period.py`](../../src/tuku/period.py) (`period` de `AHORA.md` y campo de la tarea), [`assistant_core.py`](../../src/tuku/assistant_core.py) (`plan_period`, dentro de `plan_day`; `plan_task_open` y `plan_task_update`), [`cadence.py`](../../src/tuku/cadence.py) (`parse_event`, `plan_events`) y [`stylebook.py`](../../src/tuku/stylebook.py).
+
+- **`periods` en `Valores`:** lista de textos sin repetir, y sin ellos no hay períodos (`config.periodos` devuelve `()`): `task open --period` rechaza y manda a `tuku assistant stylebook set-periods`. El libro del template declara `[semana laboral, fin de semana]`; el del vault de Andrea suma `vacaciones`. `doctor libro` avisa si falta la clave, y `tuku doctor period` si el `period` de `AHORA.md` no está en la lista.
+- **Campo de la tarea:** el `Detalle` termina en `(período: descanso)`, visible y editable a mano; `Vence` es solo la fecha. Dos tareas con el mismo período y día son la misma aunque el texto difiera. Una tarea de otro período para ese día se reemplaza: manda la última, que es el dictado del autor.
+- **El tick aplica la última tarea vencida (hoy o antes), no solo la de hoy:** si el tick no corrió, el período empieza en el día de la tarea y la bitácora lo dice (`período: vacaciones desde 2026-10-08 (antes: semana laboral)`). Las demás vencidas se cierran como reemplazadas. Una tarea cuyo período el libro ya no declara pasa a `bloqueada` y se pregunta al autor con `- [ ]`.
+- **La cadena parte con la primera tarea de período.** Un vault sin `period` en `AHORA.md` no abre `decidir el período de hoy`: sin esa condición cada vault del template abriría una tarea diaria sin usar períodos. Es un desvío del diseño, que lo abría siempre.
+- **`decidir el período de hoy` solo si no hay una tarea de período futura.** Otro desvío: con «vacaciones hasta el 22» solo hay tareas para mañana y el 23, y sin esta regla el tick abriría una tarea por cada día intermedio. La tarea futura dice hasta cuándo dura el período en curso. El modo agéntico deja la tarea de mañana solo si no hay ninguna futura; si el período no cambia, la deja igual y la cadena no se corta.
+- **Cadencias de evento:** `al entrar en PERÍODO[, el DÍA del período]`, con el período de `periods` sin distinguir mayúsculas. Se emiten al aplicar un cambio de período (no si el período sigue igual), por `todo.plan_open` como las de calendario, con `--due` el día en que el período empieza o el primer día pedido desde ese día (el mismo, si coincide), y nunca en el pasado. Sin cursor: la entrada ocurre una vez porque la tarea que la provoca se consume, y el pendiente abierto de la entrada anterior hace esperar a la cadencia como en una de calendario. `cadence emit` a mano no las emite; sí avisa de las que no entiende.
+- **`tuku assistant stylebook set-periods VALOR…`** reemplaza la línea `periods: […]` de `Valores` conservando su comentario (o la agrega al final del bloque), comprueba que el YAML siga válido y avisa del período en curso o de las tareas que dejaría fuera. Un `periods` en varias líneas se rechaza. El punto donde se engancharán los hooks es `assistant.set_periods_in_vault`: señalado en su docstring, sin implementar.
+- **`tuku assistant task update TEXTO [--status] [--attempts] [--due]`:** `--attempts` es el total de intentos fallidos, no un incremento. Con 3 (`MAX_ATTEMPTS`) la tarea queda `bloqueada` aunque se pida otro estado, `task next` la omite y la bitácora lleva `- [ ]` para el autor (una vez). Repetir el cambio no hace nada.
+- **`tuku context` sin tema** agrega `Período en curso: X.` al final de `# El autor`.
+- **El `AGENTS.md` de la raíz** solo ganó una frase de enrutamiento (un aviso sobre el ritmo lo anota el asistente según `asistente/AGENTS.md#un-dictado-del-autor`) y no nombra comandos `tuku assistant`. `asistente/AGENTS.md` explica el período de mañana y el dictado.
+
+- **Capítulo 11 con Haiku (2026-12-14):** CUMPLE sin ajustar las reglas de `asistente/AGENTS.md`. La primera corrida salió PARCIAL por un `check` mío que el juez no podía verificar (el archivo no estaba en el delta), y con el `check` reescrito la segunda salió CUMPLE. El agente dejó el período de mañana, entendió el dictado «mañana parto mis vacaciones hasta el 22» y escribió la cadencia de evento en el ámbito del colegio. En la corrida de 1 a 11 salieron CUMPLE 1, 3, 5, 8, 9 y 10, y PARCIAL 4, 6 y 7; el 2 salió ERROR, por conducta del modelo como en las corridas anteriores.
 
 Fuera por ahora: la capacidad (`estrategia/Capacidad.md`), la propagación a `org/` y limpiar los wikilinks para compartir un reporte.
 

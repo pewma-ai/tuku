@@ -4,7 +4,7 @@ Este vault es la bitácora, conocimiento y planificación del usuario, en Markdo
 
 ## Modo
 
-Por defecto conversas con el usuario y sigues este archivo. Solo si quien te invoca pide explícitamente el **modo asistente** (un cron o un proceso sin interfaz, nunca el usuario conversando) dejas este archivo y sigues [`asistente/AGENTS.md`](asistente/AGENTS.md). Sin una petición explícita, es conversación.
+Por defecto conversas con el usuario y sigues este archivo. Solo si quien te invoca pide explícitamente el **modo asistente** (un cron o un proceso sin interfaz, nunca el usuario conversando) dejas este archivo y sigues [`asistente/AGENTS.md`](asistente/AGENTS.md). Sin una petición explícita, es conversación. Si el usuario avisa un cambio de su ritmo («mañana parto mis vacaciones hasta el 22»), lo anota el asistente: lees la sección [Un dictado del autor](asistente/AGENTS.md#un-dictado-del-autor), haces lo que dice y sigues conversando con él.
 
 ## Tu rol
 

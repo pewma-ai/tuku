@@ -162,25 +162,29 @@ Una rutina con nombre. Sin nombre lista las que el autor escribe en `procesos/` 
 tuku context [TEMA] [--since] [--late] [--chapter]
 ```
 
-Lo que el agente necesita para decidir, sin abrir archivos. Solo lee. Sin tema trae el capítulo `El autor` del libro, los registros desde `context_since_days`, los ámbitos y los pendientes. `context style` devuelve el libro tal cual, entero o un capítulo.
+Lo que el agente necesita para decidir, sin abrir archivos. Solo lee. Sin tema trae el capítulo `El autor` del libro y la línea `Período en curso` si `AHORA.md` tiene `period`, los registros desde `context_since_days`, los ámbitos y los pendientes. `context style` devuelve el libro tal cual, entero o un capítulo.
 
 ## assistant
 
 ```text
 tuku assistant day
 tuku assistant log --body TEXTO [--ask]
-tuku assistant task open --body TEXTO [--due] [--level]
+tuku assistant task open --body TEXTO [--due] [--level] [--period]
 tuku assistant task close TEXTO [--reason]
+tuku assistant task update TEXTO [--status] [--attempts] [--due]
 tuku assistant task list
 tuku assistant task next
 tuku assistant cadence emit
+tuku assistant stylebook set-periods VALOR…
 ```
 
 La operación del asistente: cada pieza es un comando que él corre solo y que también se corre a mano ([borrador](../devel/borradores/asistente.md)). Solo lo nombra `asistente/AGENTS.md`.
 
 - `day` es el tick: sin LLM y sin git, procesa el día de hoy. Antes de `day_starts` (de los Valores del libro, 06:00 por defecto) el día no empieza y no escribe. Archiva, emite las cadencias, rehace las vistas, anota en `asistente/BITACORA.md` lo que abrió o dejó esperando y mueve el cursor `**Último día procesado:**`. Si el cursor está a dos o más días (TUKU durmió) no emite lo atrasado: procesa solo hoy, anota los días que no corrieron y abre la tarea `preguntar cuánto ponerse al día`. Correrlo otra vez el mismo día no cambia nada.
+- `day` también aplica el período. Una tarea de período termina su detalle en `(período: VALOR)` y vence el día en que ese período empieza; el tick toma la última que vence hoy o antes, escribe `period: VALOR` en el frontmatter de `AHORA.md` (el archivado lo conserva), anota `período: VALOR desde AAAA-MM-DD` en la bitácora y la cierra. Al cambiar de período abre además los pendientes de las cadencias de evento (`Cuándo: al entrar en VALOR` o `al entrar en VALOR, el jueves del período`), con `--due` el día en que el período empieza o el primer día de la semana pedido desde ese día. Sin tarea de período para hoy, si `AHORA.md` ya tiene `period`, lo conserva y abre `decidir el período de hoy`, salvo que haya una tarea de período futura. El vocabulario es `periods` en los Valores del libro; `tuku doctor period` avisa si el `period` de `AHORA.md` no está en él.
 - `log` anota una línea en la bitácora bajo el día de hoy; con `--ask` es `- [ ]`, lo que el asistente necesita del autor, y sigue ahí hasta que él lo tacha.
-- `task` lleva `asistente/TAREAS.md`, el plan de trabajo del asistente (tareas, no pendientes). `open` es idempotente por detalle, `close` saca la fila y lo anota en la bitácora, `list` las muestra y `next` imprime la primera tarea abierta y vencida: sale con código 0 si hay una y con 1, sin error y por `stdout`, si no hay ninguna, para que un cron decida si lanza el modo agéntico.
+- `task` lleva `asistente/TAREAS.md`, el plan de trabajo del asistente (tareas, no pendientes). `open` es idempotente por detalle, y con `--period VALOR` crea una tarea de período (idempotente por período y día; una de otro período para ese día se reemplaza); `close` saca la fila y lo anota en la bitácora; `update` cambia el estado, los intentos o el vencimiento, y con 3 intentos la tarea queda `bloqueada` y va a la bitácora como `- [ ]`; `list` las muestra y `next` imprime la primera tarea abierta y vencida: sale con código 0 si hay una y con 1, sin error y por `stdout`, si no hay ninguna, para que un cron decida si lanza el modo agéntico.
+- `stylebook` agrupa los cambios que el asistente hace en el libro de estilo, para poder enganchar hooks. `set-periods` escribe `periods` en los Valores del libro y comprueba que sigan siendo YAML válido.
 - `cadence emit` abre como `tuku todo open --due` los pendientes de las cadencias de calendario que caen en la ventana, y deja el cursor en `**Emitida hasta:**` de cada una. Si existe `asistente/BITACORA.md` anota en ella lo que abre.
 
 ## Mantención
@@ -191,7 +195,7 @@ tuku fix [TEMA]
 tuku regenerate [TEMA]
 ```
 
-Se distinguen por lo que escriben. `doctor` no escribe nada y verifica el vault entero o un tema; `doctor archive` revisa que cada bitácora semanal diga en `from` y `to` lo que dice su nombre y avisa de los días de `AHORA.md` anteriores a la ventana y de lo que dejaron los ciclos de un vault anterior; `doctor libro` avisa los capítulos y los valores del libro del template que le faltan al libro del vault, con su texto, y el agente del vault los incorpora. `fix TEMA` repara solo lo determinista y devuelve lo demás como decisiones. `fix` sin tema es el ciclo para un cron: aplica todos los `fix`, corre `doctor` y deja la salida del doctor con lo que pide un agente; sano y sin cambios son una línea y código 0, y con hallazgos sale por `stdout` con código 1. El cron y el agente que recibe los hallazgos son del autor: `tuku` solo pone el comando y los códigos. `regenerate` rehace solo lo derivado: las vistas de pendientes y la actividad de los ámbitos.
+Se distinguen por lo que escriben. `doctor` no escribe nada y verifica el vault entero o un tema; `doctor archive` revisa que cada bitácora semanal diga en `from` y `to` lo que dice su nombre y avisa de los días de `AHORA.md` anteriores a la ventana y de lo que dejaron los ciclos de un vault anterior; `doctor libro` avisa los capítulos y los valores del libro del template que le faltan al libro del vault (como `periods`), con su texto, y el agente del vault los incorpora; `doctor period` avisa si el `period` del frontmatter de `AHORA.md` no está en `periods` de los Valores. `fix TEMA` repara solo lo determinista y devuelve lo demás como decisiones. `fix` sin tema es el ciclo para un cron: aplica todos los `fix`, corre `doctor` y deja la salida del doctor con lo que pide un agente; sano y sin cambios son una línea y código 0, y con hallazgos sale por `stdout` con código 1. El cron y el agente que recibe los hallazgos son del autor: `tuku` solo pone el comando y los códigos. `regenerate` rehace solo lo derivado: las vistas de pendientes y la actividad de los ámbitos.
 
 ## La ayuda es la spec del detalle
 
