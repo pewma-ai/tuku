@@ -27,8 +27,8 @@ def _desfasado(tmp_path: Path) -> Path:
     return v
 
 
-def test_los_temas_son_dos_y_sin_tabla_se_rechaza(tmp_path: Path) -> None:
-    assert TEMAS == ("todo", "scope")
+def test_los_temas_son_tres_y_sin_tabla_se_rechaza(tmp_path: Path) -> None:
+    assert TEMAS == ("todo", "scope", "index")
     (tmp_path / "PENDIENTES.md").write_text("sin tabla", encoding="utf-8")
     r = regenerar(tmp_path)
     assert not r.ok
@@ -90,3 +90,44 @@ def test_regenerate_todo_pone_la_ventana_y_la_segunda_corrida_no_cambia_nada(
     antes = {p: p.read_bytes() for p in v.rglob("*.md")}
     assert main(["regenerate", "todo", "--vault", str(v)], now=AHORA) == EXITO
     assert {p: p.read_bytes() for p in v.rglob("*.md")} == antes
+
+
+def test_regenerate_index_genera_indices_preserva_frontmatter_y_es_idempotente(
+    tmp_path: Path,
+) -> None:
+    v = init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
+    (v / "index.md").write_text(
+        '---\nokf_version: "0.3"\ntitle: Mi Vault\ndescription: Custom desc.\n---\n\nviejo\n',
+        encoding="utf-8",
+    )
+    notas = v / "notas"
+    notas.mkdir(exist_ok=True)
+    (notas / "AGENTS.md").write_text("# Reglas\n", encoding="utf-8")
+    (notas / "alpha.md").write_text(
+        '---\ntype: Note\nscope: personal\ndescription: "Primera nota."\n---\n# Alpha\n',
+        encoding="utf-8",
+    )
+    (v / "ambitos" / "ARCHIVADOS" / "viejo").mkdir(parents=True)
+    (v / "ambitos" / "ARCHIVADOS" / "viejo" / "viejo.md").write_text(
+        "---\ntype: Scope\nstatus: deprecated\n---\n# viejo\n", encoding="utf-8"
+    )
+
+    r1 = regenerar(v, tema="index")
+    assert r1.ok and "index.md" in r1.mensaje and "notas/index.md" in r1.mensaje
+
+    raiz = (v / "index.md").read_text(encoding="utf-8")
+    assert "title: Mi Vault\ndescription: Custom desc." in raiz
+    assert "# Operación diaria" in raiz and "[AHORA.md](AHORA.md)" in raiz
+    assert "[personal](ambitos/personal/personal.md)" in raiz
+    assert "[ambitos/ARCHIVADOS/](ambitos/ARCHIVADOS/) (1 archivado)" in raiz
+    assert "[notas/index.md](notas/index.md) (1 nota)" in raiz
+    assert "[LIBRO-DE-ESTILO.md](LIBRO-DE-ESTILO.md)" in raiz
+
+    indice_notas = (notas / "index.md").read_text(encoding="utf-8")
+    assert "type:" not in indice_notas
+    assert "- [alpha](alpha.md) (`personal`): Primera nota." in indice_notas
+    assert "AGENTS.md" not in indice_notas
+
+    assert "al día" in regenerar(v, tema="index").mensaje
+    assert main(["doctor", "note", "--vault", str(v)], now=AHORA) == EXITO
+    assert main(["doctor", "frontmatter", "--vault", str(v)], now=AHORA) == EXITO

@@ -299,7 +299,9 @@ def crear_con_constancia(
     state = NoteState(
         read_tree(vault),
         logbook=None if batch else (archivo.leer(ahora_path) if ahora_path.is_file() else None),
-        notes=frozenset(p.name for p in dir_notas.glob("*.md"))
+        notes=frozenset(
+            p.name for p in dir_notas.glob("*.md") if p.name not in ("AGENTS.md", "index.md")
+        )
         if dir_notas.is_dir()
         else frozenset(),
         history={} if batch else archive.read_history(vault),
@@ -327,8 +329,10 @@ def lint_del_vault(vault: Path, nota: Path | None = None) -> Resultado:
     if nota is None:
         dir_notas = vault / "notas"
         if dir_notas.is_dir():
-            # `AGENTS.md` instruye al agente que escribe en `notas/`: no es una nota.
-            rutas = sorted(r for r in dir_notas.glob("*.md") if r.name != "AGENTS.md")
+            # `AGENTS.md` e `index.md` (reservado OKF 0.3) no son notas.
+            rutas = sorted(
+                r for r in dir_notas.glob("*.md") if r.name not in ("AGENTS.md", "index.md")
+            )
     if not rutas:
         return Resultado.hecho("sin notas que revisar.")
 

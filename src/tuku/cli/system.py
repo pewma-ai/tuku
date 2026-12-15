@@ -281,8 +281,9 @@ def registrar(
             "sus filas de "
             "`PENDIENTES.md`. Tema `scope`: la actividad de cada página de ámbito, "
             "tomada de los registros de `AHORA.md`, y el callout `En X:` de cada "
-            "ámbito con las carpetas de sus ámbitos hijos, rehecho entero. Sin tema, los dos; "
-            "el libro de estilo es del autor y nunca se toca. Solo "
+            "ámbito con las carpetas de sus ámbitos hijos, rehecho entero. Tema `index`: "
+            "regenera `index.md` y `notas/index.md` (OKF 0.3) leyendo solo los frontmatters. "
+            "Sin tema, todos; el libro de estilo es del autor y nunca se toca. Solo "
             "escribe lo que cambió; sobre un vault al día no toca nada."
         ),
     )
@@ -291,7 +292,7 @@ def registrar(
         nargs="?",
         choices=TEMAS_REGENERATE,
         default=None,
-        help="regenerar solo este tema; sin tema, los cuatro",
+        help="regenerar solo este tema; sin tema, todos",
     )
     Opciones(regenerate_p).vault("vault a regenerar")
 

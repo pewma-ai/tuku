@@ -63,7 +63,7 @@ from pathlib import Path
 
 import yaml
 
-from tuku import archive, archivo, link, period, scope, scope_tree, todo_core
+from tuku import archive, archivo, index, link, period, scope, scope_tree, todo_core
 from tuku.ahora import dias
 from tuku.config import (
     FORMATO_FECHA,
@@ -78,7 +78,7 @@ from tuku.resultado import Resultado
 from tuku.todo_core import SinTabla
 
 #: Los temas que se regeneran por separado.
-TEMAS = ("todo", "scope")
+TEMAS = ("todo", "scope", "index")
 
 
 def _rechazo_del_canonico(vault: Path) -> Resultado | None:
@@ -127,6 +127,12 @@ def regenerar(
     """
     cambiados: list[str] = []
 
+    if tema == "index":
+        cambiados = [p.relative_to(vault).as_posix() for p in index.regenerate(vault)]
+        if not cambiados:
+            return Resultado.hecho("regenerate: todo estaba al día.")
+        return Resultado.hecho("\n".join(f"regenerado: {ruta}" for ruta in sorted(cambiados)))
+
     if (rechazo := _rechazo_del_canonico(vault)) is not None:
         return rechazo
     if hoy is not None:
@@ -136,6 +142,8 @@ def regenerar(
     if tema != "todo":
         for p in (*scope.regenerar_hijos(vault), *scope.regenerar_parent(vault)):
             cambiados.append(p.relative_to(vault).as_posix())
+    if tema is None:
+        cambiados += [p.relative_to(vault).as_posix() for p in index.regenerate(vault)]
 
     if not cambiados:
         return Resultado.hecho("regenerate: todo estaba al día.")
