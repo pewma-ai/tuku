@@ -306,6 +306,8 @@ Está implementado y probado (unitarios y `tutorial-pyme`, capítulos 9 a 13) ba
 
 **La serendipia** (`serendipia.MaC.md` y `serendipia-hint.MaC.md` de mac-jpgil): el colega mal enfocado que corre en paralelo, escribe ramas de asociaciones y trae como comentario las que se reactivan. Es un proyecto independiente, Peuma, y necesita mucha maquinaria: en una semana de uso consumió 500 millones de tokens. Se conectaría con una entrada en la pizarra para el asistente.
 
+**Que `tuku doctor` cuide los archivos del equipo.** Hay dos clases: los de TUKU, que el usuario no edita (la guía, las reglas del equipo y el `AGENTS.md` de cada agente de fábrica), y los que cambian pero tienen que existir para que los agentes trabajen (`TAREAS.md`, `BITACORA.md`, `PIZARRA.md`, `APRENDIDO.md`, la carpeta de bitácora de cada agente). Las skills del cuñado son del usuario y quedan fuera. El deseable es que `doctor` avise si un archivo de TUKU cambió (por ejemplo, contra la copia del template que trae el paquete, como el sello de `bitacoras/`) y si falta uno de los que se necesitan, diciendo cómo reponerlo.
+
 ## Abierto
 
 Lo que este diseño no decide todavía está en la [lista única](README.md#decisiones-abiertas), bajo «El equipo de agentes».
