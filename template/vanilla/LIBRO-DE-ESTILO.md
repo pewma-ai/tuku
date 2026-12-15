@@ -5,7 +5,8 @@ description: "Cómo se escribe en el vault, con ejemplos."
 
 # Libro de estilo
 
-> Una guía básica: con los ejemplos se ven las reglas. El formato lo pone `tuku`, que escribe el vault; si algo no calza, `tuku doctor` lo corrige. Arriba, quién es el autor; al final, lo que falta decidir y los valores que usan `tuku` y el agente.
+> [!info] Cómo leer este libro
+> Dice cómo se escribe este vault, y cada regla trae su ejemplo. Los dos primeros capítulos son del usuario: quién es y qué puede hacer. Siguen los capítulos de lo que se escribe (registro, pendiente, cadencia, nota, ámbito y reporte), `Sin decidir` guarda lo que aún no se resuelve y `Valores` fija lo que usan `tuku` y el agente. El formato lo pone `tuku`, que escribe el vault, y `tuku doctor` corrige lo que no calce.
 
 ## El autor
 
