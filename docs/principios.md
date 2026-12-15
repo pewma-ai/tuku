@@ -16,7 +16,7 @@ Horizonte: veinte años. La prueba de fuego es que el sistema completo se pueda 
 
 ### 2. La organización emerge del uso
 
-Cero configuración inicial. El primer día hay una página en blanco y una sola pregunta: *¿qué anotaremos hoy?*. Lo que el sistema sabe de la vida del autor, sus clientes, proyectos y ritmos de trabajo, se destila de lo que quedó registrado día a día, no de un formulario.
+Nada de configuración es requisito para empezar. El primer día hay una página en blanco y una sola pregunta: *¿qué anotaremos hoy?*. Una entrevista sobre el ritmo y los límites del autor puede ofrecerse más tarde, guiada y opcional. Lo que el sistema sabe de la vida del autor, sus clientes, proyectos y ritmos de trabajo, se destila de lo que quedó registrado día a día, no de un formulario.
 
 Corolario de diseño: **lo que debe emerger no se especifica por adelantado**. Se deja espacio para que la práctica aparezca sola, y cuando se consolida, se anota como regla.
 

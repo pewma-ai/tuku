@@ -48,7 +48,7 @@ Tres niveles, en este orden de importancia:
 2. **Lo que trabaja solo.** Lo mecánico y repetitivo se resuelve sin intervención; lo que requiere criterio se redacta como borrador y se propone al autor. Nada se da por ratificado sin él: el sistema propone hacia arriba y el autor decide.
 3. **Las herramientas.** Editores, visualizadores y canales de conversación son interfaces intercambiables. No cuentan como parte del diseño: se reemplazarán antes que los archivos de texto.
 
-**La organización emerge.** No hay configuración inicial. El primer día hay una página en blanco y una sola pregunta: *¿qué anotaremos hoy?*. A medida que el autor escribe, el sistema ve nombres que se repiten y propone abrirles página, o pagos periódicos y propone recordarlos solo. El autor aprueba con una palabra.
+**La organización emerge.** Nada es obligatorio para empezar. El primer día hay una página en blanco y una sola pregunta: *¿qué anotaremos hoy?*. Una entrevista breve sobre el ritmo y los límites del autor puede venir después, guiada y opcional, y sin ella el sistema registra igual. A medida que el autor escribe, el sistema ve nombres que se repiten y propone abrirles página, o pagos periódicos y propone recordarlos solo. El autor aprueba con una palabra.
 
 **Las reglas están escritas en prosa.** Cómo se escribe y cómo se organiza todo vive en un texto que leen igual el autor y la máquina, y del que nacen los automatismos. No hay lógica de gestión escondida dentro del código.
 
