@@ -15,8 +15,22 @@ Entrevista al usuario para escribir este capítulo, que dice quién es y cuánto
 
 - quién es y a qué se dedica;
 - cómo habla (tuteo, voseo o formal) y con qué voz se escribe su vault;
-- su ritmo: qué períodos vive (como turno y descanso) y cuándo empiezan y terminan. Si cambian los `periods` de `Valores`, se ajustan con `tuku assistant stylebook set-periods`;
-- cuánto quiere que intervenga el agente y en qué temas.
+- cuánto quiere que intervenga el agente y en qué temas;
+- sus frentes principales, los que ocupan su tiempo (por ejemplo un trabajo, un proyecto propio y su vida personal). De sus respuestas, propón los primeros ámbitos a crear, con un nombre corto en minúsculas cada uno, y con su sí créalos con `tuku scope create`. Los demás nacen después, cuando un nombre se repita en los registros.
+
+## Capacidad y restricciones
+
+#todo: personalizar este capítulo
+
+Entrevista al usuario para escribir este capítulo, que dice qué puede hacer y qué le limita: es lo que el agente consulta para planificar. Escribe sus respuestas aquí, con sus palabras, en lugar de este texto guía, y borra la línea `#todo:`. Pregunta, una cosa por vez:
+
+- su ritmo: qué períodos vive (como turno y descanso), cuándo empiezan y terminan, y si hay variaciones. Si cambian los `periods` de `Valores`, se ajustan con `tuku assistant stylebook set-periods`;
+- cuántas horas reales tiene en cada período, en qué horario y en qué días no;
+- qué le consume tiempo fijo (un rol, un traslado, los hijos) y cuánto;
+- qué días o bloques son intocables y para qué tipo de tareas;
+- qué recursos tiene (equipo, herramientas, suscripciones) y qué le falta.
+
+Lo que el usuario corrige después se agrega como una línea con su fecha, por ejemplo `(regla 2026-11-13)`.
 
 ## Registro
 
@@ -140,6 +154,6 @@ date_format: MMM/DD              # cómo se ven las fechas en las vistas
 horizons: [esta semana, próxima semana, fin de mes, más adelante]
 scope_suggestion: {mentions: 2, days: 7}   # cuándo sugerir un ámbito nuevo
 day_starts: "06:00"                # desde qué hora cuenta el día nuevo para el asistente
-periods: [semana laboral, fin de semana]   # los períodos que el asistente marca en AHORA.md; el ritmo va en El autor
+periods: [semana laboral, fin de semana]   # los períodos que el asistente marca en AHORA.md; el ritmo va en Capacidad y restricciones
 reports: [período]               # los reportes que escribe el asistente: período (uno por cada período de periods), mes, trimestre y año
 ```

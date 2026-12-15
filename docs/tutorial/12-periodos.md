@@ -2,17 +2,17 @@
 
 > El asistente marca en qué período vives, decide cada día el de mañana y cambia de período solo.
 
-Un **período** es el tipo de tiempo que vives: `semana laboral`, `fin de semana`, `vacaciones`. Los nombres los declara `periods` en los `Valores` del libro de estilo, y tu ritmo está en su capítulo «El autor». El período en curso es `period` en el frontmatter de `AHORA.md`. Lo cambia una **tarea de período**: una fila de `asistente/TAREAS.md` con `(período: …)` al final, que vence el día en que ese período empieza y que `tuku assistant day` aplica esa mañana.
+Un **período** es el tipo de tiempo que vives: `semana laboral`, `fin de semana`, `vacaciones`. Los nombres los declara `periods` en los `Valores` del libro de estilo, y tu ritmo está en su capítulo «Capacidad y restricciones». El período en curso es `period` en el frontmatter de `AHORA.md`. Lo cambia una **tarea de período**: una fila de `asistente/TAREAS.md` con `(período: …)` al final, que vence el día en que ese período empieza y que `tuku assistant day` aplica esa mañana.
 
 Es el sábado 5 de septiembre.
 
 ## Tu ritmo
 
 > [!tip] Dile a tu agente
-> Anota en mi libro, en «El autor», mi ritmo: trabajo de lunes a viernes y despacho esos días. El sábado y el domingo descanso y no despacho.
+> Anota en mi libro, en «Capacidad y restricciones», mi ritmo: trabajo de lunes a viernes y despacho esos días. El sábado y el domingo descanso y no despacho.
 
 > [!check] Qué debería pasar
-> - El capítulo `## El autor` de `LIBRO-DE-ESTILO.md` ya no lleva la línea `#todo: personalizar este capítulo` y cuenta que trabajas de lunes a viernes y que el sábado y el domingo descansas.
+> - El capítulo `## Capacidad y restricciones` de `LIBRO-DE-ESTILO.md` ya no lleva la línea `#todo: personalizar este capítulo` y cuenta que trabajas de lunes a viernes y que el sábado y el domingo descansas.
 > - El resto del libro, incluidos los `Valores`, no cambió.
 
 El agente no adivina tu ritmo: lo lee de ahí cada vez que decide el período de mañana.

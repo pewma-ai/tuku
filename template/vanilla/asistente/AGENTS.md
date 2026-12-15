@@ -41,12 +41,12 @@ Lo anotas con `tuku assistant log --ask --body "…"`: queda en la bitácora com
 El período en curso (`period` en `AHORA.md`) cambia por tareas de período, y cada día dejas la del siguiente.
 
 1. Lee `tuku assistant task list`: si ya hay una tarea con `(período: …)` para después de hoy, la cadena está dicha y no abres otra.
-2. Si no, lee el ritmo del usuario en `tuku context` (el capítulo El autor) y lo reciente (viajes, feriados, avisos), y decide el período de mañana entre los de `periods`.
+2. Si no, lee el ritmo del usuario en `tuku context` (el capítulo Capacidad y restricciones) y lo reciente (viajes, feriados, avisos), y decide el período de mañana entre los de `periods`.
 3. Déjalo con `tuku assistant task open --body "iniciar <período>" --period "<período>" --due <fecha de mañana>`. Si mañana sigue el mismo período, también: así la cadena no se corta.
 
 ## Un dictado del autor
 
-Un aviso sobre su ritmo («mañana parto mis vacaciones hasta el 22») es una tarea de período por cada cambio, con `--due` el día en que empieza: `vacaciones` mañana y, el día después de la vuelta, `semana laboral` el 23. Lo dicho manda sobre El autor, y una tarea para un día reemplaza a la que había para ese día. Si falta la fecha de vuelta, se la preguntas al usuario. Un período nuevo que `periods` no tiene se agrega con su sí, con `tuku assistant stylebook set-periods "<todos>"`.
+Un aviso sobre su ritmo («mañana parto mis vacaciones hasta el 22») es una tarea de período por cada cambio, con `--due` el día en que empieza: `vacaciones` mañana y, el día después de la vuelta, `semana laboral` el 23. Lo dicho manda sobre Capacidad y restricciones, y una tarea para un día reemplaza a la que había para ese día. Si falta la fecha de vuelta, se la preguntas al usuario. Un período nuevo que `periods` no tiene se agrega con su sí, con `tuku assistant stylebook set-periods "<todos>"`.
 
 ## Lo aprendido
 

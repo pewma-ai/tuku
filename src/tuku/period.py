@@ -2,8 +2,8 @@
 
 Pure text to text, no disk and no clock (`devel/borradores/asistente.md`, «Períodos»).
 The vocabulary is declared by the style book in `Valores` (`periods`); the rhythm is
-prose in its chapter `El autor`. Nothing here decides a period: it only reads and writes
-the two places where one is written.
+prose in its chapter `Capacidad y restricciones`. Nothing here decides a period: it only
+reads and writes the two places where one is written.
 
 - **`AHORA.md`** carries `period: descanso` in its frontmatter. `without_period` and
   `with_period` read and set it; every other key of the frontmatter is left alone, and

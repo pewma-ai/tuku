@@ -4,7 +4,7 @@ Solo lee. Sin tema van `style`, `entry` y `scope`, en ese orden:
 
 | Tema | Qué trae | De dónde |
 | --- | --- | --- |
-| `style` | Sin tema, `El autor` y el período; con el tema, el libro o un `--chapter` | libro |
+| `style` | Sin tema, `El autor`, `Capacidad` y el período; con el tema, el libro | libro |
 | `entry` | Cabecera viva de `AHORA.md` y registros desde `--since` | `AHORA.md`, `bitacoras/` |
 | `scope` | Cada ámbito con su ruta y sus keywords | `ambitos/` |
 | `todo` | Pendientes abiertos (`--late`: solo atrasados; solo con el tema) | `PENDIENTES.md` |
@@ -17,10 +17,10 @@ Sin tema, si el libro de estilo tiene capítulos con una línea `#todo:` bajo el
 para resolverlos, y después se vuelve a leer.
 
 `--since` es un número de días o una fecha (`AAAA-MM-DD`); sin él, los
-`context_since_days` de los Valores del libro (2 por defecto).
+`context_since_days` de `Valores` (2 por defecto).
 
-**A mano:** leer `El autor` del libro, los últimos días de `AHORA.md`, las
-`keywords` de cada página de `ambitos/` y la tabla de `PENDIENTES.md`.
+**A mano:** leer `El autor` y `Capacidad y restricciones` del libro, los últimos días de
+`AHORA.md`, las `keywords` de cada página de `ambitos/` y la tabla de `PENDIENTES.md`.
 """
 
 from __future__ import annotations
@@ -215,15 +215,22 @@ def _todo(vault: Path, hoy: date, late: bool = False) -> str:
     )
 
 
+CAPITULOS_DEL_AUTOR = ("El autor", "Capacidad y restricciones")
+
+
 def _style(vault: Path) -> str:
-    """Sin tema: el capítulo `El autor` del libro, quién es y cuánto quiere al agente."""
+    """Sin tema: `El autor` y `Capacidad y restricciones` del libro."""
     from tuku.config import LIBRO
 
     ruta = vault / LIBRO
     libro = capitulos.sin_frontmatter(archivo.leer(ruta)) if ruta.is_file() else ""
-    autor = capitulos.capitulo(libro, "El autor")
-    cuerpo = "\n".join(autor.cuerpo).strip() if autor is not None else ""
-    cuerpo = cuerpo or "el libro no tiene el capítulo «El autor»."
+    partes = []
+    for nombre in CAPITULOS_DEL_AUTOR:
+        cap = capitulos.capitulo(libro, nombre)
+        cuerpo = "\n".join(cap.cuerpo).strip() if cap is not None else ""
+        if cuerpo:
+            partes.append(f"## {nombre}\n\n{cuerpo}")
+    cuerpo = "\n\n".join(partes) or "el libro no tiene el capítulo «El autor»."
     ahora = vault / "AHORA.md"
     periodo = period.read(archivo.leer(ahora)) if ahora.is_file() else None
     return f"{cuerpo}\n\nPeríodo en curso: {periodo}." if periodo else cuerpo
@@ -357,7 +364,7 @@ def del_vault(
             "Pendientes atrasados" if late else "Pendientes abiertos",
             lambda: _todo(vault, hoy, late),
         ),
-        "style": ("El autor", lambda: _style(vault)),
+        "style": ("El autor y capacidad", lambda: _style(vault)),
         "note": ("Notas enlazables", lambda: _note(vault)),
         "cadence": ("Cadencias", lambda: _cadence(vault)),
         "learned": ("Lo aprendido", lambda: _learned(vault)),
