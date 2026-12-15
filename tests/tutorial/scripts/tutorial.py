@@ -51,6 +51,9 @@ DIAS = {
     8: "2026-08-21",
     9: "2026-08-21",
     10: "2026-09-01",
+    11: "2026-09-04",
+    12: "2026-09-05",
+    13: "2026-09-06",
 }
 #: El tutorial de `tuku-pyme`: el lunes 10 de agosto (1 a 3), el martes 11 (4 y 5)
 #: y el miércoles 12 (6 a 9; el 9 salta al 4 de septiembre al editar `AGENTS.md`); el 10 parte
@@ -253,6 +256,8 @@ def siguiente_lunes(dia: str) -> str:
 
 #: Una edición de `AGENTS.md` que cambia el hoy de la simulación: `por "TUKU_NOW=AAAA-MM-DD"`.
 _DIA_EDITADO = re.compile(r'por "TUKU_NOW=(\d{4}-\d{2}-\d{2})"')
+#: Un comando que abre con `TUKU_NOW=AAAA-MM-DD` pasa el reloj a ese día.
+_DIA_COMANDO = re.compile(r"^TUKU_NOW=(\d{4}-\d{2}-\d{2})\b")
 
 
 class Reloj:
@@ -263,7 +268,11 @@ class Reloj:
         self.hora = datetime.strptime(HORA_INICIAL, "%H:%M")
 
     def ahora(self, paso: Paso) -> str:
-        nuevo = _DIA_EDITADO.search(paso.texto) if paso.tipo == "editar" else None
+        nuevo = None
+        if paso.tipo == "editar":
+            nuevo = _DIA_EDITADO.search(paso.texto)
+        elif paso.tipo == "comando":
+            nuevo = _DIA_COMANDO.match(paso.texto)
         if nuevo and nuevo.group(1) != self.dia:
             self.dia = nuevo.group(1)
             self.hora = datetime.strptime(HORA_INICIAL, "%H:%M")

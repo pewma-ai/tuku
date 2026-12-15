@@ -24,4 +24,4 @@ El agente cruza los tres ejes ([`brief.md`](../brief.md#los-tres-ejes)): cuándo
 
 Un asistente que registra cada rechazo termina condicionando al autor. En TUKU, una propuesta rechazada queda como si nunca se hubiera hecho ([principio 3](../principios.md)).
 
-Siguiente: [Conclusión](99-conclusion.md).
+Siguiente: [11. Cadencias](11-cadencias.md).

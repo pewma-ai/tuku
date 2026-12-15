@@ -90,8 +90,8 @@ def test_un_check_antes_de_todo_paso_abre_la_conversacion(tmp_path: Path) -> Non
     assert (cap.pasos[0].tipo, cap.pasos[0].texto) == ("dictar", tutorial.APERTURA)
 
 
-def test_los_diez_capitulos_del_tutorial_se_leen_y_juzgan_algo() -> None:
-    assert sorted(tutorial.archivos()) == list(range(1, 11))
+def test_los_trece_capitulos_del_tutorial_se_leen_y_juzgan_algo() -> None:
+    assert sorted(tutorial.archivos()) == list(range(1, 14))
     for n in tutorial.archivos():
         cap = tutorial.leer_capitulo(n)
         assert cap.pasos, cap.archivo.name
@@ -126,6 +126,14 @@ def test_una_edicion_del_hoy_mueve_el_reloj_al_dia_nuevo() -> None:
         assert reloj.ahora(tutorial.Paso("editar", edicion, "")) == "2026-09-04 08:50"
     finally:
         tutorial.seleccionar("tutorial")
+
+
+def test_un_comando_con_el_hoy_mueve_el_reloj_al_dia_nuevo() -> None:
+    reloj = tutorial.Reloj(11)
+    comando = "TUKU_NOW=2026-09-06 tuku assistant task list"
+    assert reloj.ahora(tutorial.Paso("comando", comando, "")) == "2026-09-06 08:30"
+    assert reloj.ahora(tutorial.Paso("dictar", "x", "", "Dile")) == "2026-09-06 08:40"
+    assert reloj.ahora(tutorial.Paso("comando", "tuku doctor", "")) == "2026-09-06 08:50"
 
 
 def test_el_veredicto_del_juez_y_lo_que_no_contesto() -> None:

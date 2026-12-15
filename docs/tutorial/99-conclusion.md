@@ -1,6 +1,6 @@
 # Conclusión
 
-Corriste dos comandos, uno para instalar y otro para revisar. Todo lo demás lo dijiste hablando, y quedó escrito por un agente que usó `tuku`.
+Corriste dos comandos, uno para instalar y otro para revisar. Todo lo demás lo dijiste hablando, y quedó escrito por un agente que usó `tuku`. Los comandos `tuku assistant` de los últimos capítulos solo simulaban el paso de los días: en tu vault los corre el asistente solo.
 
 El vault son archivos de texto. Ábrelos y edítalos con lo que quieras, y léelos en veinte años. Si desinstalas TUKU mañana, siguen ahí y se entienden solos, porque nunca fueron una base de datos ([principio 1](../principios.md)).
 
@@ -16,7 +16,7 @@ Y tres ejes los cruzan: **cuándo** pasó, **de qué ámbito** es y **qué concl
 
 En cada frase que dices se repite una decisión: lo que contaste dejó algo abierto, cerró algo que estaba abierto, o ninguna de las dos. La toma tu agente, y es la única parte del proceso que no es mecánica. Cuando duda, pregunta antes de escribir.
 
-Lo demás son consecuencias, y salen baratas cuando alguien las aplica siempre.
+Lo demás son consecuencias, y salen baratas cuando alguien las aplica siempre. El asistente es una: cada mañana abre lo que vuelve cada mes, marca el período que vives y deja escrito el reporte del que terminó y el plan del que empieza, para que tú solo lo revises. Lo que hace queda en `asistente/BITACORA.md`, y lo que necesita de ti, como un `- [ ]`.
 
 ## Y ahora
 
