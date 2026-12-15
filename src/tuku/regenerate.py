@@ -560,16 +560,19 @@ def vault_scope_meta(vault: Path) -> dict[str, ScopeMeta]:
     return meta
 
 
-def _meta_lines(meta: ScopeMeta) -> list[str]:
-    """Summary lines rendered under `## <scope>` and outside the todo callout."""
-    lines: list[str] = []
+def _meta_blocks(meta: ScopeMeta) -> list[str]:
+    """Summary blocks rendered under `## <scope>` and outside the todo callout."""
+    blocks: list[str] = []
+    bullets: list[str] = []
     if meta.status:
-        lines.append(f"- **Estado:** {meta.status}")
-    if meta.focus:
-        lines.append(f"- **Foco:** {meta.focus}")
+        bullets.append(f"- **Estado:** {meta.status}")
     if meta.rule:
-        lines.append(f"- **Regla:** {meta.rule}")
-    return lines
+        bullets.append(f"- **Regla:** {meta.rule}")
+    if bullets:
+        blocks.append("\n".join(bullets))
+    if meta.focus:
+        blocks.append(f"> [!important] Foco: {meta.focus}")
+    return blocks
 
 
 def documento_ambitos(
@@ -601,8 +604,7 @@ def documento_ambitos(
             display_name=disp,
         )
         partes = [f"## {disp}"]
-        if lineas_meta := _meta_lines(meta_por_ambito.get(nombre, ScopeMeta())):
-            partes.append("\n".join(lineas_meta))
+        partes.extend(_meta_blocks(meta_por_ambito.get(nombre, ScopeMeta())))
         partes.append(bloque_callout)
         bloques.append("\n\n".join(partes))
     if not bloques:

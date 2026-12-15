@@ -104,7 +104,10 @@ def test_vistas_en_ahora_pone_callouts_de_periodo_y_atrasados() -> None:
     )
 
     resumen = documento_ambitos(pendientes, ["tuku", "personal"], metadata=meta)
-    assert "## Tuku\n\n- **Estado:** activo\n- **Foco:** cerrar v0.2\n\n> [!todo]" in resumen
+    assert (
+        "## Tuku\n\n- **Estado:** activo\n\n> [!important] Foco: cerrar v0.2\n\n> [!todo]"
+        in resumen
+    )
     assert "## Personal\n\n> [!todo]" in resumen
     assert "draft" not in resumen
     assert "stable" not in resumen
