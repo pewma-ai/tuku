@@ -12,7 +12,7 @@ Es el sábado 5 de septiembre.
 > Anota en mi libro, en «El autor», mi ritmo: trabajo de lunes a viernes y despacho esos días. El sábado y el domingo descanso y no despacho.
 
 > [!check] Qué debería pasar
-> - El capítulo `## El autor` de `LIBRO-DE-ESTILO.md` ya no dice `Por escribir.` y cuenta que trabajas de lunes a viernes y que el sábado y el domingo descansas.
+> - El capítulo `## El autor` de `LIBRO-DE-ESTILO.md` ya no lleva la línea `#todo: personalizar este capítulo` y cuenta que trabajas de lunes a viernes y que el sábado y el domingo descansas.
 > - El resto del libro, incluidos los `Valores`, no cambió.
 
 El agente no adivina tu ritmo: lo lee de ahí cada vez que decide el período de mañana.

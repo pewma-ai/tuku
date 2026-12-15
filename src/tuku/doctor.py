@@ -401,24 +401,31 @@ class _Check:
         return archivo_opcional(self.vault, relative)
 
 
-#: The line the template leaves in a chapter the author still has to write. The
-#: install interview, or the author, replaces it with the real text.
-POR_ESCRIBIR = "Por escribir."
+#: Marks a chapter of the stylebook that still waits for the user: a line that starts
+#: with `#todo:` right under its heading, like `#todo: personalizar este capítulo`
+#: (the template's default) or `#todo: el usuario debe revisar este capítulo` (a
+#: chapter copied from the template into the vault). The install interview, or the
+#: author, writes the chapter and deletes the line.
+_TODO_BAJO_EL_TITULO = re.compile(r"^#todo:\s*(?P<texto>.*\S)\s*$")
 
 
-def por_escribir(libro: str) -> list[str]:
-    """Warnings for the chapters of `libro` that still carry the template's default text."""
-    return [
-        f"LIBRO-DE-ESTILO.md:{cap.linea}: aviso: el capítulo `## {cap.nombre}` sigue con el "
-        f"texto por defecto «{POR_ESCRIBIR}». Escríbelo con el usuario, con sus palabras, "
-        "en lugar de esa línea."
-        for cap in capitulos.separar(libro)
-        if any(linea.strip() == POR_ESCRIBIR for linea in cap.cuerpo)
-    ]
+def capitulos_por_resolver(libro: str) -> list[str]:
+    """Warnings for the chapters of `libro` with a `#todo:` line right under the heading."""
+    avisos = []
+    for cap in capitulos.separar(libro):
+        primera = next((linea for linea in cap.cuerpo if linea.strip()), "")
+        marca = _TODO_BAJO_EL_TITULO.match(primera.strip())
+        if marca:
+            avisos.append(
+                f"LIBRO-DE-ESTILO.md:{cap.linea}: aviso: el capítulo `## {cap.nombre}` tiene "
+                f"pendiente «{marca.group('texto')}». Resuélvelo con el usuario, con sus "
+                "palabras, y borra la línea `#todo:` al terminar."
+            )
+    return avisos
 
 
-def revisar_libro(libro: str | None, del_template: str | None) -> Revision:
-    """Lo que el libro del vault no completó: textos por defecto y lo que falta del template.
+def revisar_stylebook(libro: str | None, del_template: str | None) -> Revision:
+    """Lo que le falta al stylebook del vault: capítulos con `#todo:` y lo del template.
 
     Es un aviso, nunca un error: el libro es del autor y puede haber quitado un
     capítulo a propósito. Cada faltante sale con el texto del template, para que
@@ -428,9 +435,9 @@ def revisar_libro(libro: str | None, del_template: str | None) -> Revision:
     from tuku.config import ValoresInvalidos, valores_del_libro
 
     if libro is None or del_template is None:
-        return Revision("libro", "libro: sin template con el que comparar.", True)
+        return Revision("stylebook", "stylebook: sin template con el que comparar.", True)
     propios = {c.nombre for c in capitulos.separar(libro)}
-    avisos = por_escribir(libro)
+    avisos = capitulos_por_resolver(libro)
     for cap in capitulos.separar(del_template):
         if cap.nombre in propios:
             continue
@@ -438,6 +445,7 @@ def revisar_libro(libro: str | None, del_template: str | None) -> Revision:
         avisos.append(
             f"LIBRO-DE-ESTILO.md:{cap.linea}: aviso: al libro del vault le falta el capítulo "
             f"`## {cap.nombre}` del template. Agrégalo, adaptado a este vault si hace falta, "
+            "con la línea `#todo: el usuario debe revisar este capítulo` justo bajo el título, "
             f"y conserva lo propio (`El autor`, `Valores`). Texto del template:\n"
             f"## {cap.nombre}\n{texto}"
         )
@@ -452,15 +460,15 @@ def revisar_libro(libro: str | None, del_template: str | None) -> Revision:
             "template. Cópialas con su valor, o déjalas: `tuku` usa su valor de fábrica."
         )
     if not avisos:
-        return Revision("libro", "libro: al día con el template.", True)
-    salida = "\n".join([*avisos, f"libro: {len(avisos)} aviso(s)."])
-    return Revision("libro", salida, True, aviso=True)
+        return Revision("stylebook", "stylebook: al día con el template.", True)
+    salida = "\n".join([*avisos, f"stylebook: {len(avisos)} aviso(s)."])
+    return Revision("stylebook", salida, True, aviso=True)
 
 
-def _check_libro(c: _Check) -> list[Revision]:
+def _check_stylebook(c: _Check) -> list[Revision]:
     fuente = fuente_de_referencia()
     template = archivo_opcional(fuente, "LIBRO-DE-ESTILO.md") if fuente else None
-    return [revisar_libro(c.read("LIBRO-DE-ESTILO.md"), template)]
+    return [revisar_stylebook(c.read("LIBRO-DE-ESTILO.md"), template)]
 
 
 def _check_values(c: _Check) -> list[Revision]:
@@ -607,7 +615,7 @@ def _check_note(c: _Check) -> list[Revision]:
 #: names `tuku fix` and `tuku regenerate` use.
 _CHECKS: tuple[tuple[tuple[str, ...], Callable[[_Check], list[Revision]]], ...] = (
     (("values",), _check_values),
-    (("libro",), _check_libro),
+    (("stylebook",), _check_stylebook),
     (("files",), _check_files),
     (("frontmatter",), _check_frontmatter),
     (("dispatch",), _check_dispatch),

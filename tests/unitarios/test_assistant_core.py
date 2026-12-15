@@ -328,10 +328,10 @@ def test_day_starts_that_is_not_an_hour_is_reported_and_ignored() -> None:
 
 
 def test_doctor_libro_warns_when_the_book_lacks_day_starts() -> None:
-    from tuku.doctor import revisar_libro
+    from tuku.doctor import revisar_stylebook
 
     template = (TEMPLATE / "LIBRO-DE-ESTILO.md").read_text("utf-8")
     old = template.replace('day_starts: "06:00"', "")
     assert "day_starts" not in old
-    revision = revisar_libro(old, template)
+    revision = revisar_stylebook(old, template)
     assert revision.aviso and "day_starts" in revision.salida

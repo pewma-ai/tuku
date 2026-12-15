@@ -288,18 +288,29 @@ def region_de_la_ventana(
     bloques: list[str] = []
     if due_today:
         bloques.extend(
-            ["> [!tip] Pendientes de hoy: ¡A por ello!", *(f"> {x}" for x in due_today)]
+            [
+                "> [!tip] Pendientes de hoy: ¡A por ello!",
+                "> <!-- Autogenerado desde PENDIENTES.md -->",
+                *(f"> {x}" for x in due_today),
+            ]
         )
     if atrasados:
         if bloques:
             bloques.append("")
-        bloques.extend(["> [!warning]- Pendientes atrasados", *(f"> {x}" for x in atrasados)])
+        bloques.extend(
+            [
+                "> [!warning]- Pendientes atrasados",
+                "> <!-- Autogenerado desde PENDIENTES.md -->",
+                *(f"> {x}" for x in atrasados),
+            ]
+        )
     if proximos:
         if bloques:
             bloques.append("")
         bloques.extend(
             [
-                f"> [!todo]+ Pendientes de los próximos {ventana} días",
+                f"> [!todo]- Pendientes de los próximos {ventana} días",
+                "> <!-- Autogenerado desde PENDIENTES.md -->",
                 *(f"> {x}" for x in proximos),
             ]
         )
@@ -393,8 +404,19 @@ def _con_el_modo(
     """`lineas` con el callout `> [!important] Estoy en <modo>` al comienzo del preámbulo."""
     fin = _fin_de_seccion(lineas, titulo)
     pre = lineas[titulo + 1 : fin]
-    extras = [f"> {line}" for line in (focus_lines or ())]
-    bloque = [f"> [!important] Estoy en {modo}", *extras] if modo else []
+    if modo:
+        if focus_lines:
+            header = f"> [!important] Estoy en {modo}. Foco:"
+            extras = [
+                "> <!-- Autogenerado desde el foco de cada ámbito -->",
+                *(f"> {line}" for line in focus_lines),
+            ]
+        else:
+            header = f"> [!important] Estoy en {modo}"
+            extras = []
+        bloque = [header, *extras]
+    else:
+        bloque = []
     i = next((k for k, x in enumerate(pre) if _MODO.match(x)), None)
     if i is not None:
         j = i
@@ -530,7 +552,10 @@ def callout(
     archivo elimina. Un ámbito sin pendientes lleva solo el título.
     """
     disp = display_name or ambito
-    lineas = [f"> [!todo] Pendientes en **{disp}** ^{ambito}"]
+    lineas = [
+        f"> [!todo] Pendientes en **{disp}** ^{ambito}",
+        "> <!-- Autogenerado desde PENDIENTES.md -->",
+    ]
     lineas += [f"> - {c}" for c in cuerpos]
     return "\n".join(lineas)
 
@@ -615,7 +640,10 @@ def _meta_blocks(meta: ScopeMeta) -> list[str]:
     if bullets:
         blocks.append("\n".join(bullets))
     if meta.focus:
-        blocks.append(f"> [!important] Foco: {meta.focus}")
+        blocks.append(
+            f"> [!important] Foco: {meta.focus}\n"
+            "> <!-- Autogenerado desde el frontmatter del ámbito -->"
+        )
     return blocks
 
 

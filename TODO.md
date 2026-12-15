@@ -14,10 +14,10 @@ Lo que hay que hacer y no bloquea a nadie. Desde el 2026-12-13 TUKU se construye
 
 - **Postergar un pendiente.** `tuku todo` solo tiene `open`, `close` y `lint`. Propuesta: `tuku todo update "Llamar a Fabina" --horizon "próxima semana"`, que también corrige `Vence` (`--due`); hoy `entry update` cambia el texto y deja la fecha.
 - **Defecto: el horizonte se selecciona por texto.** [`regenerate.py`](src/tuku/regenerate.py) busca los pendientes del primer escalón por el literal `esta semana` (`todo_core.ESTA_SEMANA`), y `todo open` lo usa por defecto. Quien renombre el primer horizonte deja la ventana vacía sin aviso. Debe seleccionar por posición.
-- **Cada hallazgo de `doctor` debe bastarse solo.** `tuku` no llama a ningún modelo: el agente del vault arregla con la salida de `doctor` y el libro (`doctor libro` ya trae el texto de lo que falta). Revisar que cada hallazgo diga archivo, línea, qué está mal y cómo queda bien, y que el que remite a `tuku fix link` cuente que `fix` sin tema ya lo intentó.
+- **Cada hallazgo de `doctor` debe bastarse solo.** `tuku` no llama a ningún modelo: el agente del vault arregla con la salida de `doctor` y el libro (`doctor stylebook` ya trae el texto de lo que falta). Revisar que cada hallazgo diga archivo, línea, qué está mal y cómo queda bien, y que el que remite a `tuku fix link` cuente que `fix` sin tema ya lo intentó.
 - **Lo que el libro ya no explica lo dice `tuku`.** El libro de `tuku-pyme` quedó en lo mínimo: qué es cada cosa y qué comando la escribe. El resto vive en el `-h` de cada comando y lo verifica `tuku doctor`: el formato exacto de la línea y de la tabla (`| Horizonte | Vence | Creado | Ámbito | Detalle |`, `Creado` nunca futuro), el orden de los días y de los registros, que abrir y cerrar el mismo día deja solo el cierre, los plazos de cada horizonte y cuándo un pendiente está atrasado, las dos vistas derivadas, las secciones de la página del ámbito y el primer registro de `tuku init`.
 - **`tuku context cadence`:** las cadencias de todos los `CADENCIAS.md` del árbol en un solo texto, cada una con su archivo de origen ([cadencias.md](devel/borradores/cadencias.md)).
-- **`doctor` y `El autor`:** avisar si el capítulo sigue en «Por escribir.» después de unos días de uso.
+- **`doctor stylebook` y las fechas:** hoy avisa un capítulo con `#todo:` desde el primer día; falta decidir si avisa solo «después de unos días de uso».
 
 ## Pendientes y `AHORA.md`
 

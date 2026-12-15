@@ -127,8 +127,9 @@ def test_el_documento_de_ambitos_sigue_el_arbol_y_cada_callout_lleva_solo_lo_suy
 ) -> None:
     _con_faena(vault)
     assert _callouts(vault)["faena-ai"] == [
-        "> [!todo] Pendientes en **faena / faena-ai** ^faena-ai"
-    ], "un ámbito sin pendientes lleva solo el título"
+        "> [!todo] Pendientes en **faena / faena-ai** ^faena-ai",
+        "> <!-- Autogenerado desde PENDIENTES.md -->",
+    ], "un ámbito sin pendientes lleva solo el título y el comentario"
     callouts = [
         linea
         for linea in _leer(vault, "ambitos", "RESUMEN-AMBITOS.md").splitlines()
@@ -144,7 +145,10 @@ def test_el_documento_de_ambitos_sigue_el_arbol_y_cada_callout_lleva_solo_lo_suy
     assert _tuku(vault, *argv) == EXITO
     bloques = _callouts(vault)
     assert CUERPO in "\n".join(bloques["faena-ai"])
-    assert bloques["faena"] == ["> [!todo] Pendientes en **faena** ^faena"]
+    assert bloques["faena"] == [
+        "> [!todo] Pendientes en **faena** ^faena",
+        "> <!-- Autogenerado desde PENDIENTES.md -->",
+    ]
 
 
 def test_crear_bajo_el_mismo_padre_es_idempotente_y_lo_imposible_se_rechaza_sin_escribir(
@@ -222,6 +226,7 @@ def test_renombrar_un_ambito_anidado_arrastra_todo(vault: Path) -> None:
     assert _tuku(vault, "scope", "rename", "faena", "trabajo") == EXITO
     assert _hijos(vault, "ambitos", "trabajo", "trabajo.md") == [
         "> [!abstract]+ En **trabajo**:",
+        "> <!-- Autogenerado desde las carpetas de ambitos/ -->",
         "> - [faena-ia](faena-ia/faena-ia.md)",
     ], "renombrar el padre retitula su callout"
 
@@ -245,12 +250,14 @@ def test_la_pagina_del_padre_lista_sus_hijos_directos_y_los_sigue_al_moverlos(
     assert _crear(vault, "nieto", "--parent", "faena-ai") == EXITO
     assert _hijos(vault, *pagina) == [
         "> [!abstract]+ En **faena**:",
+        "> <!-- Autogenerado desde las carpetas de ambitos/ -->",
         "> - [faena-ai](faena-ai/faena-ai.md)",
         "> - [faena-uno](faena-uno/faena-uno.md)",
     ]
     assert _leer(vault, *pagina).index("![[") < _leer(vault, *pagina).index("> [!abstract]")
     assert _hijos(vault, "ambitos", "faena", "faena-ai", "faena-ai.md") == [
         "> [!abstract]+ En **faena-ai**:",
+        "> <!-- Autogenerado desde las carpetas de ambitos/ -->",
         "> - [nieto](nieto/nieto.md)",
     ]
     assert _hijos(vault, "ambitos", "personal", "personal.md") == []
@@ -265,6 +272,7 @@ def test_la_pagina_del_padre_lista_sus_hijos_directos_y_los_sigue_al_moverlos(
     assert _tuku(vault, "scope", "move", "faena-dos", "--parent", "faena-ai") == EXITO
     assert _hijos(vault, *pagina) == [
         "> [!abstract]+ En **faena**:",
+        "> <!-- Autogenerado desde las carpetas de ambitos/ -->",
         "> - [faena-ai](faena-ai/faena-ai.md)",
     ]
     assert "> - [faena-dos](../faena-dos/faena-dos.md)" not in _hijos(vault, *pagina)
@@ -288,6 +296,7 @@ def test_al_abrir_el_callout_entran_los_hijos_que_ya_tenia_el_padre(vault: Path)
     assert _crear(vault, "faena-dos", "--parent", "faena") == EXITO
     assert _hijos(vault, "ambitos", "faena", "faena.md") == [
         "> [!abstract]+ En **faena**:",
+        "> <!-- Autogenerado desde las carpetas de ambitos/ -->",
         "> - [faena-ai](faena-ai/faena-ai.md)",
         "> - [faena-dos](faena-dos/faena-dos.md)",
     ]
@@ -342,6 +351,7 @@ def test_el_callout_lista_los_ambitos_y_despues_las_categorias_anidadas_y_plegab
 
     esperado = [
         "> [!abstract]+ En **negocio**:",
+        "> <!-- Autogenerado desde las carpetas de ambitos/ -->",
         "> - [bodega](bodega/bodega.md)",
         "> - [temporada-marzo](temporada-marzo/temporada-marzo.md)",
         "> ---",
@@ -363,7 +373,7 @@ def test_el_callout_lista_los_ambitos_y_despues_las_categorias_anidadas_y_plegab
 
     # mover y renombrar mantienen el orden y las categorías
     assert _tuku(vault, "scope", "rename", "bodega", "almacen") == EXITO
-    assert _hijos(vault, *pagina)[1] == "> - [almacen](almacen/almacen.md)"
+    assert _hijos(vault, *pagina)[2] == "> - [almacen](almacen/almacen.md)"
     assert _tuku(vault, "scope", "move", "jardin-semillita", "--parent", "proveedores") == EXITO
     assert "> > - [jardin-semillita](proveedores/jardin-semillita/jardin-semillita.md)" in (
         _hijos(vault, *pagina)

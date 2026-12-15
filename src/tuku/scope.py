@@ -289,7 +289,11 @@ def _con_hijos(padre: Path, texto: str) -> str:
         if bloque is not None:
             _sin_bloque(lineas, *bloque)
     else:
-        callout = [_titulo_de_hijos(padre, texto), *cuerpo]
+        callout = [
+            _titulo_de_hijos(padre, texto),
+            "> <!-- Autogenerado desde las carpetas de ambitos/ -->",
+            *cuerpo,
+        ]
         if bloque is not None:
             lineas[bloque[0] : bloque[1]] = callout
         else:

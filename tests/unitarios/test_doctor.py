@@ -22,7 +22,7 @@ from tuku.doctor import (
 RAIZ_REPO = Path(__file__).resolve().parent.parent.parent
 
 SANA = Revision("values", "values: 5 valores revisados.", True)
-AVISO = Revision("libro", "libro: aviso: le falta un capítulo.", True, aviso=True)
+AVISO = Revision("stylebook", "stylebook: aviso: le falta un capítulo.", True, aviso=True)
 ROTA_LINK = Revision("link", "AHORA.md:1: error: x.\nlink: 1 error(es).", False)
 
 
@@ -32,12 +32,12 @@ def test_el_reporte_solo_trae_hallazgos_y_avisos_sin_verbose() -> None:
         f"{SANA.salida}\n{SANA.salida}\ndoctor: el vault está sano."
     )
     assert formatear([SANA, AVISO]) == (
-        "libro: aviso: le falta un capítulo.\ndoctor: el vault está sano."
+        "stylebook: aviso: le falta un capítulo.\ndoctor: el vault está sano."
     )
 
     salida = formatear([SANA, ROTA_LINK, AVISO])
     assert "values:" not in salida
-    assert "AHORA.md:1: error: x." in salida and "libro: aviso" in salida
+    assert "AHORA.md:1: error: x." in salida and "stylebook: aviso" in salida
     assert "doctor: 1 revisión(es) con hallazgos: link." in salida
     assert "Arregla cada hallazgo" in salida
 
@@ -128,7 +128,7 @@ def test_cada_tema_de_doctor_es_el_nombre_de_una_revision(
     vault = init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
     libro = vault / "LIBRO-DE-ESTILO.md"
     libro.write_text(
-        libro.read_text(encoding="utf-8").replace("Por escribir.", "Soy Andrea."),
+        libro.read_text(encoding="utf-8").replace("#todo: personalizar este capítulo\n\n", ""),
         encoding="utf-8",
     )
     for tema in doctor.TEMAS:

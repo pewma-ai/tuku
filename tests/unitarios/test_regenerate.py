@@ -83,7 +83,7 @@ def test_regenerate_todo_pone_la_ventana_y_la_segunda_corrida_no_cambia_nada(
     assert main(["regenerate", "todo", "--vault", str(v)], now=AHORA) == EXITO
 
     texto = (v / "AHORA.md").read_text(encoding="utf-8")
-    assert "> [!todo]+ Pendientes de los próximos 7 días" in texto
+    assert "> [!todo]- Pendientes de los próximos 7 días" in texto
     assert "*(Ago/14)* pagar la patente" in texto
     assert "## Viernes 14 de agosto" not in texto, "un día sin registros no nace"
 

@@ -9,9 +9,9 @@ description: "Cómo se escribe en el vault, con ejemplos."
 
 ## El autor
 
-Quién eres, a qué te dedicas, cómo hablas y tu ritmo (qué períodos vives, como `periods` en `Valores`, y cuándo empiezan y terminan), y cuánto quieres que intervenga el agente y en qué temas. Lo escribes tú; el agente te propone lo que aprende de ti y lo agrega con tu sí.
+#todo: personalizar este capítulo
 
-Por escribir.
+Quién eres, a qué te dedicas, cómo hablas y tu ritmo (qué períodos vives, como `periods` en `Valores`, y cuándo empiezan y terminan), y cuánto quieres que intervenga el agente y en qué temas. Lo escribes tú; el agente te propone lo que aprende de ti y lo agrega con tu sí.
 
 ## Registro
 

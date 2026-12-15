@@ -10,7 +10,7 @@ import pytest
 from conftest import AHORA
 from tuku import archive, config, context, init, period, stylebook
 from tuku.cli import EXITO, RECHAZO, main
-from tuku.doctor import revisar_libro, revisar_periodo
+from tuku.doctor import revisar_periodo, revisar_stylebook
 from tuku.resultado import Resultado
 
 RAIZ_REPO = Path(__file__).resolve().parent.parent.parent
@@ -100,7 +100,7 @@ def test_the_template_and_the_tutorial_book_declare_periods() -> None:
 def test_doctor_libro_warns_when_the_book_lacks_periods() -> None:
     template = (TEMPLATE / "LIBRO-DE-ESTILO.md").read_text("utf-8")
     old = "\n".join(x for x in template.splitlines() if not x.startswith("periods:"))
-    revision = revisar_libro(old, template)
+    revision = revisar_stylebook(old, template)
     assert revision.aviso and "`periods`" in revision.salida
 
 

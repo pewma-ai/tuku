@@ -36,28 +36,32 @@ def test_una_clasificacion_del_libro_mal_escrita_es_error() -> None:
 
 
 def test_el_libro_avisa_lo_que_le_falta_del_template_con_su_texto() -> None:
-    from tuku.doctor import revisar_libro
+    from tuku.doctor import revisar_stylebook
 
     template = (
-        "# Libro\n\n## El autor\n\nPor escribir.\n\n## Nota\n\nUna idea en `notas/`.\n\n"
+        "# Libro\n\n## El autor\n\n#todo: personalizar este capítulo\n\nQuién eres.\n\n"
+        "## Nota\n\nUna idea en `notas/`.\n\n"
         "## Valores\n\n```yaml\nscope_default: personal\nwindow_days: 7\n```\n"
     )
     vault = (
         "# Libro\n\n## El autor\n\nAndrea.\n\n"
         "## Valores\n\n```yaml\nscope_default: ventas\n```\n"
     )
-    revision = revisar_libro(vault, template)
+    revision = revisar_stylebook(vault, template)
     assert revision.sano and revision.aviso
     assert "falta el capítulo `## Nota`" in revision.salida
+    assert "#todo: el usuario debe revisar este capítulo" in revision.salida
     assert "Una idea en `notas/`." in revision.salida
     assert "`window_days`" in revision.salida
     assert "capítulo `## El autor`" not in revision.salida
 
-    sin_autor = revisar_libro(template, template)
-    assert sin_autor.sano and sin_autor.aviso, "un capítulo por escribir es un aviso"
-    assert "`## El autor` sigue con el texto por defecto" in sin_autor.salida
+    sin_autor = revisar_stylebook(template, template)
+    assert sin_autor.sano and sin_autor.aviso, "un capítulo con #todo: es un aviso"
+    assert "`## El autor` tiene pendiente «personalizar este capítulo»" in sin_autor.salida
     assert "falta el capítulo" not in sin_autor.salida
 
-    al_dia = revisar_libro(template.replace("Por escribir.", "Andrea."), template)
+    al_dia = revisar_stylebook(
+        template.replace("#todo: personalizar este capítulo\n\n", ""), template
+    )
     assert al_dia.sano and not al_dia.aviso
-    assert not revisar_libro(vault, None).aviso
+    assert not revisar_stylebook(vault, None).aviso

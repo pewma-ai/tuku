@@ -35,7 +35,7 @@ Un vault TUKU es un directorio en el computador del usuario, sin git: el de JPG 
 - **Migrado de mac-jpgil:** 3 ámbitos raíz (`paranal`, `pewma-ai`, `personal`) con 48 subámbitos, 8 ámbitos archivados, 265 notas y 25 archivadas, 63 pendientes y 4 `CADENCIAS.md`. El detalle y las fases que faltan están en la nota del vault [estrategia-de-importacion-de-mac-jpgil-hacia-tuku-jpgil](../../../tuku-jpgil/notas/estrategia-de-importacion-de-mac-jpgil-hacia-tuku-jpgil.md).
 - **Falta migrar:** los pendientes de 22 ámbitos, los pendientes sueltos de las raíces, los documentos de referencia y las bitácoras históricas (`actividad/` a `bitacoras/`).
 - **El asistente no ha corrido:** `asistente/BITACORA.md` dice «nunca» y `TAREAS.md` está vacía.
-- **El vault va detrás del template:** se instaló antes de las fases 3 a 5 del asistente, así que le faltan `asistente/APRENDIDO.md` y, en su `AGENTS.md`, las secciones «Un dictado del autor» y «Lo que te dejó el asistente para preguntar». `tuku doctor libro` revisa solo el libro de estilo.
+- **El vault va detrás del template:** se instaló antes de las fases 3 a 5 del asistente, así que le faltan `asistente/APRENDIDO.md` y, en su `AGENTS.md`, las secciones «Un dictado del autor» y «Lo que te dejó el asistente para preguntar». `tuku doctor stylebook` revisa solo el libro de estilo.
 - **Lo que trajo el uso al CLI** (2026-12-14 y 15): `todo update`, `--batch`, la columna `Autor`, el horizonte `más adelante`, `RESUMEN-AMBITOS.md` con estado y foco, los recuadros de hoy, atrasados y período en `AHORA.md`, `x-tuku-focus` y `x-tuku-status`, `scope archive` y `note archive`, `regenerate index` y la compactación de `tuku context`.
 
 ## Qué pasa con lo construido

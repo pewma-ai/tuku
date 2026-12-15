@@ -16,7 +16,7 @@ def _vault(tmp_path: Path) -> Path:
     v = init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
     libro = v / "LIBRO-DE-ESTILO.md"
     libro.write_text(
-        libro.read_text(encoding="utf-8").replace("Por escribir.", "Soy Andrea."),
+        libro.read_text(encoding="utf-8").replace("#todo: personalizar este capítulo\n\n", ""),
         encoding="utf-8",
     )
     return v

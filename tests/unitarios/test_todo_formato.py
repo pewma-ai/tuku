@@ -76,24 +76,33 @@ def test_vistas_en_ahora_pone_callouts_de_periodo_y_atrasados() -> None:
     }
     nuevo = vistas_en_ahora(ahora, pendientes, rutas, hoy=date(2026, 8, 10), metadata=meta)
     esperado_periodo = (
-        "> [!important] Estoy en turno\n"
+        "> [!important] Estoy en turno. Foco:\n"
+        "> <!-- Autogenerado desde el foco de cada ámbito -->\n"
         "> - [tuku](ambitos/tuku/tuku.md): cerrar v0.2\n"
         "> - [personal](ambitos/personal/personal.md)\n"
         "> - externo"
     )
     assert esperado_periodo in nuevo
     assert (
-        "> [!tip] Pendientes de hoy: ¡A por ello!\n> - *(Ago/10 14:00)* enviar informe" in nuevo
+        "> [!tip] Pendientes de hoy: ¡A por ello!\n"
+        "> <!-- Autogenerado desde PENDIENTES.md -->\n"
+        "> - *(Ago/10 14:00)* enviar informe" in nuevo
     )
-    assert "> [!warning]- Pendientes atrasados\n> - *(Ago/05)* pagar patente" in nuevo
     assert (
-        "> [!todo]+ Pendientes de los próximos 7 días\n> - *(Ago/13)* llamar al banco" in nuevo
+        "> [!warning]- Pendientes atrasados\n"
+        "> <!-- Autogenerado desde PENDIENTES.md -->\n"
+        "> - *(Ago/05)* pagar patente" in nuevo
+    )
+    assert (
+        "> [!todo]- Pendientes de los próximos 7 días\n"
+        "> <!-- Autogenerado desde PENDIENTES.md -->\n"
+        "> - *(Ago/13)* llamar al banco" in nuevo
     )
     assert (
         nuevo.index(esperado_periodo)
         < nuevo.index("> [!tip] Pendientes de hoy: ¡A por ello!")
         < nuevo.index("> [!warning]- Pendientes atrasados")
-        < nuevo.index("> [!todo]+ Pendientes de los próximos 7 días")
+        < nuevo.index("> [!todo]- Pendientes de los próximos 7 días")
     )
     assert nuevo.count("enviar informe") == 1
     assert (
@@ -102,8 +111,9 @@ def test_vistas_en_ahora_pone_callouts_de_periodo_y_atrasados() -> None:
 
     resumen = documento_ambitos(pendientes, ["tuku", "personal"], metadata=meta)
     assert (
-        "## tuku\n\n- **Estado:** activo\n\n> [!important] Foco: cerrar v0.2\n\n> [!todo]"
-        in resumen
+        "## tuku\n\n- **Estado:** activo\n\n"
+        "> [!important] Foco: cerrar v0.2\n"
+        "> <!-- Autogenerado desde el frontmatter del ámbito -->\n\n> [!todo]" in resumen
     )
     assert "## personal\n\n> [!todo]" in resumen
     assert "draft" not in resumen
