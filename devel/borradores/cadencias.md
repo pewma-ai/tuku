@@ -7,15 +7,15 @@ progress: "75"   # % estimado: calendario y eventos hechos y en uso en tuku-jpgi
 Created: "2026-08-23"
 Updated: "2026-12-15"
 origin: "conversación sobre mac-jpgil/estrategia/Cadencias.md"
-superseded_by: "asistente.md"   # manda donde se contradigan
-related: ["asistente.md", "../../src/tuku/cadence.py"]
+superseded_by: "agentes.md"   # manda donde se contradigan
+related: ["agentes.md", "../../src/tuku/cadence.py"]
 ---
 
 # spec · cadencias
 
 > Una cadencia es una regla que emite algo con regularidad. Se justifica por el principio 7 de [`../../docs/principios.md`](../../docs/principios.md): vive donde aplica, no en un archivo central.
 
-> Describe lo que hay hoy en [`src/tuku/cadence.py`](../../src/tuku/cadence.py) y en los `CADENCIAS.md` de tuku-jpgil. El diseño del tick que las emite está en [asistente.md](asistente.md); donde se contradigan, manda asistente.md.
+> Describe lo que hay hoy en [`src/tuku/cadence.py`](../../src/tuku/cadence.py) y en los `CADENCIAS.md` de tuku-jpgil. El diseño del tick que las emite está en [agentes.md](agentes.md); donde se contradigan, manda agentes.md.
 
 Vive **donde aplica**: en el ámbito o subdirectorio al que pertenece. Una cadencia de conversaciones individuales vive en `jefatura`; una de pagos mensuales vive en `personal`.
 
@@ -83,7 +83,7 @@ Las cinco primeras son de calendario; las dos últimas, de evento, se disparan a
 ## Cómo se emiten
 
 - **El tick emite, el agente decide.** `tuku assistant day` corre `tuku assistant cadence emit`, que abre como `tuku todo open --due` cada ocurrencia de calendario entre hoy y `window_days` días más, y mueve `Emitida hasta`. Correrlo otra vez no abre nada.
-- **Nada hacia atrás.** Una cadencia sin cursor parte hoy. Si TUKU durmió, no abre lo atrasado: lo anota y pregunta cuánto recuperar ([asistente.md](asistente.md)).
+- **Nada hacia atrás.** Una cadencia sin cursor parte hoy. Si TUKU durmió, no abre lo atrasado: lo anota y pregunta cuánto recuperar ([agentes.md](agentes.md)).
 - **Una ocurrencia espera a la anterior.** Si el pendiente anterior sigue abierto, la nueva no se abre: la bitácora del asistente lo anota y queda la tarea de decidir si se reemplaza o se acumula.
 - **Las de evento** las emite el cambio de período, con `--due` el día en que empieza o el día pedido del período.
 - **Verlas todas es un comando, no un archivo.** `tuku context cadence` recorre los `CADENCIAS.md` y devuelve cada cadencia con su archivo de origen. Las de un ámbito archivado en `ambitos/ARCHIVADOS/` dejan de existir.

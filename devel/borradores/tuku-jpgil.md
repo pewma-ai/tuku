@@ -8,7 +8,7 @@ Created: "2026-12-13"
 Updated: "2026-12-15"
 origin: "conversación del 2026-12-13; uso real desde el 2026-12-14"
 next: "migrar las bitácoras históricas de mac-jpgil y empezar el asistente en tuku-jpgil"
-related: ["asistente.md", "reenfoque-grafo.md", "../roadmap.md"]
+related: ["agentes.md", "reenfoque-grafo.md", "../roadmap.md"]
 ---
 
 # TUKU desde el uso: tuku-jpgil
@@ -28,7 +28,7 @@ El método salió de un fork de Prezi: primero se terminó un deck para un caso 
 
 ## El vault es solo un directorio
 
-Un vault TUKU es un directorio en el computador del usuario, sin git: el de JPG irá a Google Drive para compartirlo. Quien quiera más seguridad monta por su cuenta una copia de un solo sentido (rsync) a un directorio versionado con commit periódico; eso no es parte de TUKU ni del template. Dentro de TUKU, lo único que protege el vault de un error del asistente son sus respaldos de `asistente/respaldos/` ([asistente.md](asistente.md#la-seguridad-del-cron)), todavía sin implementar.
+Un vault TUKU es un directorio en el computador del usuario, sin git: el de JPG irá a Google Drive para compartirlo. Quien quiera más seguridad monta por su cuenta una copia de un solo sentido (rsync) a un directorio versionado con commit periódico; eso no es parte de TUKU ni del template. Dentro de TUKU, lo único que protege el vault de un error del asistente son sus respaldos de `agentes/respaldos/` ([agentes.md](agentes.md#la-seguridad)), todavía sin implementar.
 
 ## Estado de tuku-jpgil (2026-12-15)
 
