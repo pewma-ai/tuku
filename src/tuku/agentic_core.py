@@ -90,11 +90,6 @@ DECIDE_PERIOD_TASK = "decidir el período de hoy"
 MAX_ATTEMPTS = 3
 
 
-def report_task(period_name: str) -> str:
-    """The task that asks for the report of a period that just ended."""
-    return f"redactar el reporte del período {period_name} terminado"
-
-
 def plan_task(period_name: str) -> str:
     """The task that asks for the plan of the period that just began."""
     return f"redactar el plan del período {period_name}"

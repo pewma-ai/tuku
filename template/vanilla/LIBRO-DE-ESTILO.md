@@ -126,18 +126,11 @@ Un frente con identidad propia: una carpeta de `ambitos/` con su página, como `
 
 ## Reporte
 
-El contralor cierra cada período con un reporte, un archivo de `reportes/` con el nombre `AAAA-MM-DD-<período>.md` (la fecha es el día en que el período empezó) y `type: Report`. Lo escribe `tuku agents report` y el agente redacta lo que pide juicio. Sus capítulos, en este orden:
+El contralor cierra cada período con un reporte, un archivo de `reportes/` con el nombre `AAAA-MM-DD-<período>.md` (la fecha es el día en que el período empezó) y `type: Report`. Lo redacta el contralor con juicio, siguiendo `agents/contralor/skills/reporte/template_reporte.md`: ningún comando lo escribe. El archivo lo abre `tuku agents plan` al empezar el período, con el capítulo `Plan`: la intención del período, lo que no entra y las señales a vigilar. Al cerrar, el contralor agrega al mismo archivo el resto de los capítulos que pide la plantilla.
 
-- `TL;DR`: lo logrado, lo que se desvió y lo aprendido.
-- `Plan`: la intención del período, lo que no entra y las señales a vigilar. Es el borrador que `tuku agents plan` dejó al empezar.
-- `Intenciones`: cada una con su veredicto y la siguiente acción.
-- `Desglose por ámbito`: por ámbito, los registros, las señales, los pendientes cerrados, abiertos y atrasados, con sus enlaces.
-- `Emergentes`: lo que no estaba en el plan.
-- `Wins y Señales`: una línea por ámbito con actividad.
+Lo que aún espera al agente dice `Por redactar.`. Al escribir el plan queda un pendiente para que lo revises.
 
-Lo que aún espera al agente dice `Por redactar.`. Al escribir el reporte o el plan, queda un pendiente para que lo revises.
-
-Los niveles superiores resumen al de abajo. `reports` de los [Valores](#valores) dice cuáles escribe el contralor: `período` (uno por cada período de `periods`) y las unidades de calendario `mes`, `trimestre` y `año`. `reportes/2026-T4.md` se arma con los reportes de período del trimestre, `reportes/2026.md` con los trimestrales (o con los mensuales, si el libro pide `mes` y no `trimestre`) y `reportes/2026-12.md` con los de período del mes; un reporte pertenece a la unidad donde empezó. Llevan `type: Report`, `level`, `from` y `to`, y los capítulos `TL;DR`, `Reportes incluidos` (cada reporte de abajo, enlazado, con su `TL;DR`), `Sin reporte` (los que faltan) y `Lecciones`. Los redacta el agente más capaz, al empezar el trimestre, el año o el mes siguiente, y como los demás quedan con un pendiente para que los revises.
+Los niveles superiores (mes, trimestre y año) resumen al de abajo y los redacta el contralor del mismo modo, con `type: Report`, `level`, `from` y `to`. Un reporte pertenece a la unidad donde empezó.
 
 ## Los agentes
 
@@ -172,5 +165,4 @@ horizons: [esta semana, próxima semana, fin de mes, más adelante]
 scope_suggestion: {mentions: 2, days: 7}   # cuándo sugerir un ámbito nuevo
 day_starts: "06:00"                # desde qué hora cuenta el día nuevo para el equipo de agentes
 periods: [semana laboral, fin de semana]   # los períodos que el estratega marca en AHORA.md; el ritmo va en Capacidad y restricciones
-reports: [período]               # los reportes que escribe el contralor: período (uno por cada período de periods), mes, trimestre y año
 ```

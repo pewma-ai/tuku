@@ -99,17 +99,6 @@ def _recorrer(
             yield fecha, r.dia, lineas[r.linea], ruta.relative_to(vault).as_posix()
 
 
-def registros_con_origen(
-    vault: Path, inicio: date, hoy: date | None = None
-) -> list[tuple[date, str, str, str]]:
-    """Los registros desde `inicio` como `(fecha, día, línea, archivo)`, del más viejo al nuevo.
-
-    La misma lectura que `registros_desde`, sin agrupar: el reporte necesita de qué archivo
-    sale cada línea para reescribir sus links.
-    """
-    return sorted(_recorrer(vault, inicio, hoy), key=lambda r: r[0])
-
-
 def registros_desde(
     vault: Path, inicio: date, hoy: date | None = None
 ) -> list[tuple[date, str, list[str]]]:

@@ -110,7 +110,12 @@ def test_cadence_emit_by_hand_logs_only_when_log_exists(
 
 
 def test_the_retired_subcommands_are_gone(capsys) -> None:  # type: ignore[no-untyped-def]
-    retiradas = (["task", "list"], ["learn", "--body", "x"], ["log", "--body", "x", "--ask"])
+    retiradas = (
+        ["task", "list"],
+        ["learn", "--body", "x"],
+        ["log", "--body", "x", "--ask"],
+        ["report"],
+    )
     for retired in retiradas:
         with pytest.raises(SystemExit) as out:
             main(["agents", *retired])

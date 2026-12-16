@@ -115,13 +115,6 @@ INICIO_DEL_DIA_POR_DEFECTO = "06:00"
 #: Los períodos que acepta el asistente sin `periods`: ninguno, hasta que el libro los declare.
 PERIODOS_POR_DEFECTO: tuple[str, ...] = ()
 
-#: Los niveles de reporte que el libro puede pedir en `reports`: `período` es cada período de
-#: `periods`; los demás, unidades de calendario.
-REPORTES_VALIDOS = ("período", "mes", "trimestre", "año")
-
-#: Los reportes que escribe el asistente sin `reports`.
-REPORTES_POR_DEFECTO: tuple[str, ...] = ("período",)
-
 #: Cuántos días hacia atrás muestra la página de un ámbito en `## Actividad reciente`.
 DIAS_DE_AMBITO_POR_DEFECTO = 30
 
@@ -174,7 +167,6 @@ class Preferencias:
     sugerencia: tuple[int, int] = SUGERENCIA_POR_DEFECTO
     day_starts: str = INICIO_DEL_DIA_POR_DEFECTO
     periods: tuple[str, ...] = PERIODOS_POR_DEFECTO
-    reports: tuple[str, ...] = REPORTES_POR_DEFECTO
     datos: dict[str, Any] = field(default_factory=dict)
 
 
@@ -220,7 +212,7 @@ CLAVES_DE_VALORES = (
     "scope_suggestion",
     "day_starts",
     "periods",
-    "reports",
+    "reports",  # obsoleta: ya no se usa; se acepta para no romper libros que la traen
 )
 
 
@@ -245,14 +237,6 @@ def problemas_de_valores(datos: dict[str, Any]) -> list[str]:
     if "periods" in datos and not _es_lista_de_textos(datos["periods"]):
         problemas.append(
             "`periods` debe ser una lista de textos, como `periods: [turno, descanso]`."
-        )
-    if "reports" in datos and not (
-        _es_lista_de_textos(datos["reports"])
-        and all(v.strip() in REPORTES_VALIDOS for v in datos["reports"])
-    ):
-        problemas.append(
-            "`reports` debe ser una lista de "
-            f"{', '.join(f'`{r}`' for r in REPORTES_VALIDOS)}, como `reports: [período]`."
         )
     horizontes = datos.get("horizons", ["esta semana"])
     if not (
@@ -304,9 +288,6 @@ def leer_preferencias(vault: Path | None = None, *, texto: str | None = None) ->
         periods=tuple(v.strip() for v in datos["periods"])
         if "periods" in datos
         else PERIODOS_POR_DEFECTO,
-        reports=tuple(v.strip() for v in datos["reports"])
-        if "reports" in datos
-        else REPORTES_POR_DEFECTO,
         sugerencia=(
             _entero(sugerencia.get("mentions"), SUGERENCIA_POR_DEFECTO[0]),
             _entero(sugerencia.get("days"), SUGERENCIA_POR_DEFECTO[1]),
@@ -328,11 +309,6 @@ def inicio_del_dia(vault: Path) -> time:
 def periodos(vault: Path) -> tuple[str, ...]:
     """El vocabulario `periods` del libro, o ninguno si no lo declara."""
     return leer_preferencias(vault).periods
-
-
-def reportes(vault: Path) -> tuple[str, ...]:
-    """Los niveles de `reports` del libro (`período`, `mes`, `trimestre`, `año`)."""
-    return leer_preferencias(vault).reports
 
 
 def semanas_de_archivo(vault: Path) -> int:

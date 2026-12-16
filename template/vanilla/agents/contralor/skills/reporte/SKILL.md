@@ -1,34 +1,27 @@
 ---
 name: reporte
-description: "Redactar el reporte de un período terminado o de un nivel de calendario (mes, trimestre o año) con tuku agents report."
+description: "Redactar con juicio el reporte de un período terminado, siguiendo template_reporte.md."
 ---
 
 # Reporte
 
-Redacta el reporte de un período terminado o el agregado de un mes, trimestre o año, estrictamente con los datos que el archivo y el vault sostienen. La estructura la fija el comando; [template_reporte.md](template_reporte.md) solo sirve de guía de tono y de callouts por veredicto (`[!success]` cumplida, `[!info]` avanzó, `[!warning]` en riesgo, `[!caution]` sin avance).
+Redactas el reporte de un período terminado como lo haría el usuario: con juicio, estrictamente con lo que el vault sostiene y siguiendo [template_reporte.md](template_reporte.md), cuyos comentarios dicen qué va en cada parte. No hay comando que arme el archivo: lo escribes tú.
 
 ## Reporte de período (`redactar el reporte del período <X> terminado`)
 
-1. Corre `tuku agents report` (si la bitácora del equipo no registra un período cerrado, el comando rechaza: pásale el rango de la tarea con `--from AAAA-MM-DD --to AAAA-MM-DD --period <X>`). Escribe `reportes/AAAA-MM-DD-<período>.md` con los capítulos armados y dice en cuáles queda `Por redactar.`; también abre el pendiente para que el usuario lo revise, así que no abras otro.
-2. Lee el archivo entero y corre `tuku context learned`. Edita el archivo solo para reemplazar cada `Por redactar.`; incluye en el texto a reemplazar el título que lo precede, así es único. `Desglose por ámbito` y `Wins y Señales` los rehace el comando: no los toques.
-3. Redacta con lo que el archivo sostiene y nada más:
-   - **TL;DR:** tres frases con lo logrado, lo que se desvió y lo aprendido.
-   - **Intenciones:** las del capítulo `Plan`, cada una con su veredicto (`cumplida`, `avanzó`, `en riesgo`, `sin avance`) y su siguiente acción; si el plan no las dice, escribe `El plan no declaró intenciones.`.
-   - **Emergentes:** lo del desglose que el plan no mencionaba; si no hay, `Nada fuera del plan.`. Si el plan no declaró intenciones, escribe `Sin plan: no hay contra qué comparar.`.
-   - Un dato que el archivo no trae no se inventa: se dice que no hubo o se omite.
-   - Escribe en la voz del capítulo [El autor](../../../../LIBRO-DE-ESTILO.md#el-autor) del libro (primera persona), nunca en segunda persona.
+1. **El rango.** Busca en [`BITACORA.md`](../../../BITACORA.md) la línea `período: <X> desde AAAA-MM-DD` y la del período siguiente: el reporte cubre del primer día al último antes de ese cambio. Si no están, pregúntale las fechas al usuario en [la pizarra](../../../PIZARRA.md) y termina.
+2. **El archivo.** `reportes/AAAA-MM-DD-<período>.md`, con la fecha en que el período empezó. Si ya existe (lo deja `tuku agents plan`), su capítulo `Plan` es la base del Capítulo 1 del template: intenciones, restricciones y señales a vigilar; reescríbelo en la forma del template sin cambiar lo que dice. Si no existe, créalo copiando el template, con su frontmatter (`type: Report`, `date`, `from`, `to`, `period`, `description`).
+3. **Lee lo que pasó.** `tuku context entry --since <from>` (ignora lo posterior a `to`), `tuku context todo` para los pendientes abiertos y cerrados, `tuku context scope` para los ámbitos, `tuku context learned` y `tuku context style` para el ritmo y las restricciones declaradas.
+4. **Redacta** el reporte completo con las reglas del template:
+   - **Veredicto por intención:** `cumplida`, `avanzó`, `en riesgo` o `sin avance`, con el callout que corresponde, la evidencia y la siguiente acción.
+   - **Desglose por intención y ámbito:** solo pendientes aún abiertos y la actividad ejecutada, con los enlaces Markdown tal cual aparecen en los registros, sin fechas ni prefijo de ámbito.
+   - **Emergentes:** lo relevante que el plan no mencionaba. Si el plan no declaró intenciones, dilo y usa solo Emergentes.
+   - **Wins y Señales estratégicas:** los de peso real, con el porqué de cada uno; nada de tareas menores.
+   - Un dato que el vault no trae no se inventa: se dice que no hubo o se omite el bloque.
+   - Escribe en la voz del capítulo [El autor](../../../../LIBRO-DE-ESTILO.md#el-autor) del libro (primera persona), nunca en segunda persona, conciso y sin adornos.
+5. **Revisión.** Abre el pendiente para el usuario: `tuku todo open --body "revisar el reporte del período <X> (desde AAAA-MM-DD)"`.
 
-## Reporte de calendario (`redactar el reporte del trimestre <X>`, `del año <X>` o `del mes <X>`)
-
-Solo si `reports` en los [Valores](../../../../LIBRO-DE-ESTILO.md#valores) incluye ese nivel. Un nivel de calendario cerró y falta su reporte, que resume los reportes de abajo:
-
-1. Corre `tuku agents report --level <trimestre|año|mes> --for <X>`, con el nivel y el nombre del detalle de la tarea (por ejemplo `--level trimestre --for 2026-T4`). Escribe `reportes/<X>.md` con `Reportes incluidos` y `Sin reporte`, y abre el pendiente de revisión: no abras otro.
-2. Lee el archivo entero y corre `tuku context learned`. Reemplaza solo los `Por redactar.` de `TL;DR` y `Lecciones`, con el título que los precede. `Reportes incluidos` y `Sin reporte` los rehace el comando: no los toques.
-3. Redacta con lo que los reportes incluidos sostienen:
-   - **TL;DR:** tres frases con lo logrado, lo que se desvió y lo aprendido en el rango, sacadas de los TL;DR que el archivo trae.
-   - **Lecciones:** lo que se repite en dos o más de esos reportes, con el enlace de cada uno; si nada se repite, `Sin lecciones: lo propone el usuario al revisar.`.
-   - Un reporte de abajo sin redactar no se inventa: se dice que falta.
-4. Si un patrón te sostiene una inferencia sobre el usuario, déjasela al ESTRATEGA en [la pizarra](../../../PIZARRA.md).
+Los reportes de mes, trimestre o año no tienen procedimiento todavía: si llega una tarea así, avisa al usuario en la pizarra y termina.
 
 ## Al cerrar
 
