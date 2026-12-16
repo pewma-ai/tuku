@@ -304,6 +304,8 @@ def test_plan_day_prunes_log_and_board_and_diagnoses_tasks() -> None:
     assert "aviso vigente" in change.files[core.BOARD_FILE]
     assert "borré de la pizarra (>14 días)" in change.files[core.LOG_FILE]
     assert "Diagnóstico de TAREAS.md:" in change.message
+    assert "2026-09-01 06:00" in change.files[core.TASKS_FILE]
+    assert "2026-09-10 06:00" in change.files[core.TASKS_FILE]
     assert "sin agente válido" in change.message
     assert "vencida desde 2026-09-01" in change.message
     assert "bloqueada (3 intentos" in change.message

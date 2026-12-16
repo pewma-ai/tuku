@@ -708,6 +708,23 @@ def prune_board(
     return "\n".join(out) + "\n", removed
 
 
+def normalize_task_hours(tasks: str, *, default_hour: str = "06:00") -> tuple[str, int]:
+    """Ensures every dated row in `TAREAS.md` has `HH:MM` (defaulting to `default_hour`)."""
+    lines = tasks.splitlines()
+    changed = 0
+    for i, line in enumerate(lines):
+        t = _task_of(line)
+        if t is None:
+            continue
+        parts = t.due.split()
+        if len(parts) == 1 and t.due_day() is not None:
+            lines[i] = replace(t, due=f"{parts[0]} {default_hour}").line()
+            changed += 1
+    if not changed:
+        return tasks, 0
+    return _joined(lines), changed
+
+
 def diagnose_tasks(
     tasks: str, *, today: date, periods: tuple[str, ...] = ()
 ) -> list[str]:
@@ -757,6 +774,9 @@ def plan_day(
     today = now.date()
     cursor = log_cursor(log)
     step = plan_period(tasks, log, ahora, periods=periods, cursor=cursor, now=now)
+    normalized_tasks, _ = normalize_task_hours(
+        step.tasks, default_hour=day_starts.strftime("%H:%M")
+    )
     files: dict[str, str] = {}
     if step.entered is not None:
         files["AHORA.md"] = period_mod.with_period(ahora, step.entered[0])
@@ -779,11 +799,11 @@ def plan_day(
     if cursor is None or cursor < today:
         new_log = with_log_cursor(new_log, today)
         notes.append(f"día {today.isoformat()} procesado")
-    files |= {TASKS_FILE: step.tasks, LOG_FILE: new_log}
+    files |= {TASKS_FILE: normalized_tasks, LOG_FILE: new_log}
     summary = (
         ". ".join(notes) + "." if notes else f"el día {today.isoformat()} ya estaba al día."
     )
-    findings = diagnose_tasks(step.tasks, today=today, periods=periods)
+    findings = diagnose_tasks(normalized_tasks, today=today, periods=periods)
     if findings:
         diag = "\n".join(["Diagnóstico de TAREAS.md:", *(f"- {f}" for f in findings)])
         message = f"{summary}\n\n{diag}"
