@@ -63,7 +63,17 @@ from pathlib import Path
 
 import yaml
 
-from tuku import archive, archivo, index, link, period, scope, scope_tree, todo_core
+from tuku import (
+    archive,
+    archivo,
+    index,
+    link,
+    period,
+    report_core,
+    scope,
+    scope_tree,
+    todo_core,
+)
 from tuku.ahora import dias
 from tuku.config import (
     FORMATO_FECHA,
@@ -333,6 +343,56 @@ def _fin_de_seccion(lineas: list[str], ini: int) -> int:
 
 
 _MODO = re.compile(r"^>\s*\[!(?:important|info)\][+-]?\s*Estoy en\b", re.IGNORECASE)
+_PLAN = re.compile(r"^>\s*\[!abstract\][+-]?\s*Plan\s*$", re.IGNORECASE)
+_REPORT_NAME = re.compile(r"^(\d{4}-\d{2}-\d{2})-(.+)\.md$")
+
+
+def plan_stem(
+    period_name: str | None, hoy: date | None, reportes: Mapping[str, str] | None
+) -> str | None:
+    """`reportes/AAAA-MM-DD-<período>` of the plan to show in `AHORA.md`, or `None`.
+
+    `reportes` maps each file name in `reportes/` to its text. The plan is the latest report
+    of `period_name` that starts on or before `hoy` (any date when `hoy` is `None`) and has
+    a `## Plan` chapter, the one `tuku agents plan` writes.
+    """
+    if not period_name or not reportes:
+        return None
+    wanted = todo_core.slug(period_name)
+    found: list[tuple[date, str]] = []
+    for name, text in reportes.items():
+        m = _REPORT_NAME.match(name)
+        if m is None or m.group(2) != wanted:
+            continue
+        try:
+            start = date.fromisoformat(m.group(1))
+        except ValueError:
+            continue
+        has_plan = any(x.rstrip() == "## Plan" for x in text.splitlines())
+        if has_plan and (hoy is None or start <= hoy):
+            found.append((start, name.removesuffix(".md")))
+    if not found:
+        return None
+    return f"{report_core.REPORT_DIR}/{max(found)[1]}"
+
+
+def _plan_callout(stem: str | None) -> list[str]:
+    """The folded callout that transcludes the `Plan` chapter of the period report."""
+    if stem is None:
+        return []
+    return [
+        "> [!abstract]- Plan",
+        f"> <!-- Autogenerado desde {stem}.md -->",
+        f"> ![[{stem}#Plan]]",
+    ]
+
+
+def vault_reportes(vault: Path) -> dict[str, str]:
+    """The text of every report in `reportes/`, by file name."""
+    carpeta = vault / report_core.REPORT_DIR
+    if not carpeta.is_dir():
+        return {}
+    return {f.name: archivo.leer(f) for f in sorted(carpeta.glob("*.md"))}
 
 
 #: The key of `AHORA.md` that lists the scopes in focus. It was `x-tuku-focus`, the
@@ -441,10 +501,20 @@ def _con_el_modo(
     titulo: int,
     modo: str | None,
     focus_lines: list[str] | None = None,
+    plan: str | None = None,
 ) -> list[str]:
-    """`lineas` con el callout `> [!important] Estoy en <modo>` al comienzo del preámbulo."""
+    """`lineas` con el callout `Plan` y el de `Estoy en <modo>` al comienzo del preámbulo.
+
+    El del plan va primero, plegado, y solo si hay un reporte con su capítulo `Plan`.
+    """
     fin = _fin_de_seccion(lineas, titulo)
     pre = lineas[titulo + 1 : fin]
+    k = next((k for k, x in enumerate(pre) if _PLAN.match(x)), None)
+    if k is not None:
+        j = k
+        while j < len(pre) and pre[j].startswith(">"):
+            j += 1
+        del pre[k:j]
     if modo:
         if focus_lines:
             header = f"> [!important] Estoy en {modo}. Foco:"
@@ -458,6 +528,9 @@ def _con_el_modo(
         bloque = [header, *extras]
     else:
         bloque = []
+    plan_bloque = _plan_callout(plan)
+    if plan_bloque:
+        bloque = [*plan_bloque, "", *bloque] if bloque else plan_bloque
     i = next((k for k, x in enumerate(pre) if _MODO.match(x)), None)
     if i is not None:
         j = i
@@ -520,6 +593,7 @@ def vistas_en_ahora(
     ventana: int = VENTANA_POR_DEFECTO,
     formato: str = FORMATO_FECHA,
     metadata: Mapping[str, ScopeMeta] | None = None,
+    reportes: Mapping[str, str] | None = None,
 ) -> str:
     """`AHORA.md` con el bloque de la ventana regenerado y cada día solo con sus registros.
 
@@ -558,7 +632,9 @@ def vistas_en_ahora(
         lineas = _con_la_ventana(lineas, titulo, bloque)
     if titulo is not None:
         focus_lines = _period_focus_lines(_period_focus_scopes(ahora), rutas, metadata)
-        lineas = _con_el_modo(lineas, titulo, period.read(ahora), focus_lines)
+        modo = period.read(ahora)
+        plan = plan_stem(modo, hoy, reportes)
+        lineas = _con_el_modo(lineas, titulo, modo, focus_lines, plan)
 
     texto = "\n".join(lineas)
     return texto + "\n" if ahora.endswith("\n") and not texto.endswith("\n") else texto
@@ -808,6 +884,7 @@ def _rehacer(
             ventana=ventana_de_dias(vault),
             formato=formato_fecha(vault),
             metadata=vault_scope_meta(vault),
+            reportes=vault_reportes(vault),
         )
         if texto != archivo.leer(ruta_ahora):
             archivo.escribir(ruta_ahora, texto, conservar_fecha=True)

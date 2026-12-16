@@ -97,3 +97,37 @@ def test_vistas_en_ahora_pone_callouts_de_periodo_y_atrasados() -> None:
     assert "## personal\n\n> [!todo]" in resumen
     assert "draft" not in resumen
     assert "stable" not in resumen
+
+
+def test_el_plan_del_periodo_es_el_primer_callout_y_va_plegado() -> None:
+    from datetime import date
+
+    from tuku.regenerate import vistas_en_ahora
+
+    ahora = (
+        "---\nperiod: semana laboral\n---\n# Actividad diaria\n\n"
+        "## Lunes 10 de agosto\n- [personal](p.md): (09:40) Pagué en Previred.\n"
+    )
+    pendientes = f"{todo_core.CABECERA}\n| --- | --- | --- | --- | --- | --- |\n"
+    plan = "---\ntype: Report\n---\n\n# Plan\n\n## Plan\n\nIntención.\n"
+    reportes = {
+        "2026-08-03-semana-laboral.md": plan,
+        "2026-08-10-semana-laboral.md": plan,
+        "2026-08-17-semana-laboral.md": plan,  # empieza después de hoy
+        "2026-08-10-turno.md": plan,  # otro período
+    }
+    hoy = date(2026, 8, 10)
+    nuevo = vistas_en_ahora(ahora, pendientes, hoy=hoy, reportes=reportes)
+    callout = (
+        "# Actividad diaria\n\n"
+        "> [!abstract]- Plan\n"
+        "> <!-- Autogenerado desde reportes/2026-08-10-semana-laboral.md -->\n"
+        "> ![[reportes/2026-08-10-semana-laboral#Plan]]\n\n"
+        "> [!important] Estoy en semana laboral"
+    )
+    assert callout in nuevo
+    assert vistas_en_ahora(nuevo, pendientes, hoy=hoy, reportes=reportes) == nuevo
+    # Sin reporte con capítulo `Plan` el callout sale.
+    sin_plan = {"2026-08-10-semana-laboral.md": "# Reporte\n\n## Intenciones\n"}
+    assert "[!abstract]" not in vistas_en_ahora(nuevo, pendientes, hoy=hoy, reportes=sin_plan)
+    assert "[!abstract]" not in vistas_en_ahora(nuevo, pendientes, hoy=hoy)
