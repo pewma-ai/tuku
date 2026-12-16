@@ -138,36 +138,8 @@ def repair_link(
     return Resultado.hecho(f"{rel}: {cantidad} link(s) a {target!r} redirigido(s) a {hacia}.")
 
 
-def fix_todo(vault: Path, *, now: datetime) -> Resultado:
-    """Repara `PENDIENTES.md` y `AHORA.md`.
-
-    Quita de `AHORA.md` los registros que abrieron
-    un pendiente cerrado el mismo día: queda solo el cierre. Después regenera
-    lo que se deriva. Una segunda corrida no cambia nada.
-    """
-    from tuku import regenerate, todo_core
-    from tuku.config import archivo_vault
-
-    ruta = archivo_vault(vault, "AHORA.md")
-    texto = archivo.leer(ruta)
-    quitados = todo_core.cerrados_el_mismo_dia(texto)
-    if not quitados:
-        return Resultado.hecho("fix todo: nada que reparar.")
-    archivo.escribir(ruta, todo_core.quitar_aperturas_cerradas(texto))
-    regenerate.rehacer(vault, ["AHORA.md"], hoy=now.date())
-    return Resultado.hecho(
-        "\n".join(
-            [
-                *(f"AHORA.md: quitado el que abrió {a.cuerpo!r} ({a.dia})." for a in quitados),
-                f"fix todo: {len(quitados)} registro(s) quitado(s).",
-            ]
-        )
-    )
-
-
 TEMAS: dict[str, Callable[[Path, datetime], Resultado]] = {
     "link": lambda vault, now: fix_link(vault),
-    "todo": lambda vault, now: fix_todo(vault, now=now),
 }
 
 
@@ -191,8 +163,6 @@ def ciclo(vault: Path, *, now: datetime, comandos: frozenset[str] | None = None)
 
     antes = _huellas(vault)
     TEMAS["link"](vault, now)
-    if (vault / "AHORA.md").is_file() and (vault / "PENDIENTES.md").is_file():
-        TEMAS["todo"](vault, now)
     despues = _huellas(vault)
     cambiados = sorted(r for r, h in despues.items() if antes.get(r) != h)
 

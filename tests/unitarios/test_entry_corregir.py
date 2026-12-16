@@ -44,6 +44,42 @@ def _ahora(vault: Path) -> str:
     return (vault / "AHORA.md").read_text(encoding="utf-8")
 
 
+def _abrir_pendiente(
+    vault: Path,
+    *,
+    cuerpo: str,
+    scope: str = "personal",
+    hora: str = "09:00",
+    day: date = DIA,
+) -> None:
+    """Escribe a mano el registro y la fila de un pendiente, como quedaban antes.
+
+    `tuku todo open` ya no escribe el registro en `AHORA.md`; acá se recrea a
+    mano para probar `entry update`/`move`/`merge`, que corrigen ese registro.
+    """
+    from tuku import todo_core
+    from tuku.ahora import encabezado_de
+
+    ambito = f"[{scope}](ambitos/{scope}/{scope}.md)"
+    ahora = vault / "AHORA.md"
+    texto = ahora.read_text(encoding="utf-8").rstrip()
+    encabezado = encabezado_de(day)
+    if encabezado not in texto:
+        texto = f"{texto}\n\n{encabezado}"
+    linea = f"- {ambito}: ({hora}) **Pendiente:** {cuerpo}\n"
+    ahora.write_text(f"{texto}\n{linea}", encoding="utf-8")
+
+    pendientes = vault / "PENDIENTES.md"
+    pendientes.write_text(
+        todo_core.abrir(
+            pendientes.read_text(encoding="utf-8"),
+            todo_core.Marca(todo_core.ABRE, scope, cuerpo),
+            created=day,
+        ),
+        encoding="utf-8",
+    )
+
+
 def test_lee_los_registros_y_ubica_el_mas_reciente_que_calza_sin_mayusculas_ni_tildes() -> None:
     lista = entry.registros(TRES)
     assert [(r.hora, r.cuerpo[:6]) for r in lista] == [
@@ -67,14 +103,7 @@ def test_lee_los_registros_y_ubica_el_mas_reciente_que_calza_sin_mayusculas_ni_t
 def test_update_corrige_el_registro_mas_reciente_la_fila_y_conserva_la_marca(
     vault: Path,
 ) -> None:
-    todo.abrir_en_vault(
-        vault,
-        body="enviar la cotización",
-        scope="personal",
-        day=DIA,
-        hour="09:00",
-        now=AHORA,
-    )
+    _abrir_pendiente(vault, cuerpo="enviar la cotización")
     r = entry.actualizar_en_vault(
         vault, match="cotización", body="**Pendiente:** enviar el presupuesto"
     )
@@ -89,14 +118,7 @@ def test_update_corrige_el_registro_mas_reciente_la_fila_y_conserva_la_marca(
     )
     assert otra.ok and "ya decía eso" in otra.mensaje
 
-    todo.abrir_en_vault(
-        vault,
-        body="llamar a la administradora",
-        scope="personal",
-        day=DIA,
-        hour="09:00",
-        now=AHORA,
-    )
+    _abrir_pendiente(vault, cuerpo="llamar a la administradora")
     r = entry.actualizar_en_vault(vault, match="administradora", body="llamar por el reajuste")
     assert r.ok
     assert "personal.md): (09:00) **Pendiente:** llamar por el reajuste" in _ahora(vault)
@@ -107,9 +129,7 @@ def test_update_corrige_el_registro_mas_reciente_la_fila_y_conserva_la_marca(
     assert entry.actualizar_en_vault(vault, match="reajuste", body="llamar por el reajuste").ok
 
     con_link = "avisar a [Carmen](notas/carmen.md) de los GGCC"
-    todo.abrir_en_vault(
-        vault, body=con_link, scope="personal", day=DIA, hour="14:20", now=AHORA
-    )
+    _abrir_pendiente(vault, cuerpo=con_link, hora="14:20")
     pendientes = vault / "PENDIENTES.md"
     pendientes.write_text(
         pendientes.read_text(encoding="utf-8").replace(con_link, "avisar a Carmen de los GGCC"),
@@ -167,14 +187,7 @@ def test_update_corrige_un_registro_de_una_bitacora_con_cualquiera_de_los_dos_no
 
 
 def test_move_cambia_el_ambito_y_la_fila_del_pendiente_abierto(vault: Path) -> None:
-    todo.abrir_en_vault(
-        vault,
-        body="enviar la cotización",
-        scope="personal",
-        day=DIA,
-        hour="09:00",
-        now=AHORA,
-    )
+    _abrir_pendiente(vault, cuerpo="enviar la cotización")
     r = entry.mover_en_vault(vault, match="cotización", scope="colegio-los-robles")
     assert r.ok and "su fila en PENDIENTES.md" in r.mensaje
     assert (
@@ -252,15 +265,7 @@ def test_merge_rechaza_ambitos_distintos_pendientes_abiertos_y_fragmentos_ambigu
     r = entry.combinar_en_vault(v, matches=["reja", "puerta"], body="pinté", now=AHORA)
     assert not r.ok and "ámbitos distintos" in r.mensaje
 
-    todo.abrir_en_vault(
-        v,
-        body="comprar pintura",
-        scope="faena",
-        due="2026-08-14",
-        day=AHORA.date(),
-        hour="10:00",
-        now=AHORA,
-    )
+    _abrir_pendiente(v, cuerpo="comprar pintura", scope="faena", hora="10:00", day=AHORA.date())
     r = entry.combinar_en_vault(v, matches=["reja", "comprar pintura"], body="x", now=AHORA)
     assert not r.ok and "pendiente abierto" in r.mensaje
 

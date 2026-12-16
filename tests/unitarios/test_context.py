@@ -101,7 +101,6 @@ def test_entry_lee_los_dias_desde_since_tambien_en_un_ciclo_cerrado(vault: Path)
     assert dias == [
         "## Miércoles 12 de agosto",
         "## Martes 11 de agosto",
-        "## Lunes 10 de agosto",
         "## Domingo 9 de agosto",
         "## Sábado 8 de agosto",
     ], "del más nuevo al más viejo, como AHORA.md"

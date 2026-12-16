@@ -272,8 +272,7 @@ def registrar(
             "`tuku doctor` y deja solo lo que pide un agente (el vault sano es una línea "
             "y código 0; con hallazgos, código 1). Con tema repara solo ese. Tema `link`: "
             "reemplaza cada `[[nombre]]` por `[nombre](ruta/a/nombre.md)`, con la ruta "
-            "relativa al archivo que lo contiene. Tema `todo`: borra de `AHORA.md` el "
-            "registro `**Pendiente:**` que abrió un pendiente cerrado el mismo día. Lo que "
+            "relativa al archivo que lo contiene. Lo que "
             "pide una decisión del autor no se escribe: sale listado, con código 1."
         ),
     )

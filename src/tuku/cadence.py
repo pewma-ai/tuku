@@ -445,12 +445,7 @@ def _try_open(
         return state, None, None, True
     state = replace(
         state,
-        logbook=plan.files["AHORA.md"],
         todo=plan.files["PENDIENTES.md"],
-        history={
-            **state.history,
-            **{k: v for k, v in plan.files.items() if k.startswith("bitacoras/")},
-        },
     )
     return state, Opened(cadence.name, cadence.text, due), None, False
 

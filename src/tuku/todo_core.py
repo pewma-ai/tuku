@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from collections.abc import Iterable, Mapping
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import date, timedelta
 
@@ -461,81 +461,17 @@ class ConsecuenciaPendiente:
         )
 
 
-@dataclass(frozen=True)
-class AperturaCerrada:
-    """Un `**Pendiente:**` cuyo cierre está en el mismo día de `AHORA.md`."""
-
-    linea: int  #: 1-based, la del registro que abrió
-    cuerpo: str
-    dia: str  #: el encabezado del día, sin `## `
-
-
-def cerrados_el_mismo_dia(ahora: str) -> list[AperturaCerrada]:
-    """Los pendientes que se abrieron y se cerraron bajo el mismo día.
-
-    De esos queda solo el cierre: el registro que abrió ya no dice nada que el
-    cierre no diga. Un pendiente que se cerró otro día conserva los dos.
-    """
-    hallados: list[AperturaCerrada] = []
-    dia = ""
-    aperturas: list[tuple[int, Marca]] = []
-    cierres: set[str] = set()
-
-    def cerrar_dia() -> None:
-        hallados.extend(
-            AperturaCerrada(n, m.cuerpo, dia)
-            for n, m in aperturas
-            if clave(m.cuerpo) in cierres
-        )
-
-    for n, linea in enumerate(ahora.splitlines(), start=1):
-        if linea.startswith("## "):
-            cerrar_dia()
-            dia, aperturas, cierres = linea[3:].strip(), [], set()
-            continue
-        if (m := parsear(linea)) is None:
-            continue
-        if m.marca == ABRE:
-            aperturas.append((n, m))
-        elif m.marca == CIERRA:
-            cierres.add(clave(m.cuerpo))
-    cerrar_dia()
-    return hallados
-
-
-def quitar_aperturas_cerradas(ahora: str, cuerpo: str | None = None) -> str:
-    """`ahora` sin los registros que abrieron un pendiente cerrado el mismo día.
-
-    Con `cuerpo`, solo los de ese pendiente.
-    """
-    sobran = {
-        a.linea
-        for a in cerrados_el_mismo_dia(ahora)
-        if cuerpo is None or clave(a.cuerpo) == clave(cuerpo)
-    }
-    if not sobran:
-        return ahora
-    lineas = ahora.splitlines(keepends=True)
-    return "".join(x for n, x in enumerate(lineas, start=1) if n not in sobran)
-
-
 def sin_consecuencia(
     ahora: str, pendientes: str, hoy: date | None = None
 ) -> list[ConsecuenciaPendiente]:
-    """Las marcas de `AHORA.md` que la tabla no refleja.
+    """Los cierres de `AHORA.md` cuya fila sigue en `PENDIENTES.md`.
 
-    Es el modo de falla más caro del sistema y el único que no deja señal: un
-    `**Pendiente:**` escrito a mano en `AHORA.md`, sin pasar por `tuku todo open`,
-    deja un archivo perfectamente bien formado al que le falta la mitad. Nada lo
-    delata al leerlo; solo cruzando los dos archivos aparece.
+    Es el modo de falla que no deja señal: un `**Pendiente:** ~~cuerpo~~ …`
+    escrito a mano en `AHORA.md`, sin pasar por `tuku todo close`, deja la fila
+    del pendiente abierta en la tabla mientras el registro dice que ya se hizo.
+    Nada lo delata al leerlo; solo cruzando los dos archivos aparece.
 
-    Dos casos, y ninguno mira `bitacoras/`: un pendiente que se archivó con su
-    semana está en la tabla sin marca en `AHORA.md`, y eso es correcto. `hoy` fecha
-    los días de `AHORA.md`.
-
-    1. Un `**Pendiente:**` que no está en la tabla, salvo que `AHORA.md` lo
-       cierre después: abrir y cerrar el mismo día no deja fila, y está bien.
-    2. Un cierre cuyo cuerpo sigue en la tabla.
+    `hoy` fecha los días de `AHORA.md`.
     """
     from tuku.ahora import dias
 
@@ -552,30 +488,8 @@ def sin_consecuencia(
                     m.cuerpo, m.marca, m.ambito, dia, hora.group("hora") if hora else None
                 )
             )
-    abiertos = {clave(c.cuerpo): c for c in ubicadas if c.marca == ABRE}
-    cerrados = {clave(c.cuerpo) for c in ubicadas if c.marca == CIERRA}
     en_tabla = {clave(c) for c in cuerpos(pendientes)}
-
-    faltan = [c for k, c in abiertos.items() if k not in en_tabla and k not in cerrados]
-    faltan += [c for c in ubicadas if c.marca == CIERRA and clave(c.cuerpo) in en_tabla]
-    return faltan
-
-
-def huerfanas(pendientes: str, registros: Iterable[str]) -> list[Fila]:
-    """Las filas de la tabla que ningún registro `**Pendiente:**` abrió.
-
-    `registros` son los textos donde puede estar la apertura: `AHORA.md` y las
-    bitácoras, porque un pendiente de una semana archivada conserva su registro
-    en la bitácora donde nació. Una fila sin apertura en
-    ninguno quedó así por una edición: el registro perdió su marca o se borró.
-    """
-    abiertos = {
-        clave(m.cuerpo)
-        for texto in registros
-        for linea in texto.splitlines()
-        if (m := parsear(linea)) is not None and m.marca == ABRE
-    }
-    return [f for f in filas(pendientes) if clave(f.cuerpo) not in abiertos]
+    return [c for c in ubicadas if c.marca == CIERRA and clave(c.cuerpo) in en_tabla]
 
 
 def duplicados(pendientes: str) -> list[str]:
@@ -698,26 +612,20 @@ def lint(
     ahora: str | None = None,
     *,
     vistas: Mapping[str, tuple[str | None, str]] | None = None,
-    historia: Iterable[str] = (),
     hoy: date | None = None,
 ) -> list[str]:
     """Los hallazgos de `tuku doctor todo`, cada uno con su corrección. No lee disco.
 
-    Cuatro revisiones:
+    Tres revisiones:
 
     1. Un detalle en más de una fila (regla 1).
-    2. Una marca de `ahora` que la tabla no refleja (`sin_consecuencia`). La
-       corrección es el comando original, que es idempotente.
+    2. Un cierre de `ahora` cuya fila sigue en `PENDIENTES.md`
+       (`sin_consecuencia`): se escribió a mano, sin pasar por `tuku todo close`.
+       La corrección es el comando original, que es idempotente.
     3. Una vista derivada que no es la que la tabla produce (regla 7). `vistas`
        mapea cada archivo a su texto actual y al que `tuku regenerate todo`
        escribiría; si difieren, la que está mal es la vista.
-    4. Un pendiente abierto y cerrado el mismo día: sobra el registro que lo
-       abrió, y lo quita `tuku fix todo`.
-
-    Las filas de `PENDIENTES.md` sin registro `**Pendiente:**` en `ahora` ni en
-    `historia` (por ejemplo, tras una ingesta en lote con `--batch`) son válidas.
     """
-    _ = historia
     hallazgos = [
         f"PENDIENTES.md: error: {cuerpo!r} aparece en más de una fila. "
         f"Déjalo en una sola: un pendiente está en exactamente un horizonte."
@@ -725,15 +633,9 @@ def lint(
     ]
     if ahora is not None:
         hallazgos += [
-            f"AHORA.md: error: {c.cuerpo!r} lleva {c.marca} y la tabla no lo refleja. "
-            f"Corre `{c.comando}`."
+            f"AHORA.md: error: {c.cuerpo!r} está cerrado en la bitácora y su fila "
+            f"sigue en PENDIENTES.md. Corre `{c.comando}`."
             for c in sin_consecuencia(ahora, pendientes, hoy)
-        ]
-    if ahora is not None:
-        hallazgos += [
-            f"AHORA.md:{a.linea}: error: {a.cuerpo!r} se abrió y se cerró el {a.dia}: "
-            "sobra el registro que lo abrió. Corre `tuku fix todo`."
-            for a in cerrados_el_mismo_dia(ahora)
         ]
     for vista, (actual, esperado) in (vistas or {}).items():
         if actual != esperado:

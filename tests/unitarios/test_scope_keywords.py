@@ -100,7 +100,9 @@ def test_una_keyword_no_modifica_ni_enlaza_lo_ya_escrito(vault: Path) -> None:
     assert (
         _tuku(vault, "scope", "update", "depto-centro", "--keyword", "gastos comunes") == EXITO
     )
-    assert "**Pendiente:** pagar los gastos comunes del depto centro" in _ahora(vault)
+    assert "pagar los gastos comunes del depto centro" in _ahora(vault), (
+        "el pendiente queda en la ventana de AHORA.md, no como registro"
+    )
     assert _tuku(vault, "doctor", "todo") == EXITO
     assert _tuku(vault, "doctor") == EXITO
 

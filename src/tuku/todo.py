@@ -1,27 +1,25 @@
 """tuku todo open / tuku todo close: las dos consecuencias deterministas.
 
-`**Pendiente:** texto` abre, `**Pendiente:** ~~texto~~ explicación` cierra
-(`spec/bitacora.md`). El cuerpo es el mismo texto en los tres lugares: el
-registro que abre, la fila de `PENDIENTES.md` y el registro que cierra. **Abrir
-es copiar, cerrar es encontrar y borrar.** Ninguna de las dos interpreta nada, y
-por eso este paso no necesita LLM.
+`**Pendiente:** ~~texto~~ explicación` cierra (`spec/bitacora.md`). El cuerpo es
+el mismo texto en la fila de `PENDIENTES.md` y en el registro de cierre. **Abrir
+es copiar a la tabla, cerrar es encontrar y borrar.** Ninguna de las dos
+interpreta nada, y por eso este paso no necesita LLM.
 
-Operan **por registro**, no reconciliando el archivo. `PENDIENTES.md` es fuente
-de verdad y no se regenera desde las bitácoras (`spec/pendientes.md`, regla 7):
-un reconciliador borraría los pendientes abiertos en semanas ya archivadas que
-`AHORA.md` ya no menciona. La idempotencia se paga a mano: abrir
-comprueba que la fila no esté, cerrar que la pareja exista.
+`PENDIENTES.md` es fuente de verdad y no se regenera desde las bitácoras
+(`spec/pendientes.md`, regla 7): un reconciliador borraría los pendientes
+abiertos en semanas ya archivadas que `AHORA.md` ya no menciona. La idempotencia
+se paga a mano: abrir comprueba que la fila no esté, cerrar que la pareja exista.
 
-El archivo es **una sola tabla**, `| Horizonte | Vence | Ámbito | Detalle |`.
+El archivo es **una sola tabla**, `| Horizonte | Vence | Creado | Autor | Ámbito | Detalle |`.
 El horizonte y la fecha son columnas y no estructura: bajar de escalón o agendar
 mueve o edita una fila, y nunca crea ni destruye secciones.
 
 **Qué lee y escribe:** las funciones de este módulo solo tocan `PENDIENTES.md`,
-que es la fuente de verdad. Los casos de uso `abrir_en_vault` y `cerrar_en_vault`
-escriben además el registro en `AHORA.md` y regeneran las dos vistas derivadas,
-la ventana de `AHORA.md` y `ambitos/RESUMEN-AMBITOS.md`, llamando
-a `tuku.regenerate`; con `--no-regenerate` no las rehace y el lote regenera
-una sola vez al final.
+que es la fuente de verdad. `abrir_en_vault` escribe la fila y regenera las dos
+vistas derivadas, la ventana de `AHORA.md` y `ambitos/RESUMEN-AMBITOS.md`,
+llamando a `tuku.regenerate`; no escribe registro en `AHORA.md`. `cerrar_en_vault`
+escribe el registro de cierre en `AHORA.md`, borra la fila y regenera lo mismo.
+Con `--no-regenerate` no rehace las vistas y el lote regenera una sola vez al final.
 **A mano:** agregar la fila con su horizonte, o borrarla al cerrarlo, y copiar
 el pendiente en la ventana de `AHORA.md` y en el callout de su ámbito.
 """
@@ -67,9 +65,6 @@ from tuku.todo_core import (
     ESCALERA as ESCALERA,
 )
 from tuku.todo_core import (
-    AperturaCerrada as AperturaCerrada,
-)
-from tuku.todo_core import (
     ConsecuenciaPendiente as ConsecuenciaPendiente,
 )
 from tuku.todo_core import (
@@ -103,9 +98,6 @@ from tuku.todo_core import (
     canonizar as canonizar,
 )
 from tuku.todo_core import (
-    cerrados_el_mismo_dia as cerrados_el_mismo_dia,
-)
-from tuku.todo_core import (
     cerrar as cerrar,
 )
 from tuku.todo_core import (
@@ -133,9 +125,6 @@ from tuku.todo_core import (
     horizontes as horizontes,
 )
 from tuku.todo_core import (
-    huerfanas as huerfanas,
-)
-from tuku.todo_core import (
     lint as lint,
 )
 from tuku.todo_core import (
@@ -146,9 +135,6 @@ from tuku.todo_core import (
 )
 from tuku.todo_core import (
     prefijo_de_marca as prefijo_de_marca,
-)
-from tuku.todo_core import (
-    quitar_aperturas_cerradas as quitar_aperturas_cerradas,
 )
 from tuku.todo_core import (
     reemplazar_cuerpo as reemplazar_cuerpo,
@@ -186,8 +172,8 @@ def avisos_de_plazo(
 def is_registered(logbook: str, mark: Marca) -> bool:
     """Whether `logbook` already has a record with this mark and body, on any day.
 
-    It makes `abrir_en_vault` and `cerrar_en_vault` idempotent: the match is by
-    `clave`, so an extra or missing link does not make another record.
+    It makes `cerrar_en_vault` idempotent: the match is by `clave`, so an extra
+    or missing link does not make another record.
     """
     return any(
         (m := parsear(line)) is not None
@@ -209,10 +195,11 @@ def plan_open(
     now: datetime,
     batch: bool = False,
 ) -> Change | Resultado:
-    """The change of `tuku todo open`: the record and the row, or the rejection.
+    """The change of `tuku todo open`: the row in `PENDIENTES.md`, or the rejection.
 
-    With `batch=True`, only writes the row in `PENDIENTES.md`, skipping the
-    logbook record and view regeneration.
+    Opening writes no logbook record: the row is the only place the pending
+    item is born, and the views regenerate from it. With `batch=True`, only
+    writes the row, skipping the view regeneration.
     """
     if day is not None and day > now.date():
         return Resultado.rechazo(
@@ -247,30 +234,11 @@ def plan_open(
             regenerate=(),
         )
 
-    logbook = state.logbook
-    extra: Mapping[str, str] = {}
-    when = day or now.date()
-    donde = archive.text_for(
-        logbook, state.history, day=when, today=now.date(), weeks=state.weeks
-    )
-    if not is_registered(donde, marca):
-        linea = componer(
-            hora=hour or ("" if day is not None else now.strftime("%H:%M")),
-            scope=limpio_scope,
-            body=f"{ABRE} {marca.cuerpo}",
-            rutas=state.tree.paths,
-        )
-        placed = archive.stamp(
-            logbook, state.history, [linea], day=when, today=now.date(), weeks=state.weeks
-        )
-        if isinstance(placed, Resultado):
-            return placed
-        logbook, extra = placed.logbook, placed.extra
     return Change(
-        {"AHORA.md": logbook, "PENDIENTES.md": rows, **extra},
+        {"PENDIENTES.md": rows},
         f"pendiente abierto en «{horizon}»: {marca.cuerpo}",
         warnings=avisos_de_plazo(due, day, hour, now),
-        regenerate=("AHORA.md", "PENDIENTES.md", *(("bitacoras/",) if extra else ())),
+        regenerate=("AHORA.md", "PENDIENTES.md"),
     )
 
 
@@ -287,18 +255,19 @@ def abrir_en_vault(
     hour: str | None = None,
     now: datetime,
 ) -> Resultado:
-    """Abre un pendiente, estampa huella en la bitácora y regenera las vistas.
+    """Abre un pendiente: escribe la fila en `PENDIENTES.md` y regenera las vistas.
 
     Recibe los campos, no la línea del registro: abrir **es** el pendiente, y la
     marca la lleva implícita el verbo. Es la única vía: `tuku entry create` rechaza
-    un `**Pendiente:**` y manda acá. El registro en `AHORA.md` se escribe salvo que
-    ya esté.
+    un `**Pendiente:**` y manda acá. No escribe registro en `AHORA.md`: el
+    pendiente nace solo como fila, y el «cuándo se abrió» queda en la columna
+    `Creado`.
 
     Regenerar es parte de abrir: si la vista quedara para un segundo comando, el
     pendiente existiría sin aparecer en su día, que es la falla silenciosa que
     `spec/pendientes.md` persigue. `regenerar=False` es la escotilla del lote,
-    que regenera una sola vez al final. Con `batch=True`, además omite estampar
-    `AHORA.md` y no regenera vistas.
+    que regenera una sola vez al final. Con `batch=True`, además omite regenerar
+    las vistas.
 
     `day` y `hour` son cuándo se prometió y `due`, para cuándo es, como se
     escribe en la columna `Vence`: `AAAA-MM-DD` o `AAAA-MM-DD HH:MM`
@@ -313,12 +282,9 @@ def abrir_en_vault(
     cfg = leer_config(vault)
     state = State(
         ambitos.read_tree(vault),
-        logbook="" if batch else archivo.leer(archivo_vault(vault, "AHORA.md")),
         todo=archivo.leer(archivo_vault(vault, "PENDIENTES.md")),
         horizons=tuple(cfg.horizontes),
         author=leer_preferencias(vault).autor or "",
-        history={} if batch else archive.read_history(vault),
-        weeks=semanas_de_archivo(vault),
     )
     plan = plan_open(
         state,
@@ -387,7 +353,6 @@ def plan_close(
         if isinstance(placed, Resultado):
             return placed
         logbook, extra = placed.logbook, placed.extra
-    logbook = quitar_aperturas_cerradas(logbook, marca.cuerpo)
 
     files = {"AHORA.md": logbook, "PENDIENTES.md": rows, **extra}
     regenerate = ("AHORA.md", "PENDIENTES.md", *(("bitacoras/",) if extra else ()))
@@ -579,5 +544,4 @@ def hallazgos_del_vault(vault: Path, hoy: date | None = None) -> tuple[list[str]
         archivo.leer(ambitos_path) if ambitos_path.is_file() else None,
         regenerate.documento_del_vault(vault, pendientes),
     )
-    historia = [archivo.leer(b) for b in sorted((vault / "bitacoras").glob("*.md"))]
-    return lint(pendientes, ahora, vistas=vistas, historia=historia, hoy=hoy), avisos
+    return lint(pendientes, ahora, vistas=vistas, hoy=hoy), avisos

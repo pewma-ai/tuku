@@ -79,8 +79,8 @@ flowchart LR
 
     INIT -->|"siembra el vault"| LI
     ENTRY -->|"escribe registros"| AH
-    TODO -->|"abre y cierra"| PE
-    TODO -->|"deja constancia"| AH
+    TODO -->|"abre (fila) y cierra (fila)"| PE
+    TODO -->|"close deja constancia"| AH
     SCOPE -->|"crea y reorganiza"| AM
     NOTE -->|"escribe"| NO
     PROC -.->|"lista procesos/"| VAULT
@@ -126,7 +126,7 @@ tuku todo close TEXTO [--scope] [--at]
 tuku todo update TEXTO [--due | --horizon] [--scope]
 ```
 
-Abre y cierra pendientes: el registro en la bitácora y la fila en `PENDIENTES.md`, sincronizados. `todo update` posterga un pendiente y corrige su `Vence`. Capítulo Pendiente.
+Abre y cierra pendientes. `todo open` escribe solo la fila en `PENDIENTES.md` (no escribe registro en la bitácora; cuándo se abrió queda en la columna `Creado`) y regenera las vistas. `todo close` escribe el registro de cierre `**Pendiente:** ~~cuerpo~~ explicación` en la bitácora y borra la fila. `todo update` posterga un pendiente y corrige su `Vence`. Capítulo Pendiente.
 
 ## scope
 

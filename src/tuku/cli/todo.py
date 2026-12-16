@@ -65,8 +65,9 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         help="pendientes de PENDIENTES.md",
         description=(
             "Un pendiente es un compromiso abierto: una fila de `PENDIENTES.md`, la única "
-            "fuente de lo que está por hacer, y su registro `**Pendiente:**` en `AHORA.md`. "
-            "Estos comandos abren y cierran pendientes y revisan la tabla; sus vistas las "
+            "fuente de lo que está por hacer. `tuku todo open` escribe la fila; "
+            "`tuku todo close` escribe en `AHORA.md` el registro de cierre "
+            "`**Pendiente:** ~~cuerpo~~ explicación` y borra la fila. Sus vistas las "
             "regenera `tuku regenerate todo`."
         ),
     )
@@ -74,14 +75,13 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
 
     p_open = todo_v.add_parser(
         "open",
-        help="abre un pendiente: registro **Pendiente:** y fila en PENDIENTES.md",
+        help="abre un pendiente: fila en PENDIENTES.md",
         description=(
-            "Escribe en `AHORA.md`, bajo el día y en orden de hora, el registro "
-            "`- [ámbito](ruta): (HH:MM) **Pendiente:** cuerpo`, agrega la fila a la "
-            "tabla de `PENDIENTES.md` bajo su horizonte y regenera las vistas como "
-            "`tuku regenerate todo`. `--at` es cuándo se prometió (el día queda en la "
-            "columna `Creado`, que no se modifica) y `--due`, cuándo vence. Si el "
-            "registro ya estaba, no lo repite."
+            "Agrega la fila a la tabla de `PENDIENTES.md` bajo su horizonte y regenera "
+            "las vistas como `tuku regenerate todo`. No escribe registro en `AHORA.md`: "
+            "el pendiente nace como fila, y cuándo se prometió queda en la columna "
+            "`Creado`, que no se modifica. `--at` es cuándo se prometió y `--due`, "
+            "cuándo vence. Si la fila ya estaba, no la repite."
         ),
     )
     p_close = todo_v.add_parser(
@@ -91,9 +91,8 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
             "Escribe en `AHORA.md` el registro `- [ámbito](ruta): (HH:MM) "
             "**Pendiente:** ~~cuerpo~~ explicación`, con la marca de pendiente, el texto "
             "tachado y la explicación de `--reason` sin tachar. Borra de `PENDIENTES.md` la "
-            "fila cuyo detalle coincide palabra por palabra y regenera las vistas. Si el "
-            "pendiente se abrió ese "
-            "mismo día, borra el registro que lo abrió. Si ninguna fila coincide, "
+            "fila cuyo detalle coincide palabra por palabra y regenera las vistas. Si "
+            "ninguna fila coincide, "
             "avisa con un `warning` y deja solo el registro."
         ),
     )

@@ -670,7 +670,7 @@ def revisar_vault(
     `AHORA.md` anteriores a la ventana de archivado. El doctor nunca archiva.
 
     Con `tema` informa solo esa revisión (`TEMAS`); el arreglo de los hallazgos de
-    `link` y `todo` lo aplica `tuku fix TEMA`.
+    `link` lo aplica `tuku fix TEMA`.
 
     Sin `verbose` el reporte trae solo los hallazgos y los avisos; ver `formatear`.
     """

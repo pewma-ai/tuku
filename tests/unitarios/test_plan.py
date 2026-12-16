@@ -143,19 +143,14 @@ def rows(table: str) -> list[str]:
 # --- todo open ----------------------------------------------------------------
 
 
-def test_open_writes_the_record_and_the_row_at_the_first_horizon() -> None:
+def test_open_writes_only_the_row_at_the_first_horizon() -> None:
     plan = change(plan_open())
-    assert records(plan.files["AHORA.md"], "Martes 11 de agosto") == [
-        f"- {PERSONAL}: (14:20) **Pendiente:** pagar la patente"
-    ]
+    assert "AHORA.md" not in plan.files, "abrir no escribe registro en la bitácora"
     assert rows(plan.files["PENDIENTES.md"]) == [
         f"| esta semana |  | 2026-08-11 |  | {PERSONAL} | pagar la patente |"
     ]
     assert plan.message == "pendiente abierto en «esta semana»: pagar la patente"
-    assert plan.regenerate == ("AHORA.md", "PENDIENTES.md", "bitacoras/")
-    assert records(plan.files["bitacoras/2026.md"], "2026-08-11") == [
-        "- [personal](../ambitos/personal/personal.md): (14:20) **Pendiente:** pagar la patente"
-    ], "la copia del día en el histórico"
+    assert plan.regenerate == ("AHORA.md", "PENDIENTES.md")
 
     quincena = state(horizons=("esta quincena", "este mes"))
     plan = change(plan_open(quincena, body="x", scope=None))
@@ -164,17 +159,12 @@ def test_open_writes_the_record_and_the_row_at_the_first_horizon() -> None:
 
 def test_open_without_day_or_hour_is_now_and_due_sets_the_date_horizon() -> None:
     plan = change(plan_open(day=None, hour=None))
-    assert records(plan.files["AHORA.md"], "Miércoles 12 de agosto") == [
-        f"- {PERSONAL}: (09:00) **Pendiente:** pagar la patente"
-    ]
+    assert "AHORA.md" not in plan.files
     assert rows(plan.files["PENDIENTES.md"]) == [
         f"| esta semana |  | 2026-08-12 |  | {PERSONAL} | pagar la patente |"
     ]
 
     con_fecha = change(plan_open(hour="21:30", due="2026-08-13"))
-    assert records(con_fecha.files["AHORA.md"], "Martes 11 de agosto") == [
-        f"- {PERSONAL}: (21:30) **Pendiente:** pagar la patente"
-    ]
     assert rows(con_fecha.files["PENDIENTES.md"]) == [
         f"| con fecha | 2026-08-13 | 2026-08-11 |  | {PERSONAL} | pagar la patente |"
     ]
@@ -195,15 +185,12 @@ def test_open_rejects_a_future_day_and_an_unknown_scope() -> None:
     assert "no existe el ámbito" in rejection(plan_open(scope="  ")), "en blanco es un error"
 
 
-def test_open_twice_leaves_one_record_and_one_row_even_if_the_links_differ() -> None:
+def test_open_twice_leaves_one_row_even_if_the_links_differ() -> None:
     con_link = "avisar a [Carmen](notas/carmen.md) de los GGCC"
     primero = change(plan_open(body=con_link))
-    abierto = state(
-        primero.files["AHORA.md"], primero.files["PENDIENTES.md"], history=history_of(primero)
-    )
+    abierto = state(rows=primero.files["PENDIENTES.md"])
     segundo = change(plan_open(abierto, body="avisar a Carmen de los GGCC", hour="15:00"))
     assert without_history(segundo) == without_history(primero)
-    assert history_of(segundo) in ({}, history_of(primero))
 
 
 # --- todo close ---------------------------------------------------------------
@@ -211,7 +198,7 @@ def test_open_twice_leaves_one_record_and_one_row_even_if_the_links_differ() -> 
 
 def test_close_removes_the_row_and_writes_the_check_mark() -> None:
     abierto = change(plan_open())
-    plan = change(plan_close(state(abierto.files["AHORA.md"], abierto.files["PENDIENTES.md"])))
+    plan = change(plan_close(state(rows=abierto.files["PENDIENTES.md"])))
     assert rows(plan.files["PENDIENTES.md"]) == []
     assert plan.message == "pendiente cerrado: pagar la patente"
     assert plan.warnings == ()
@@ -247,13 +234,11 @@ def test_close_without_a_row_reports_it_and_leaves_the_table() -> None:
     ]
 
 
-def test_close_matches_ignoring_links_removes_the_same_day_opening_and_is_idempotent() -> None:
+def test_close_matches_ignoring_links_and_is_idempotent() -> None:
     con_link = "avisar a [Carmen](notas/carmen.md) de los GGCC"
     sin_link = "avisar a Carmen de los GGCC"
     abierto = change(plan_open(body=sin_link))
-    st = state(
-        abierto.files["AHORA.md"], abierto.files["PENDIENTES.md"], history=history_of(abierto)
-    )
+    st = state(rows=abierto.files["PENDIENTES.md"])
     cierre = change(plan_close(st, body=con_link))
     assert rows(cierre.files["PENDIENTES.md"]) == []
     assert records(cierre.files["AHORA.md"], "Martes 11 de agosto") == [
@@ -372,14 +357,7 @@ BITACORA = (
 
 def test_a_record_before_the_window_goes_to_the_logbook_of_its_year_with_its_links() -> None:
     plan = change(plan_open(day=ANTIGUO, hour="14:20"))
-    assert plan.files["AHORA.md"] == LOGBOOK, "AHORA.md no recibe el día antiguo"
-    assert "bitacoras/" in plan.regenerate
-    assert plan.files[SEMANA].startswith(
-        "---\ntype: Logbook\nstatus: stable\nfrom: 2026-01-01\nto: 2026-12-31\n---\n"
-    )
-    assert records(plan.files[SEMANA], "2026-07-01") == [
-        "- [personal](../ambitos/personal/personal.md): (14:20) **Pendiente:** pagar la patente"
-    ]
+    assert list(plan.files) == ["PENDIENTES.md"], "abrir no escribe registro en la bitácora"
     assert rows(plan.files["PENDIENTES.md"]) == [
         f"| esta semana |  | 2026-07-01 |  | {PERSONAL} | pagar la patente |"
     ]
@@ -437,7 +415,7 @@ def test_apply_writes_only_what_differs_and_regenerates(tmp_path: Path) -> None:
     r = abrir()
     assert r.ok and r.mensaje == "pendiente abierto en «esta semana»: pagar la patente"
     ahora = vault / "AHORA.md"
-    assert "**Pendiente:** pagar la patente" in ahora.read_text(encoding="utf-8")
+    assert "pagar la patente" in ahora.read_text(encoding="utf-8"), "la vista se regenera"
     assert "pagar la patente" in (vault / "PENDIENTES.md").read_text(encoding="utf-8")
 
     os.utime(ahora, ns=(1, 1))

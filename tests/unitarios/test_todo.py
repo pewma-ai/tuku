@@ -170,15 +170,15 @@ def _tabla(*cuerpos: str) -> str:
     return f"{todo.CABECERA}\n| --- | --- | --- | --- | --- | --- |\n{filas}"
 
 
-def test_sin_consecuencia_encuentra_aperturas_y_cierres_sin_aplicar() -> None:
+def test_sin_consecuencia_encuentra_el_cierre_cuya_fila_sigue_en_la_tabla() -> None:
     def faltan(*cuerpos: str) -> list[tuple[str, str]]:
         return [
             (c.cuerpo, c.marca)
             for c in todo.sin_consecuencia(AHORA_CON_MARCAS, _tabla(*cuerpos))
         ]
 
-    assert faltan() == [("enviar la cotización a Los Robles", todo.ABRE)]
-    assert faltan("enviar la cotización a Los Robles") == [], "abrir y cerrar el mismo ciclo"
+    assert faltan() == [], "las aperturas ya no se reportan"
+    assert faltan("llamar al banco") == [("llamar al banco", todo.CIERRA)]
     assert faltan("enviar la cotización a Los Robles", "llamar al banco") == [
         ("llamar al banco", todo.CIERRA)
     ]
@@ -260,16 +260,6 @@ def test_un_pipe_en_el_cuerpo_no_rompe_la_tabla() -> None:
 
 # --- lint: lo que reporta `tuku doctor todo` -----------------------------------
 
-DIA_CERRADO = (
-    "## Martes 11 de agosto\n"
-    "- (13:00) **Pendiente:** comprar una maleta\n"
-    "- (14:20) **Pendiente:** avisar a [Carmen](notas/carmen.md)\n"
-    "- (19:10) **Pendiente:** ~~comprar una maleta~~ listo\n"
-    "\n"
-    "## Miércoles 12 de agosto\n"
-    "- (09:00) **Pendiente:** ~~avisar a Carmen~~ ya le avisé\n"
-)
-
 
 def test_lint_de_la_tabla_sana_y_de_duplicados() -> None:
     assert todo.lint(_con("| esta semana |  |  |  |  | una cosa |")) == []
@@ -284,34 +274,15 @@ def test_lint_de_la_tabla_sana_y_de_duplicados() -> None:
     assert hallazgo.startswith("PENDIENTES.md: error:") and "una sola" in hallazgo
 
 
-def test_huerfanas_son_las_filas_sin_registro_pendiente_en_ahora_ni_en_la_historia() -> None:
-    tabla = _tabla("enviar la cotización", "avisar de los GGCC", "pagar la patente")
-    ahora = "## Martes 11 de agosto\n- (09:00) **Pendiente:** enviar la cotización\n"
-    bitacora = f"## Lunes 3 de agosto\n- {P}: (08:00) **Pendiente:** avisar de los GGCC\n"
-
-    assert [f.cuerpo for f in todo.huerfanas(tabla, [ahora])] == [
-        "avisar de los GGCC",
-        "pagar la patente",
-    ]
-    assert [f.cuerpo for f in todo.huerfanas(tabla, [ahora, bitacora])] == ["pagar la patente"]
-    assert todo.huerfanas(_tabla(), [ahora]) == []
-
-
 def test_lint_nombra_el_comando_que_corrige_cada_hallazgo() -> None:
     ahora = (
         "---\nfrom: 2026-08-10\nto: 2026-08-16\n---\n"
-        f"## Martes 11 de agosto\n\n- {P}: (14:20) **Pendiente:** avisar de los GGCC\n"
+        f"## Martes 11 de agosto\n\n- {P}: (14:20) **Pendiente:** ~~avisar de los GGCC~~\n"
     )
-    (hallazgo,) = todo.lint(VACIA, ahora)
+    tabla = _tabla("avisar de los GGCC")
+    (hallazgo,) = todo.lint(tabla, ahora)
     assert hallazgo.startswith("AHORA.md: error:")
-    assert (
-        "tuku todo open --scope personal --at '2026-08-11 14:20' --body 'avisar de los GGCC'"
-        in hallazgo
-    )
-
-    tabla = todo.CABECERA + "\n| --- | --- | --- | --- | --- | --- |\n"
-    hallazgos = todo.lint(tabla, DIA_CERRADO)
-    assert any("AHORA.md:2:" in h and "tuku fix todo" in h for h in hallazgos), hallazgos
+    assert "tuku todo close" in hallazgo and "sigue en PENDIENTES.md" in hallazgo
 
     vistas: dict[str, tuple[str | None, str]] = {
         "ambitos/RESUMEN-AMBITOS.md": ("viejo", "nuevo"),
@@ -323,20 +294,6 @@ def test_lint_nombra_el_comando_que_corrige_cada_hallazgo() -> None:
 
     (hallazgo,) = todo.lint(VACIA, vistas={"ambitos/RESUMEN-AMBITOS.md": (None, "x")})
     assert "tuku regenerate todo" in hallazgo
-
-
-def test_las_aperturas_cerradas_el_mismo_dia_se_detectan_y_se_quitan() -> None:
-    hallados = todo.cerrados_el_mismo_dia(DIA_CERRADO)
-    assert [(a.linea, a.cuerpo, a.dia) for a in hallados] == [
-        (2, "comprar una maleta", "Martes 11 de agosto")
-    ]
-
-    texto = todo.quitar_aperturas_cerradas(DIA_CERRADO)
-    assert "**Pendiente:** comprar una maleta" not in texto
-    assert "**Pendiente:** ~~comprar una maleta~~ listo" in texto
-    assert "**Pendiente:** avisar a [Carmen](notas/carmen.md)" in texto
-    assert todo.quitar_aperturas_cerradas(texto) == texto
-    assert todo.quitar_aperturas_cerradas(DIA_CERRADO, "otro") == DIA_CERRADO
 
 
 # --- Creado y plazos --------------------------------------------------------
