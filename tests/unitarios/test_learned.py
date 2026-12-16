@@ -32,7 +32,10 @@ def test_the_seed_of_the_file_is_valid_and_empty() -> None:
 def test_an_inference_is_a_section_with_its_state_topic_and_evidence() -> None:
     (found,) = lc.parse(SEED + SECTION)
     assert (found.text, found.status, found.topic) == (RULE, "propuesta", "planes")
-    assert [e.day.isoformat() for e in found.evidence] == ["2026-10-12", "2026-10-19"]
+    assert [e.day.isoformat() if e.day else None for e in found.evidence] == [
+        "2026-10-12",
+        "2026-10-19",
+    ]
     assert lc.problems(SEED + SECTION) == []
 
 
@@ -52,6 +55,36 @@ def test_doctor_finds_a_file_without_type_and_an_inference_without_evidence() ->
     assert any("no tiene evidencia" in x and RULE in x for x in found)
     odd = SEED + f"\n## {RULE}\n\nEstado: quizás\n\nEvidencia:\n- {E1}\n"
     assert [x for x in lc.problems(odd) if "Estado: quizás" in x]
+
+
+NEW_RULE = "Delegar el código a subagentes con un modelo más caro"
+NEW_BODY = (
+    "🛠️ CUÑADO: Evidencia: «usa subagentes para codificar». "
+    "Me sorprendió que prefiriera delegar la implementación."
+)
+
+
+def test_new_format_inline_evidence_counts_as_evidence() -> None:
+    section = f"\n## {NEW_RULE}\n\n{NEW_BODY}\n"
+    (found,) = lc.parse(SEED + section)
+    assert (found.text, found.status) == (NEW_RULE, "")
+    assert len(found.evidence) == 1
+    assert found.evidence[0].day is None
+    assert "usa subagentes" in found.evidence[0].text
+    assert lc.problems(SEED + section) == []
+
+
+def test_new_format_inline_evidence_without_agent_prefix() -> None:
+    section = "\n## Una regla\n\nEvidencia: un registro tal cual.\n"
+    (found,) = lc.parse(SEED + section)
+    assert found.status == ""
+    assert [e.text for e in found.evidence] == ["un registro tal cual."]
+    assert lc.problems(SEED + section) == []
+
+
+def test_new_format_without_evidence_is_still_an_error() -> None:
+    bare = f"# Aprendido\n\n## {NEW_RULE}\n\n🛠️ CUÑADO: Evidencia:\n"
+    assert any("no tiene evidencia" in x for x in lc.problems(bare))
 
 
 # ----------------------------------------------------------------- over a vault

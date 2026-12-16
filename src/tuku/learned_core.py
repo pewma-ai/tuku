@@ -5,8 +5,18 @@ hand (the agents edit it directly); `tuku context learned` prints it and `tuku d
 checks it.
 
 `agents/APRENDIDO.md` has one `##` section per inference. The heading is the rule, in one
-line; under it the `Estado:` (`propuesta`, `ofrecida`, `aceptada` or `descartada`), an optional
-`Tema:` and the `Evidencia:` list, one `- AAAA-MM-DD: registro` per record that holds it up:
+line; under it a single paragraph `[AGENTE:] Evidencia: cita. sorpresa/aprendizaje/nota`.
+The `AGENTE:` prefix is optional and the word `Evidencia:` is inline:
+
+```text
+## Delegar el código a subagentes con un modelo más caro
+
+🛠️ CUÑADO: Evidencia: «usa subagentes para codificar». Me sorprendió que prefiriera delegar.
+```
+
+The older form still reads: an optional `Estado:` (`propuesta`, `ofrecida`, `aceptada` or
+`descartada`), an optional `Tema:` and the `Evidencia:` list, one `- AAAA-MM-DD: registro`
+per record that holds it up:
 
 ```text
 ## Revisa el plan de la semana el lunes temprano
@@ -36,16 +46,19 @@ STATUSES = ("propuesta", "ofrecida", "aceptada", "descartada")
 
 _EVIDENCE = re.compile(r"^- (?P<d>\d{4}-\d{2}-\d{2}): (?P<t>\S.*)$")
 _FIELD = re.compile(r"^(?P<k>Estado|Tema|Evidencia):\s*(?P<v>.*?)\s*$")
+_INLINE_EVIDENCE = re.compile(r"Evidencia:\s*(?P<t>\S.*)$")
 
 
 @dataclass(frozen=True)
 class Evidence:
-    """A record that holds an inference up: the day it is from and what it says."""
+    """A record that holds an inference up: the day it is from, if it has one, and its text."""
 
-    day: date
+    day: date | None
     text: str
 
     def line(self) -> str:
+        if self.day is None:
+            return f"- {self.text}"
         return f"- {self.day.isoformat()}: {self.text}"
 
 
@@ -70,11 +83,15 @@ def parse(text: str) -> list[Inference]:
                     status = m["v"]
                 elif m["k"] == "Tema":
                     topic = m["v"]
+                elif m["k"] == "Evidencia" and m["v"]:
+                    evidence.append(Evidence(None, m["v"]))
             elif m := _EVIDENCE.match(line):
                 try:
                     evidence.append(Evidence(date.fromisoformat(m["d"]), m["t"]))
                 except ValueError:
                     continue
+            elif m := _INLINE_EVIDENCE.search(line):
+                evidence.append(Evidence(None, m["t"]))
         found.append(Inference(chapter[0], status, topic, tuple(evidence)))
     return found
 
@@ -122,10 +139,11 @@ def problems(learned: str | None) -> list[str]:
         if not i.evidence:
             found.append(
                 f"{LEARNED_FILE}: error: la inferencia «{i.text}» no tiene evidencia. "
-                "Agrega bajo `Evidencia:` al menos un `- AAAA-MM-DD: registro`, "
+                "Agrega una `Evidencia:` con el texto que la sostiene (o un "
+                "`- AAAA-MM-DD: registro` bajo `Evidencia:`), "
                 "o bórrala: una inferencia sin datos no se conserva."
             )
-        if i.status not in STATUSES:
+        if i.status and i.status not in STATUSES:
             hay = ", ".join(f"`{s}`" for s in STATUSES)
             found.append(
                 f"{LEARNED_FILE}: error: la inferencia «{i.text}» tiene `Estado: {i.status}`. "
