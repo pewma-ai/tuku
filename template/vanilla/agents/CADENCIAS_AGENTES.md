@@ -27,13 +27,7 @@ Cada sección agrupa las tareas periódicas de un agente. El CONSERJE las revisa
 **Emite:** tarea
 **Texto:** ejecutar skill [`consolidar`](conserje/skills/consolidar/SKILL.md)
 
-### 4. Etiquetas y marcas sueltas
-
-**Cuándo:** cada lunes
-**Emite:** tarea
-**Texto:** ejecutar skill [`etiquetas`](conserje/skills/etiquetas/SKILL.md)
-
-### 5. Limpieza y doctor del vault
+### 4. Limpieza y doctor del vault
 
 **Cuándo:** cada viernes temprano
 **Emite:** tarea

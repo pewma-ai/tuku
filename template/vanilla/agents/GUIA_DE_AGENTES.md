@@ -62,7 +62,6 @@ Obsesionado con el orden. Hace su ronda temprano: revisa que lo que se repite ca
 | `revisar-cadencias` | revisa que las cadencias de agentes tengan su próxima tarea futura y que las del usuario estén al día |
 | `consolidar` | revisa los registros de ayer para detectar entradas del mismo ámbito o proyecto que pueden juntarse |
 | `limpiar` | revisa el vault cada viernes temprano y arregla errores técnicos de a uno |
-| `etiquetas` | junta las marcas y preguntas sueltas del vault |
 
 ### 📊 CONTRALOR
 

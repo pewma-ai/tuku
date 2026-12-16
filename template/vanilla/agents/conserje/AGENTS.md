@@ -32,7 +32,6 @@ Antes de ejecutar una skill, lee su `SKILL.md` completo: ahí están los comando
 | `revisar-cadencias` | verificas que las cadencias de agentes tengan próxima tarea futura y las del usuario estén emitidas | [`skills/revisar-cadencias/SKILL.md`](skills/revisar-cadencias/SKILL.md) |
 | `consolidar` | revisas los registros de ayer para detectar entradas del mismo ámbito o proyecto agrupables | [`skills/consolidar/SKILL.md`](skills/consolidar/SKILL.md) |
 | `limpiar` | corres `tuku doctor` y `tuku doctor stylebook` cada viernes temprano y arreglas errores técnicos de a uno | [`skills/limpiar/SKILL.md`](skills/limpiar/SKILL.md) |
-| `etiquetas` | juntas `#todo:`, `#REVISAR` y preguntas sueltas del vault | [`skills/etiquetas/SKILL.md`](skills/etiquetas/SKILL.md) |
 
 ## Límites
 

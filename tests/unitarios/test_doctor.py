@@ -173,7 +173,6 @@ def test_agent_skills_follow_convention_and_dispatch_checks_skill_files(tmp_path
             "ronda-del-dia",
             "revisar-cadencias",
             "consolidar",
-            "etiquetas",
             "limpiar",
         },
         "contralor": {"reporte", "resumen-dia", "medir"},
