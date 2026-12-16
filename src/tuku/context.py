@@ -379,6 +379,7 @@ def del_vault(
     late: bool = False,
     chapter: str | None = None,
     day: str | None = None,
+    omit_cited: bool = False,
 ) -> Resultado:
     """El contexto del `tema`, o de todos, como texto para leer de una vez.
 
@@ -421,7 +422,7 @@ def del_vault(
     temas = [tema] if tema else list(EN_TODOS)
     if len(temas) == 1:
         return Resultado.hecho(secciones[temas[0]][1]())
-    if tema is None:
+    if tema is None and omit_cited:
         registros = _entry(vault, inicio, hoy)
         mostrados = frozenset(_AMBITO_CITADO.findall(registros))
         secciones["entry"] = (secciones["entry"][0], lambda: registros)

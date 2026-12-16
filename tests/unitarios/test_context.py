@@ -185,7 +185,7 @@ def test_sin_tema_trae_todos_omite_ambitos_mostrados_cierra_con_hora_y_since_mal
     sin_tema = context.del_vault(vault, now=AHORA).mensaje
     for titulo in (
         "# AHORA.md hasta el 2026-08-10 (inclusive)",
-        "# Otros ámbitos",
+        "# Ámbitos y sus keywords",
         "# El autor",
     ):
         assert titulo in sin_tema
@@ -195,8 +195,12 @@ def test_sin_tema_trae_todos_omite_ambitos_mostrados_cierra_con_hora_y_since_mal
         "vuelve a ejecutar tuku context antes de responder"
     ), "la hora de ahora más una"
     assert "[ambito: colegio-los-robles]" in sin_tema, "el ámbito está en los registros"
-    ambitos = sin_tema.split("# Otros ámbitos")[1]
-    assert "don-rodolfo" not in ambitos, "sus keywords no se repiten"
+    ambitos = sin_tema.split("# Ámbitos y sus keywords")[1]
+    assert "don-rodolfo" in ambitos, "por defecto van todos los ámbitos con sus keywords"
+
+    con_omision = context.del_vault(vault, now=AHORA, omit_cited=True).mensaje
+    assert "# Otros ámbitos" in con_omision
+    assert "don-rodolfo" not in con_omision.split("# Otros ámbitos")[1]
 
     solo = context.del_vault(vault, "scope", now=AHORA).mensaje
     assert "colegio-los-robles: don-rodolfo, lr" in solo, "con el tema van todos"
