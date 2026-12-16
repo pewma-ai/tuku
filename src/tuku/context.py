@@ -176,6 +176,20 @@ def _compactar_enlaces(texto: str) -> str:
     return _ENLACE_MD.sub(_reemplazar, texto)
 
 
+def _parse_day(valor: str, hoy: date) -> date:
+    limpio = valor.strip().lower()
+    if limpio == "hoy":
+        return hoy
+    if limpio == "ayer":
+        return hoy - timedelta(days=1)
+    try:
+        return date.fromisoformat(limpio)
+    except ValueError as e:
+        raise ValueError(
+            f"--day {valor!r} no es un día válido: usa AAAA-MM-DD, «ayer» o «hoy»."
+        ) from e
+
+
 def _entry(vault: Path, inicio: date, hoy: date) -> str:
     header = _ahora_header(vault)
     dias = registros_desde(vault, inicio, hoy)
@@ -185,6 +199,14 @@ def _entry(vault: Path, inicio: date, hoy: date) -> str:
         else f"sin registros desde el {inicio.isoformat()}."
     )
     salida = f"{header}\n\n{days_text}" if header else days_text
+    return _compactar_enlaces(salida)
+
+
+def _entry_day(vault: Path, dia_obj: date, hoy: date) -> str:
+    dias = [d for d in registros_desde(vault, dia_obj, hoy) if d[0] == dia_obj]
+    if not dias:
+        return f"sin registros el {dia_obj.isoformat()}."
+    salida = "\n\n".join(f"## {dia}\n" + "\n".join(lineas) for _, dia, lineas in dias)
     return _compactar_enlaces(salida)
 
 
@@ -367,13 +389,22 @@ def del_vault(
     now: datetime,
     late: bool = False,
     chapter: str | None = None,
+    day: str | None = None,
 ) -> Resultado:
     """El contexto del `tema`, o de todos, como texto para leer de una vez.
 
     `chapter`, solo con `style`, deja un capítulo del libro de estilo.
+    `day`, solo con `entry`, deja únicamente los registros de ese día.
     """
     hoy = now.date()
     from tuku.config import leer_preferencias
+
+    if day is not None:
+        try:
+            dia_obj = _parse_day(day, hoy)
+        except ValueError as e:
+            return Resultado.rechazo(str(e))
+        return Resultado.hecho(_entry_day(vault, dia_obj, hoy))
 
     try:
         inicio = desde(since, hoy, leer_preferencias(vault).context_since_days)

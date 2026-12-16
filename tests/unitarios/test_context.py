@@ -234,3 +234,19 @@ def test_con_un_todo_en_el_libro_context_trae_la_entrevista_y_no_el_contexto(
     resuelto = context.del_vault(v, now=AHORA).mensaje
     assert "# El autor" in resuelto
     assert "## Capacidad y restricciones" in resuelto, "el contexto trae ambos capítulos"
+
+
+def test_entry_day_returns_only_that_day_and_validates_usage(vault: Path) -> None:
+    # AHORA es miércoles 2026-08-12; ayer es 2026-08-11.
+    ayer = context.del_vault(vault, "entry", now=AHORA, day="ayer")
+    assert ayer.ok
+    assert "Martes 11 de agosto" in ayer.mensaje
+    assert "Miércoles 12 de agosto" not in ayer.mensaje
+    exact = context.del_vault(vault, "entry", now=AHORA, day="2026-08-12")
+    assert exact.ok and "Miércoles 12 de agosto" in exact.mensaje
+    assert "Martes 11 de agosto" not in exact.mensaje
+    vacio = context.del_vault(vault, "entry", now=AHORA, day="2026-08-01")
+    assert vacio.ok and "sin registros el 2026-08-01" in vacio.mensaje
+    assert not context.del_vault(vault, "entry", now=AHORA, day="invalido").ok
+    with pytest.raises(SystemExit):
+        main(["context", "todo", "--day", "ayer", "--vault", str(vault)], now=AHORA)

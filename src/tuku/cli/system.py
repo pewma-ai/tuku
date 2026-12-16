@@ -57,6 +57,12 @@ def _crear_cmd_context(parser: argparse.ArgumentParser) -> Handler:
             parser.error(
                 "--chapter solo vale con el tema `style`: `tuku context style --chapter X`"
             )
+        if args.day and args.tema != "entry":
+            parser.error(
+                "--day solo vale con el tema `entry`: `tuku context entry --day AAAA-MM-DD`"
+            )
+        if args.day and args.since:
+            parser.error("--day no se combina con --since")
         return traducir(
             context.del_vault(
                 args.vault,
@@ -65,6 +71,7 @@ def _crear_cmd_context(parser: argparse.ArgumentParser) -> Handler:
                 now=args.now,
                 late=args.late,
                 chapter=args.chapter,
+                day=args.day,
             ),
             "tuku context",
         )
@@ -233,6 +240,15 @@ def registrar(
             f"desde cuándo leer los registros: un número de días o AAAA-MM-DD; "
             "por defecto, `context_since_days` de los Valores del libro "
             f"({context.DESDE_POR_DEFECTO} si no lo dice)"
+        ),
+    )
+    context_p.add_argument(
+        "--day",
+        default=None,
+        metavar="DIA",
+        help=(
+            "solo con el tema `entry`: únicamente los registros de ese día "
+            "(AAAA-MM-DD, ayer o hoy)"
         ),
     )
     context_p.add_argument(

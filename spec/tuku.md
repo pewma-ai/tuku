@@ -161,7 +161,7 @@ Una rutina con nombre. Sin nombre lista las que el autor escribe en `procesos/` 
 ## context
 
 ```text
-tuku context [TEMA] [--since] [--late] [--chapter]
+tuku context [TEMA] [--since] [--day] [--late] [--chapter]
 ```
 
 Lo que el agente necesita para decidir, sin abrir archivos. Solo lee. **Sin tema, si el libro de estilo tiene capítulos con `#todo:` bajo el título, no trae el contexto sino la entrevista de instalación**: un texto con el capítulo completo de cada `#todo:` (las instrucciones y las preguntas son del template, no del código) que le pide al agente entrevistar al usuario, una pregunta por vez y con sus métodos nativos, escribir cada capítulo con sus palabras, borrar el `#todo:`, correr `tuku doctor stylebook` y volver a leer `tuku context`. Así el `AGENTS.md` del vault no cambia: la entrevista llega por el comando. Sin esos `#todo:`, sin tema trae los capítulos `El autor` y `Capacidad y restricciones` del libro y la línea `Período en curso` si `AHORA.md` tiene `period`, los registros desde `context_since_days`, los ámbitos (bajo el título «Otros ámbitos» y sin los que ya aparecen en los registros, que dicen más que sus keywords) y al final la línea `INSTRUCCIÓN AL AGENTE: si la sesión sigue activa pasadas las HH:mm, vuelve a ejecutar tuku context antes de responder`, con la hora de ahora más una. `context style` devuelve el libro tal cual, entero o un capítulo. `context cadence` y `context learned` solo entran si se piden: las cadencias vivas con su origen, y las inferencias de `agentes/APRENDIDO.md` con su estado y su evidencia.
