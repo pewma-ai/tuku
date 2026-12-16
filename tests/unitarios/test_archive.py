@@ -83,7 +83,7 @@ def test_la_ventana_empieza_el_lunes_de_la_semana_anterior() -> None:
     assert archive.week_of(date(2026, 10, 25)) == (date(2026, 10, 19), date(2026, 10, 25))
 
 
-def test_el_domingo_conserva_la_semana_anterior_y_el_lunes_siguiente_la_suelta() -> None:
+def test_el_domingo_conserva_el_lunes_suelta_y_archivar_dos_veces_no_cambia_nada() -> None:
     domingo = _plan(AHORA, date(2026, 11, 8))
     assert "## Lunes 26 de octubre" in domingo.files["AHORA.md"]
     assert "## Domingo 25 de octubre" not in domingo.files["AHORA.md"]
@@ -92,6 +92,10 @@ def test_el_domingo_conserva_la_semana_anterior_y_el_lunes_siguiente_la_suelta()
     lunes = _plan(AHORA, date(2026, 11, 9))
     assert "## Lunes 26 de octubre" not in lunes.files["AHORA.md"]
     assert "### 2026-10-26" in lunes.files[ANIO]
+
+    ahora, history = _aplicar(lunes, AHORA, {})
+    otra = _plan(ahora, date(2026, 11, 9), history)
+    assert otra.files == {} and otra.message == ""
 
 
 def test_cada_dia_se_copia_a_la_bitacora_del_año_por_mes_con_los_links_recalculados() -> None:
@@ -122,13 +126,18 @@ def test_cada_dia_se_copia_a_la_bitacora_del_año_por_mes_con_los_links_recalcul
     assert plan.regenerate == ("AHORA.md", "bitacoras/")
 
 
-def test_un_ahora_solo_con_dias_de_la_ventana_solo_copia() -> None:
+def test_solo_con_dias_de_ventana_solo_copia_y_un_dia_vacio_se_descarta() -> None:
     plan = _plan(AHORA.partition("## Domingo 25")[0], date(2026, 11, 2))
     assert set(plan.files) == {ANIO}
     assert "### 2026-10-26" in plan.files[ANIO]
 
+    vacio = "---\ntype: Logbook\n---\n# Actividad diaria\n\n## Lunes 19 de octubre\n\n"
+    descarte = _plan(vacio, date(2026, 11, 9))
+    assert set(descarte.files) == {"AHORA.md"}
+    assert "## Lunes 19" not in descarte.files["AHORA.md"]
 
-def test_la_copia_de_un_dia_reemplaza_a_la_anterior_y_avisa_de_lo_que_se_perdio() -> None:
+
+def test_la_copia_de_un_dia_reemplaza_a_la_anterior_y_avisa_borrados_y_cambios() -> None:
     existente = (
         "---\ntype: Logbook\nstatus: stable\nfrom: 2026-01-01\nto: 2026-12-31\n---\n"
         "# 2026\n\n"
@@ -147,19 +156,19 @@ def test_la_copia_de_un_dia_reemplaza_a_la_anterior_y_avisa_de_lo_que_se_perdio(
         for w in plan.warnings
     ), plan.warnings
 
-
-def test_un_cambio_a_mano_se_informa_como_cambio_y_no_como_borrado_y_alta() -> None:
-    existente = (
+    editado = (
         "---\ntype: Logbook\nstatus: stable\nfrom: 2026-01-01\nto: 2026-12-31\n---\n"
         "# 2026\n\n## Octubre\n\n### 2026-10-26\n\n"
         f"- 10:00 - {P_ARCHIVADO} reunion\n"
     )
-    plan = _plan(AHORA, date(2026, 11, 4), {ANIO: existente})
-    assert any("se cambió" in w and "reunion" in w and "reunión" in w for w in plan.warnings)
-    assert not any("se quitó" in w and "10:00" in w for w in plan.warnings)
+    plan_cambio = _plan(AHORA, date(2026, 11, 4), {ANIO: editado})
+    assert any(
+        "se cambió" in w and "reunion" in w and "reunión" in w for w in plan_cambio.warnings
+    )
+    assert not any("se quitó" in w and "10:00" in w for w in plan_cambio.warnings)
 
 
-def test_un_mes_o_un_dia_nuevo_entra_en_su_lugar_del_mas_nuevo_al_mas_viejo() -> None:
+def test_meses_dias_y_horas_vagas_entran_en_su_lugar_del_mas_nuevo_al_mas_viejo() -> None:
     existente = archive.new_year(2026)
     for dia, cuerpo in ((date(2026, 3, 2), "marzo"), (date(2026, 10, 5), "octubre")):
         existente = archive.add_to_year(existente, dia, [f"- (09:00) {cuerpo}"])
@@ -176,8 +185,6 @@ def test_un_mes_o_un_dia_nuevo_entra_en_su_lugar_del_mas_nuevo_al_mas_viejo() ->
         "### 2026-03-02",
     ]
 
-
-def test_las_horas_vagas_se_intercalan_con_las_horas_del_dia() -> None:
     texto = archive.add_to_year(
         archive.new_year(2026),
         date(2026, 10, 5),
@@ -190,34 +197,6 @@ def test_las_horas_vagas_se_intercalan_con_las_horas_del_dia() -> None:
         "- (11:15) reunión",
         "- (08:00) temprano",
     ]
-
-
-def test_archivar_dos_veces_no_cambia_nada() -> None:
-    plan = _plan(AHORA, date(2026, 11, 9))
-    ahora, history = _aplicar(plan, AHORA, {})
-    otra = _plan(ahora, date(2026, 11, 9), history)
-    assert otra.files == {} and otra.message == ""
-
-
-def test_un_dia_sin_registros_se_descarta_sin_crear_bitacora() -> None:
-    vacio = "---\ntype: Logbook\n---\n# Actividad diaria\n\n## Lunes 19 de octubre\n\n"
-    plan = _plan(vacio, date(2026, 11, 9))
-    assert set(plan.files) == {"AHORA.md"} and "## Lunes 19" not in plan.files["AHORA.md"]
-
-
-def test_un_ahora_sembrado_con_ciclos_pierde_cycle_from_y_to_al_escribir() -> None:
-    viejo = (
-        "---\ntype: Logbook\nstatus: draft\ncycle: semana\nfrom: 2026-01-05\nto: 2026-01-11\n"
-        "---\n# Actividad diaria\n\n## Lunes 7 de diciembre\n\n- 08:00 - hoy\n"
-    )
-    plan = _plan(viejo, date(2026, 12, 7))
-    assert plan.files["AHORA.md"].startswith("---\ntype: Logbook\nstatus: draft\n---\n")
-    assert "- 08:00 - hoy" in plan.files["AHORA.md"] and "- 08:00 - hoy" in plan.files[ANIO]
-    assert (
-        _plan(plan.files["AHORA.md"], date(2026, 12, 7), {ANIO: plan.files[ANIO]}).files == {}
-    )
-    assert len(archive.lint_legacy(viejo, ciclo_user_md=True)) == 2
-    assert archive.lint_legacy(plan.files["AHORA.md"], ciclo_user_md=False) == []
 
 
 # --- sobre un vault ------------------------------------------------------------
@@ -339,7 +318,7 @@ def test_un_dia_futuro_se_rechaza_y_no_deja_nada(vault: Path) -> None:
     assert archivado == {} or all(k.startswith("bitacoras/") for k in archivado)
 
 
-def test_doctor_archive_avisa_de_los_dias_antiguos_sin_archivarlos(
+def test_doctor_archive_avisa_de_dias_antiguos_y_ciclos_sin_archivarlos(
     vault: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     assert _tuku(vault, SEMANA_1, "entry", "create", "--body", "del miércoles") == EXITO
@@ -349,10 +328,6 @@ def test_doctor_archive_avisa_de_los_dias_antiguos_sin_archivarlos(
     assert "aviso: el día 2026-10-28 es anterior a la ventana" in salida.out + salida.err
     assert "del miércoles" in _leer(vault, "AHORA.md")
 
-
-def test_un_vault_sembrado_con_ciclos_funciona_y_doctor_avisa_sin_fallar(
-    vault: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
     ahora = vault / "AHORA.md"
     ahora.write_text(
         _leer(vault, "AHORA.md").replace(
@@ -374,7 +349,7 @@ def archive_sin_sello(texto: str) -> str:
     return "".join(x for x in texto.splitlines(keepends=True) if "x-tuku-checksum" not in x)
 
 
-def test_doctor_avisa_de_dias_antiguos_y_falla_si_la_bitacora_no_dice_su_nombre() -> None:
+def test_doctor_avisa_de_dias_antiguos_ciclos_y_falla_si_la_bitacora_esta_mal() -> None:
     avisos = archive.lint_window(AHORA, today=date(2026, 11, 9), weeks=2)
     assert len(avisos) == 4 and "2026-11-01" in avisos[0] and "quita" in avisos[0]
     assert archive.lint_window(AHORA, today=date(2026, 11, 2), weeks=2)[0].count("2026-10-25")
@@ -394,3 +369,16 @@ def test_doctor_avisa_de_dias_antiguos_y_falla_si_la_bitacora_no_dice_su_nombre(
     assert (
         archive.lint_history({"bitacoras/bitacora-2026-10-12-2026-10-18-semana.md": "x"}) == []
     )
+
+    viejo = (
+        "---\ntype: Logbook\nstatus: draft\ncycle: semana\nfrom: 2026-01-05\nto: 2026-01-11\n"
+        "---\n# Actividad diaria\n\n## Lunes 7 de diciembre\n\n- 08:00 - hoy\n"
+    )
+    plan = _plan(viejo, date(2026, 12, 7))
+    assert plan.files["AHORA.md"].startswith("---\ntype: Logbook\nstatus: draft\n---\n")
+    assert "- 08:00 - hoy" in plan.files["AHORA.md"] and "- 08:00 - hoy" in plan.files[ANIO]
+    assert (
+        _plan(plan.files["AHORA.md"], date(2026, 12, 7), {ANIO: plan.files[ANIO]}).files == {}
+    )
+    assert len(archive.lint_legacy(viejo, ciclo_user_md=True)) == 2
+    assert archive.lint_legacy(plan.files["AHORA.md"], ciclo_user_md=False) == []

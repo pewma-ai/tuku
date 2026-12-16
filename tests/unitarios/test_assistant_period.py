@@ -121,7 +121,7 @@ def rerun(first: dict[str, str], now: datetime, cadences: str | None = None) -> 
 # -------------------------------------------------------------------- gramática
 
 
-def test_an_event_names_a_period_and_maybe_a_weekday() -> None:
+def test_event_grammar_and_weekday_due_dates() -> None:
     assert cadence.parse_event("al entrar en vacaciones", PERIODS) == cadence.Event(
         "vacaciones"
     )
@@ -133,36 +133,9 @@ def test_an_event_names_a_period_and_maybe_a_weekday() -> None:
     ) == cadence.Event("vacaciones", 3)
     assert cadence.parse_event(
         "al entrar en vacaciones, el miércoles del período", PERIODS
-    ) == (cadence.Event("vacaciones", 2))
-
-
-def test_a_calendar_when_is_not_an_event() -> None:
+    ) == cadence.Event("vacaciones", 2)
     assert cadence.parse_event("el día 10 de cada mes", PERIODS) is None
     assert cadence.parse_when("al entrar en vacaciones") is None
-
-
-@pytest.mark.parametrize(
-    ("text", "why"),
-    [
-        ("al entrar en viaje", "«viaje» no está en `periods`"),
-        ("al entrar en vacaciones, el jueves", "no entiendo"),
-        ("al salir de vacaciones", "no entiendo"),
-        ("al entrar en vacaciones, el día 3 del período", "no entiendo"),
-    ],
-)
-def test_an_event_form_that_is_not_understood_says_why(text: str, why: str) -> None:
-    result = cadence.parse_event(text, PERIODS)
-    assert isinstance(result, str) and why in result
-    if "no entiendo" in why:
-        assert "al entrar en descanso, el jueves del período" in result
-
-
-def test_an_event_without_declared_periods_says_the_book_declares_none() -> None:
-    result = cadence.parse_event("al entrar en vacaciones", ())
-    assert isinstance(result, str) and "no declara `periods`" in result
-
-
-def test_the_weekday_of_the_period_is_the_first_one_from_the_start() -> None:
     thu = cadence.Event("p", 3)
     assert thu.due(date(2026, 10, 10)) == date(2026, 10, 15)  # entra un sábado
     assert thu.due(date(2026, 10, 15)) == date(2026, 10, 15)  # entra el mismo jueves
@@ -170,6 +143,25 @@ def test_the_weekday_of_the_period_is_the_first_one_from_the_start() -> None:
     assert cadence.Event("p").due(date(2026, 10, 10)) == date(2026, 10, 10)
     for start in (date(2026, 10, d) for d in range(1, 8)):
         assert 0 <= (thu.due(start) - start).days <= 6
+
+
+@pytest.mark.parametrize(
+    ("text", "periods", "why"),
+    [
+        ("al entrar en viaje", PERIODS, "«viaje» no está en `periods`"),
+        ("al entrar en vacaciones", (), "no declara `periods`"),
+        ("al entrar en vacaciones, el jueves", PERIODS, "no entiendo"),
+        ("al salir de vacaciones", PERIODS, "no entiendo"),
+        ("al entrar en vacaciones, el día 3 del período", PERIODS, "no entiendo"),
+    ],
+)
+def test_an_event_form_that_is_not_understood_says_why(
+    text: str, periods: tuple[str, ...], why: str
+) -> None:
+    result = cadence.parse_event(text, periods)
+    assert isinstance(result, str) and why in result
+    if "no entiendo" in why:
+        assert "al entrar en descanso, el jueves del período" in result
 
 
 def test_calendar_emission_warns_of_an_event_it_does_not_understand() -> None:
@@ -357,77 +349,73 @@ def test_update_of_an_unknown_task_lists_the_open_ones() -> None:
 # --------------------------------------------------------------------- el tick
 
 
-def test_the_tick_applies_the_period_task_due_today_and_closes_it() -> None:
-    tasks = tasks_with(("2026-10-10", "fin de semana", "iniciar el fin de semana"))
-    change = files_of(day(SAT, ahora=ahora_with("semana laboral"), tasks=tasks))
-    assert period.read(change["AHORA.md"]) == "fin de semana"
-    assert core.parse_tasks(change[core.TASKS_FILE]) == []
-    log = change[core.LOG_FILE]
-    assert "- (07:00) período: fin de semana desde 2026-10-10 (antes: semana laboral)" in log
-    assert "tarea cerrada: iniciar el fin de semana (período: fin de semana). aplicada" in log
-
-
-def test_the_second_run_of_the_day_changes_nothing() -> None:
+def test_the_tick_applies_the_period_task_and_is_idempotent() -> None:
     tasks = tasks_with(("2026-10-10", "fin de semana", "iniciar el fin de semana"))
     first = files_of(day(SAT, ahora=ahora_with("semana laboral"), tasks=tasks))
+    assert period.read(first["AHORA.md"]) == "fin de semana"
+    assert core.parse_tasks(first[core.TASKS_FILE]) == []
+    log = first[core.LOG_FILE]
+    assert "- (07:00) período: fin de semana desde 2026-10-10 (antes: semana laboral)" in log
+    assert "tarea cerrada: iniciar el fin de semana (período: fin de semana). aplicada" in log
     again = rerun(first, datetime(2026, 10, 10, 18, 0))
     assert dict(again.files) == first and "ya estaba al día" in again.message
 
 
-def test_the_same_period_only_closes_the_task_and_fires_no_event() -> None:
-    tasks = tasks_with(("2026-10-10", "vacaciones", "iniciar vacaciones"))
-    change = files_of(day(SAT, ahora=ahora_with("vacaciones"), tasks=tasks, cadences=EVENTS))
-    assert core.parse_tasks(change[core.TASKS_FILE]) == []
-    assert "período: vacaciones desde" not in change[core.LOG_FILE]
-    assert "avisar al colegio" not in change["PENDIENTES.md"]
-
-
-def test_without_a_task_the_tick_keeps_the_period_and_opens_the_decision() -> None:
-    change = files_of(day(SAT, ahora=ahora_with("semana laboral")))
-    assert period.read(change["AHORA.md"]) == "semana laboral"
-    [task] = core.parse_tasks(change[core.TASKS_FILE])
+def test_tick_keeps_period_without_transition_and_manages_decision_task() -> None:
+    # Same period only closes the task and fires no event.
+    same = files_of(
+        day(
+            SAT,
+            ahora=ahora_with("vacaciones"),
+            tasks=tasks_with(("2026-10-10", "vacaciones", "iniciar vacaciones")),
+            cadences=EVENTS,
+        )
+    )
+    assert core.parse_tasks(same[core.TASKS_FILE]) == []
+    assert "período: vacaciones desde" not in same[core.LOG_FILE]
+    assert "avisar al colegio" not in same["PENDIENTES.md"]
+    # Without a task, the tick keeps the period and opens the decision once per day.
+    first = files_of(day(SAT, ahora=ahora_with("semana laboral")))
+    assert period.read(first["AHORA.md"]) == "semana laboral"
+    [task] = core.parse_tasks(first[core.TASKS_FILE])
     assert (task.level, task.due, task.detail) == (
         "estratega",
         "2026-10-10",
         core.DECIDE_PERIOD_TASK,
     )
-    assert "sin tarea de período para hoy: sigo en «semana laboral»." in change[core.LOG_FILE]
-    again = rerun(change, datetime(2026, 10, 10, 20, 0))
-    assert dict(again.files) == change
-
-
-def test_the_decision_is_not_reopened_the_next_day_if_the_author_closed_it() -> None:
-    first = files_of(day(SAT, ahora=ahora_with("semana laboral")))
+    assert "sin tarea de período para hoy: sigo en «semana laboral»." in first[core.LOG_FILE]
+    assert dict(rerun(first, datetime(2026, 10, 10, 20, 0)).files) == first
+    # Next day opens a new decision if the previous one was closed.
     closed = {**first, core.TASKS_FILE: core.EMPTY_TASKS}
     sunday = rerun(closed, datetime(2026, 10, 11, 7, 0))
     assert [t.due for t in core.parse_tasks(dict(sunday.files)[core.TASKS_FILE])] == [
         "2026-10-11"
     ]
-
-
-def test_a_later_period_task_means_the_period_lasts_until_it() -> None:
-    tasks = tasks_with(("2026-10-23", "semana laboral", "volver"))
-    change = files_of(day(SAT, ahora=ahora_with("vacaciones"), tasks=tasks))
-    assert [t.detail for t in core.parse_tasks(change[core.TASKS_FILE])] == [
+    # A later period task means the current period lasts until it.
+    future = files_of(
+        day(
+            SAT,
+            ahora=ahora_with("vacaciones"),
+            tasks=tasks_with(("2026-10-23", "semana laboral", "volver")),
+        )
+    )
+    assert [t.detail for t in core.parse_tasks(future[core.TASKS_FILE])] == [
         "volver (período: semana laboral)"
     ]
-    assert period.read(change["AHORA.md"]) == "vacaciones"
+    assert period.read(future["AHORA.md"]) == "vacaciones"
 
 
-def test_a_vault_that_does_not_use_periods_gets_no_decision_task() -> None:
-    change = files_of(day(SAT, ahora=ahora_with(None)))
-    assert core.parse_tasks(change[core.TASKS_FILE]) == []
-    assert period.read(change["AHORA.md"]) is None
-
-
-def test_a_period_task_starts_the_chain_in_a_vault_without_period() -> None:
+def test_vault_without_period_gets_no_decision_until_a_task_starts_the_chain() -> None:
+    empty = files_of(day(SAT, ahora=ahora_with(None)))
+    assert core.parse_tasks(empty[core.TASKS_FILE]) == []
+    assert period.read(empty["AHORA.md"]) is None
     tasks = tasks_with(("2026-10-10", "fin de semana", "iniciar el fin de semana"))
-    change = files_of(day(SAT, ahora=ahora_with(None), tasks=tasks))
-    assert period.read(change["AHORA.md"]) == "fin de semana"
-    assert "período: fin de semana desde 2026-10-10\n" in change[core.LOG_FILE]
+    started = files_of(day(SAT, ahora=ahora_with(None), tasks=tasks))
+    assert period.read(started["AHORA.md"]) == "fin de semana"
+    assert "período: fin de semana desde 2026-10-10\n" in started[core.LOG_FILE]
 
 
-def test_the_latest_task_due_wins_and_the_others_are_superseded() -> None:
+def test_latest_due_period_task_wins_and_missed_task_applies_from_its_day() -> None:
     tasks = tasks_with(
         ("2026-10-09", "semana laboral", "volver"),
         ("2026-10-10", "fin de semana", "iniciar el fin de semana"),
@@ -438,13 +426,15 @@ def test_the_latest_task_due_wins_and_the_others_are_superseded() -> None:
     assert period.read(change["AHORA.md"]) == "vacaciones"
     assert core.parse_tasks(change[core.TASKS_FILE]) == []
     assert "reemplazada por «vacaciones»" in change[core.LOG_FILE]
-
-
-def test_a_period_task_that_the_tick_missed_applies_since_its_own_day() -> None:
-    tasks = tasks_with(("2026-10-08", "vacaciones", "iniciar vacaciones"))
-    change = files_of(day(SAT, ahora=ahora_with("semana laboral"), tasks=tasks))
+    missed = files_of(
+        day(
+            SAT,
+            ahora=ahora_with("semana laboral"),
+            tasks=tasks_with(("2026-10-08", "vacaciones", "iniciar vacaciones")),
+        )
+    )
     assert (
-        "período: vacaciones desde 2026-10-08 (antes: semana laboral)" in change[core.LOG_FILE]
+        "período: vacaciones desde 2026-10-08 (antes: semana laboral)" in missed[core.LOG_FILE]
     )
 
 
@@ -479,37 +469,32 @@ def test_a_period_the_book_no_longer_declares_blocks_its_task_and_asks_the_autho
 # ------------------------------------------------------------ cadencias de evento
 
 
-def test_entering_a_period_opens_the_pendings_of_its_event_cadences() -> None:
+def test_entering_a_period_emits_its_events_once_and_ignores_other_periods() -> None:
+    other = files_of(
+        day(
+            SAT,
+            ahora=ahora_with("semana laboral"),
+            tasks=tasks_with(("2026-10-10", "fin de semana", "iniciar el fin de semana")),
+            cadences=EVENTS,
+        )
+    )
+    assert "avisar al colegio" not in other["PENDIENTES.md"]
     tasks = tasks_with(("2026-10-10", "vacaciones", "iniciar vacaciones"))
-    change = files_of(day(SAT, ahora=ahora_with("fin de semana"), tasks=tasks, cadences=EVENTS))
+    first = files_of(day(SAT, ahora=ahora_with("fin de semana"), tasks=tasks, cadences=EVENTS))
     rows = {
         line.split("|")[6].strip(): line.split("|")[2].strip()
-        for line in change["PENDIENTES.md"].splitlines()
+        for line in first["PENDIENTES.md"].splitlines()
         if ("|" in line and "avisar" in line) or "pasaje" in line
     }
     assert rows == {
         "avisar al colegio que no despacho": "2026-10-10",
         "comprar el pasaje de bus": "2026-10-15",
     }
-    log = change[core.LOG_FILE]
+    log = first[core.LOG_FILE]
     assert "abrí el pendiente «avisar al colegio que no despacho» (vence 2026-10-10)" in log
     assert "abrí el pendiente «comprar el pasaje de bus» (vence 2026-10-15)" in log
     assert "- (07:00) período: vacaciones desde 2026-10-10" in log
-
-
-def test_event_emission_is_idempotent() -> None:
-    tasks = tasks_with(("2026-10-10", "vacaciones", "iniciar vacaciones"))
-    first = files_of(day(SAT, ahora=ahora_with("fin de semana"), tasks=tasks, cadences=EVENTS))
-    again = rerun(first, datetime(2026, 10, 10, 19, 0), cadences=EVENTS)
-    assert dict(again.files) == first
-
-
-def test_an_event_of_another_period_does_not_fire() -> None:
-    tasks = tasks_with(("2026-10-10", "fin de semana", "iniciar el fin de semana"))
-    change = files_of(
-        day(SAT, ahora=ahora_with("semana laboral"), tasks=tasks, cadences=EVENTS)
-    )
-    assert "avisar al colegio" not in change["PENDIENTES.md"]
+    assert dict(rerun(first, datetime(2026, 10, 10, 19, 0), cadences=EVENTS).files) == first
 
 
 def test_an_event_fired_late_is_never_due_in_the_past() -> None:

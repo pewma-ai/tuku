@@ -56,7 +56,7 @@ def test_spans_end_the_day_before_the_next_period_and_ignore_repeats() -> None:
     assert core.spans("sin períodos") == []
 
 
-def test_the_range_without_options_is_the_last_closed_period() -> None:
+def test_report_range_resolves_closed_named_or_explicit_range() -> None:
     rng = core.report_range(
         LOG, "semana laboral", start=None, end=None, name=None, today=date(2026, 10, 23)
     )
@@ -71,14 +71,11 @@ def test_the_range_without_options_is_the_last_closed_period() -> None:
         periods=("semana laboral", "vacaciones"),
     )
     assert by_name == core.Range("semana laboral", date(2026, 10, 5), date(2026, 10, 9))
-
-
-def test_an_explicit_range_takes_its_period_from_the_log_or_the_vault() -> None:
     today = date(2026, 10, 25)
-    rng = core.report_range(
+    explicit = core.report_range(
         LOG, "semana laboral", start="2026-10-12", end="2026-10-14", name=None, today=today
     )
-    assert rng == core.Range("vacaciones", date(2026, 10, 12), date(2026, 10, 14))
+    assert explicit == core.Range("vacaciones", date(2026, 10, 12), date(2026, 10, 14))
     open_ended = core.report_range(
         "", "turno", start="2026-10-12", end=None, name=None, today=today
     )
@@ -86,43 +83,53 @@ def test_an_explicit_range_takes_its_period_from_the_log_or_the_vault() -> None:
 
 
 @pytest.mark.parametrize(
-    ("log", "current", "start", "end", "message"),
+    ("log", "current", "start", "end", "name", "periods", "message"),
     [
-        ("", None, None, None, "ni un rango"),
+        ("", None, None, None, None, (), "ni un rango"),
         (
             LOG.split("## 2026-10-23")[0]
             + "## 2026-10-05\n\n- (06:00) período: a desde 2026-10-05\n",
             "a",
             None,
             None,
+            None,
+            (),
             "no registra un período cerrado",
         ),
-        (LOG, None, None, "2026-10-14", "`--to` va con `--from`"),
-        (LOG, None, "mañana", None, "no es una fecha"),
-        (LOG, None, "2026-10-14", "2026-10-01", "termina antes de empezar"),
-        ("", None, "2026-10-14", "2026-10-15", "--period VALOR"),
+        (LOG, None, None, "2026-10-14", None, (), "`--to` va con `--from`"),
+        (LOG, None, "mañana", None, None, (), "no es una fecha"),
+        (LOG, None, "2026-10-14", "2026-10-01", None, (), "termina antes de empezar"),
+        ("", None, "2026-10-14", "2026-10-15", None, (), "--period VALOR"),
+        (
+            LOG,
+            None,
+            None,
+            None,
+            "viaje",
+            ("semana laboral", "vacaciones"),
+            "«vacaciones»",
+        ),
     ],
 )
 def test_the_range_rejects_with_the_correction(
-    log: str, current: str | None, start: str | None, end: str | None, message: str
+    log: str,
+    current: str | None,
+    start: str | None,
+    end: str | None,
+    name: str | None,
+    periods: tuple[str, ...],
+    message: str,
 ) -> None:
     rejected = core.report_range(
-        log, current, start=start, end=end, name=None, today=date(2026, 10, 25)
+        log,
+        current,
+        start=start,
+        end=end,
+        name=name,
+        today=date(2026, 10, 25),
+        periods=periods,
     )
     assert isinstance(rejected, Resultado) and message in rejected.mensaje
-
-
-def test_an_unknown_period_is_rejected_with_the_book_vocabulary() -> None:
-    rejected = core.report_range(
-        LOG,
-        None,
-        start=None,
-        end=None,
-        name="viaje",
-        today=date(2026, 10, 23),
-        periods=("semana laboral", "vacaciones"),
-    )
-    assert isinstance(rejected, Resultado) and "«vacaciones»" in rejected.mensaje
 
 
 def test_the_plan_period_is_the_one_in_course_or_the_one_named() -> None:
@@ -139,14 +146,6 @@ def test_the_plan_period_is_the_one_in_course_or_the_one_named() -> None:
     )
     assert core.plan_span("", "turno", name=None, today=today) == ("turno", today, None)
     assert isinstance(core.plan_span("", None, name=None, today=today), Resultado)
-
-
-def test_the_report_path_uses_the_start_day_and_a_plain_name() -> None:
-    assert core.report_path(date(2026, 12, 1), "turno") == "reportes/2026-12-01-turno.md"
-    assert (
-        core.report_path(date(2026, 10, 23), "Semana Laboral")
-        == "reportes/2026-10-23-semana-laboral.md"
-    )
 
 
 # --------------------------------------------------------- what a range contains
@@ -197,7 +196,16 @@ def items() -> list[core.Item]:
     return [i for i in made if i is not None]
 
 
-def test_items_keep_their_links_resolved_from_the_report() -> None:
+def activity() -> dict[str | None, core.Activity]:
+    return core.activity_of(
+        items(),
+        todo_core.filas(TODO),
+        end=date(2026, 10, 22),
+        escalera=todo_core.ESCALERA,
+    )
+
+
+def test_items_and_activity_resolve_links_and_group_by_scope() -> None:
     first, second, closed, opened, orphan = items()
     assert (first.scope, first.hour, first.body) == ("negocio", "11:50", "Escribí a Gloria.")
     assert second.scope == "negocio" and second.body.startswith("**Señal:**")
@@ -210,31 +218,21 @@ def test_items_keep_their_links_resolved_from_the_report() -> None:
     )
     assert linked is not None and linked.body == "ver [x](../notas/x.md)"
 
-
-def activity() -> dict[str | None, core.Activity]:
-    return core.activity_of(
-        items(),
-        todo_core.filas(TODO),
-        end=date(2026, 10, 22),
-        escalera=todo_core.ESCALERA,
-    )
-
-
-def test_activity_groups_records_and_pendings_by_scope() -> None:
     found = activity()
-    negocio, personal, orphan = found["negocio"], found["personal"], found[None]
+    negocio, personal, orphan_act = found["negocio"], found["personal"], found[None]
     assert [i.body for i in negocio.facts] == ["Escribí a Gloria."]
     assert len(negocio.signals) == 1 and len(personal.closed) == 1 and len(personal.opened) == 1
     assert [r.cuerpo for r in negocio.late_rows] == ["cobrar [G](g.md)"]
     assert [r.cuerpo for r in personal.open_rows] == ["llamar al banco"]
     assert [r.cuerpo for r in personal.late_rows] == ["revisar la bodega"]
-    assert [i.body for i in orphan.facts] == ["Sin ámbito, un hecho."]
+    assert [i.body for i in orphan_act.facts] == ["Sin ámbito, un hecho."]
     # una fila creada después del rango no existía en él
     assert all("después" not in r.cuerpo for a in found.values() for r in a.open_rows)
 
 
-def test_the_breakdown_lists_each_scope_with_links_seen_from_the_report() -> None:
-    text = "\n".join(core.breakdown(activity(), TARGET, PATHS))
+def test_breakdown_and_scope_lines_summarize_activity_by_scope() -> None:
+    found = activity()
+    text = "\n".join(core.breakdown(found, TARGET, PATHS))
     assert "### [negocio](../ambitos/negocio/negocio.md)" in text
     assert "- 2026-10-12 (11:50) Escribí a Gloria." in text
     assert "- 2026-10-13 **Señal:** bajan las ventas." in text
@@ -244,9 +242,7 @@ def test_the_breakdown_lists_each_scope_with_links_seen_from_the_report() -> Non
     assert text.index("### [negocio]") < text.index("### [personal]") < text.index("### Sin")
     assert core.breakdown({}, TARGET, PATHS) == ["Sin actividad ni pendientes en el período."]
 
-
-def test_one_line_per_scope_with_activity() -> None:
-    lines = core.scope_lines(activity(), TARGET, PATHS)
+    lines = core.scope_lines(found, TARGET, PATHS)
     assert lines == [
         "- [negocio](../ambitos/negocio/negocio.md): 1 registro, 1 señal, "
         "1 pendiente atrasado.",
@@ -288,39 +284,43 @@ def built(old: str | None, **fresh_over: list[str]) -> str:
     )
 
 
-def test_build_writes_the_frontmatter_and_the_chapters_in_order() -> None:
+def test_build_writes_preserves_and_rebuilds_the_report_idempotently() -> None:
+    assert core.report_path(date(2026, 12, 1), "turno") == "reportes/2026-12-01-turno.md"
+    assert (
+        core.report_path(date(2026, 10, 23), "Semana Laboral")
+        == "reportes/2026-10-23-semana-laboral.md"
+    )
     text = built(None)
     assert text.startswith(
         '---\ntype: Report\ndescription: "Reporte."\nperiod: vacaciones\n'
         "from: 2026-10-10\nto: 2026-10-22\n---\n\n# Período vacaciones\n"
     )
-    names = [c.nombre for c in capitulos.separar(text)]
-    assert names == list(core.CHAPTERS)
+    assert [c.nombre for c in capitulos.separar(text)] == list(core.CHAPTERS)
     assert core.pending_chapters(text) == [core.TLDR, core.INTENTIONS, core.EMERGENT]
     assert "<!--" not in text
 
-
-def test_build_keeps_what_the_agent_wrote_and_rebuilds_the_derived_chapters() -> None:
     written = (
-        built(None).replace(f"## TL;DR\n\n{core.TO_WRITE}", "## TL;DR\n\nSemana tranquila.")
+        text.replace("period: vacaciones", "period: vacaciones\ntags: [x]").replace(
+            f"## TL;DR\n\n{core.TO_WRITE}", "## TL;DR\n\nSemana tranquila."
+        )
         + "\n## Notas\n\nA mano.\n"
     )
     again = built(written, **{core.BREAKDOWN: ["- segundo"], core.WINS: ["- segundo"]})
+    assert "tags: [x]" in again
     assert "Semana tranquila." in again and "- segundo" in again and "- primero" not in again
     assert again.count("## TL;DR") == 1 and again.rstrip().endswith("A mano.")
     assert core.pending_chapters(again) == [core.INTENTIONS, core.EMERGENT]
-    assert built(again) == built(again)  # estable
+    assert built(again, **{core.BREAKDOWN: ["- segundo"], core.WINS: ["- segundo"]}) == again
 
 
-def test_build_is_idempotent_and_keeps_the_frontmatter_keys_it_does_not_know() -> None:
-    old = built(None).replace("period: vacaciones", "period: vacaciones\ntags: [x]")
-    text = built(old)
-    assert "tags: [x]" in text
-    assert built(text) == text
+def test_plan_chapter_and_build_reuse_a_plan_file() -> None:
+    body = core.plan_chapter(dated=["- a"], cadences=[], late=["- b"])
+    plan_text = "\n".join(body)
+    assert plan_text.count(core.TO_WRITE) == 3
+    assert "### Pendientes con fecha en el período\n\n- a" in plan_text
+    assert "### Cadencias que emiten en el período\n\nNinguno." in plan_text
+    assert not plan_text.endswith("\n")
 
-
-def test_build_fills_only_the_missing_chapters_of_a_plan_file() -> None:
-    plan_only = built(None, **{core.PLAN: ["### Intención del período", "", "Cuidar la caja."]})
     plan_only = core.build(
         None,
         name="vacaciones",
@@ -337,15 +337,6 @@ def test_build_fills_only_the_missing_chapters_of_a_plan_file() -> None:
     assert "to: 2026-10-22" in full
 
 
-def test_the_plan_chapter_asks_for_judgment_and_lists_the_rest() -> None:
-    body = core.plan_chapter(dated=["- a"], cadences=[], late=["- b"])
-    text = "\n".join(body)
-    assert text.count(core.TO_WRITE) == 3
-    assert "### Pendientes con fecha en el período\n\n- a" in text
-    assert "### Cadencias que emiten en el período\n\nNinguno." in text
-    assert not text.endswith("\n")
-
-
 def test_the_review_is_logged_once_it_opens() -> None:
     text = core.review_report_text("vacaciones", date(2026, 10, 10))
     assert text == "revisar el reporte del período vacaciones (desde 2026-10-10)"
@@ -355,10 +346,6 @@ def test_the_review_is_logged_once_it_opens() -> None:
 
 
 # ----------------------------------------------------------------- the planner
-
-
-def state_with(todo_text: str) -> State:
-    return State(Tree(Path(), frozenset(), PATHS), logbook="# vacío\n", todo=todo_text)
 
 
 def test_plan_report_has_no_review_pending_without_a_scope_to_resolve() -> None:
@@ -514,15 +501,25 @@ def reach_the_end_of_a_period(vault: Path) -> None:
     assert assistant.day_in_vault(vault, now=FRI).ok
 
 
-def test_report_writes_the_skeleton_of_the_last_closed_period_and_opens_its_review(
+def test_report_writes_skeleton_opens_review_and_is_idempotent(
     vault: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
+    assert run(vault, FRI, "agents", "report") == RECHAZO
+    assert "ni un rango" in capsys.readouterr().err
+    assert not (vault / "reportes").exists()
+    assert (
+        run(vault, FRI, "agents", "report", "--from", "2026-10-01", "--to", "2026-10-07")
+        == RECHAZO
+    )
+    assert "--period VALOR" in capsys.readouterr().err
+
     reach_the_end_of_a_period(vault)
     capsys.readouterr()
     assert run(vault, FRI, "agents", "report") == EXITO
     out = capsys.readouterr().out
     assert "reportes/2026-10-10-fin-de-semana.md" in out and "TL;DR" in out
-    text = (vault / "reportes" / "2026-10-10-fin-de-semana.md").read_text("utf-8")
+    path = vault / "reportes" / "2026-10-10-fin-de-semana.md"
+    text = path.read_text("utf-8")
     assert text.startswith("---\ntype: Report\n") and "from: 2026-10-10\nto: 2026-10-22" in text
     assert [c.nombre for c in capitulos.separar(text)] == list(core.CHAPTERS)
     assert "Armé los pedidos." in text and "2026-10-13 (10:00)" in text
@@ -535,15 +532,8 @@ def test_report_writes_the_skeleton_of_the_last_closed_period_and_opens_its_revi
     )
     assert main(["doctor", "--vault", str(vault)], now=FRI) == EXITO
 
-
-def test_report_twice_changes_nothing_and_keeps_what_was_written(vault: Path) -> None:
-    reach_the_end_of_a_period(vault)
-    assert run(vault, FRI, "agents", "report") == EXITO
-    path = vault / "reportes" / "2026-10-10-fin-de-semana.md"
     path.write_text(
-        path.read_text("utf-8").replace(
-            f"## TL;DR\n\n{core.TO_WRITE}", "## TL;DR\n\nUn período corto."
-        ),
+        text.replace(f"## TL;DR\n\n{core.TO_WRITE}", "## TL;DR\n\nUn período corto."),
         encoding="utf-8",
     )
     before = snapshot(vault)
@@ -561,34 +551,7 @@ def test_report_twice_changes_nothing_and_keeps_what_was_written(vault: Path) ->
     assert snapshot(vault) == after_close
 
 
-def test_report_with_a_range_and_without_a_period_is_rejected_with_the_correction(
-    vault: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
-    assert run(vault, FRI, "agents", "report") == RECHAZO
-    assert "ni un rango" in capsys.readouterr().err
-    assert not (vault / "reportes").exists()
-    assert (
-        run(vault, FRI, "agents", "report", "--from", "2026-10-01", "--to", "2026-10-07")
-        == RECHAZO
-    )
-    assert "--period VALOR" in capsys.readouterr().err
-    code = run(
-        vault,
-        FRI,
-        "agents",
-        "report",
-        "--from",
-        "2026-10-01",
-        "--to",
-        "2026-10-07",
-        "--period",
-        "semana laboral",
-    )
-    assert code == EXITO
-    assert (vault / "reportes" / "2026-10-01-semana-laboral.md").is_file()
-
-
-def test_plan_lists_the_dated_pendings_and_the_cadences_of_the_period(vault: Path) -> None:
+def test_plan_lists_items_and_report_reuses_its_file(vault: Path) -> None:
     reach_the_end_of_a_period(vault)
     run(
         vault,
@@ -617,16 +580,13 @@ def test_plan_lists_the_dated_pendings_and_the_cadences_of_the_period(vault: Pat
     assert snapshot(vault) == before
     assert main(["doctor", "--vault", str(vault)], now=FRI) == EXITO
 
-
-def test_the_report_of_a_period_reuses_the_file_its_plan_created(vault: Path) -> None:
-    reach_the_end_of_a_period(vault)
     assert run(vault, FRI, "agents", "plan", "--period", "fin de semana") == EXITO
     path = vault / "reportes" / "2026-10-10-fin-de-semana.md"
     planned = path.read_text("utf-8")
     assert "to: 2026-10-22" in planned and "Plan del período" in planned
     path.write_text(planned.replace(core.TO_WRITE, "Cuidar la caja.", 1), encoding="utf-8")
     assert run(vault, FRI, "agents", "report") == EXITO
-    text = path.read_text("utf-8")
-    assert "Cuidar la caja." in text and "El período no tuvo plan." not in text
-    assert text.index("## TL;DR") < text.index("## Plan") < text.index("## Desglose")
-    assert "Reporte del período fin de semana" in text
+    reused = path.read_text("utf-8")
+    assert "Cuidar la caja." in reused and "El período no tuvo plan." not in reused
+    assert reused.index("## TL;DR") < reused.index("## Plan") < reused.index("## Desglose")
+    assert "Reporte del período fin de semana" in reused

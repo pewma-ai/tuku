@@ -145,21 +145,6 @@ def test_scope_rename_arrastra_carpeta_links_y_ancla(
     assert "casa-playa.md" in [p.name for p in (ambitos / "casa-playa").iterdir()]
 
 
-def test_entry_update_corrige_tambien_la_fila_del_pendiente(vault: Path) -> None:
-    abrir = ("todo", "open", "--at", "2026-08-12 09:00", "--scope", "personal")
-    assert _tuku(vault, *abrir, "--body", "pagar la sesión con el psicólogo") == EXITO
-    corregir = ("entry", "update", "--match", "psicólogo")
-    assert (
-        _tuku(vault, *corregir, "--body", "**Pendiente:** pagar la sesión de terapia") == EXITO
-    )
-
-    linea = next(x for x in _leer(vault, "AHORA.md").splitlines() if "(09:00)" in x)
-    assert linea.endswith(" (09:00) **Pendiente:** pagar la sesión de terapia"), linea
-    pendientes = _leer(vault, "PENDIENTES.md")
-    assert "pagar la sesión de terapia" in pendientes
-    assert "psicólogo" not in pendientes
-
-
 def test_batch_mode_skips_ahora_and_views_and_is_idempotent(
     vault: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

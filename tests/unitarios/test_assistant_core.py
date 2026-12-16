@@ -145,18 +145,14 @@ def test_log_sections_go_newest_first_and_repeats_are_skipped() -> None:
     )
 
 
-def test_the_cursor_is_replaced_in_place_or_added_under_the_frontmatter() -> None:
+def test_the_cursor_is_read_added_and_replaced() -> None:
     assert core.log_cursor(core.EMPTY_LOG) is None
+    assert core.log_cursor(core.EMPTY_LOG.replace("nunca", "2026-08-01")) == date(2026, 8, 1)
     once = core.with_log_cursor(core.EMPTY_LOG, date(2026, 9, 5))
     assert "**Último día procesado:** 2026-09-05" in once and once.count("Último día") == 1
     assert core.log_cursor(core.with_log_cursor(once, date(2026, 9, 9))) == date(2026, 9, 9)
     bare = core.with_log_cursor("---\ntype: Assistant Log\n---\n", date(2026, 9, 5))
     assert bare == "---\ntype: Assistant Log\n---\n\n**Último día procesado:** 2026-09-05\n"
-
-
-def test_a_cursor_edited_by_hand_is_read() -> None:
-    text = core.EMPTY_LOG.replace("nunca", "2026-08-01")
-    assert core.log_cursor(text) == date(2026, 8, 1)
 
 
 # ---------------------------------------------------------------------- the tick
@@ -190,20 +186,17 @@ def test_before_the_hour_the_day_has_not_started_and_nothing_is_decided() -> Non
     assert isinstance(run(datetime(2026, 9, 5, 6, 0)), Change)
 
 
-def test_the_tick_opens_logs_and_moves_the_cursor() -> None:
-    change = files_of(run(NOW))
-    log = change[core.LOG_FILE]
+def test_the_tick_opens_logs_moves_cursor_and_is_idempotent() -> None:
+    first = files_of(run(NOW))
+    log = first[core.LOG_FILE]
     assert core.log_cursor(log) == NOW.date()
+    assert "no corrió" not in log
     assert (
         "- (07:00) abrí el pendiente «pagar los gastos comunes» (vence 2026-09-10) "
         "por la cadencia «Gastos comunes»."
     ) in log
-    assert "| con fecha | 2026-09-10 |" in change["PENDIENTES.md"]
-    assert core.parse_tasks(change[core.TASKS_FILE]) == []
-
-
-def test_the_second_run_of_a_day_changes_nothing() -> None:
-    first = files_of(run(NOW))
+    assert "| con fecha | 2026-09-10 |" in first["PENDIENTES.md"]
+    assert core.parse_tasks(first[core.TASKS_FILE]) == []
     state = inputs()["state"]
     assert isinstance(state, State)
     again = core.plan_day(
@@ -227,20 +220,11 @@ def test_the_second_run_of_a_day_changes_nothing() -> None:
     assert "ya estaba al día" in again.message
 
 
-def test_the_first_run_has_nothing_behind_it() -> None:
-    change = files_of(run(NOW))
-    assert core.parse_tasks(change[core.TASKS_FILE]) == []
-    assert "no corrió" not in change[core.LOG_FILE]
-
-
-def test_one_day_without_running_is_not_sleeping() -> None:
-    log = core.with_log_cursor(core.EMPTY_LOG, date(2026, 9, 4))
-    assert "no corrió" not in files_of(run(NOW, log=log))[core.LOG_FILE]
-
-
-def test_two_days_behind_is_sleeping_and_asks_how_much_to_catch_up() -> None:
-    log = core.with_log_cursor(core.EMPTY_LOG, date(2026, 9, 3))
-    change = files_of(run(NOW, log=log))
+def test_sleeping_days_ask_to_catch_up_and_process_only_today() -> None:
+    one_day = core.with_log_cursor(core.EMPTY_LOG, date(2026, 9, 4))
+    assert "no corrió" not in files_of(run(NOW, log=one_day))[core.LOG_FILE]
+    two_days = core.with_log_cursor(core.EMPTY_LOG, date(2026, 9, 3))
+    change = files_of(run(NOW, log=two_days))
     assert (
         "- [ ] (07:00) TUKU no corrió 1 día(s) (2026-09-04): no emití lo atrasado, "
         "solo el 2026-09-05."
@@ -249,14 +233,15 @@ def test_two_days_behind_is_sleeping_and_asks_how_much_to_catch_up() -> None:
         ("asistente", "2026-09-05", core.CATCH_UP_TASK)
     ]
     assert core.log_cursor(change[core.LOG_FILE]) == NOW.date()
-
-
-def test_months_asleep_process_only_today() -> None:
-    log = core.with_log_cursor(core.EMPTY_LOG, NOW.date() - timedelta(days=91))
-    change = files_of(run(NOW, log=log))
-    assert "TUKU no corrió 90 día(s) (del 2026-06-07 al 2026-09-04)" in change[core.LOG_FILE]
+    months = core.with_log_cursor(core.EMPTY_LOG, NOW.date() - timedelta(days=91))
+    long_change = files_of(run(NOW, log=months))
+    assert (
+        "TUKU no corrió 90 día(s) (del 2026-06-07 al 2026-09-04)" in long_change[core.LOG_FILE]
+    )
     # Solo la ocurrencia de la ventana de hoy; nada de junio, julio ni agosto.
-    rows = [line for line in change["PENDIENTES.md"].splitlines() if "gastos comunes" in line]
+    rows = [
+        line for line in long_change["PENDIENTES.md"].splitlines() if "gastos comunes" in line
+    ]
     assert len(rows) == 1 and "2026-09-10" in rows[0]
 
 
@@ -313,17 +298,15 @@ def test_a_cadence_waiting_for_its_previous_pending_is_noted_once_with_its_task(
 # ------------------------------------------------------------------------ values
 
 
-def test_day_starts_defaults_to_six_and_reads_the_book() -> None:
+def test_day_starts_reads_book_defaults_to_six_and_validates() -> None:
     assert config.leer_preferencias(texto="").day_starts == "06:00"
     book = '## Valores\n\n```yaml\nday_starts: "05:30"\n```\n'
     assert config.leer_preferencias(texto=book).day_starts == "05:30"
-
-
-def test_day_starts_that_is_not_an_hour_is_reported_and_ignored() -> None:
-    book = "## Valores\n\n```yaml\nday_starts: 6:00\n```\n"  # YAML lo lee como el entero 360
-    datos = config.valores_del_libro(book)
+    # YAML lo lee como el entero 360.
+    bad_book = "## Valores\n\n```yaml\nday_starts: 6:00\n```\n"
+    datos = config.valores_del_libro(bad_book)
     assert "`day_starts` debe ser una hora" in "\n".join(config.problemas_de_valores(datos))
-    assert config.leer_preferencias(texto=book).day_starts == "06:00"
+    assert config.leer_preferencias(texto=bad_book).day_starts == "06:00"
     assert config.problemas_de_valores({"day_starts": "25:00"})
     assert not config.problemas_de_valores({"day_starts": "06:00"})
 

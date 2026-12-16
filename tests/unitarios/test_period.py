@@ -22,18 +22,12 @@ FRONT = "---\ntype: Logbook\nstatus: draft\n---\n# Actividad diaria\n"
 # ------------------------------------------------------------- `period` de AHORA.md
 
 
-def test_a_logbook_without_period_reads_none() -> None:
+def test_period_read_and_with_period_in_logbook() -> None:
     assert period.read(FRONT) is None
     assert period.read("# sin frontmatter\nperiod: turno\n") is None
     assert period.read("---\nperiod:\n---\n") is None
-
-
-def test_period_is_read_with_or_without_quotes() -> None:
     assert period.read("---\nperiod: fin de semana\n---\n") == "fin de semana"
     assert period.read('---\nperiod: "turno"\n---\n') == "turno"
-
-
-def test_period_is_added_last_in_the_frontmatter_and_replaced_after() -> None:
     once = period.with_period(FRONT, "descanso")
     assert (
         once == "---\ntype: Logbook\nstatus: draft\nperiod: descanso\n---\n# Actividad diaria\n"
@@ -41,9 +35,6 @@ def test_period_is_added_last_in_the_frontmatter_and_replaced_after() -> None:
     twice = period.with_period(once, "turno")
     assert twice.count("period:") == 1 and period.read(twice) == "turno"
     assert period.with_period(twice, "turno") == twice
-
-
-def test_a_logbook_without_frontmatter_gets_one() -> None:
     assert period.with_period("# Actividad\n", "turno") == (
         "---\nperiod: turno\n---\n# Actividad\n"
     )
@@ -72,20 +63,9 @@ BOOK = (
 )
 
 
-def test_periods_default_to_none_and_the_book_declares_them() -> None:
+def test_periods_declaration_defaults_templates_and_doctor_warning() -> None:
     assert config.leer_preferencias(texto="").periods == ()
     assert config.leer_preferencias(texto=BOOK).periods == ("turno", "descanso")
-
-
-@pytest.mark.parametrize("bad", ["turno", "[]", "[a, a]", "[1, 2]", "[a, '']"])
-def test_periods_that_are_not_a_list_of_distinct_texts_are_reported(bad: str) -> None:
-    book = f"## Valores\n\n```yaml\nperiods: {bad}\n```\n"
-    datos = config.valores_del_libro(book)
-    assert any("`periods`" in p for p in config.problemas_de_valores(datos))
-    assert config.leer_preferencias(texto=book).periods == ()
-
-
-def test_the_template_and_the_tutorial_book_declare_periods() -> None:
     for book in (
         TEMPLATE / "LIBRO-DE-ESTILO.md",
         RAIZ_REPO / "docs" / "tutorial-pyme" / "vault-inicial" / "LIBRO-DE-ESTILO.md",
@@ -95,13 +75,18 @@ def test_the_template_and_the_tutorial_book_declare_periods() -> None:
             "semana laboral",
             "fin de semana",
         )
-
-
-def test_doctor_libro_warns_when_the_book_lacks_periods() -> None:
     template = (TEMPLATE / "LIBRO-DE-ESTILO.md").read_text("utf-8")
     old = "\n".join(x for x in template.splitlines() if not x.startswith("periods:"))
     revision = revisar_stylebook(old, template)
     assert revision.aviso and "`periods`" in revision.salida
+
+
+@pytest.mark.parametrize("bad", ["turno", "[]", "[a, a]", "[1, 2]", "[a, '']"])
+def test_periods_that_are_not_a_list_of_distinct_texts_are_reported(bad: str) -> None:
+    book = f"## Valores\n\n```yaml\nperiods: {bad}\n```\n"
+    datos = config.valores_del_libro(book)
+    assert any("`periods`" in p for p in config.problemas_de_valores(datos))
+    assert config.leer_preferencias(texto=book).periods == ()
 
 
 def test_doctor_warns_when_the_period_is_not_in_the_vocabulary() -> None:
@@ -119,7 +104,7 @@ def test_doctor_warns_when_the_period_is_not_in_the_vocabulary() -> None:
 # ----------------------------------------------------------- el archivado lo conserva
 
 
-def test_without_cycle_keeps_period() -> None:
+def test_archiving_and_without_cycle_keep_period() -> None:
     sown = (
         "---\ntype: Logbook\ncycle: 1\nfrom: 2026-08-01\nto: 2026-08-07\n"
         "period: descanso\n---\n# Actividad diaria\n"
@@ -127,9 +112,6 @@ def test_without_cycle_keeps_period() -> None:
     assert archive.without_cycle(sown) == (
         "---\ntype: Logbook\nperiod: descanso\n---\n# Actividad diaria\n"
     )
-
-
-def test_archiving_a_day_keeps_the_period_of_the_logbook() -> None:
     ahora = (
         "---\ntype: Logbook\nperiod: descanso\n---\n# Actividad diaria\n\n"
         "## Lunes 3 de agosto\n- (09:00) algo viejo\n\n"
@@ -160,19 +142,16 @@ def test_context_without_a_topic_says_the_period_in_course(vault: Path) -> None:
     assert "Período en curso" not in context.del_vault(vault, "entry", now=AHORA).mensaje
 
 
-def test_set_periods_replaces_the_line_and_keeps_its_comment() -> None:
+def test_set_periods_replaces_or_adds_the_line() -> None:
     new = stylebook.set_periods(BOOK, ["semana laboral", "vacaciones"])
     assert isinstance(new, str)
     assert "periods: [semana laboral, vacaciones]   # ritmo" in new
     assert "window_days: 7" in new
     assert config.leer_preferencias(texto=new).periods == ("semana laboral", "vacaciones")
     assert stylebook.set_periods(new, ["semana laboral", "vacaciones"]) == new
-
-
-def test_set_periods_adds_the_key_when_the_book_lacks_it() -> None:
     book = "## Valores\n\n```yaml\nwindow_days: 7\n```\n"
-    new = stylebook.set_periods(book, ["turno"])
-    assert new == "## Valores\n\n```yaml\nwindow_days: 7\nperiods: [turno]\n```\n"
+    added = stylebook.set_periods(book, ["turno"])
+    assert added == "## Valores\n\n```yaml\nwindow_days: 7\nperiods: [turno]\n```\n"
 
 
 @pytest.mark.parametrize(

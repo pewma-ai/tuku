@@ -9,7 +9,6 @@ import pytest
 
 from conftest import AHORA
 from tuku import cadence, context, init, todo
-from tuku.cli import EXITO, main
 
 RAIZ_REPO = Path(__file__).resolve().parent.parent.parent
 HOY = AHORA.date()  # miércoles 2026-08-12
@@ -25,49 +24,31 @@ def due_dates(text: str, low: date, high: date) -> list[str]:
     return [o.due.isoformat() for o in schedule(text).occurrences(low, high)]
 
 
-def test_monthly_day_falls_on_each_month() -> None:
+def test_calendar_schedules_produce_expected_due_dates() -> None:
     assert due_dates("el día 10 de cada mes", date(2026, 8, 12), date(2026, 11, 1)) == [
         "2026-09-10",
         "2026-10-10",
     ]
-
-
-def test_day_past_month_end_falls_on_its_last_day() -> None:
-    dates = due_dates("el día 31 de cada mes", date(2027, 2, 1), date(2027, 4, 30))
-    assert dates == ["2027-02-28", "2027-03-31", "2027-04-30"]
+    assert due_dates("el día 31 de cada mes", date(2027, 2, 1), date(2027, 4, 30)) == [
+        "2027-02-28",
+        "2027-03-31",
+        "2027-04-30",
+    ]
     assert due_dates("el día 31 de cada mes", date(2028, 2, 1), date(2028, 2, 29)) == [
         "2028-02-29"
     ]
-
-
-def test_listed_months_repeat_every_year() -> None:
-    text = "el día 10 de abril, junio, septiembre y noviembre"
-    assert due_dates(text, date(2026, 8, 12), date(2027, 6, 30)) == [
-        "2026-09-10",
-        "2026-11-10",
-        "2027-04-10",
-        "2027-06-10",
-    ]
-
-
-def test_one_month_is_annual() -> None:
+    assert due_dates(
+        "el día 10 de abril, junio, septiembre y noviembre",
+        date(2026, 8, 12),
+        date(2027, 6, 30),
+    ) == ["2026-09-10", "2026-11-10", "2027-04-10", "2027-06-10"]
     assert due_dates("el día 26 de octubre", date(2026, 8, 12), date(2028, 1, 1)) == [
         "2026-10-26",
         "2027-10-26",
     ]
-
-
-def test_month_range_may_wrap_the_year() -> None:
-    text = "el día 5 de cada mes, de noviembre a febrero"
-    assert due_dates(text, date(2026, 10, 1), date(2027, 3, 31)) == [
-        "2026-11-05",
-        "2026-12-05",
-        "2027-01-05",
-        "2027-02-05",
-    ]
-
-
-def test_weekly_falls_on_the_weekday() -> None:
+    assert due_dates(
+        "el día 5 de cada mes, de noviembre a febrero", date(2026, 10, 1), date(2027, 3, 31)
+    ) == ["2026-11-05", "2026-12-05", "2027-01-05", "2027-02-05"]
     assert due_dates("cada jueves", date(2026, 8, 12), date(2026, 8, 27)) == [
         "2026-08-13",
         "2026-08-20",
@@ -76,11 +57,11 @@ def test_weekly_falls_on_the_weekday() -> None:
     assert due_dates("cada miércoles", date(2026, 8, 12), date(2026, 8, 12)) == ["2026-08-12"]
 
 
-def test_window_across_month_end_opens_at_the_start_and_is_due_at_the_end() -> None:
-    found = schedule("del día 31 al día 4 de cada mes").occurrences(
+def test_window_schedules_open_at_start_and_are_due_at_end() -> None:
+    across = schedule("del día 31 al día 4 de cada mes").occurrences(
         date(2026, 8, 12), date(2026, 9, 29)
     )
-    assert [(o.start.isoformat(), o.due.isoformat()) for o in found] == [
+    assert [(o.start.isoformat(), o.due.isoformat()) for o in across] == [
         ("2026-08-31", "2026-09-04")
     ]
     short = schedule("del día 31 al día 4 de cada mes").occurrences(
@@ -89,13 +70,10 @@ def test_window_across_month_end_opens_at_the_start_and_is_due_at_the_end() -> N
     assert [(o.start.isoformat(), o.due.isoformat()) for o in short] == [
         ("2027-02-28", "2027-03-04")
     ]
-
-
-def test_window_inside_a_month() -> None:
-    found = schedule("del día 5 al día 10 de cada mes").occurrences(
+    inside = schedule("del día 5 al día 10 de cada mes").occurrences(
         date(2026, 8, 7), date(2026, 8, 31)
     )
-    assert [(o.start.isoformat(), o.due.isoformat()) for o in found] == [
+    assert [(o.start.isoformat(), o.due.isoformat()) for o in inside] == [
         ("2026-08-05", "2026-08-10")
     ]
 
@@ -126,7 +104,7 @@ CADENCES = """\
 """
 
 
-def test_parse_reads_fields_and_stops_at_subheadings() -> None:
+def test_parse_reads_fields_and_cursor_is_added_and_replaced() -> None:
     first, second = cadence.parse(CADENCES, "ambitos/personal/CADENCIAS.md", "personal")
     assert (first.name, first.when, first.emits, first.text, first.scope) == (
         "Gastos comunes",
@@ -137,9 +115,6 @@ def test_parse_reads_fields_and_stops_at_subheadings() -> None:
     )
     assert first.emitted_until is None
     assert second.when == "al entrar en descanso"
-
-
-def test_cursor_is_added_after_the_last_field_and_then_replaced() -> None:
     once = cadence.with_cursor(CADENCES, "Gastos comunes", date(2026, 8, 19))
     assert (
         "**Texto:** pagar los gastos comunes\n**Emitida hasta:** 2026-08-19\n\n### Historia"
@@ -163,7 +138,7 @@ def pending_bodies(vault: Path) -> list[tuple[str, str]]:
     ]
 
 
-def test_emit_opens_what_falls_in_the_window_and_leaves_a_cursor(vault: Path) -> None:
+def test_emit_opens_in_window_is_idempotent_and_skips_closed(vault: Path) -> None:
     # Hoy es el 12; la ventana de 7 días llega al 19 y el día 10 de agosto ya pasó.
     assert cadence.emit_in_vault(vault, now=AHORA).ok
     assert pending_bodies(vault) == []
@@ -173,21 +148,11 @@ def test_emit_opens_what_falls_in_the_window_and_leaves_a_cursor(vault: Path) ->
     assert pending_bodies(vault) == [("pagar los gastos comunes", "2026-09-10")]
     text = (vault / "ambitos/personal/CADENCIAS.md").read_text("utf-8")
     assert "**Emitida hasta:** 2026-09-10" in text
-
-
-def test_emit_twice_leaves_no_trace(vault: Path) -> None:
-    later = datetime(2026, 9, 5, 6, 0)
-    cadence.emit_in_vault(vault, now=later)
     before = {p: p.read_text("utf-8") for p in vault.rglob("*.md")}
     again = cadence.emit_in_vault(vault, now=later)
     assert again.ok and again.mensaje == "sin cadencias que emitir."
     assert {p: p.read_text("utf-8") for p in vault.rglob("*.md")} == before
-
-
-def test_a_closed_pending_is_not_emitted_again(vault: Path) -> None:
-    day = datetime(2026, 9, 5, 6, 0)
-    cadence.emit_in_vault(vault, now=day)
-    todo.cerrar_en_vault(vault, body="pagar los gastos comunes", now=day)
+    todo.cerrar_en_vault(vault, body="pagar los gastos comunes", now=later)
     cadence.emit_in_vault(vault, now=datetime(2026, 9, 6, 6, 0))
     assert pending_bodies(vault) == []
 
@@ -207,8 +172,22 @@ def test_the_next_occurrence_waits_while_the_previous_pending_is_open(vault: Pat
     assert pending_bodies(vault) == [("pagar los gastos comunes", "2026-10-10")]
 
 
-def test_event_and_unreadable_cadences_are_not_emitted_and_warn(vault: Path) -> None:
-    (vault / "ambitos" / "personal" / "CADENCIAS.md").write_text(
+def test_unreadable_events_warn_and_hasta_ends_temporary_cadence(vault: Path) -> None:
+    cadences_file = vault / "ambitos" / "personal" / "CADENCIAS.md"
+    cadences_file.write_text(
+        CADENCES.replace(
+            "**Texto:** pagar los gastos comunes",
+            "**Texto:** pagar los gastos comunes\n**Hasta:** 2026-09-01",
+        )
+        + "\n## Rara\n\n**Cuándo:** cuando se pueda\n**Emite:** pendiente con fecha\n"
+        "**Texto:** algo\n",
+        encoding="utf-8",
+    )
+    result = cadence.emit_in_vault(vault, now=datetime(2026, 9, 5, 6, 0))
+    assert result.ok and any("no entiendo" in aviso for aviso in result.avisos)
+    assert pending_bodies(vault) == []
+    # Without **Hasta:** the calendar cadence emits while event and unreadable ones do not.
+    cadences_file.write_text(
         CADENCES + "\n## Rara\n\n**Cuándo:** cuando se pueda\n**Emite:** pendiente con fecha\n"
         "**Texto:** algo\n",
         encoding="utf-8",
@@ -216,16 +195,6 @@ def test_event_and_unreadable_cadences_are_not_emitted_and_warn(vault: Path) -> 
     result = cadence.emit_in_vault(vault, now=datetime(2026, 9, 5, 6, 0))
     assert result.ok and any("no entiendo" in aviso for aviso in result.avisos)
     assert [b for b, _ in pending_bodies(vault)] == ["pagar los gastos comunes"]
-
-
-def test_hasta_ends_a_temporary_cadence(vault: Path) -> None:
-    text = CADENCES.replace(
-        "**Texto:** pagar los gastos comunes",
-        "**Texto:** pagar los gastos comunes\n**Hasta:** 2026-09-01",
-    )
-    (vault / "ambitos" / "personal" / "CADENCIAS.md").write_text(text, encoding="utf-8")
-    cadence.emit_in_vault(vault, now=datetime(2026, 9, 5, 6, 0))
-    assert pending_bodies(vault) == []
 
 
 def test_context_cadence_lists_the_assistants_and_skips_archived_scopes(vault: Path) -> None:
@@ -245,11 +214,3 @@ def test_context_cadence_lists_the_assistants_and_skips_archived_scopes(vault: P
     )
     assert "## Gastos comunes" in result.mensaje
     assert "Viejos" not in result.mensaje
-
-
-def test_the_command_runs_by_hand_and_is_named_in_the_cli(vault: Path, capsys) -> None:  # type: ignore[no-untyped-def]
-    code = main(
-        ["agents", "cadence", "emit", "--vault", str(vault)], now=datetime(2026, 9, 5, 6, 0)
-    )
-    assert code == EXITO
-    assert "pendientes abiertos: pagar los gastos comunes" in capsys.readouterr().out

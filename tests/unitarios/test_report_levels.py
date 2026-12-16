@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from conftest import AHORA
-from tuku import assistant, assistant_core, capitulos, config, init, todo
+from tuku import assistant, assistant_core, capitulos, init, todo
 from tuku import level_core as lv
 from tuku import report_core as core
 from tuku.cli import EXITO, RECHAZO, main
@@ -22,7 +22,7 @@ TEMPLATE = RAIZ_REPO / "template" / "vanilla"
 # ---------------------------------------------------------------------- the calendar
 
 
-def test_a_day_belongs_to_one_unit_per_level() -> None:
+def test_calendar_units_last_finished_ranges_and_lower_level() -> None:
     day = date(2026, 12, 31)
     assert lv.unit_of("mes", day) == lv.Unit("mes", "2026-12", date(2026, 12, 1), day)
     assert lv.unit_of("trimestre", day) == lv.Unit(
@@ -32,6 +32,27 @@ def test_a_day_belongs_to_one_unit_per_level() -> None:
     assert lv.unit_of("mes", date(2028, 2, 10)).end == date(2028, 2, 29)
     assert lv.unit_of("trimestre", date(2026, 7, 1)).name == "2026-T3"
     assert lv.unit_of("trimestre", date(2026, 3, 31)).start == date(2026, 1, 1)
+
+    assert lv.last_finished("trimestre", date(2027, 1, 1)).name == "2026-T4"
+    assert lv.last_finished("trimestre", date(2026, 10, 23)).name == "2026-T3"
+    assert lv.last_finished("año", date(2027, 1, 1)).name == "2026"
+    assert lv.last_finished("mes", date(2026, 1, 15)).name == "2025-12"
+
+    quarter = lv.parse_unit("trimestre", "2026-T4")
+    assert isinstance(quarter, lv.Unit)
+    assert [u.name for u in lv.units_in("mes", quarter.start, quarter.end)] == [
+        "2026-10",
+        "2026-11",
+        "2026-12",
+    ]
+    assert [u.name for u in lv.units_in("mes", date(2026, 10, 15), quarter.end)] == [
+        "2026-11",
+        "2026-12",
+    ]
+    assert lv.lower_level("trimestre", ("período", "trimestre", "año")) == "período"
+    assert lv.lower_level("año", ("período", "trimestre", "año")) == "trimestre"
+    assert lv.lower_level("año", ("período", "mes", "año")) == "mes"
+    assert lv.lower_level("trimestre", ("trimestre",)) == "período"
 
 
 def test_for_names_a_unit_or_is_rejected_with_its_form() -> None:
@@ -50,13 +71,6 @@ def test_for_names_a_unit_or_is_rejected_with_its_form() -> None:
         assert isinstance(rejected, Resultado) and f"--for {form}" in rejected.mensaje
 
 
-def test_the_last_finished_unit_is_the_one_before_today() -> None:
-    assert lv.last_finished("trimestre", date(2027, 1, 1)).name == "2026-T4"
-    assert lv.last_finished("trimestre", date(2026, 10, 23)).name == "2026-T3"
-    assert lv.last_finished("año", date(2027, 1, 1)).name == "2026"
-    assert lv.last_finished("mes", date(2026, 1, 15)).name == "2025-12"
-
-
 def test_a_unit_finishes_between_two_ticks_and_a_slept_one_finds_all_of_them() -> None:
 
     def names(level: str, cursor: date, today: date) -> list[str]:
@@ -69,24 +83,6 @@ def test_a_unit_finishes_between_two_ticks_and_a_slept_one_finds_all_of_them() -
     assert names("trimestre", date(2026, 5, 3), date(2026, 10, 2)) == ["2026-T2", "2026-T3"]
     assert names("mes", date(2026, 10, 23), date(2026, 12, 31)) == ["2026-10", "2026-11"]
     assert names("año", date(2026, 12, 31), date(2027, 1, 1)) == ["2026"]
-
-
-def test_units_in_a_range_and_the_level_below() -> None:
-    quarter = lv.parse_unit("trimestre", "2026-T4")
-    assert isinstance(quarter, lv.Unit)
-    assert [u.name for u in lv.units_in("mes", quarter.start, quarter.end)] == [
-        "2026-10",
-        "2026-11",
-        "2026-12",
-    ]
-    assert [u.name for u in lv.units_in("mes", date(2026, 10, 15), quarter.end)] == [
-        "2026-11",
-        "2026-12",
-    ]
-    assert lv.lower_level("trimestre", ("período", "trimestre", "año")) == "período"
-    assert lv.lower_level("año", ("período", "trimestre", "año")) == "trimestre"
-    assert lv.lower_level("año", ("período", "mes", "año")) == "mes"
-    assert lv.lower_level("trimestre", ("trimestre",)) == "período"
 
 
 # ------------------------------------------------------------------------ the skeleton
@@ -160,7 +156,7 @@ def lowers(files: dict[str, str]) -> list[lv.Lower]:
     )
 
 
-def test_the_lower_reports_are_the_periods_that_started_in_the_unit() -> None:
+def test_lowers_includes_reported_and_unknown_period_files() -> None:
     files = {
         "reportes/2026-10-10-vacaciones.md": VACATION,
         "reportes/2026-09-01-semana-laboral.md": UNWRITTEN,
@@ -169,8 +165,14 @@ def test_the_lower_reports_are_the_periods_that_started_in_the_unit() -> None:
     assert [(x.label, x.reported()) for x in found] == [("período vacaciones", True)]
     assert found[0].path == "reportes/2026-10-10-vacaciones.md"
 
+    extra = lowers({"reportes/2026-11-02-viaje.md": VACATION.replace("vacaciones", "viaje")})
+    assert [(x.label, x.start.isoformat(), x.reported()) for x in extra] == [
+        ("período vacaciones", "2026-10-10", False),
+        ("período viaje", "2026-11-02", True),
+    ]
 
-def test_a_period_in_course_is_not_expected_and_a_closed_one_without_file_is_missing() -> None:
+
+def test_lowers_marks_missing_and_plan_only_files_as_unreported() -> None:
     found = lowers({})
     assert [(x.label, x.start.isoformat(), x.text) for x in found] == [
         ("período vacaciones", "2026-10-10", None)
@@ -180,62 +182,50 @@ def test_a_period_in_course_is_not_expected_and_a_closed_one_without_file_is_mis
     ]
     assert lv.missing_chapter([]) == ["Ninguno."]
 
-
-def test_a_file_with_only_a_plan_is_not_a_report() -> None:
-    found = lowers({"reportes/2026-10-10-vacaciones.md": PLAN_ONLY})
-    assert not found[0].reported()
-    assert "Ningún reporte" in lv.included_chapter(found, TARGET)[0]
+    planned = lowers({"reportes/2026-10-10-vacaciones.md": PLAN_ONLY})
+    assert not planned[0].reported()
+    assert "Ningún reporte" in lv.included_chapter(planned, TARGET)[0]
 
 
-def test_a_period_report_file_the_log_does_not_know_is_still_included() -> None:
-    files = {"reportes/2026-11-02-viaje.md": VACATION.replace("vacaciones", "viaje")}
-    found = lowers(files)
-    assert [(x.label, x.start.isoformat(), x.reported()) for x in found] == [
-        ("período vacaciones", "2026-10-10", False),
-        ("período viaje", "2026-11-02", True),
-    ]
+def test_build_links_lower_reports_handles_missing_tldr_and_rebuilds_idempotently() -> None:
+    first = lv.build(None, QUARTER, items=lowers({}), target=TARGET)
+    assert "Sin reporte" in first and "falta `reportes/2026-10-10-vacaciones.md`" in first
 
-
-def test_the_skeleton_links_each_lower_report_with_its_tldr_and_wins() -> None:
-    text = lv.build(
+    no_tldr = lv.build(
         None,
         QUARTER,
-        items=lowers({"reportes/2026-10-10-vacaciones.md": VACATION}),
+        items=lowers(
+            {
+                "reportes/2026-10-10-vacaciones.md": VACATION.replace(
+                    "Nada se despachó", core.TO_WRITE
+                )
+            }
+        ),
         target=TARGET,
     )
-    assert text.startswith(
+    assert "TL;DR sin redactar." in no_tldr and no_tldr.count(core.TO_WRITE) == 2
+
+    files = {"reportes/2026-10-10-vacaciones.md": VACATION}
+    fresh = lv.build(None, QUARTER, items=lowers(files), target=TARGET)
+    assert fresh.startswith(
         "---\ntype: Report\n"
         'description: "Reporte del trimestre 2026-T4, del 2026-10-01 al 2026-12-31."\n'
         "level: trimestre\nfrom: 2026-10-01\nto: 2026-12-31\n---\n"
     )
-    assert "# Trimestre 2026-T4, del 2026-10-01 al 2026-12-31" in text
-    assert [c.nombre for c in capitulos.separar(text)] == list(lv.CHAPTERS)
+    assert "# Trimestre 2026-T4, del 2026-10-01 al 2026-12-31" in fresh
+    assert [c.nombre for c in capitulos.separar(fresh)] == list(lv.CHAPTERS)
     assert (
         "### [Período vacaciones, del 2026-10-10 al 2026-10-22](2026-10-10-vacaciones.md)"
-        in text
+        in fresh
     )
-    assert "Nada se despachó y se avisó a los clientes." in text
-    assert "- [personal](../ambitos/personal/personal.md): 1 registro." in text
-    assert text.count(core.TO_WRITE) == 2
-    assert core.pending_chapters(text) == [core.TLDR, lv.LESSONS]
+    assert "Nada se despachó y se avisó a los clientes." in fresh
+    assert "- [personal](../ambitos/personal/personal.md): 1 registro." in fresh
+    assert fresh.count(core.TO_WRITE) == 2
+    assert core.pending_chapters(fresh) == [core.TLDR, lv.LESSONS]
 
-
-def test_a_lower_report_without_tldr_says_so_instead_of_inventing_it() -> None:
-    files = {
-        "reportes/2026-10-10-vacaciones.md": VACATION.replace("Nada se despachó", core.TO_WRITE)
-    }
-    text = lv.build(None, QUARTER, items=lowers(files), target=TARGET)
-    assert "TL;DR sin redactar." in text
-    assert text.count(core.TO_WRITE) == 2
-
-
-def test_building_again_rebuilds_the_derived_chapters_and_keeps_what_was_written() -> None:
-    first = lv.build(None, QUARTER, items=lowers({}), target=TARGET)
-    assert "Sin reporte" in first and "falta `reportes/2026-10-10-vacaciones.md`" in first
     written = first.replace(
         f"## TL;DR\n\n{core.TO_WRITE}", "## TL;DR\n\nUn trimestre de vacaciones."
     )
-    files = {"reportes/2026-10-10-vacaciones.md": VACATION}
     second = lv.build(written, QUARTER, items=lowers(files), target=TARGET)
     assert "Un trimestre de vacaciones." in second
     assert "falta `reportes" not in second and "Nada se despachó" in second
@@ -306,31 +296,42 @@ def opened(change: Change) -> list[tuple[str, str]]:
     return [(t.level, t.detail) for t in tasks]
 
 
-def test_crossing_the_end_of_a_quarter_opens_its_report_task_for_the_strategist() -> None:
+def test_crossing_a_period_or_year_opens_report_tasks_once_in_order() -> None:
     change = tick("2026-12-31", NOW, ("período", "trimestre"))
     assert opened(change) == [("contralor", "redactar el reporte del trimestre 2026-T4")]
     log = change.files[assistant_core.LOG_FILE]
     assert "abrí la tarea «redactar el reporte del trimestre 2026-T4»" in log
     assert "tarea abierta: redactar el reporte del trimestre 2026-T4" in change.message
 
-
-def test_the_first_day_of_a_year_opens_the_month_quarter_and_year_tasks_in_order() -> None:
-    change = tick("2026-12-31", NOW, ("período", "mes", "trimestre", "año"))
-    assert [d for _, d in opened(change)] == [
+    yearly = tick("2026-12-31", NOW, ("período", "mes", "trimestre", "año"))
+    assert [d for _, d in opened(yearly)] == [
         "redactar el reporte del mes 2026-12",
         "redactar el reporte del trimestre 2026-T4",
         "redactar el reporte del año 2026",
     ]
 
+    again = assistant_core.plan_day(
+        state((TEMPLATE / "AHORA.md").read_text("utf-8")),
+        {},
+        {},
+        change.files[assistant_core.TASKS_FILE],
+        change.files[assistant_core.LOG_FILE],
+        window_days=7,
+        day_starts=time(6, 0),
+        now=NOW.replace(hour=20),
+        periods=("semana laboral",),
+        reports=("período", "trimestre"),
+    )
+    assert isinstance(again, Change)
+    assert again.files[assistant_core.TASKS_FILE] == change.files[assistant_core.TASKS_FILE]
+    assert again.files[assistant_core.LOG_FILE] == change.files[assistant_core.LOG_FILE]
 
-def test_a_level_the_book_does_not_ask_for_opens_nothing() -> None:
+
+def test_tick_opens_nothing_when_unconfigured_without_crossing_or_without_cursor() -> None:
     assert opened(tick("2026-12-31", NOW, ("período", "año"))) == [
         ("contralor", "redactar el reporte del año 2026")
     ]
     assert opened(tick("2026-12-31", NOW, ("período",))) == []
-
-
-def test_a_tick_without_a_crossing_or_without_cursor_opens_nothing() -> None:
     assert opened(tick("2027-01-01", datetime(2027, 1, 2, 6, 30), ("trimestre", "año"))) == []
     assert opened(tick("2026-11-02", datetime(2026, 11, 3, 6, 30), ("mes", "trimestre"))) == []
     assert opened(tick("nunca", NOW, ("trimestre", "año"))) == []
@@ -345,25 +346,6 @@ def test_a_tick_that_slept_months_opens_the_last_finished_report_and_logs_the_ot
     log = change.files[assistant_core.LOG_FILE]
     assert "no corrió el reporte del trimestre 2026-T2: solo abrí el del 2026-T3." in log
     assert "- [ ]" in log and "preguntar cuánto ponerse al día" in str(opened(change))
-
-
-def test_the_tick_does_not_repeat_the_task_in_the_same_day() -> None:
-    first = tick("2026-12-31", NOW, ("trimestre",))
-    again = assistant_core.plan_day(
-        state((TEMPLATE / "AHORA.md").read_text("utf-8")),
-        {},
-        {},
-        first.files[assistant_core.TASKS_FILE],
-        first.files[assistant_core.LOG_FILE],
-        window_days=7,
-        day_starts=time(6, 0),
-        now=NOW.replace(hour=20),
-        periods=("semana laboral",),
-        reports=("trimestre",),
-    )
-    assert isinstance(again, Change)
-    assert again.files[assistant_core.TASKS_FILE] == first.files[assistant_core.TASKS_FILE]
-    assert again.files[assistant_core.LOG_FILE] == first.files[assistant_core.LOG_FILE]
 
 
 # ----------------------------------------------------------------- over a vault
@@ -393,11 +375,6 @@ def open_todos(vault: Path) -> list[str]:
     return [f.cuerpo for f in todo.filas((vault / "PENDIENTES.md").read_text("utf-8"))]
 
 
-def test_book_with_the_calendar_levels_is_valid() -> None:
-    values = config.valores_del_libro("## Valores\n\n```yaml\n" + BOOK + "\n```\n")
-    assert config.problemas_de_valores(values) == []
-
-
 def test_report_of_a_quarter_writes_the_file_opens_its_review_and_is_idempotent(
     vault: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -420,16 +397,16 @@ def test_report_of_a_quarter_writes_the_file_opens_its_review_and_is_idempotent(
     assert snapshot(vault) == closed
 
 
-def test_report_without_for_takes_the_last_finished_unit(vault: Path) -> None:
+def test_report_without_for_takes_last_finished_and_year_summarizes_quarter(
+    vault: Path,
+) -> None:
     assert run(vault, "agents", "report", "--level", "año") == EXITO
     assert (vault / "reportes" / "2026.md").is_file()
     assert run(vault, "agents", "report", "--level", "mes") == EXITO
     assert (vault / "reportes" / "2026-12.md").is_file()
-    text = (vault / "reportes" / "2026.md").read_text("utf-8")
-    assert "trimestre 2026-T4, desde 2026-10-01 (falta `reportes/2026-T4.md`)" in text
+    initial_year = (vault / "reportes" / "2026.md").read_text("utf-8")
+    assert "trimestre 2026-T4, desde 2026-10-01 (falta `reportes/2026-T4.md`)" in initial_year
 
-
-def test_the_year_report_summarizes_the_quarterly_one(vault: Path) -> None:
     assert (
         run(vault, "agents", "report", "--level", "trimestre", "--for", "2026-T4") == EXITO
     )

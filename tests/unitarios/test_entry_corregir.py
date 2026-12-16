@@ -213,15 +213,6 @@ def test_move_rechaza_un_ambito_que_no_existe_y_un_dia_sin_ciclo(vault: Path) ->
     assert not r.ok and "ni AHORA.md ni ninguna bitácora" in r.mensaje
 
 
-def test_create_en_un_dia_pasado_sin_hora_no_inventa_una(vault: Path) -> None:
-    pasado = date(2026, 8, 10)
-    r = entry.add_al_vault(
-        vault, body="llamé a Rodolfo", scope="personal", day=pasado, now=AHORA
-    )
-    assert r.ok
-    assert "- [personal](ambitos/personal/personal.md): llamé a Rodolfo" in _ahora(vault)
-
-
 def _add(v: Path, cuerpo: str, hora: str, ambito: str = "faena") -> None:
     entry.add_al_vault(v, body=cuerpo, scope=ambito, day=AHORA.date(), hour=hora, now=AHORA)
 

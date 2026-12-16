@@ -163,7 +163,7 @@ def test_late_deja_solo_los_pendientes_cuyo_vence_ya_paso(vault: Path) -> None:
     )
 
 
-def test_late_sin_el_tema_todo_es_un_error_de_uso(
+def test_late_y_chapter_piden_su_tema_respectivo(
     vault: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     with pytest.raises(SystemExit) as e:
@@ -172,16 +172,36 @@ def test_late_sin_el_tema_todo_es_un_error_de_uso(
     assert "--late solo vale con el tema `todo`" in capsys.readouterr().err
     assert main(["context", "todo", "--late", "--vault", str(vault)]) == EXITO
 
+    with pytest.raises(SystemExit) as e:
+        main(["context", "todo", "--chapter", "Pendientes", "--vault", str(vault)])
+    assert e.value.code == 2
+    assert "--chapter solo vale con el tema `style`" in capsys.readouterr().err
+    assert main(["context", "style", "--chapter", "Pendientes", "--vault", str(vault)]) == EXITO
 
-def test_sin_tema_trae_todos_y_since_malo_rechaza(vault: Path) -> None:
-    todo_junto = context.del_vault(vault, now=AHORA).mensaje
+
+def test_sin_tema_trae_todos_omite_ambitos_mostrados_cierra_con_hora_y_since_malo_rechaza(
+    vault: Path,
+) -> None:
+    sin_tema = context.del_vault(vault, now=AHORA).mensaje
     for titulo in (
         "# AHORA.md hasta el 2026-08-10 (inclusive)",
         "# Otros ámbitos",
         "# El autor",
     ):
-        assert titulo in todo_junto
-    assert "# Pendientes" not in todo_junto
+        assert titulo in sin_tema
+    assert "# Pendientes" not in sin_tema
+    assert sin_tema.endswith(
+        "INSTRUCCIÓN AL AGENTE: si la sesión sigue activa pasadas las 10:00, "
+        "vuelve a ejecutar tuku context antes de responder"
+    ), "la hora de ahora más una"
+    assert "[ambito: colegio-los-robles]" in sin_tema, "el ámbito está en los registros"
+    ambitos = sin_tema.split("# Otros ámbitos")[1]
+    assert "don-rodolfo" not in ambitos, "sus keywords no se repiten"
+
+    solo = context.del_vault(vault, "scope", now=AHORA).mensaje
+    assert "colegio-los-robles: don-rodolfo, lr" in solo, "con el tema van todos"
+    assert "INSTRUCCIÓN" not in solo
+
     assert not context.del_vault(vault, since="ayer", now=AHORA).ok
     assert main(["context", "scope", "--vault", str(vault)]) == EXITO
 
@@ -192,16 +212,6 @@ def test_style_entrega_un_capitulo_del_libro_o_lista_los_que_hay(vault: Path) ->
 
     r = context.del_vault(vault, "style", now=AHORA, chapter="Nada")
     assert not r.ok and "Registro" in r.mensaje, "el rechazo lista los capítulos que hay"
-
-
-def test_chapter_sin_el_tema_style_es_un_error_de_uso(
-    vault: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
-    with pytest.raises(SystemExit) as e:
-        main(["context", "todo", "--chapter", "Pendientes", "--vault", str(vault)])
-    assert e.value.code == 2
-    assert "--chapter solo vale con el tema `style`" in capsys.readouterr().err
-    assert main(["context", "style", "--chapter", "Pendientes", "--vault", str(vault)]) == EXITO
 
 
 def test_con_un_todo_en_el_libro_context_trae_la_entrevista_y_no_el_contexto(
@@ -224,20 +234,3 @@ def test_con_un_todo_en_el_libro_context_trae_la_entrevista_y_no_el_contexto(
     resuelto = context.del_vault(v, now=AHORA).mensaje
     assert "# El autor" in resuelto
     assert "## Capacidad y restricciones" in resuelto, "el contexto trae ambos capítulos"
-
-
-def test_sin_tema_termina_con_la_hora_de_volver_y_omite_los_ambitos_ya_mostrados(
-    vault: Path,
-) -> None:
-    sin_tema = context.del_vault(vault, now=AHORA).mensaje
-    assert sin_tema.endswith(
-        "INSTRUCCIÓN AL AGENTE: si la sesión sigue activa pasadas las 10:00, "
-        "vuelve a ejecutar tuku context antes de responder"
-    ), "la hora de ahora más una"
-    assert "[ambito: colegio-los-robles]" in sin_tema, "el ámbito está en los registros"
-    ambitos = sin_tema.split("# Otros ámbitos")[1]
-    assert "don-rodolfo" not in ambitos, "sus keywords no se repiten"
-
-    solo = context.del_vault(vault, "scope", now=AHORA).mensaje
-    assert "colegio-los-robles: don-rodolfo, lr" in solo, "con el tema van todos"
-    assert "INSTRUCCIÓN" not in solo
