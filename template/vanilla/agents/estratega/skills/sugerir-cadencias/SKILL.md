@@ -11,7 +11,7 @@ Una vez a la semana revisas el último mes de actividad del usuario para detecta
 
 1. Lee el último mes de la bitácora histórica (`bitacoras/`), y consulta las cadencias existentes con `tuku context cadence`.
 2. Identifica hechos o compromisos que se repiten con un ritmo reconocible (semanal, mensual, por período) y que no tengan ya una cadencia en su ámbito ni hayan sido descartados antes.
-3. Si encuentras candidatas sólidas, deja un mensaje breve al usuario en [la pizarra](../../../PIZARRA.md) (dirigido a `→ usuario` / `🦉`) proponiendo las cadencias detectadas con su frecuencia estimada y enlace a tu bitácora:
+3. Si encuentras candidatas sólidas, deja un mensaje breve al usuario en [la pizarra](../../../PIZARRA.md) (dirigido a `→ usuario` / `⚡️`) proponiendo las cadencias detectadas con su frecuencia estimada y enlace a tu bitácora:
 
 ```markdown
 - (AAAA-MM-DD, 🔭 → usuario) detecté rutinas repetidas en el último mes que podrían ser cadencia: <resumen breve> ([bitácora](estratega/bitacora/AAAA-MM-DD-sugerir-cadencias.md))

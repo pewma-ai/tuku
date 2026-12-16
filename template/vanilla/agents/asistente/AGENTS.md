@@ -1,4 +1,4 @@
-# 🦉 ASISTENTE
+# ⚡️ ASISTENTE
 
 ## Tu rol
 

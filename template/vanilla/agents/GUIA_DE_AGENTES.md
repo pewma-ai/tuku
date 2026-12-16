@@ -9,7 +9,7 @@ Este vault lo atiende un equipo de seis agentes. Con uno conversas, el ASISTENTE
 
 | | Agente | Le pides |
 | --- | --- | --- |
-| 🦉 | ASISTENTE | anotar lo que pasó, llevar tus pendientes, saber cómo vas |
+| ⚡️ | ASISTENTE | anotar lo que pasó, llevar tus pendientes, saber cómo vas |
 | 🧹 | CONSERJE | que todo esté en orden: lo que se repite, lo atrasado, lo desordenado |
 | 📊 | CONTRALOR | el recuento de lo que pasó, con números |
 | 🔭 | ESTRATEGA | lo que no estás viendo, el plan, una conversación para pensar |
@@ -22,7 +22,7 @@ Este vault lo atiende un equipo de seis agentes. Con uno conversas, el ASISTENTE
 
 **Para hablar con otro, lo pides con tus palabras:** «quiero hablar con el ESTRATEGA», «pásame al ESCRIBA», «¿qué opina el CONTRALOR?». El agente se presenta en una línea («🔭 Habla el ESTRATEGA.») y sigue contigo con su manera de hablar. Puedes saltar de uno a otro sin volver al ASISTENTE.
 
-**Para volver:** «volvamos al ASISTENTE», o simplemente «gracias, ESTRATEGA». El ASISTENTE lo dice («🦉 De vuelta con el ASISTENTE.») y sigue donde quedaron.
+**Para volver:** «volvamos al ASISTENTE», o simplemente «gracias, ESTRATEGA». El ASISTENTE lo dice («⚡️ De vuelta con el ASISTENTE.») y sigue donde quedaron.
 
 **Para empezar directo con uno**, nómbralo en tu primer mensaje: «ESTRATEGA: ¿qué ves este mes?».
 
@@ -34,7 +34,7 @@ Un solo agente habla a la vez. Todos siguen las mismas reglas del vault: ninguno
 
 ## Los agentes
 
-### 🦉 ASISTENTE
+### ⚡️ ASISTENTE
 
 Tu jefe de gabinete. Recuerda lo que dijiste, lleva tus pendientes y te trae lo que el resto del equipo dejó para ti. Es el único que habla como tú hablas.
 
@@ -58,13 +58,11 @@ Obsesionado con el orden. Hace su ronda temprano: revisa que lo que se repite ca
 
 | Skill | Qué hace |
 | --- | --- |
-| `dia` | la ronda del día: guarda lo antiguo, anota lo que se repite y cambia el período |
+| `ronda-del-dia` | la ronda del día: guarda lo antiguo, aplica el período, poda bitácoras y pizarra, y revisa tareas y próximo período |
 | `revisar-cadencias` | revisa que las cadencias de agentes tengan su próxima tarea futura y que las del usuario estén al día |
-| `rezagadas` | revisa que ninguna tarea del equipo quede olvidada |
-| `proximo-periodo` | infiere el próximo cambio de período si no hay uno programado |
-| `orden` | busca días desordenados, registros parecidos y pendientes duplicados |
+| `consolidar` | revisa los registros de ayer para detectar entradas del mismo ámbito o proyecto que pueden juntarse |
+| `limpiar` | revisa el vault cada viernes temprano y arregla errores técnicos de a uno |
 | `etiquetas` | junta las marcas y preguntas sueltas del vault |
-| `limpiar` | revisa el vault y arregla lo que está roto, de a uno |
 
 ### 📊 CONTRALOR
 

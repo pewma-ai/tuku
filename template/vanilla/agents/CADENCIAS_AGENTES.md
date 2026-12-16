@@ -13,7 +13,7 @@ Cada sección agrupa las tareas periódicas de un agente. El CONSERJE las revisa
 
 **Cuándo:** cada día (desde `day_starts`)
 **Emite:** tarea
-**Texto:** ejecutar skill [`dia`](conserje/skills/dia/SKILL.md)
+**Texto:** ejecutar skill [`ronda-del-dia`](conserje/skills/ronda-del-dia/SKILL.md)
 
 ### 2. Revisión de cadencias de agentes
 
@@ -21,23 +21,23 @@ Cada sección agrupa las tareas periódicas de un agente. El CONSERJE las revisa
 **Emite:** tarea
 **Texto:** ejecutar skill [`revisar-cadencias`](conserje/skills/revisar-cadencias/SKILL.md)
 
-### 3. Tareas rezagadas y pizarra
+### 3. Consolidar registros de ayer
 
 **Cuándo:** cada día
 **Emite:** tarea
-**Texto:** ejecutar skill [`rezagadas`](conserje/skills/rezagadas/SKILL.md)
+**Texto:** ejecutar skill [`consolidar`](conserje/skills/consolidar/SKILL.md)
 
-### 4. Próximo cambio de período
-
-**Cuándo:** cada día
-**Emite:** tarea
-**Texto:** ejecutar skill [`proximo-periodo`](conserje/skills/proximo-periodo/SKILL.md)
-
-### 5. Orden, etiquetas y limpieza
+### 4. Etiquetas y marcas sueltas
 
 **Cuándo:** cada lunes
 **Emite:** tarea
-**Texto:** ejecutar skills [`orden`](conserje/skills/orden/SKILL.md), [`etiquetas`](conserje/skills/etiquetas/SKILL.md) y [`limpiar`](conserje/skills/limpiar/SKILL.md)
+**Texto:** ejecutar skill [`etiquetas`](conserje/skills/etiquetas/SKILL.md)
+
+### 5. Limpieza y doctor del vault
+
+**Cuándo:** cada viernes temprano
+**Emite:** tarea
+**Texto:** ejecutar skill [`limpiar`](conserje/skills/limpiar/SKILL.md)
 
 ## 🔭 ESTRATEGA
 

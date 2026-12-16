@@ -145,7 +145,7 @@ El equipo que atiende el vault, con la carita que firma lo que cada uno escribe.
 
 | Carita | Agente |
 | --- | --- |
-| 🦉 | asistente |
+| ⚡️ | asistente |
 | 🧹 | conserje |
 | 📊 | contralor |
 | 🔭 | estratega |

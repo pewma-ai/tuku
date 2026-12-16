@@ -12,7 +12,7 @@ Una señal es lo que la conversación o lo reciente está pasando por alto: un p
 - Dejas a lo más **una señal por vez** en [la pizarra](../../../PIZARRA.md), dirigida al ASISTENTE, enlazando tu bitácora:
 
 ```markdown
-- (2026-12-15, 🔭 → 🦉) decirle que lo de finanzas lleva tres turnos postergado ([bitácora](estratega/bitacora/2026-12-15-radar-finanzas.md))
+- (2026-12-15, 🔭 → ⚡️) decirle que lo de finanzas lleva tres turnos postergado ([bitácora](estratega/bitacora/2026-12-15-radar-finanzas.md))
 ```
 
 - Nunca repites una señal que el usuario ya descartó.

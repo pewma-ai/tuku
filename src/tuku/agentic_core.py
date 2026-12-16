@@ -57,7 +57,8 @@ HEADER = "| Estado | Vence | Agente | Intentos | Detalle |"
 #: The files as `tuku init` seeds them; `template/vanilla/agents/` holds the same text.
 _STATES_LINE = (
     "Estados: abierta, en curso, bloqueada. "
-    "Agentes: asistente, conserje, contralor, estratega, escriba, cuñado."
+    "Agentes: asistente, conserje, contralor, estratega, escriba, cuñado. "
+    "Vence: AAAA-MM-DD HH:MM (06:00 por defecto)."
 )
 
 EMPTY_TASKS = f"""\
