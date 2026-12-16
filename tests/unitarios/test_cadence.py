@@ -157,7 +157,7 @@ def test_emit_opens_in_window_is_idempotent_and_skips_closed(vault: Path) -> Non
     assert "**Emitida hasta:** 2026-09-10" in text
     before = {p: p.read_text("utf-8") for p in vault.rglob("*.md")}
     again = cadence.emit_in_vault(vault, now=later)
-    assert again.ok and again.mensaje == "sin cadencias que emitir."
+    assert again.ok and again.mensaje.startswith("sin cadencias automáticas que emitir.")
     assert {p: p.read_text("utf-8") for p in vault.rglob("*.md")} == before
     todo.cerrar_en_vault(vault, body="pagar los gastos comunes", now=later)
     cadence.emit_in_vault(vault, now=datetime(2026, 9, 6, 6, 0))
@@ -166,41 +166,57 @@ def test_emit_opens_in_window_is_idempotent_and_skips_closed(vault: Path) -> Non
 
 def test_the_next_occurrence_waits_while_the_previous_pending_is_open(vault: Path) -> None:
     cadence.emit_in_vault(vault, now=datetime(2026, 9, 5, 6, 0))
+    # On the due day itself, an upcoming occurrence waits quietly without flagging overdue.
+    weekly = vault / "ambitos" / "personal" / "CADENCIAS.md"
+    weekly.write_text(
+        CADENCES
+        + "\n## Martes\n\n**Cuándo:** cada martes\n**Emite:** pendiente con fecha\n"
+        "**Texto:** cambiar de turno\n",
+        encoding="utf-8",
+    )
+    same_day = cadence.emit_in_vault(vault, now=datetime(2026, 9, 8, 6, 0))
+    assert same_day.ok and "esperan al pendiente anterior" not in same_day.mensaje
+    # Once the previous pending is overdue, the next occurrence reports it as waiting.
     result = cadence.emit_in_vault(vault, now=datetime(2026, 10, 5, 6, 0))
     assert result.ok and "esperan al pendiente anterior" in result.mensaje
-    assert pending_bodies(vault) == [("pagar los gastos comunes", "2026-09-10")]
-    text = (vault / "ambitos/personal/CADENCIAS.md").read_text("utf-8")
+    assert ("pagar los gastos comunes", "2026-09-10") in pending_bodies(vault)
+    text = weekly.read_text("utf-8")
     assert "**Emitida hasta:** 2026-10-04" not in text
     # Reemplazar lo decide el agente: cierra el viejo y la cadencia sigue.
     todo.cerrar_en_vault(
         vault, body="pagar los gastos comunes", now=datetime(2026, 10, 5, 6, 0)
     )
     cadence.emit_in_vault(vault, now=datetime(2026, 10, 5, 6, 0))
-    assert pending_bodies(vault) == [("pagar los gastos comunes", "2026-10-10")]
+    assert ("pagar los gastos comunes", "2026-10-10") in pending_bodies(vault)
 
 
-def test_unreadable_events_warn_and_hasta_ends_temporary_cadence(vault: Path) -> None:
+def test_non_deterministic_cadences_output_prompt_and_hasta_ends_temporary(vault: Path) -> None:
     cadences_file = vault / "ambitos" / "personal" / "CADENCIAS.md"
     cadences_file.write_text(
         CADENCES.replace(
             "**Texto:** pagar los gastos comunes",
             "**Texto:** pagar los gastos comunes\n**Hasta:** 2026-09-01",
         )
-        + "\n## Rara\n\n**Cuándo:** cuando se pueda\n**Emite:** pendiente con fecha\n"
-        "**Texto:** algo\n",
+        + "\n## Viaje a Garching\n\n**Cuándo:** si alguna vez voy a Garching, Múnich\n"
+        "**Emite:** pendiente con fecha\n**Texto:** llevar adaptador europeo\n",
         encoding="utf-8",
     )
     result = cadence.emit_in_vault(vault, now=datetime(2026, 9, 5, 6, 0))
-    assert result.ok and any("no entiendo" in aviso for aviso in result.avisos)
+    assert result.ok and not result.avisos
     assert pending_bodies(vault) == []
-    # Without **Hasta:** the calendar cadence emits while event and unreadable ones do not.
+    assert "Cadencias para evaluar con criterio" in result.mensaje
+    assert "Viaje a Garching" in result.mensaje
+    assert "si alguna vez voy a Garching, Múnich" in result.mensaje
+    # Without **Hasta:** calendar cadences emit while non-deterministic ones stay in the prompt.
     cadences_file.write_text(
-        CADENCES + "\n## Rara\n\n**Cuándo:** cuando se pueda\n**Emite:** pendiente con fecha\n"
-        "**Texto:** algo\n",
+        CADENCES
+        + "\n## Viaje a Garching\n\n**Cuándo:** si alguna vez voy a Garching, Múnich\n"
+        "**Emite:** pendiente con fecha\n**Texto:** llevar adaptador europeo\n",
         encoding="utf-8",
     )
     result = cadence.emit_in_vault(vault, now=datetime(2026, 9, 5, 6, 0))
-    assert result.ok and any("no entiendo" in aviso for aviso in result.avisos)
+    assert result.ok and not result.avisos
+    assert "Cadencias para evaluar con criterio" in result.mensaje
     assert [b for b, _ in pending_bodies(vault)] == ["pagar los gastos comunes"]
 
 

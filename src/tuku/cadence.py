@@ -344,9 +344,15 @@ def plan_emit(
     warnings: list[str] = []
     opened: list[Opened] = []
     blocked: list[Stuck] = []
+    for_agent: list[Cadence] = []
     for path, text in texts.items():
         for cadence in parse(text, path, scopes.get(path)):
-            outcome = _emit_one(state, cadence, now, horizon, warnings, periods)
+            schedule = parse_when(cadence.when)
+            if schedule is None or isinstance(schedule, str):
+                if cadence.until is None or cadence.until >= today:
+                    for_agent.append(cadence)
+                continue
+            outcome = _emit_one(state, cadence, schedule, now, horizon, warnings)
             if outcome is None:
                 continue
             state, cursor, new, stuck = outcome
@@ -358,14 +364,17 @@ def plan_emit(
                 changed[path] = with_cursor(changed[path], cadence.name, cursor)
     files_out = {**changed, **state_files(state)}
     if not opened and not blocked and changed == dict(texts):
-        message = "sin cadencias que emitir."
+        summary = "sin cadencias automáticas que emitir."
     else:
         parts = []
         if opened:
             parts.append("pendientes abiertos: " + "; ".join(map(str, opened)))
         if blocked:
             parts.append("esperan al pendiente anterior: " + "; ".join(map(str, blocked)))
-        message = ". ".join(parts) or "cadencias al día."
+        summary = ". ".join(parts) or "cadencias al día."
+    message = summary
+    if for_agent:
+        message = summary + "\n\n" + _format_agent_prompt(for_agent, today, horizon)
     change = Change(
         files_out,
         message,
@@ -373,6 +382,29 @@ def plan_emit(
         regenerate=("AHORA.md", "PENDIENTES.md") if opened else (),
     )
     return change, Emission(tuple(opened), tuple(blocked))
+
+
+def _format_agent_prompt(cadences: list[Cadence], today: date, horizon: date) -> str:
+    lines = [
+        f"Cadencias para evaluar con criterio (hoy es {today.isoformat()}, "
+        f"ventana hasta {horizon.isoformat()}):",
+        "Si alguna aplica hoy o en la ventana según el contexto del vault, abre el pendiente "
+        'con `tuku todo open --body "<texto>" --scope <ámbito> --due <fecha>`.',
+        "",
+    ]
+    for c in cadences:
+        scope = c.scope or "sin ámbito"
+        lines.append(f"- [{scope}] {c.name} ({c.path})")
+        lines.append(f"  Cuándo: {c.when}")
+        if c.text:
+            lines.append(f"  Texto: {c.text}")
+        elif c.emits:
+            lines.append(f"  Emite: {c.emits}")
+        if c.emitted_until is not None:
+            lines.append(f"  Emitida hasta: {c.emitted_until.isoformat()}")
+        if c.until is not None:
+            lines.append(f"  Hasta: {c.until.isoformat()}")
+    return "\n".join(lines)
 
 
 def state_files(state: State) -> dict[str, str]:
@@ -394,7 +426,10 @@ def _try_open(
     if any(f.vence[:10] == due for f in same):
         return state, None, None, False
     if same:
-        return state, None, Stuck(cadence.name, cadence.text, due, same[0].vence[:10]), True
+        prev_due = same[0].vence[:10]
+        if prev_due >= now.date().isoformat():
+            return state, None, None, True
+        return state, None, Stuck(cadence.name, cadence.text, due, prev_due), True
     plan = todo.plan_open(
         state,
         body=cadence.text,
@@ -432,21 +467,11 @@ def _emits_a_pending(cadence: Cadence, warnings: list[str]) -> bool:
 def _emit_one(
     state: State,
     cadence: Cadence,
+    schedule: Schedule,
     now: datetime,
     horizon: date,
     warnings: list[str],
-    periods: tuple[str, ...] = (),
 ) -> tuple[State, date | None, list[Opened], list[Stuck]] | None:
-    schedule = parse_when(cadence.when)
-    if schedule is None:
-        # An event: `plan_events` emits it at its period; here only its form is checked.
-        event = parse_event(cadence.when, periods)
-        if isinstance(event, str):
-            warnings.append(f"{cadence.path}: «{cadence.name}»: {event}")
-        return None
-    if isinstance(schedule, str):
-        warnings.append(f"{cadence.path}: «{cadence.name}»: {schedule}")
-        return None
     if not _emits_a_pending(cadence, warnings):
         return None
     today = now.date()

@@ -155,20 +155,20 @@ def test_an_event_form_that_is_not_understood_says_why(
         assert "al entrar en descanso, el jueves del período" in result
 
 
-def test_calendar_emission_warns_of_an_event_it_does_not_understand() -> None:
-    bad = EVENTS.replace("al entrar en vacaciones\n", "al volver de vacaciones\n", 1)
+def test_calendar_emission_routes_events_and_free_text_to_agent_prompt() -> None:
+    free = EVENTS.replace("al entrar en vacaciones\n", "al volver de vacaciones\n", 1)
     emit, _ = cadence.plan_emit(
         state(ahora_with(None)),
-        {EVENTS_PATH: bad},
+        {EVENTS_PATH: free},
         {EVENTS_PATH: "personal"},
         window_days=7,
         now=SAT,
         periods=PERIODS,
     )
-    assert any(
-        "«Avisar al colegio»: no entiendo «al volver de vacaciones»" in w for w in emit.warnings
-    )
-    assert "Pasaje" not in "".join(emit.warnings)
+    assert not emit.warnings
+    assert "Cadencias para evaluar con criterio" in emit.message
+    assert "Avisar al colegio" in emit.message and "al volver de vacaciones" in emit.message
+    assert "Pasaje" in emit.message
 
 
 # --------------------------------------------------------------- tareas de período
