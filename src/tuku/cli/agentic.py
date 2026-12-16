@@ -173,7 +173,7 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
 
     day_p = verbs.add_parser(
         "day",
-        help="el tick del día: aplica el período, actualiza el cursor y rehace vistas",
+        help="ronda del día: período, podas (30d/14d), cursor, vistas y diagnóstico",
         description=(
             "Procesa el día de hoy de forma determinista, sin LLM y sin git. Antes de la "
             "hora `day_starts` de los Valores del libro (06:00 por defecto) el día no "
@@ -181,10 +181,13 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
             "`agents/TAREAS.md` que vencen hoy o antes (`(período: VALOR)` al final del "
             "detalle), toma la última, escribe `period: VALOR` en el frontmatter de "
             "`AHORA.md`, borra la tarea y anota `período: VALOR desde AAAA-MM-DD` en "
-            "`agents/BITACORA.md`. Actualiza `**Último día procesado:**` en "
-            "`agents/BITACORA.md` y regenera `AHORA.md` y `PENDIENTES.md`. Crea "
-            "`agents/TAREAS.md` y `agents/BITACORA.md` si faltan. Correrlo otra vez el "
-            "mismo día no cambia nada."
+            "`agents/BITACORA.md`. Poda secciones de `agents/BITACORA.md` y archivos de "
+            "`agents/<agente>/bitacora/` con más de 30 días, y borra avisos de "
+            "`agents/PIZARRA.md` con más de 14 días anotándolo en la bitácora. Actualiza "
+            "`**Último día procesado:**`, regenera `AHORA.md` y `PENDIENTES.md`, y "
+            "muestra el diagnóstico de `agents/TAREAS.md` (sin agente válido, vencidas, "
+            "bloqueadas o sin próximo período futuro). Correrlo otra vez el mismo día no "
+            "escribe nada."
         ),
     )
     Opciones(day_p).vault()

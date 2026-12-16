@@ -270,3 +270,41 @@ def test_doctor_libro_warns_when_the_book_lacks_day_starts() -> None:
     assert "day_starts" not in old
     revision = revisar_stylebook(old, template)
     assert revision.aviso and "day_starts" in revision.salida
+
+
+def test_plan_day_prunes_log_and_board_and_diagnoses_tasks() -> None:
+    old_log = (
+        core.EMPTY_LOG
+        + "\n## 2026-09-01\n\n- (07:00) reciente.\n"
+        + "\n## 2026-07-01\n\n- (07:00) vieja.\n"
+    )
+    board = (
+        "---\ntype: Board\n---\n\n"
+        "- (2026-08-10, 🧹 → ⚡️) aviso viejo\n"
+        "- (2026-09-02, 🧹 → ⚡️) aviso vigente\n"
+    )
+    tasks = (
+        core.EMPTY_TASKS
+        + "| abierta | 2026-09-01 | fantasma | 0 | tarea vencida y sin dueño |\n"
+        + "| bloqueada | 2026-09-10 | estratega | 3 | tarea bloqueada |\n"
+    )
+    change = core.plan_day(
+        "# Actividad diaria\n",
+        tasks,
+        old_log,
+        day_starts=time(6, 0),
+        now=datetime(2026, 9, 5, 7, 0),
+        periods=("turno", "descanso"),
+        board=board,
+    )
+    assert isinstance(change, Change)
+    assert "## 2026-07-01" not in change.files[core.LOG_FILE]
+    assert "## 2026-09-01" in change.files[core.LOG_FILE]
+    assert "aviso viejo" not in change.files[core.BOARD_FILE]
+    assert "aviso vigente" in change.files[core.BOARD_FILE]
+    assert "borré de la pizarra (>14 días)" in change.files[core.LOG_FILE]
+    assert "Diagnóstico de TAREAS.md:" in change.message
+    assert "sin agente válido" in change.message
+    assert "vencida desde 2026-09-01" in change.message
+    assert "bloqueada (3 intentos" in change.message
+    assert "falta tarea futura de próximo período" in change.message

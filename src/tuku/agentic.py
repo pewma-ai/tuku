@@ -13,8 +13,9 @@ see `agentic_core`.
 
 from __future__ import annotations
 
+import re
 from dataclasses import replace
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from tuku import agentic_core, archive, archivo, cadence, learned_core, stylebook
@@ -138,8 +139,30 @@ def log_in_vault(vault: Path, *, body: str, ask: bool, now: datetime) -> Resulta
     return apply(vault, plan, today=now.date())
 
 
+_AGENT_LOG_FILE = re.compile(r"^(\d{4}-\d{2}-\d{2})-.*\.md$")
+
+
+def _prune_agent_log_files(vault: Path, today: date) -> int:
+    """Deletes `agents/<agente>/bitacora/AAAA-MM-DD-*.md` older than `LOG_RETENTION_DAYS`."""
+    agents_dir = vault / "agents"
+    if not agents_dir.is_dir():
+        return 0
+    cutoff = today - timedelta(days=agentic_core.LOG_RETENTION_DAYS)
+    removed = 0
+    for log_file in sorted(agents_dir.glob("*/bitacora/*.md")):
+        if m := _AGENT_LOG_FILE.match(log_file.name):
+            try:
+                day = date.fromisoformat(m.group(1))
+            except ValueError:
+                continue
+            if day < cutoff:
+                log_file.unlink()
+                removed += 1
+    return removed
+
+
 def day_in_vault(vault: Path, *, now: datetime) -> Resultado:
-    """The tick: applies any due period task, updates the cursor and regenerates views.
+    """The tick: applies due period, prunes logs/board, updates cursor and regenerates views.
 
     Before `day_starts` it does nothing. The files of `agents/` that the vault lacks are
     created from their skeleton.
@@ -150,6 +173,7 @@ def day_in_vault(vault: Path, *, now: datetime) -> Resultado:
     ahora = _read(vault, "AHORA.md", "") or ""
     tasks = _read(vault, agentic_core.TASKS_FILE, agentic_core.EMPTY_TASKS) or ""
     log = _read(vault, agentic_core.LOG_FILE, agentic_core.EMPTY_LOG) or ""
+    board = _read(vault, agentic_core.BOARD_FILE, None)
     plan = agentic_core.plan_day(
         ahora,
         tasks,
@@ -157,8 +181,14 @@ def day_in_vault(vault: Path, *, now: datetime) -> Resultado:
         day_starts=start,
         now=now,
         periods=periodos(vault),
+        board=board,
     )
-    return apply(vault, plan, today=now.date())
+    result = apply(vault, plan, today=now.date())
+    removed = _prune_agent_log_files(vault, now.date())
+    if removed and result.ok:
+        note = f"bitácoras de agentes podadas ({removed} archivo(s) >30 días)."
+        return Resultado.hecho(f"{result.mensaje}\n{note}", avisos=result.avisos)
+    return result
 
 
 def emit_in_vault(vault: Path, *, now: datetime) -> Resultado:

@@ -35,7 +35,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, replace
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 
 from tuku import cadence, todo_core
 from tuku import period as period_mod
@@ -44,6 +44,9 @@ from tuku.resultado import Resultado
 
 TASKS_FILE = "agents/TAREAS.md"
 LOG_FILE = "agents/BITACORA.md"
+BOARD_FILE = "agents/PIZARRA.md"
+LOG_RETENTION_DAYS = 30
+BOARD_RETENTION_DAYS = 14
 
 STATES = ("abierta", "en curso", "bloqueada")
 #: The agents of the team (`devel/borradores/agentes.md`); a task names the one that does it.
@@ -77,7 +80,7 @@ description: "Qué hizo el equipo de agentes, cuándo, y lo que falló o lo sorp
 
 **Último día procesado:** nunca
 
-Una sección `## AAAA-MM-DD` por día. Conserva la última semana (7 días).
+Una sección `## AAAA-MM-DD` por día. Conserva los últimos 30 días.
 """
 
 CATCH_UP_TASK = "preguntar cuánto ponerse al día"
@@ -647,6 +650,90 @@ def plan_period(
     return PeriodStep(tasks, log, None, tuple(notes))
 
 
+_LOG_DAY_HEADING = re.compile(r"^## (\d{4}-\d{2}-\d{2})\s*$")
+_BOARD_DATED_LINE = re.compile(r"^- \((\d{4}-\d{2}-\d{2})(?:,|\))")
+
+
+def prune_log(log: str, *, today: date, keep_days: int = LOG_RETENTION_DAYS) -> tuple[str, int]:
+    """Drops `## AAAA-MM-DD` sections strictly older than `today - keep_days`."""
+    cutoff = today - timedelta(days=keep_days)
+    lines = log.splitlines()
+    out: list[str] = []
+    skipping = False
+    removed = 0
+    for line in lines:
+        if m := _LOG_DAY_HEADING.match(line):
+            try:
+                day = date.fromisoformat(m.group(1))
+            except ValueError:
+                skipping = False
+            else:
+                if day < cutoff:
+                    skipping = True
+                    removed += 1
+                    continue
+                skipping = False
+        if not skipping:
+            out.append(line)
+    if removed == 0:
+        return log, 0
+    while out and out[-1] == "":
+        out.pop()
+    return "\n".join(out) + "\n", removed
+
+
+def prune_board(
+    board: str, *, today: date, keep_days: int = BOARD_RETENTION_DAYS
+) -> tuple[str, list[str]]:
+    """Drops `- (AAAA-MM-DD, ...)` entries strictly older than `today - keep_days`."""
+    cutoff = today - timedelta(days=keep_days)
+    lines = board.splitlines()
+    out: list[str] = []
+    removed: list[str] = []
+    for line in lines:
+        if m := _BOARD_DATED_LINE.match(line):
+            try:
+                day = date.fromisoformat(m.group(1))
+            except ValueError:
+                pass
+            else:
+                if day < cutoff:
+                    removed.append(line)
+                    continue
+        out.append(line)
+    if not removed:
+        return board, []
+    while out and out[-1] == "":
+        out.pop()
+    return "\n".join(out) + "\n", removed
+
+
+def diagnose_tasks(
+    tasks: str, *, today: date, periods: tuple[str, ...] = ()
+) -> list[str]:
+    """Deterministic checks over `TAREAS.md` for the CONSERJE."""
+    rows = parse_tasks(tasks)
+    findings: list[str] = []
+    has_future_period = False
+    for t in rows:
+        if t.level not in LEVELS:
+            findings.append(f"sin agente válido («{t.level}»): {t.detail}")
+        due = t.due_day()
+        if t.period is not None and t.state != "bloqueada" and due is not None and due > today:
+            has_future_period = True
+        if t.state == "bloqueada" or t.attempts >= MAX_ATTEMPTS:
+            findings.append(
+                f"bloqueada ({t.attempts} intentos, agente: {t.level}): {t.detail}"
+            )
+        elif due is not None and due < today:
+            findings.append(
+                f"vencida desde {due.isoformat()} ({t.state}, agente: {t.level}): {t.detail}"
+            )
+    if periods and not has_future_period:
+        findings.append("falta tarea futura de próximo período `(período: ...)` en TAREAS.md")
+    return findings
+
+
 def plan_day(
     ahora: str,
     tasks: str,
@@ -655,13 +742,15 @@ def plan_day(
     day_starts: time,
     now: datetime,
     periods: tuple[str, ...] = (),
+    board: str | None = None,
 ) -> Change | Resultado:
-    """The change of `tuku agents day`: apply due period, update cursor, regenerate views.
+    """The change of `tuku agents day`: period, retention prunes, cursor, views and diagnostics.
 
     Before `day_starts` the day has not begun and nothing is written. Otherwise it applies
-    any period task due today or earlier (removing the task from `TAREAS.md`), updates the
-    `cursor` in `BITACORA.md` and requests regeneration of `AHORA.md` and `PENDIENTES.md`.
-    The second run of a day changes nothing.
+    any period task due today or earlier (removing the task from `TAREAS.md`), prunes
+    `BITACORA.md` (>30 days) and `PIZARRA.md` (>14 days), updates the `cursor`, requests
+    regeneration of `AHORA.md` and `PENDIENTES.md`, and appends a deterministic `TAREAS.md`
+    diagnostic for the CONSERJE when needed. The second run of a day writes nothing.
     """
     if early := not_started(now, day_starts):
         return early
@@ -673,13 +762,33 @@ def plan_day(
         files["AHORA.md"] = period_mod.with_period(ahora, step.entered[0])
     new_log = step.log
     notes = list(step.notes)
+    if board is not None:
+        new_board, dropped = prune_board(board, today=today)
+        if dropped:
+            files[BOARD_FILE] = new_board
+            new_log = add_log_lines(
+                new_log,
+                today,
+                [LogLine(f"borré de la pizarra (>14 días): {item}") for item in dropped],
+                at=now.time(),
+            )
+            notes.append(f"pizarra podada ({len(dropped)} aviso(s) >14 días)")
+    new_log, pruned_days = prune_log(new_log, today=today)
+    if pruned_days:
+        notes.append(f"bitácora podada ({pruned_days} día(s) >30 días)")
     if cursor is None or cursor < today:
         new_log = with_log_cursor(new_log, today)
         notes.append(f"día {today.isoformat()} procesado")
     files |= {TASKS_FILE: step.tasks, LOG_FILE: new_log}
-    message = (
+    summary = (
         ". ".join(notes) + "." if notes else f"el día {today.isoformat()} ya estaba al día."
     )
+    findings = diagnose_tasks(step.tasks, today=today, periods=periods)
+    if findings:
+        diag = "\n".join(["Diagnóstico de TAREAS.md:", *(f"- {f}" for f in findings)])
+        message = f"{summary}\n\n{diag}"
+    else:
+        message = summary
     return Change(
         files,
         message,
