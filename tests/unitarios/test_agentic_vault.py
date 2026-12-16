@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from datetime import date, datetime
 from pathlib import Path
 
@@ -50,6 +51,11 @@ def log_of(vault: Path) -> str:
 
 def tasks_of(vault: Path) -> list[agentic_core.Task]:
     return agentic_core.parse_tasks((vault / agentic_core.TASKS_FILE).read_text("utf-8"))
+
+
+def write_tasks(vault: Path, *rows: str) -> None:
+    text = agentic_core.EMPTY_TASKS + "\n".join(rows) + "\n"
+    (vault / agentic_core.TASKS_FILE).write_text(text, encoding="utf-8")
 
 
 def test_init_seeds_the_corner_and_the_doctor_accepts_it(vault: Path) -> None:
@@ -131,3 +137,99 @@ def test_log_by_hand_writes_one_line_and_does_not_repeat_it(vault: Path) -> None
     log = log_of(vault)
     assert log.count("no pude abrir el portal") == 1
     assert "- (07:00) no pude abrir el portal" in log
+
+
+def test_due_groups_filters_and_returns_json_without_writing(vault: Path) -> None:
+    write_tasks(
+        vault,
+        "| abierta | 2026-08-12 06:00 | conserje | 2 | revisar cadencias |",
+        "| abierta | 2026-08-11 | asistente | 1 | registrar hito |",
+        "| en curso | 2026-08-11 | contralor | 0 | ya tomada |",
+        "| abierta | 2026-08-13 | escriba | 0 | futura |",
+    )
+    before = snapshot(vault)
+    result = agentic.due_in_vault(vault, now=AHORA)
+    assert result.ok
+    assert result.mensaje == (
+        "asistente:\n"
+        "- 2026-08-11: registrar hito\n"
+        "conserje:\n"
+        "- 2026-08-12 06:00: revisar cadencias"
+    )
+    filtered = agentic.due_in_vault(vault, now=AHORA, agente="conserje", json=True)
+    assert filtered.ok
+    assert json.loads(filtered.mensaje) == [
+        {
+            "agente": "conserje",
+            "tareas": [
+                {"vence": "2026-08-12 06:00", "detalle": "revisar cadencias", "intentos": 2}
+            ],
+        }
+    ]
+    assert agentic.due_in_vault(vault, now=AHORA, agente="escriba").mensaje == (
+        "sin tareas vencidas."
+    )
+    assert snapshot(vault) == before
+
+
+def test_take_and_release_apply_only_real_changes(vault: Path) -> None:
+    write_tasks(
+        vault,
+        "| abierta | 2026-08-12 06:00 | conserje | 0 | revisar cadencias |",
+        "| abierta | 2026-08-11 | asistente | 0 | de otro agente |",
+        "| en curso | 2026-08-11 | conserje | 0 | ya tomada |",
+    )
+    taken = agentic.take_in_vault(vault, level="conserje", now=AHORA)
+    assert taken.ok and taken.mensaje == "conserje: 1 tarea(s) en curso."
+    assert [(t.detail, t.state) for t in tasks_of(vault)] == [
+        ("revisar cadencias", "en curso"),
+        ("de otro agente", "abierta"),
+        ("ya tomada", "en curso"),
+    ]
+    before = snapshot(vault)
+    repeated = agentic.take_in_vault(vault, level="conserje", now=AHORA)
+    assert repeated.ok and repeated.mensaje == "sin tareas vencidas que tomar."
+    assert snapshot(vault) == before
+
+    released = agentic.release_in_vault(vault, level="conserje")
+    assert released.ok and released.mensaje == "conserje: 2 tarea(s) devueltas a abierta."
+    assert [(t.detail, t.state) for t in tasks_of(vault)] == [
+        ("revisar cadencias", "abierta"),
+        ("de otro agente", "abierta"),
+        ("ya tomada", "abierta"),
+    ]
+    before = snapshot(vault)
+    repeated = agentic.release_in_vault(vault, level="conserje")
+    assert repeated.ok and repeated.mensaje == "sin tareas en curso que liberar."
+    assert snapshot(vault) == before
+
+
+def test_due_take_and_release_commands(vault: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    write_tasks(vault, "| abierta | 2026-08-12 06:00 | conserje | 4 | revisar |")
+    assert (
+        main(
+            [
+                "agents",
+                "due",
+                "--agente",
+                "conserje",
+                "--json",
+                "--vault",
+                str(vault),
+            ],
+            now=AHORA,
+        )
+        == EXITO
+    )
+    assert json.loads(capsys.readouterr().out) == [
+        {
+            "agente": "conserje",
+            "tareas": [{"vence": "2026-08-12 06:00", "detalle": "revisar", "intentos": 4}],
+        }
+    ]
+    assert main(["agents", "take", "conserje", "--vault", str(vault)], now=AHORA) == EXITO
+    assert capsys.readouterr().out == "conserje: 1 tarea(s) en curso.\n"
+    assert [t.state for t in tasks_of(vault)] == ["en curso"]
+    assert main(["agents", "release", "conserje", "--vault", str(vault)], now=AHORA) == EXITO
+    assert capsys.readouterr().out == "conserje: 1 tarea(s) devueltas a abierta.\n"
+    assert [t.state for t in tasks_of(vault)] == ["abierta"]

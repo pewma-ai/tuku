@@ -12,6 +12,7 @@ see `agentic_core`.
 
 from __future__ import annotations
 
+import json as json_lib
 import re
 from dataclasses import replace
 from datetime import date, datetime, timedelta
@@ -74,6 +75,66 @@ def log_in_vault(vault: Path, *, body: str, now: datetime) -> Resultado:
     log = _read(vault, agentic_core.LOG_FILE, agentic_core.EMPTY_LOG) or ""
     plan = agentic_core.plan_log(log, body=body, now=now)
     return apply(vault, plan, today=now.date())
+
+
+def due_in_vault(
+    vault: Path, *, now: datetime, agente: str | None = None, json: bool = False
+) -> Resultado:
+    """List due tasks by agent without changing the vault."""
+    tasks = _read(vault, agentic_core.TASKS_FILE, agentic_core.EMPTY_TASKS) or ""
+    rows = agentic_core.due_rows(tasks, now=now)
+    grouped: list[tuple[str, list[agentic_core.Task]]] = []
+    for level in agentic_core.LEVELS:
+        if agente is not None and level != agente:
+            continue
+        level_rows = [task for task in rows if task.level == level]
+        if level_rows:
+            grouped.append((level, level_rows))
+    if not grouped:
+        return Resultado.hecho("sin tareas vencidas.")
+    if json:
+        payload = [
+            {
+                "agente": level,
+                "tareas": [
+                    {"vence": task.due, "detalle": task.detail, "intentos": task.attempts}
+                    for task in level_rows
+                ],
+            }
+            for level, level_rows in grouped
+        ]
+        return Resultado.hecho(json_lib.dumps(payload, ensure_ascii=False))
+    lines: list[str] = []
+    for level, level_rows in grouped:
+        lines.append(f"{level}:")
+        lines.extend(f"- {task.due}: {task.detail}" for task in level_rows)
+    return Resultado.hecho("\n".join(lines))
+
+
+def take_in_vault(vault: Path, *, level: str, now: datetime) -> Resultado:
+    """Claim every due task of one agent."""
+    tasks = _read(vault, agentic_core.TASKS_FILE, agentic_core.EMPTY_TASKS) or ""
+    new_tasks, count = agentic_core.claim(tasks, level=level, now=now)
+    if count == 0:
+        return Resultado.hecho("sin tareas vencidas que tomar.")
+    plan = Change(
+        {agentic_core.TASKS_FILE: new_tasks},
+        f"{level}: {count} tarea(s) en curso.",
+    )
+    return apply(vault, plan)
+
+
+def release_in_vault(vault: Path, *, level: str) -> Resultado:
+    """Release every task one agent has in progress."""
+    tasks = _read(vault, agentic_core.TASKS_FILE, agentic_core.EMPTY_TASKS) or ""
+    new_tasks, count = agentic_core.release(tasks, level=level)
+    if count == 0:
+        return Resultado.hecho("sin tareas en curso que liberar.")
+    plan = Change(
+        {agentic_core.TASKS_FILE: new_tasks},
+        f"{level}: {count} tarea(s) devueltas a abierta.",
+    )
+    return apply(vault, plan)
 
 
 _AGENT_LOG_FILE = re.compile(r"^(\d{4}-\d{2}-\d{2})-.*\.md$")

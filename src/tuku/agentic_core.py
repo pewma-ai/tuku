@@ -128,6 +128,19 @@ class Task:
         except IndexError, ValueError:
             return None
 
+    def due_at(self) -> datetime | None:
+        """The instant of `Vence`, defaulting a bare date to 06:00."""
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", self.due):
+            value = f"{self.due} 06:00"
+        elif re.fullmatch(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}", self.due):
+            value = self.due
+        else:
+            return None
+        try:
+            return datetime.strptime(value, "%Y-%m-%d %H:%M")
+        except ValueError:
+            return None
+
     def line(self) -> str:
         detail = self.detail.replace("|", r"\|")
         return f"| {self.state} | {self.due} | {self.level} | {self.attempts} | {detail} |"
@@ -527,26 +540,74 @@ def normalize_task_hours(tasks: str, *, default_hour: str = "06:00") -> tuple[st
     return _joined(lines), changed
 
 
+def due_rows(tasks: str, *, now: datetime) -> list[Task]:
+    """The open rows whose due instant has arrived, in file order."""
+    rows = []
+    for task in parse_tasks(tasks):
+        due_at = task.due_at()
+        if task.state == "abierta" and due_at is not None and due_at <= now:
+            rows.append(task)
+    return rows
+
+
+def _with_state(tasks: str, rows: list[Task], state: str) -> tuple[str, int]:
+    """Rewrite the selected rows to `state`, preserving every other line."""
+    pending = list(rows)
+    lines = tasks.splitlines()
+    changed = 0
+    for i, line in enumerate(lines):
+        task = _task_of(line)
+        if task is None or task not in pending:
+            continue
+        pending.remove(task)
+        lines[i] = replace(task, state=state).line()
+        changed += 1
+    if not changed:
+        return tasks, 0
+    return _joined(lines), changed
+
+
+def claim(tasks: str, *, level: str, now: datetime) -> tuple[str, int]:
+    """Mark the agent's due rows as `en curso` and return the new text and count."""
+    rows = [task for task in due_rows(tasks, now=now) if task.level == level]
+    return _with_state(tasks, rows, "en curso")
+
+
+def release(tasks: str, *, level: str) -> tuple[str, int]:
+    """Return the agent's rows `en curso` to `abierta`."""
+    rows = [
+        task for task in parse_tasks(tasks) if task.level == level and task.state == "en curso"
+    ]
+    return _with_state(tasks, rows, "abierta")
+
+
 def diagnose_tasks(
-    tasks: str, *, today: date, periods: tuple[str, ...] = ()
+    tasks: str, *, now: datetime, periods: tuple[str, ...] = ()
 ) -> list[str]:
     """Deterministic checks over `TAREAS.md` for the CONSERJE."""
     rows = parse_tasks(tasks)
     findings: list[str] = []
     has_future_period = False
+    today = now.date()
     for t in rows:
         if t.level not in LEVELS:
             findings.append(f"sin agente válido («{t.level}»): {t.detail}")
-        due = t.due_day()
-        if t.period is not None and t.state != "bloqueada" and due is not None and due > today:
+        due_day = t.due_day()
+        due_at = t.due_at()
+        if (
+            t.period is not None
+            and t.state != "bloqueada"
+            and due_day is not None
+            and due_day > today
+        ):
             has_future_period = True
         if t.state == "bloqueada" or t.attempts >= MAX_ATTEMPTS:
             findings.append(
                 f"bloqueada ({t.attempts} intentos, agente: {t.level}): {t.detail}"
             )
-        elif due is not None and due < today:
+        elif t.state == "abierta" and due_at is not None and due_at <= now:
             findings.append(
-                f"vencida desde {due.isoformat()} ({t.state}, agente: {t.level}): {t.detail}"
+                f"vencida desde {t.due} ({t.state}, agente: {t.level}): {t.detail}"
             )
     if periods and not has_future_period:
         findings.append("falta tarea futura de próximo período `(período: ...)` en TAREAS.md")
@@ -605,7 +666,7 @@ def plan_day(
     summary = (
         ". ".join(notes) + "." if notes else f"el día {today.isoformat()} ya estaba al día."
     )
-    findings = diagnose_tasks(normalized_tasks, today=today, periods=periods)
+    findings = diagnose_tasks(normalized_tasks, now=now, periods=periods)
     if findings:
         diag = "\n".join(["Diagnóstico de TAREAS.md:", *(f"- {f}" for f in findings)])
         message = f"{summary}\n\n{diag}"

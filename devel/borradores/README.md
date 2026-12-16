@@ -4,7 +4,7 @@ title: "Borradores"
 description: "Índice de los diseños que todavía se piensan y de la lista única de decisiones abiertas."
 status: "vigente"
 Created: "2026-11-02"
-Updated: "2026-12-15"
+Updated: "2026-12-16"
 ---
 
 # borradores
@@ -18,6 +18,7 @@ Cada borrador lleva en su front matter el `status` (borrador, en evaluación, en
 | [cadencias.md](cadencias.md) | `CADENCIAS.md`: formato, la gramática de `Cuándo`, cómo se emiten y lo que mostró tuku-jpgil |
 | [flujo-informacion.md](flujo-informacion.md) | Del dictado a los comandos, las entidades subordinadas y la ambigüedad |
 | [agentes.md](agentes.md) | El equipo de agentes: el asistente y cinco agentes con nombre, personalidad y skills, que reemplazan a `tuku assistant`; con el borrador de su [guía](agentes/GUIA.md) |
+| [comunicacion-y-despacho-de-agentes.md](comunicacion-y-despacho-de-agentes.md) | Comunicación por archivos del vault, disparadores y despacho con `due`, `take` y `release` |
 | [reenfoque-grafo.md](reenfoque-grafo.md) | El vault como grafo: nodos gratis, `AHORA.md` con vistas IA, ventanas coherentes con el ámbito |
 | [tuku-jpgil.md](tuku-jpgil.md) | TUKU desde el uso: tuku-jpgil en uso, el desarrollo desde su fricción y las sesiones de armonización |
 

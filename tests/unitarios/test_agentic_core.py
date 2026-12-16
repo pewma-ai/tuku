@@ -53,6 +53,70 @@ def table(*rows: str) -> str:
     return core.EMPTY_TASKS + "\n".join(rows) + "\n"
 
 
+def test_due_at_reads_an_explicit_time_and_defaults_a_bare_date_to_six() -> None:
+    bare_date = core.Task("abierta", "2026-09-05", "conserje", 0, "sin hora")
+    assert bare_date.due_at() == NOW.replace(hour=6)
+    assert core.Task(
+        "abierta", "2026-09-05 08:30", "conserje", 0, "con hora"
+    ).due_at() == datetime(2026, 9, 5, 8, 30)
+
+
+def test_due_at_rejects_unreadable_dates_and_times() -> None:
+    for due in ("ayer", "2026-02-30", "2026-09-05 6:00", "2026-09-05 25:00"):
+        assert core.Task("abierta", due, "conserje", 0, "mal").due_at() is None
+
+
+def test_diagnose_tasks_uses_the_due_time_and_ignores_rows_in_progress() -> None:
+    tasks = table(
+        "| abierta | 2026-09-05 06:00 | conserje | 0 | ya vencida |",
+        "| en curso | 2026-09-04 06:00 | conserje | 0 | ya tomada |",
+        "| abierta | 2026-09-05 08:00 | conserje | 0 | todavía no |",
+    )
+    assert core.diagnose_tasks(tasks, now=NOW) == [
+        "vencida desde 2026-09-05 06:00 (abierta, agente: conserje): ya vencida"
+    ]
+
+
+def test_due_rows_only_returns_open_rows_whose_instant_has_arrived() -> None:
+    tasks = table(
+        "| abierta | 2026-09-04 | conserje | 0 | ayer |",
+        "| abierta | 2026-09-05 07:00 | asistente | 0 | justo ahora |",
+        "| en curso | 2026-09-04 | conserje | 0 | tomada |",
+        "| abierta | 2026-09-05 07:01 | conserje | 0 | futura |",
+        "| bloqueada | 2026-09-04 | conserje | 3 | bloqueada |",
+        "| abierta | fecha mala | conserje | 0 | ilegible |",
+    )
+    assert [t.detail for t in core.due_rows(tasks, now=NOW)] == ["ayer", "justo ahora"]
+
+
+def test_claim_and_release_transition_only_their_agent_and_are_idempotent() -> None:
+    tasks = table(
+        "| abierta | 2026-09-05 06:00 | conserje | 0 | tomar |",
+        "| abierta | 2026-09-05 06:00 | asistente | 0 | de otro agente |",
+        "| en curso | 2026-09-04 | conserje | 0 | ya estaba tomada |",
+        "| abierta | 2026-09-06 | conserje | 0 | futura |",
+    )
+    claimed, count = core.claim(tasks, level="conserje", now=NOW)
+    assert count == 1
+    assert [(t.detail, t.state) for t in core.parse_tasks(claimed)] == [
+        ("tomar", "en curso"),
+        ("de otro agente", "abierta"),
+        ("ya estaba tomada", "en curso"),
+        ("futura", "abierta"),
+    ]
+    assert core.claim(claimed, level="conserje", now=NOW) == (claimed, 0)
+
+    released, count = core.release(claimed, level="conserje")
+    assert count == 2
+    assert [(t.detail, t.state) for t in core.parse_tasks(released)] == [
+        ("tomar", "abierta"),
+        ("de otro agente", "abierta"),
+        ("ya estaba tomada", "abierta"),
+        ("futura", "abierta"),
+    ]
+    assert core.release(released, level="conserje") == (released, 0)
+
+
 # --------------------------------------------------------------------------- log
 
 

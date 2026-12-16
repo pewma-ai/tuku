@@ -4,13 +4,34 @@ from __future__ import annotations
 
 import argparse
 
-from tuku import agentic, fix, report
+from tuku import agentic, agentic_core, fix, report
 from tuku.cli.helpers import Handler, Subparsers, traducir
 from tuku.cli.opciones import Opciones
 
 
 def _cmd_agents_cadences(args: argparse.Namespace) -> int:
     return traducir(agentic.emit_in_vault(args.vault, now=args.now), "tuku agents cadences")
+
+
+def _cmd_agents_due(args: argparse.Namespace) -> int:
+    return traducir(
+        agentic.due_in_vault(args.vault, now=args.now, agente=args.agente, json=args.json),
+        "tuku agents due",
+    )
+
+
+def _cmd_agents_take(args: argparse.Namespace) -> int:
+    return traducir(
+        agentic.take_in_vault(args.vault, level=args.agente, now=args.now),
+        "tuku agents take",
+    )
+
+
+def _cmd_agents_release(args: argparse.Namespace) -> int:
+    return traducir(
+        agentic.release_in_vault(args.vault, level=args.agente),
+        "tuku agents release",
+    )
 
 
 def _cmd_agents_link(args: argparse.Namespace) -> int:
@@ -101,6 +122,64 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         ),
     )
     Opciones(day_p).vault()
+
+    due_p = verbs.add_parser(
+        "due",
+        help="lista las tareas vencidas y abiertas, agrupadas por agente",
+        description=(
+            "Lee `agents/TAREAS.md` (si falta, lo considera vacío) y muestra las filas "
+            "`abierta` cuyo `Vence` ya llegó, agrupadas por agente. Una fecha sin hora "
+            "vence a las 06:00. No escribe nada. `--agente` limita la lista a un agente "
+            "y `--json` entrega objetos con `agente` y sus `tareas` (`vence`, `detalle`, "
+            "`intentos`)."
+        ),
+    )
+    Opciones(due_p).vault()
+    due_p.add_argument(
+        "--agente",
+        choices=agentic_core.LEVELS,
+        default=None,
+        metavar="AGENTE",
+        help="solo las tareas de este agente",
+    )
+    due_p.add_argument(
+        "--json",
+        action="store_true",
+        help="salida JSON en vez de texto legible",
+    )
+
+    take_p = verbs.add_parser(
+        "take",
+        help="marca como `en curso` las tareas vencidas de un agente",
+        description=(
+            "Lee `agents/TAREAS.md` y cambia a `en curso` las filas `abierta` de AGENTE "
+            "cuyo `Vence` ya llegó. Una fecha sin hora vence a las 06:00. Las filas ya "
+            "`en curso` no se vuelven a tomar. Si no hay ninguna, no escribe nada."
+        ),
+    )
+    take_p.add_argument(
+        "agente",
+        choices=agentic_core.LEVELS,
+        metavar="AGENTE",
+        help="agente que toma sus tareas vencidas",
+    )
+    Opciones(take_p).vault()
+
+    release_p = verbs.add_parser(
+        "release",
+        help="devuelve a `abierta` las tareas `en curso` de un agente",
+        description=(
+            "Lee `agents/TAREAS.md` y devuelve a `abierta` todas las filas `en curso` de "
+            "AGENTE, estén vencidas o no. Si no hay ninguna, no escribe nada."
+        ),
+    )
+    release_p.add_argument(
+        "agente",
+        choices=agentic_core.LEVELS,
+        metavar="AGENTE",
+        help="agente cuyas tareas se liberan",
+    )
+    Opciones(release_p).vault()
 
     plan_p = verbs.add_parser(
         "plan",
@@ -194,6 +273,9 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
     return {
         ("agents", "cadences"): _cmd_agents_cadences,
         ("agents", "day"): _cmd_assistant_day,
+        ("agents", "due"): _cmd_agents_due,
+        ("agents", "take"): _cmd_agents_take,
+        ("agents", "release"): _cmd_agents_release,
         ("agents", "link"): _cmd_agents_link,
         ("agents", "plan"): _cmd_assistant_plan,
         ("agents", "log"): _cmd_assistant_log,

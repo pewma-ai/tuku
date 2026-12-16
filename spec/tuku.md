@@ -170,6 +170,9 @@ Lo que el agente necesita para decidir, sin abrir archivos. Solo lee. **Sin tema
 
 ```text
 tuku agents day
+tuku agents due [--agente AGENTE] [--json]
+tuku agents take AGENTE
+tuku agents release AGENTE
 tuku agents plan [--period]
 tuku agents log --body TEXTO
 tuku agents cadences
@@ -184,7 +187,7 @@ La operación del equipo de agentes: cada pieza es un comando que un agente corr
 - `plan` escribe el capítulo `Plan` del período que empieza, en el archivo `reportes/AAAA-MM-DD-<período>.md` (con `type: Report`, `description`, `period`, `from` y `to`), donde el contralor escribe después el reporte a mano, con juicio, según `template_reporte.md`: los pendientes abiertos con fecha dentro del período, las cadencias que emiten en él y lo atrasado del anterior; la intención, lo que no entra y las señales a vigilar quedan como `Por redactar.`. Sin `--period` planea el que está en curso. Un capítulo `Plan` que ya existe no se toca. Abre una vez el pendiente `revisar el plan del período X (desde AAAA-MM-DD)`.
 - `agentes/APRENDIDO.md` (`type: Learned`) lo escribe el agente a mano, sin comando: una sección `##` con la regla en una línea, `Estado:` (`propuesta`, `ofrecida`, `aceptada` o `descartada`), el `Tema:` si lo hay y la lista `Evidencia:` con una línea `- AAAA-MM-DD: registro` por cada registro que la sostiene. `tuku context learned` las imprime y `tuku doctor` rechaza una inferencia sin evidencia o con un estado desconocido.
 - `log` anota una línea en la bitácora bajo el día de hoy, y no la repite si ya está.
-- `agentes/TAREAS.md` (el trabajo del equipo: tareas, no pendientes) lo editan los agentes a mano. `day` lo diagnostica (tareas sin agente válido, vencidas, bloqueadas o sin próximo período futuro), normaliza sus horas a `HH:MM` (06:00 por defecto) y aplica las tareas de período; `cadences` abre en él `decidir qué hacer con el pendiente anterior de <cadencia>`.
+- `agentes/TAREAS.md` (el trabajo del equipo: tareas, no pendientes) lo editan los agentes a mano. `day` lo diagnostica (tareas sin agente válido, vencidas, bloqueadas o sin próximo período futuro), normaliza sus horas a `HH:MM` (06:00 por defecto) y aplica las tareas de período; `cadences` abre en él `decidir qué hacer con el pendiente anterior de <cadencia>`. `due` lista las tareas abiertas cuyo `Vence` ya llegó, agrupadas por agente y sin escribir; `take AGENTE` las marca `en curso` para que otro agente no las tome, y `release AGENTE` devuelve a `abierta` las que ese agente tenía `en curso`.
 - `stylebook` agrupa los cambios que el asistente hace en el libro de estilo, para poder enganchar hooks. `set-periods` escribe `periods` en los Valores del libro y comprueba que sigan siendo YAML válido.
 - `cadence emit` abre como `tuku todo open --due` los pendientes de las cadencias de calendario que caen en la ventana, y deja el cursor en `**Emitida hasta:**` de cada una. Si existe `agentes/BITACORA.md` anota en ella lo que abre.
 
