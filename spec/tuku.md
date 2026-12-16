@@ -181,7 +181,7 @@ tuku agents task close TEXTO [--reason]
 tuku agents task update TEXTO [--status] [--attempts] [--due]
 tuku agents task list
 tuku agents task next
-tuku agents cadence emit
+tuku agents cadences
 tuku agents stylebook set-periods VALOR…
 ```
 

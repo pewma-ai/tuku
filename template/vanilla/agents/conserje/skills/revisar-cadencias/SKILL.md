@@ -19,7 +19,7 @@ Revisas que las cadencias vivas de cada ámbito cubran 3 días atrás y 3 días 
 
 ```bash
 tuku context cadence
-tuku agents cadence emit
+tuku agents cadences
 ```
 
 ## Reglas

@@ -76,6 +76,13 @@ def test_window_schedules_open_at_start_and_are_due_at_end() -> None:
     assert [(o.start.isoformat(), o.due.isoformat()) for o in inside] == [
         ("2026-08-05", "2026-08-10")
     ]
+    seasonal = schedule("del día 1 al día 4 de cada mes, de marzo a diciembre").occurrences(
+        date(2026, 1, 1), date(2026, 4, 10)
+    )
+    assert [(o.start.isoformat(), o.due.isoformat()) for o in seasonal] == [
+        ("2026-03-01", "2026-03-04"),
+        ("2026-04-01", "2026-04-04"),
+    ]
 
 
 def test_event_is_not_calendar_and_garbage_is_explained() -> None:
@@ -197,7 +204,7 @@ def test_unreadable_events_warn_and_hasta_ends_temporary_cadence(vault: Path) ->
     assert [b for b, _ in pending_bodies(vault)] == ["pagar los gastos comunes"]
 
 
-def test_context_cadence_lists_the_assistants_and_skips_archived_scopes(vault: Path) -> None:
+def test_context_cadence_lists_living_scopes_and_skips_archived_and_agents(vault: Path) -> None:
     (vault / "agents" / "CADENCIAS_AGENTES.md").write_text(
         "## Plan del período\n\n**Cuándo:** cada viernes\n**Emite:** tarea\n", encoding="utf-8"
     )
@@ -208,9 +215,6 @@ def test_context_cadence_lists_the_assistants_and_skips_archived_scopes(vault: P
     )
     result = context.del_vault(vault, "cadence", now=AHORA)
     assert result.ok
-    assert (
-        "## Plan del período" in result.mensaje
-        and "origen: agents/CADENCIAS_AGENTES.md" in result.mensaje
-    )
     assert "## Gastos comunes" in result.mensaje
     assert "Viejos" not in result.mensaje
+    assert "Plan del período" not in result.mensaje

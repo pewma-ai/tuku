@@ -13,10 +13,8 @@ from tuku.config import REPORTES_VALIDOS
 from tuku.learned_core import MARKS, STATUSES
 
 
-def _cmd_assistant_cadence_emit(args: argparse.Namespace) -> int:
-    return traducir(
-        agentic.emit_in_vault(args.vault, now=args.now), "tuku agents cadence emit"
-    )
+def _cmd_agents_cadences(args: argparse.Namespace) -> int:
+    return traducir(agentic.emit_in_vault(args.vault, now=args.now), "tuku agents cadences")
 
 
 def _cmd_assistant_day(args: argparse.Namespace) -> int:
@@ -154,18 +152,12 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
     )
     verbs = agents_p.add_subparsers(dest="verb", required=True)
 
-    cadence_p = verbs.add_parser(
-        "cadence",
-        help="cadencias: reglas que abren un pendiente con fecha cada cierto tiempo",
-        description="Las cadencias viven en `CADENCIAS.md` de `agents/` y de cada ámbito.",
-    )
-    actions = cadence_p.add_subparsers(dest="subverb", required=True)
-    emit_p = actions.add_parser(
-        "emit",
-        help="abre los pendientes de las cadencias que caen en la ventana",
+    cadences_p = verbs.add_parser(
+        "cadences",
+        help="emite los pendientes de las cadencias por ámbito en la ventana",
         description=(
-            "Lee los `CADENCIAS.md` de `agents/` y de los ámbitos vivos. Por cada "
-            "cadencia de calendario con `Emite: pendiente con fecha`, abre como "
+            "Lee los `CADENCIAS.md` de los ámbitos vivos (`ambitos/`, sin archivados). "
+            "Por cada cadencia de calendario con `Emite: pendiente con fecha`, abre como "
             "`tuku todo open --due` cada ocurrencia que cae entre hoy y `window_days` "
             "días más, y deja en `**Emitida hasta:**` el último día revisado, de modo que "
             "correrlo otra vez no abre nada. Una cadencia sin cursor parte hoy: nada se "
@@ -177,7 +169,7 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
             "con el pendiente anterior de <cadencia>`; no crea esos archivos."
         ),
     )
-    Opciones(emit_p).vault()
+    Opciones(cadences_p).vault()
 
     day_p = verbs.add_parser(
         "day",
@@ -521,7 +513,7 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
     Opciones(periods_p).vault()
 
     return {
-        ("agents", "cadence emit"): _cmd_assistant_cadence_emit,
+        ("agents", "cadences"): _cmd_agents_cadences,
         ("agents", "day"): _cmd_assistant_day,
         ("agents", "report"): _cmd_assistant_report,
         ("agents", "plan"): _cmd_assistant_plan,

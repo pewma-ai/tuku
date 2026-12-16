@@ -94,9 +94,7 @@ def test_the_tick_reads_day_starts_from_the_book(vault: Path) -> None:
 def test_cadence_emit_by_hand_logs_only_when_log_exists(
     vault: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    code = main(
-        ["agents", "cadence", "emit", "--vault", str(vault)], now=datetime(2026, 9, 5, 6, 30)
-    )
+    code = main(["agents", "cadences", "--vault", str(vault)], now=datetime(2026, 9, 5, 6, 30))
     assert code == EXITO
     assert "pendientes abiertos: pagar los gastos comunes" in capsys.readouterr().out
     assert "abrí el pendiente «pagar los gastos comunes»" in log_of(vault)

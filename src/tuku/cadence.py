@@ -92,7 +92,10 @@ _SOME_MONTHS = re.compile(
     rf"^el día (?P<d>\d{{1,2}}) de (?P<m>{_MONTH}(?:(?:, | y ){_MONTH})*)$"
 )
 _WEEKLY = re.compile(rf"^cada (?P<w>{_WEEKDAY})$")
-_WINDOW = re.compile(r"^del día (?P<a>\d{1,2}) al día (?P<b>\d{1,2}) de cada mes$")
+_WINDOW = re.compile(
+    rf"^del día (?P<a>\d{{1,2}}) al día (?P<b>\d{{1,2}}) de cada mes"
+    rf"(?:, de (?P<ma>{_MONTH}) a (?P<mb>{_MONTH}))?$"
+)
 _FIELD = re.compile(r"^\*\*(?P<key>[^:*]+):\*\*\s*(?P<value>.*?)\s*$")
 
 CURSOR_KEY = "Emitida hasta"
@@ -169,11 +172,7 @@ def parse_when(text: str) -> Schedule | str | None:
         return None
     if m := _EVERY_MONTH.match(clean):
         day = _day(m["d"])
-        if m["a"]:
-            a, b = MONTHS.index(m["a"]) + 1, MONTHS.index(m["b"]) + 1
-            months = frozenset(range(a, b + 1) if a <= b else [*range(a, 13), *range(1, b + 1)])
-        else:
-            months = frozenset(range(1, 13))
+        months = _month_range(m["a"], m["b"])
         return Schedule("monthly", day=day, months=months) if day else _bad_day(m["d"])
     if m := _SOME_MONTHS.match(clean):
         day = _day(m["d"])
@@ -185,8 +184,9 @@ def parse_when(text: str) -> Schedule | str | None:
         return Schedule("weekly", weekday=names.index(key))
     if m := _WINDOW.match(clean):
         a, b = _day(m["a"]), _day(m["b"])
+        months = _month_range(m["ma"], m["mb"])
         return (
-            Schedule("window", day=a, end_day=b)
+            Schedule("window", day=a, end_day=b, months=months)
             if a and b
             else _bad_day(f"{m['a']} o {m['b']}")
         )
@@ -195,6 +195,13 @@ def parse_when(text: str) -> Schedule | str | None:
         "«el día 10 de abril, junio y noviembre», «cada jueves», "
         "«del día 31 al día 4 de cada mes»."
     )
+
+
+def _month_range(start: str | None, end: str | None) -> frozenset[int]:
+    if not start or not end:
+        return frozenset(range(1, 13))
+    a, b = MONTHS.index(start) + 1, MONTHS.index(end) + 1
+    return frozenset(range(a, b + 1) if a <= b else [*range(a, 13), *range(1, b + 1)])
 
 
 def _day(value: str) -> int:
@@ -261,12 +268,13 @@ def with_cursor(text: str, name: str, cursor: date) -> str:
 
 
 def files(vault: Path) -> list[Path]:
-    """Every `CADENCIAS.md` alive: the assistant's first, then the scopes', shallow to deep.
+    """Every `CADENCIAS.md` of living scopes, shallow to deep.
 
     A scope archived in `ambitos/ARCHIVADOS/` is dead and its cadences with it.
+    Agent cadences live in `agents/CADENCIAS_AGENTES.md` and are managed by agents.
     """
     root = vault / "ambitos"
-    found = sorted(
+    return sorted(
         (
             p
             for p in (root.rglob("CADENCIAS.md") if root.is_dir() else [])
@@ -274,13 +282,10 @@ def files(vault: Path) -> list[Path]:
         ),
         key=lambda p: (len(p.relative_to(vault).parts), p.relative_to(vault).as_posix()),
     )
-    own = vault / ASSISTANT_FILE
-    return [own, *found] if own.is_file() else found
 
 
 def _scope_of(vault: Path, path: Path) -> str | None:
-    rel = path.relative_to(vault)
-    return None if rel.as_posix() == ASSISTANT_FILE else rel.parent.name
+    return path.relative_to(vault).parent.name
 
 
 @dataclass(frozen=True)
