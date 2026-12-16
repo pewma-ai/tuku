@@ -182,6 +182,7 @@ tuku agents task update TEXTO [--status] [--attempts] [--due]
 tuku agents task list
 tuku agents task next
 tuku agents cadences
+tuku agents link ARCHIVO DESTINO --to|--broken
 tuku agents stylebook set-periods VALOR…
 ```
 

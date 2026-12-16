@@ -424,3 +424,58 @@ def reubicar(texto: str, desde_viejo: str, desde_nuevo: str, movidos: Mapping[st
     for inicio, fin, nuevo in sorted(reemplazos, reverse=True):
         salida = salida[:inicio] + nuevo + salida[fin:]
     return salida
+
+
+def reparar(
+    texto: str,
+    desde: str,
+    destino_roto: str,
+    *,
+    hacia: str | None = None,
+    roto: bool = False,
+) -> tuple[str, int]:
+    """Reescribe o desmonta cada link de `texto` que apunta a `destino_roto`.
+
+    Con `hacia` (ruta relativa al vault, opcionalmente con `#ancla`) recalcula la
+    ruta relativa desde `desde`. Con `roto=True` quita el link y deja
+    `"Título" (link roto)`. Reconoce tanto links Markdown como wikilinks
+    (`[[destino]]`), ignorando código inline y bloques cercados.
+    """
+    objetivo = unquote(destino_roto).strip()
+    oculto = _sin_codigo(texto)
+    reemplazos: list[tuple[int, int, str]] = []
+
+    hacia_ruta, _, hacia_ancla = (hacia or "").partition("#")
+    for m in _MD.finditer(oculto):
+        dest = m.group("destino")
+        if dest != destino_roto and unquote(dest) != objetivo:
+            continue
+        etiqueta = texto[m.start("texto") : m.end("texto")]
+        if roto:
+            titulo = etiqueta.strip() or posixpath.basename(unquote(dest))
+            nuevo = f'"{titulo}" (link roto)'
+        else:
+            ancla = hacia_ancla or dest.partition("#")[2]
+            href = relativa(desde, hacia_ruta)
+            nuevo = md(etiqueta, f"{href}#{ancla}" if ancla else href)
+        reemplazos.append((m.start(), m.end(), nuevo))
+
+    for w in wikilinks(texto):
+        if destino_roto not in (w.original, w.destino) and objetivo != w.destino:
+            continue
+        if roto:
+            titulo = (w.alias or w.destino or (w.ancla or "")).strip()
+            nuevo = f'"{titulo}" (link roto)'
+        else:
+            ancla = hacia_ancla or (w.ancla or "")
+            etiqueta = w.alias or _sin_md(posixpath.basename(hacia_ruta))
+            href = relativa(desde, hacia_ruta)
+            nuevo = md(etiqueta, f"{href}#{ancla}" if ancla else href)
+        reemplazos.append((w.inicio, w.fin, nuevo))
+
+    if not reemplazos:
+        return texto, 0
+    salida = texto
+    for inicio, fin, nuevo in sorted(reemplazos, reverse=True):
+        salida = salida[:inicio] + nuevo + salida[fin:]
+    return salida, len(reemplazos)

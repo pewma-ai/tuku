@@ -100,3 +100,42 @@ def test_fix_alcanza_los_ciclos_cerrados_y_corregir_despacha_por_tema(tmp_path: 
     )
     with pytest.raises(KeyError):
         fix.corregir(v, "inexistente", now=datetime(2026, 8, 5, 9, 0))
+
+
+def test_repair_link_redirige_o_marca_roto_y_conserva_mtime(tmp_path: Path) -> None:
+    v = _vault(
+        tmp_path,
+        {
+            "bitacoras/2026.md": (
+                "- [Vieja](../../vieja.md#sec) y [Perdida](../../perdida.md) "
+                "y [[fantasma|Fantasma]] y `[no](../../perdida.md)`\n"
+            ),
+            "notas/nueva.md": "# Nueva\n",
+        },
+    )
+    bita = v / "bitacoras/2026.md"
+    os.utime(bita, (1_700_000_000, 1_700_000_000))
+
+    r1 = fix.repair_link(
+        v, file_rel="bitacoras/2026.md", target="../../vieja.md#sec", to="notas/nueva.md"
+    )
+    r2 = fix.repair_link(
+        v, file_rel="bitacoras/2026.md", target="../../perdida.md", broken=True
+    )
+    r3 = fix.repair_link(
+        v, file_rel="bitacoras/2026.md", target="[[fantasma|Fantasma]]", broken=True
+    )
+
+    assert r1.ok and r2.ok and r3.ok
+    assert int(bita.stat().st_mtime) == 1_700_000_000
+    assert bita.read_text(encoding="utf-8") == (
+        '- [Vieja](../notas/nueva.md#sec) y "Perdida" (link roto) '
+        'y "Fantasma" (link roto) y `[no](../../perdida.md)`\n'
+    )
+
+
+def test_repair_link_rechaza_destino_inexistente_o_sin_coincidencia(tmp_path: Path) -> None:
+    v = _vault(tmp_path, {"AHORA.md": "- [a](roto.md)\n"})
+    assert not fix.repair_link(v, file_rel="AHORA.md", target="roto.md", to="no/existe.md").ok
+    assert not fix.repair_link(v, file_rel="AHORA.md", target="otro.md", broken=True).ok
+    assert not fix.repair_link(v, file_rel="no.md", target="roto.md", broken=True).ok

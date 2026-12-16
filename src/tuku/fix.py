@@ -88,6 +88,56 @@ def fix_link(vault: Path) -> Resultado:
     )
 
 
+def repair_link(
+    vault: Path,
+    *,
+    file_rel: str,
+    target: str,
+    to: str | None = None,
+    broken: bool = False,
+) -> Resultado:
+    """Reescribe o marca como `(link roto)` un link puntual en un archivo del vault.
+
+    Opera sobre cualquier `.md` del vault, incluido `bitacoras/`, conservando su
+    fecha de modificación. Con `to` valida que el destino exista en el vault y
+    calcula la ruta relativa; con `broken` desmonta el link dejando
+    `"Título" (link roto)`.
+    """
+    if bool(to) == bool(broken):
+        return Resultado.rechazo("Indica `--to RUTA` o `--broken`, nunca ambos ni ninguno.")
+    raiz = vault.resolve()
+    ruta = (vault / file_rel).resolve()
+    try:
+        rel = ruta.relative_to(raiz).as_posix()
+    except ValueError:
+        return Resultado.rechazo(f"{file_rel}: está fuera del vault.")
+    if not ruta.is_file():
+        return Resultado.rechazo(f"{rel}: no existe en el vault.")
+
+    hacia: str | None = None
+    if to is not None:
+        ruta_to, sep, ancla = to.partition("#")
+        dest = (vault / ruta_to).resolve()
+        try:
+            rel_to = dest.relative_to(raiz).as_posix()
+        except ValueError:
+            return Resultado.rechazo(f"{to}: destino fuera del vault.")
+        if not dest.exists():
+            return Resultado.rechazo(f"{rel_to}: el destino no existe en el vault.")
+        hacia = f"{rel_to}#{ancla}" if sep else rel_to
+
+    texto = archivo.leer(ruta)
+    nuevo, cantidad = link.reparar(texto, rel, target, hacia=hacia, roto=broken)
+    if cantidad == 0:
+        return Resultado.rechazo(f"{rel}: no encontré ningún link a {target!r}.")
+    archivo.escribir(ruta, nuevo, conservar_fecha=True)
+    if broken:
+        return Resultado.hecho(
+            f"{rel}: {cantidad} link(s) a {target!r} marcado(s) como (link roto)."
+        )
+    return Resultado.hecho(f"{rel}: {cantidad} link(s) a {target!r} redirigido(s) a {hacia}.")
+
+
 def fix_todo(vault: Path, *, now: datetime) -> Resultado:
     """Repara `PENDIENTES.md` y `AHORA.md`.
 

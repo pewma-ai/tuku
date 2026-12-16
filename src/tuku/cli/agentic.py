@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 import sys
 
-from tuku import agentic, report
+from tuku import agentic, fix, report
 from tuku.agentic_core import LEVELS, MAX_ATTEMPTS, STATES
 from tuku.cli.helpers import USO, Handler, Subparsers, traducir
 from tuku.cli.opciones import Opciones, cuerpo_de_registro
@@ -15,6 +15,19 @@ from tuku.learned_core import MARKS, STATUSES
 
 def _cmd_agents_cadences(args: argparse.Namespace) -> int:
     return traducir(agentic.emit_in_vault(args.vault, now=args.now), "tuku agents cadences")
+
+
+def _cmd_agents_link(args: argparse.Namespace) -> int:
+    return traducir(
+        fix.repair_link(
+            args.vault,
+            file_rel=args.archivo,
+            target=args.destino,
+            to=args.to,
+            broken=args.broken,
+        ),
+        "tuku agents link",
+    )
 
 
 def _cmd_assistant_day(args: argparse.Namespace) -> int:
@@ -515,9 +528,33 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
     )
     Opciones(periods_p).vault()
 
+    link_p = verbs.add_parser(
+        "link",
+        help="corrige un link roto en un archivo o lo marca como (link roto)",
+        description=(
+            "Reescribe o desmonta un link roto en cualquier `.md` del vault (incluido "
+            "`bitacoras/`), conservando la fecha de modificación. Con `--to RUTA` "
+            "valida que el destino exista y calcula la ruta relativa; con `--broken` "
+            'reemplaza el link por `"Título" (link roto)`.'
+        ),
+    )
+    link_p.add_argument("archivo", metavar="ARCHIVO", help="archivo relativo al vault")
+    link_p.add_argument(
+        "destino", metavar="DESTINO", help="destino roto del link o wikilink original"
+    )
+    accion = link_p.add_mutually_exclusive_group(required=True)
+    accion.add_argument(
+        "--to", metavar="RUTA", default=None, help="ruta nueva relativa al vault"
+    )
+    accion.add_argument(
+        "--broken", action="store_true", help='reemplaza el link por `"Título" (link roto)`'
+    )
+    Opciones(link_p).vault()
+
     return {
         ("agents", "cadences"): _cmd_agents_cadences,
         ("agents", "day"): _cmd_assistant_day,
+        ("agents", "link"): _cmd_agents_link,
         ("agents", "report"): _cmd_assistant_report,
         ("agents", "plan"): _cmd_assistant_plan,
         ("agents", "learn"): _cmd_assistant_learn,
