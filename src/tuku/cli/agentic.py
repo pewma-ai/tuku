@@ -3,14 +3,11 @@
 from __future__ import annotations
 
 import argparse
-import sys
 
 from tuku import agentic, fix, report
-from tuku.agentic_core import LEVELS, MAX_ATTEMPTS, STATES
-from tuku.cli.helpers import USO, Handler, Subparsers, traducir
-from tuku.cli.opciones import Opciones, cuerpo_de_registro
+from tuku.cli.helpers import Handler, Subparsers, traducir
+from tuku.cli.opciones import Opciones
 from tuku.config import REPORTES_VALIDOS
-from tuku.learned_core import MARKS, STATUSES
 
 
 def _cmd_agents_cadences(args: argparse.Namespace) -> int:
@@ -36,7 +33,7 @@ def _cmd_assistant_day(args: argparse.Namespace) -> int:
 
 def _cmd_assistant_log(args: argparse.Namespace) -> int:
     return traducir(
-        agentic.log_in_vault(args.vault, body=args.body, ask=args.ask, now=args.now),
+        agentic.log_in_vault(args.vault, body=args.body, now=args.now),
         "tuku agents log",
     )
 
@@ -56,43 +53,6 @@ def _cmd_assistant_report(args: argparse.Namespace) -> int:
     )
 
 
-def _cmd_assistant_learn(args: argparse.Namespace) -> int:
-    if not args.body:
-        print(
-            "tuku agents learn: falta `--body`: la regla que infieres, en una línea. "
-            'Con `--evidence "AAAA-MM-DD: registro"` por cada registro que la sostiene; '
-            "`learn list` y `learn mark` leen y marcan las ya anotadas.",
-            file=sys.stderr,
-        )
-        return USO
-    return traducir(
-        agentic.learn_in_vault(
-            args.vault,
-            body=args.body,
-            evidence=args.evidence or [],
-            topic=args.topic,
-            now=args.now,
-        ),
-        "tuku agents learn",
-    )
-
-
-def _cmd_assistant_learn_list(args: argparse.Namespace) -> int:
-    return traducir(
-        agentic.learn_list_in_vault(args.vault, status=args.status),
-        "tuku agents learn list",
-    )
-
-
-def _cmd_assistant_learn_mark(args: argparse.Namespace) -> int:
-    return traducir(
-        agentic.learn_mark_in_vault(
-            args.vault, text=args.texto, status=args.status, now=args.now
-        ),
-        "tuku agents learn mark",
-    )
-
-
 def _cmd_assistant_plan(args: argparse.Namespace) -> int:
     return traducir(
         report.plan_in_vault(args.vault, period_name=args.period, now=args.now),
@@ -100,57 +60,10 @@ def _cmd_assistant_plan(args: argparse.Namespace) -> int:
     )
 
 
-def _cmd_assistant_task_open(args: argparse.Namespace) -> int:
-    return traducir(
-        agentic.open_task_in_vault(
-            args.vault,
-            detail=args.body,
-            due=args.due.celda(),
-            level=args.level,
-            now=args.now,
-            period_name=args.period,
-        ),
-        "tuku agents task open",
-    )
-
-
-def _cmd_assistant_task_update(args: argparse.Namespace) -> int:
-    return traducir(
-        agentic.update_task_in_vault(
-            args.vault,
-            detail=args.texto,
-            status=args.status,
-            attempts=args.attempts,
-            due=args.due.celda(),
-            now=args.now,
-        ),
-        "tuku agents task update",
-    )
-
-
 def _cmd_assistant_stylebook_set_periods(args: argparse.Namespace) -> int:
     return traducir(
         agentic.set_periods_in_vault(args.vault, names=args.valores, now=args.now),
         "tuku agents stylebook set-periods",
-    )
-
-
-def _cmd_assistant_task_close(args: argparse.Namespace) -> int:
-    return traducir(
-        agentic.close_task_in_vault(
-            args.vault, detail=args.texto, reason=args.reason, now=args.now
-        ),
-        "tuku agents task close",
-    )
-
-
-def _cmd_assistant_task_list(args: argparse.Namespace) -> int:
-    return traducir(agentic.list_tasks_in_vault(args.vault), "tuku agents task list")
-
-
-def _cmd_assistant_task_next(args: argparse.Namespace) -> int:
-    return traducir(
-        agentic.next_task_in_vault(args.vault, now=args.now), "tuku agents task next"
     )
 
 
@@ -297,207 +210,18 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         help="el período a planear, de `periods`; por defecto, el que está en curso",
     )
 
-    learn_p = verbs.add_parser(
-        "learn",
-        help="anota lo que el asistente infiere del autor, con su evidencia",
-        description=(
-            "Agrega a `agents/APRENDIDO.md` una inferencia: una sección con la regla en una "
-            "línea (`--body`), `Estado: propuesta`, el `Tema:` si se da y la lista "
-            "`Evidencia:` con una línea `- AAAA-MM-DD: registro` por cada `--evidence`. Una "
-            "inferencia sin evidencia se rechaza. Idempotente por texto: si ya estaba, solo "
-            "suma la evidencia nueva. Anota en `agents/BITACORA.md` lo que hizo y crea los "
-            "archivos si faltan. `learn list` imprime las inferencias y `learn mark` cambia el "
-            "estado de una. `tuku context learned` las trae con su evidencia. En un `learn "
-            "list` o `learn mark`, `--vault` va después del verbo."
-        ),
-    )
-    lo = Opciones(learn_p)
-    lo.body("la regla que infieres, en una línea", requerido=False)
-    lo.vault()
-    learn_p.add_argument(
-        "--evidence",
-        action="append",
-        metavar="AAAA-MM-DD: REGISTRO",
-        type=cuerpo_de_registro,
-        help="un registro que la sostiene, con su fecha; una vez por registro",
-    )
-    learn_p.add_argument(
-        "--topic", metavar="TEMA", default=None, help="de qué trata, en una palabra"
-    )
-    learn_actions = learn_p.add_subparsers(dest="subverb", required=False)
-    learn_list_p = learn_actions.add_parser(
-        "list",
-        help="lista las inferencias de agents/APRENDIDO.md",
-        description=(
-            "Imprime una línea por inferencia, con su estado, su evidencia y su tema, en el "
-            "orden del archivo; con `--status`, solo las de ese estado. No escribe."
-        ),
-    )
-    learn_list_p.add_argument(
-        "--status", choices=STATUSES, default=None, help="solo las inferencias de este estado"
-    )
-    Opciones(learn_list_p).vault()
-    learn_mark_p = learn_actions.add_parser(
-        "mark",
-        help="cambia el estado de una inferencia",
-        description=(
-            "Cambia el `Estado:` de la inferencia cuyo texto coincide palabra por palabra, o "
-            "que contiene el fragmento dado si solo una lo contiene. `--status ofrecida` deja "
-            "además en `agents/BITACORA.md` la línea `- [ ] preguntar al autor si es así: "
-            "«…»`, que el agente que conversa le pregunta en su próxima sesión; `aceptada` y "
-            "`descartada` registran su respuesta. Repetir el cambio no hace nada."
-        ),
-    )
-    learn_mark_p.add_argument(
-        "texto", metavar="TEXTO", type=cuerpo_de_registro, help="la inferencia, o un fragmento"
-    )
-    learn_mark_p.add_argument(
-        "--status", choices=MARKS, required=True, help="el estado nuevo de la inferencia"
-    )
-    Opciones(learn_mark_p).vault()
-
     log_p = verbs.add_parser(
         "log",
-        help="anota una línea en la bitácora del asistente",
+        help="anota una línea en la bitácora de los agentes",
         description=(
             "Agrega a `agents/BITACORA.md`, bajo `## AAAA-MM-DD` de hoy, la línea "
-            "`- (HH:MM) TEXTO`, y crea el archivo y la sección si faltan. Con `--ask` la "
-            "línea es `- [ ] (HH:MM) TEXTO`: lo que el asistente necesita del autor, hasta "
-            "que él lo tacha. Si la misma línea ya está bajo hoy, no la repite."
+            "`- (HH:MM) TEXTO`, y crea el archivo y la sección si faltan. Si la misma "
+            "línea ya está bajo hoy, no la repite."
         ),
     )
     o = Opciones(log_p)
-    o.body("lo que corrió, falló o sorprendió, o lo que necesita del autor")
+    o.body("lo que corrió, falló o sorprendió")
     o.vault()
-    log_p.add_argument(
-        "--ask", action="store_true", help="lo anota como `- [ ]`: necesita al autor"
-    )
-
-    task_p = verbs.add_parser(
-        "task",
-        help="tareas del asistente: su plan de trabajo en agents/TAREAS.md",
-        description=(
-            "Una tarea es trabajo del equipo, no un compromiso del autor: una fila de "
-            "`agents/TAREAS.md`, con `Estado` (abierta, en curso, bloqueada), `Vence`, "
-            "`Agente` (asistente, conserje, contralor, estratega, escriba, cuñado), "
-            "`Intentos` y `Detalle`. Una tarea "
-            "hecha sale de la tabla y queda en `agents/BITACORA.md`."
-        ),
-    )
-    task_actions = task_p.add_subparsers(dest="subverb", required=True)
-
-    open_p = task_actions.add_parser(
-        "open",
-        help="abre una tarea: una fila en agents/TAREAS.md",
-        description=(
-            "Agrega al final de la tabla de `agents/TAREAS.md` la fila "
-            "`| abierta | VENCE | AGENTE | 0 | DETALLE |`, y crea el archivo si falta. "
-            "`--due` es cuándo vence (hoy por defecto) y `--level`, qué agente la hace "
-            "(el conserje por defecto). Si ya hay una tarea con el mismo detalle, "
-            "no la repite. "
-            "Con `--period` es una tarea de período: el detalle termina en "
-            "`(período: VALOR)` y vence el día en que ese período empieza (`--due`, sin "
-            "hora); `tuku agents day` la aplica ese día. VALOR debe estar en `periods` de "
-            "los Valores del libro. Otra tarea del mismo período y día es la misma; una de "
-            "otro período para ese día se reemplaza, porque manda la última."
-        ),
-    )
-    o = Opciones(open_p)
-    o.body("el texto de la tarea, en infinitivo")
-    o.vault()
-    o.due()
-    open_p.add_argument(
-        "--level",
-        choices=LEVELS,
-        default="conserje",
-        help="el agente que la hace; por defecto, el conserje",
-    )
-    open_p.add_argument(
-        "--period",
-        metavar="VALOR",
-        default=None,
-        help="tarea de período: el período que empieza el día de `--due`, de `periods`",
-    )
-
-    update_p = task_actions.add_parser(
-        "update",
-        help="cambia el estado, los intentos o el vencimiento de una tarea",
-        description=(
-            "Cambia en `agents/TAREAS.md` la fila cuyo detalle coincide palabra por "
-            "palabra: `--status` (abierta, en curso o bloqueada), `--attempts` (los "
-            "intentos fallidos, en total) o `--due` (el nuevo `Vence`). Con "
-            f"{MAX_ATTEMPTS} intentos la tarea pasa a `bloqueada`, `task next` la omite y "
-            "queda en `agents/BITACORA.md` como `- [ ]` para el autor. Repetir el mismo "
-            "cambio no hace nada."
-        ),
-    )
-    update_p.add_argument(
-        "texto",
-        metavar="TEXTO",
-        type=cuerpo_de_registro,
-        help="el detalle de la tarea a cambiar",
-    )
-    update_p.add_argument(
-        "--status", choices=STATES, default=None, help="el estado nuevo de la tarea"
-    )
-    update_p.add_argument(
-        "--attempts",
-        type=int,
-        default=None,
-        metavar="N",
-        help=f"los intentos fallidos en total; con {MAX_ATTEMPTS} queda bloqueada",
-    )
-    uo = Opciones(update_p)
-    uo.vault()
-    uo.due()
-
-    close_p = task_actions.add_parser(
-        "close",
-        help="cierra una tarea: la fila sale de la tabla y queda en la bitácora",
-        description=(
-            "Borra de `agents/TAREAS.md` la fila cuyo detalle coincide palabra por "
-            "palabra y anota en `agents/BITACORA.md`, bajo el día de hoy, la línea "
-            "`- (HH:MM) tarea cerrada: DETALLE. RAZÓN`. Si la tarea ya estaba cerrada, no "
-            "repite nada. Si ninguna fila coincide ni se cerró antes, lo rechaza y lista "
-            "las abiertas."
-        ),
-    )
-    close_p.add_argument(
-        "texto",
-        metavar="TEXTO",
-        type=cuerpo_de_registro,
-        help="el detalle de la tarea a cerrar",
-    )
-    close_p.add_argument(
-        "--reason",
-        default="",
-        type=lambda v: cuerpo_de_registro(v) if v.strip() else "",
-        help="qué pasó, si hay algo que contar; va en la línea de la bitácora",
-    )
-    Opciones(close_p).vault()
-
-    list_p = task_actions.add_parser(
-        "list",
-        help="lista las tareas de agents/TAREAS.md",
-        description=(
-            "Lee la tabla de `agents/TAREAS.md` e imprime una línea por tarea, en el "
-            "orden del archivo. No escribe."
-        ),
-    )
-    Opciones(list_p).vault()
-
-    next_p = task_actions.add_parser(
-        "next",
-        help="la primera tarea abierta y vencida; el código dice si hay una",
-        description=(
-            "Lee `agents/TAREAS.md` e imprime la primera tarea en estado `abierta` cuyo "
-            "`Vence` llegó, ordenadas por `Vence` y luego por su lugar en el archivo. Sale con "
-            "código 0 si hay una. Si no hay ninguna lo dice por `stdout` y sale con código 1, "
-            "sin que sea un error: un cron lo usa para decidir si lanza el modo agéntico. "
-            "No escribe."
-        ),
-    )
-    Opciones(next_p).vault()
 
     stylebook_p = verbs.add_parser(
         "stylebook",
@@ -557,14 +281,6 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         ("agents", "link"): _cmd_agents_link,
         ("agents", "report"): _cmd_assistant_report,
         ("agents", "plan"): _cmd_assistant_plan,
-        ("agents", "learn"): _cmd_assistant_learn,
-        ("agents", "learn list"): _cmd_assistant_learn_list,
-        ("agents", "learn mark"): _cmd_assistant_learn_mark,
         ("agents", "log"): _cmd_assistant_log,
-        ("agents", "task open"): _cmd_assistant_task_open,
-        ("agents", "task close"): _cmd_assistant_task_close,
-        ("agents", "task update"): _cmd_assistant_task_update,
         ("agents", "stylebook set-periods"): _cmd_assistant_stylebook_set_periods,
-        ("agents", "task list"): _cmd_assistant_task_list,
-        ("agents", "task next"): _cmd_assistant_task_next,
     }

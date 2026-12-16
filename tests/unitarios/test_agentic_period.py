@@ -65,17 +65,8 @@ def tasks_with(*rows: tuple[str, str, str]) -> str:
     """Period tasks as `(due, period, detail)`."""
     text = core.EMPTY_TASKS
     for due, name, detail in rows:
-        text = files_of(
-            core.plan_task_open(
-                text,
-                detail=detail,
-                due=due,
-                level="conserje",
-                now=FRI,
-                period_name=name,
-                periods=PERIODS,
-            )
-        )[core.TASKS_FILE]
+        row = core.Task("abierta", due, "conserje", 0, period.with_field(detail, name)).line()
+        text += row + "\n"
     return text
 
 
@@ -175,7 +166,7 @@ def test_calendar_emission_routes_events_and_free_text_to_agent_prompt() -> None
 
 
 def test_a_period_task_ends_its_detail_with_the_field_and_is_due_that_day() -> None:
-    text = tasks_with(("2026-10-10", "Fin de Semana", "iniciar el fin de semana"))
+    text = tasks_with(("2026-10-10", "fin de semana", "iniciar el fin de semana"))
     [task] = core.parse_tasks(text)
     assert task.detail == "iniciar el fin de semana (período: fin de semana)"
     assert (task.period, task.due, task.due_day()) == (
@@ -183,158 +174,6 @@ def test_a_period_task_ends_its_detail_with_the_field_and_is_due_that_day() -> N
         "2026-10-10",
         date(2026, 10, 10),
     )
-
-
-def test_a_period_task_drops_the_hour_of_its_due() -> None:
-    text = tasks_with(("2026-10-10 08:00", "vacaciones", "iniciar vacaciones"))
-    assert core.parse_tasks(text)[0].due == "2026-10-10"
-
-
-def test_a_period_outside_the_vocabulary_is_rejected_with_the_list() -> None:
-    plan = core.plan_task_open(
-        core.EMPTY_TASKS,
-        detail="x",
-        due="2026-10-10",
-        level="conserje",
-        now=FRI,
-        period_name="turno",
-        periods=PERIODS,
-    )
-    assert isinstance(plan, Resultado) and "«vacaciones»" in plan.mensaje
-    none = core.plan_task_open(
-        core.EMPTY_TASKS,
-        detail="x",
-        due="2026-10-10",
-        level="conserje",
-        now=FRI,
-        period_name="turno",
-        periods=(),
-    )
-    assert isinstance(none, Resultado) and "stylebook set-periods" in none.mensaje
-
-
-def test_the_same_period_and_day_is_the_same_task_whatever_its_text() -> None:
-    text = tasks_with(("2026-10-10", "vacaciones", "iniciar vacaciones"))
-    again = core.plan_task_open(
-        text,
-        detail="empezar las vacaciones",
-        due="2026-10-10",
-        level="conserje",
-        now=FRI,
-        period_name="vacaciones",
-        periods=PERIODS,
-    )
-    assert isinstance(again, Change) and not again.files
-    other_day = tasks_with(
-        ("2026-10-10", "vacaciones", "iniciar vacaciones"),
-        ("2026-10-23", "vacaciones", "iniciar vacaciones"),
-    )
-    assert [t.due for t in core.parse_tasks(other_day)] == ["2026-10-10", "2026-10-23"]
-
-
-def test_a_period_task_for_a_day_replaces_the_one_of_another_period() -> None:
-    text = tasks_with(
-        ("2026-10-10", "fin de semana", "iniciar el fin de semana"),
-        ("2026-10-23", "semana laboral", "volver"),
-        ("2026-10-10", "vacaciones", "iniciar vacaciones"),
-    )
-    assert [(t.due, t.period) for t in core.parse_tasks(text)] == [
-        ("2026-10-23", "semana laboral"),
-        ("2026-10-10", "vacaciones"),
-    ]
-
-
-# ----------------------------------------------------------------------- update
-
-
-def update(tasks: str, **kw: object) -> Change | Resultado:
-    args: dict[str, object] = {"status": None, "attempts": None, "due": ""} | kw
-    return core.plan_task_update(
-        tasks,
-        core.EMPTY_LOG,
-        detail="revisar enlaces",
-        now=FRI,
-        **args,  # type: ignore[arg-type]
-    )
-
-
-def one_task(**kw: object) -> str:
-    return files_of(
-        core.plan_task_open(
-            core.EMPTY_TASKS,
-            detail="revisar enlaces",
-            due="2026-10-09",
-            level="conserje",
-            now=FRI,
-        )
-    )[core.TASKS_FILE]
-
-
-def test_update_changes_status_attempts_and_due_and_is_idempotent() -> None:
-    text = files_of(update(one_task(), status="en curso", attempts=1, due="2026-10-12"))[
-        core.TASKS_FILE
-    ]
-    [task] = core.parse_tasks(text)
-    assert (task.state, task.attempts, task.due) == ("en curso", 1, "2026-10-12")
-    again = update(text, status="en curso", attempts=1, due="2026-10-12")
-    assert isinstance(again, Change) and not again.files and "ya estaba así" in again.message
-
-
-def test_the_third_failed_attempt_blocks_the_task_and_asks_the_author() -> None:
-    two = files_of(update(one_task(), attempts=2))[core.TASKS_FILE]
-    assert core.parse_tasks(two)[0].state == "abierta"
-    change = files_of(update(two, attempts=3))
-    [task] = core.parse_tasks(change[core.TASKS_FILE])
-    assert (task.state, task.attempts) == ("bloqueada", 3)
-    assert (
-        "- [ ] (07:00) tarea bloqueada tras 3 intento(s) fallido(s): revisar enlaces"
-        in (change[core.LOG_FILE])
-    )
-    assert core.next_task(change[core.TASKS_FILE], FRI) is None
-    # una segunda vez no repite la línea ni el cambio
-    again = core.plan_task_update(
-        change[core.TASKS_FILE],
-        change[core.LOG_FILE],
-        detail="revisar enlaces",
-        status=None,
-        attempts=3,
-        due="",
-        now=FRI,
-    )
-    assert isinstance(again, Change) and not again.files
-
-
-def test_update_blocked_by_hand_status_is_logged_for_the_author_once() -> None:
-    change = files_of(update(one_task(), status="bloqueada"))
-    assert change[core.LOG_FILE].count("tarea bloqueada") == 1
-
-
-@pytest.mark.parametrize(
-    ("kw", "why"),
-    [
-        ({}, "no hay nada que cambiar"),
-        ({"status": "hecha"}, "no es un estado"),
-        ({"attempts": -1}, "0 o más"),
-    ],
-)
-def test_update_rejects_a_call_that_changes_nothing_or_is_wrong(
-    kw: dict[str, object], why: str
-) -> None:
-    result = update(one_task(), **kw)
-    assert isinstance(result, Resultado) and why in result.mensaje
-
-
-def test_update_of_an_unknown_task_lists_the_open_ones() -> None:
-    result = core.plan_task_update(
-        one_task(),
-        core.EMPTY_LOG,
-        detail="otra",
-        status="en curso",
-        attempts=None,
-        due="",
-        now=FRI,
-    )
-    assert isinstance(result, Resultado) and "Abiertas: revisar enlaces" in result.mensaje
 
 
 # --------------------------------------------------------------------- el tick

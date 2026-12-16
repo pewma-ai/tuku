@@ -48,7 +48,6 @@ BOARD_FILE = "agents/PIZARRA.md"
 LOG_RETENTION_DAYS = 30
 BOARD_RETENTION_DAYS = 14
 
-STATES = ("abierta", "en curso", "bloqueada")
 #: The agents of the team (`devel/borradores/agentes.md`); a task names the one that does it.
 LEVELS = ("asistente", "conserje", "contralor", "estratega", "escriba", "cuñado")
 
@@ -138,17 +137,6 @@ class Task:
         detail = self.detail.replace("|", r"\|")
         return f"| {self.state} | {self.due} | {self.level} | {self.attempts} | {detail} |"
 
-    def is_due(self, now: datetime) -> bool:
-        """Due today at the hour it says, or earlier. A task without a readable date is due."""
-        parts = self.due.split()
-        try:
-            day = date.fromisoformat(parts[0])
-        except IndexError, ValueError:
-            return True
-        if day != now.date():
-            return day < now.date()
-        return len(parts) < 2 or parts[1] <= now.strftime("%H:%M")
-
 
 def _is_separator(line: str) -> bool:
     return bool(line.strip()) and set(line.strip()) <= set("| -:")
@@ -188,13 +176,6 @@ def _table_end(lines: list[str]) -> int | None:
     return None
 
 
-def _no_table() -> Resultado:
-    return Resultado.rechazo(
-        f"{TASKS_FILE} no tiene la tabla de tareas. "
-        f"Agrégale la cabecera `{HEADER}` y su separador."
-    )
-
-
 def _joined(lines: list[str]) -> str:
     return "\n".join(lines) + "\n"
 
@@ -220,179 +201,6 @@ def _declared(period_name: str, periods: tuple[str, ...]) -> str | Resultado:
     )
 
 
-def plan_task_open(
-    tasks: str,
-    *,
-    detail: str,
-    due: str,
-    level: str,
-    now: datetime,
-    period_name: str | None = None,
-    periods: tuple[str, ...] = (),
-) -> Change | Resultado:
-    """The change of `tuku agents task open`: a row at the end of the table.
-
-    Idempotent: a task with the same detail already in the table is not added again.
-    With `period_name` it is a period task: `Detalle` ends with `(período: X)` (X as `periods`
-    writes it), it is due the day the period starts (`due` without the hour), and it is the
-    same task as another with the same period and day whatever its text. A period task
-    already due that day for another period is replaced: the last word is the author's.
-    """
-    if level not in LEVELS:
-        return Resultado.rechazo(
-            f"`{level}` no es un agente. Usa uno de {', '.join(f'`{n}`' for n in LEVELS)}."
-        )
-    lines = tasks.splitlines()
-    end = _table_end(lines)
-    if end is None:
-        return _no_table()
-    replaced: list[Task] = []
-    if period_name is not None:
-        declared = _declared(period_name, periods)
-        if isinstance(declared, Resultado):
-            return declared
-        due = due.split()[0] if due.split() else due
-        detail = period_mod.with_field(detail, declared)
-        for t in parse_tasks(tasks):
-            if t.period is not None and t.due.split()[:1] == due.split()[:1]:
-                if t.period == declared:
-                    return Change({}, f"la tarea ya estaba abierta: {t.detail}")
-                replaced.append(t)
-    elif any(_same(t.detail, detail) for t in parse_tasks(tasks)):
-        return Change({}, f"la tarea ya estaba abierta: {detail}")
-    row = Task("abierta", due, level, 0, detail).line()
-    kept = [x for x in lines[:end] if not any(x == r.line() for r in replaced)]
-    new = _joined([*kept, row, *lines[end:]])
-    message = f"tarea abierta: {detail}"
-    if replaced:
-        message += f". Reemplaza: {'; '.join(t.detail for t in replaced)}"
-    return Change({TASKS_FILE: new}, message)
-
-
-def _not_found(tasks: str, detail: str) -> Resultado:
-    abiertas = "; ".join(t.detail for t in parse_tasks(tasks)) or "ninguna"
-    return Resultado.rechazo(
-        f"no hay una tarea con el detalle «{detail}». Abiertas: {abiertas}. "
-        "Repite el texto de `tuku agents task list`."
-    )
-
-
-def plan_task_close(
-    tasks: str, log: str, *, detail: str, reason: str, now: datetime
-) -> Change | Resultado:
-    """The change of `tuku agents task close`: the row leaves the table, the log notes it."""
-    lines = tasks.splitlines()
-    if _table_end(lines) is None:
-        return _no_table()
-    found = next(
-        (i for i, x in enumerate(lines) if (t := _task_of(x)) and _same(t.detail, detail)), None
-    )
-    body = f"tarea cerrada: {detail}"
-    if found is None:
-        if any(b == body or b.startswith(f"{body}. ") for b in _bodies(log)):
-            return Change({}, f"la tarea ya estaba cerrada: {detail}")
-        return _not_found(tasks, detail)
-    del lines[found]
-    note = f"{body}. {reason.strip()}" if reason.strip() else body
-    new_log = add_log_lines(log, now.date(), [LogLine(note)], at=now.time())
-    return Change({TASKS_FILE: _joined(lines), LOG_FILE: new_log}, f"tarea cerrada: {detail}")
-
-
-def plan_task_update(
-    tasks: str,
-    log: str,
-    *,
-    detail: str,
-    status: str | None,
-    attempts: int | None,
-    due: str,
-    now: datetime,
-) -> Change | Resultado:
-    """The change of `tuku agents task update`: the row of `detail` with new fields.
-
-    `due` empty leaves `Vence` as it is. A task that reaches `MAX_ATTEMPTS` failed attempts is
-    blocked whatever `status` says: `next` skips it and the log asks for the author with
-    `- [ ]`. Idempotent: the same call a second time changes nothing.
-    """
-    if status is None and attempts is None and not due:
-        return Resultado.rechazo(
-            "no hay nada que cambiar: indica `--status`, `--attempts` o `--due`."
-        )
-    if status is not None and status not in STATES:
-        return Resultado.rechazo(
-            f"`{status}` no es un estado. Usa uno de {', '.join(f'`{n}`' for n in STATES)}."
-        )
-    if attempts is not None and attempts < 0:
-        return Resultado.rechazo("`--attempts` es un número de intentos: 0 o más.")
-    lines = tasks.splitlines()
-    if _table_end(lines) is None:
-        return _no_table()
-    found = next(
-        (i for i, x in enumerate(lines) if (t := _task_of(x)) and _same(t.detail, detail)), None
-    )
-    if found is None:
-        return _not_found(tasks, detail)
-    old = _task_of(lines[found])
-    assert old is not None
-    new = replace(
-        old,
-        state=status or old.state,
-        attempts=old.attempts if attempts is None else attempts,
-        due=due or old.due,
-    )
-    if attempts is not None and new.attempts >= MAX_ATTEMPTS:
-        new = replace(new, state="bloqueada")
-    if new == old:
-        return Change({}, f"la tarea ya estaba así: {old.detail}")
-    lines[found] = new.line()
-    files = {TASKS_FILE: _joined(lines)}
-    message = f"tarea actualizada: {old.detail} ({new.state}, {new.attempts} intento(s))"
-    if new.state == "bloqueada" and old.state != "bloqueada":
-        body = (
-            f"tarea bloqueada tras {new.attempts} intento(s) fallido(s): {old.detail}. "
-            "Necesita al autor."
-        )
-        files[LOG_FILE] = add_log_lines(
-            log, now.date(), [LogLine(body, needs_author=True)], at=now.time()
-        )
-        message += ": quedó en la bitácora para el autor"
-    return Change(files, message)
-
-
-def next_task(tasks: str, now: datetime) -> Task | None:
-    """The first open task that is due: by `Vence`, then by order in the file."""
-    due = [t for t in parse_tasks(tasks) if t.state == "abierta" and t.is_due(now)]
-    return min(due, key=lambda t: t.due or "0000-00-00", default=None)
-
-
-def plan_task_next(tasks: str, now: datetime) -> Resultado:
-    """What `tuku agents task next` prints: the task, or a rejection without error."""
-    task = next_task(tasks, now)
-    if task is None:
-        return Resultado.rechazo(
-            "sin tareas abiertas y vencidas: no hay nada que hacer. "
-            "Ábrelas con `tuku agents task open` o espera al próximo `tuku agents day`.",
-            error=False,
-        )
-    due = f", vence {task.due}" if task.due else ""
-    tries = f", {task.attempts} intento(s)" if task.attempts else ""
-    return Resultado.hecho(f"{task.level}: {task.detail} ({task.state}{due}{tries})")
-
-
-def plan_task_list(tasks: str) -> Resultado:
-    """What `tuku agents task list` prints: one line per task."""
-    rows = parse_tasks(tasks)
-    if not rows:
-        return Resultado.hecho("sin tareas.")
-    return Resultado.hecho(
-        "\n".join(
-            f"- {t.state}, vence {t.due or 'sin fecha'}, {t.level}, "
-            f"{t.attempts} intento(s): {t.detail}"
-            for t in rows
-        )
-    )
-
-
 # ---------------------------------------------------------------------- the log
 
 _CURSOR = re.compile(r"^\*\*Último día procesado:\*\*\s*(?P<v>.*?)\s*$")
@@ -402,14 +210,12 @@ _BODY = re.compile(r"^- (?:\[[ xX]\] )?(?:\(\d{2}:\d{2}\) )?(?P<b>.*)$")
 
 @dataclass(frozen=True)
 class LogLine:
-    """A line of the log: `needs_author` marks it `- [ ]` until the author ticks it."""
+    """A line of the log."""
 
     body: str
-    needs_author: bool = False
 
     def render(self, at: time) -> str:
-        box = "[ ] " if self.needs_author else ""
-        return f"- {box}({at.strftime('%H:%M')}) {self.body}"
+        return f"- ({at.strftime('%H:%M')}) {self.body}"
 
 
 def _bodies(log: str, day: date | None = None) -> set[str]:
@@ -482,12 +288,12 @@ def add_log_lines(log: str, day: date, new: list[LogLine], *, at: time) -> str:
     return _joined([*lines[: last + 1], *rendered, *lines[last + 1 :]])
 
 
-def plan_log(log: str, *, body: str, ask: bool, now: datetime) -> Change:
-    """The change of `tuku agents log`: a line under today. `ask` marks it `- [ ]`.
+def plan_log(log: str, *, body: str, now: datetime) -> Change:
+    """The change of `tuku agents log`: a line under today.
 
     Idempotent: a line with the same text already under today is not written again.
     """
-    new = add_log_lines(log, now.date(), [LogLine(body, needs_author=ask)], at=now.time())
+    new = add_log_lines(log, now.date(), [LogLine(body)], at=now.time())
     message = "anotado en la bitácora." if new != log else "ya estaba en la bitácora de hoy."
     return Change({LOG_FILE: new}, message)
 
@@ -532,14 +338,14 @@ def record_emission(
 
 def _opened(tasks: str, detail: str, today: date, level: str = "conserje") -> str:
     """`tasks` with a task due today (the janitor by default), unless the table has it."""
-    plan = plan_task_open(
-        tasks,
-        detail=detail,
-        due=today.isoformat(),
-        level=level,
-        now=datetime.combine(today, time()),
-    )
-    return plan.files.get(TASKS_FILE, tasks) if isinstance(plan, Change) else tasks
+    if any(_same(t.detail, detail) for t in parse_tasks(tasks)):
+        return tasks
+    lines = tasks.splitlines()
+    end = _table_end(lines)
+    if end is None:
+        return tasks
+    row = Task("abierta", today.isoformat(), level, 0, detail).line()
+    return _joined([*lines[:end], row, *lines[end:]])
 
 
 # ------------------------------------------------------------------------ the tick

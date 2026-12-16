@@ -43,87 +43,14 @@ def test_the_skeletons_are_the_files_the_template_seeds() -> None:
 # ------------------------------------------------------------------------- tasks
 
 
-def test_open_adds_one_row_and_is_idempotent() -> None:
-    plan = core.plan_task_open(
-        core.EMPTY_TASKS, detail="revisar enlaces", due="2026-09-05", level="conserje", now=NOW
-    )
-    text = files_of(plan)[core.TASKS_FILE]
-    assert [
-        (t.state, t.due, t.level, t.attempts, t.detail) for t in core.parse_tasks(text)
-    ] == [("abierta", "2026-09-05", "conserje", 0, "revisar enlaces")]
-    again = core.plan_task_open(
-        text, detail="revisar  enlaces", due="2026-09-06", level="contralor", now=NOW
-    )
-    assert isinstance(again, Change) and not again.files
-
-
-def test_open_rejects_an_unknown_level_and_a_file_without_table() -> None:
-    bad = core.plan_task_open(core.EMPTY_TASKS, detail="x", due="", level="rey", now=NOW)
-    assert isinstance(bad, Resultado) and "agente" in bad.mensaje
-    none = core.plan_task_open("sin tabla\n", detail="x", due="", level="conserje", now=NOW)
-    assert isinstance(none, Resultado) and "tabla" in none.mensaje
-
-
 def test_a_pipe_in_the_detail_survives_the_table() -> None:
-    text = files_of(
-        core.plan_task_open(
-            core.EMPTY_TASKS, detail="mover a | b", due="", level="conserje", now=NOW
-        )
-    )[core.TASKS_FILE]
-    assert [t.detail for t in core.parse_tasks(text)] == ["mover a | b"]
-
-
-def test_close_takes_the_row_out_and_leaves_the_log_line() -> None:
-    tasks = files_of(
-        core.plan_task_open(core.EMPTY_TASKS, detail="una", due="", level="conserje", now=NOW)
-    )[core.TASKS_FILE]
-    plan = core.plan_task_close(tasks, core.EMPTY_LOG, detail="una", reason="listo", now=NOW)
-    out = files_of(plan)
-    assert core.parse_tasks(out[core.TASKS_FILE]) == []
-    assert "- (07:00) tarea cerrada: una. listo" in out[core.LOG_FILE]
-    # La segunda vez no hay fila, pero la bitácora dice que se cerró.
-    second = core.plan_task_close(
-        out[core.TASKS_FILE], out[core.LOG_FILE], detail="una", reason="", now=NOW
-    )
-    assert isinstance(second, Change) and not second.files
-
-
-def test_close_of_an_unknown_task_lists_the_open_ones() -> None:
-    tasks = files_of(
-        core.plan_task_open(core.EMPTY_TASKS, detail="una", due="", level="conserje", now=NOW)
-    )[core.TASKS_FILE]
-    plan = core.plan_task_close(tasks, core.EMPTY_LOG, detail="otra", reason="", now=NOW)
-    assert isinstance(plan, Resultado) and plan.error and "Abiertas: una" in plan.mensaje
+    row = core.Task("abierta", "2026-09-05", "conserje", 0, "mover a | b").line()
+    [task] = core.parse_tasks(core.EMPTY_TASKS + row + "\n")
+    assert task.detail == "mover a | b"
 
 
 def table(*rows: str) -> str:
     return core.EMPTY_TASKS + "\n".join(rows) + "\n"
-
-
-def test_next_is_the_first_open_due_task_by_date_then_by_order() -> None:
-    text = table(
-        "| en curso | 2026-09-01 | conserje | 1 | la que ya corre |",
-        "| bloqueada | 2026-09-01 | conserje | 3 | la bloqueada |",
-        "| abierta | 2026-09-30 | conserje | 0 | la futura |",
-        "| abierta | 2026-09-04 | conserje | 0 | la segunda |",
-        "| abierta | 2026-09-03 | conserje | 0 | la primera |",
-        "| abierta | 2026-09-03 | contralor | 0 | la empatada |",
-    )
-    task = core.next_task(text, NOW)
-    assert task is not None and task.detail == "la primera"
-    result = core.plan_task_next(text, NOW)
-    assert result.ok and result.mensaje.startswith("conserje: la primera")
-
-
-def test_next_respects_the_hour_of_today() -> None:
-    text = table("| abierta | 2026-09-05 08:30 | conserje | 0 | más tarde |")
-    assert core.next_task(text, datetime(2026, 9, 5, 8, 29)) is None
-    assert core.next_task(text, datetime(2026, 9, 5, 8, 30)) is not None
-
-
-def test_next_without_tasks_is_a_rejection_that_is_not_an_error() -> None:
-    result = core.plan_task_next(core.EMPTY_TASKS, NOW)
-    assert not result.ok and not result.error and "sin tareas" in result.mensaje
 
 
 # --------------------------------------------------------------------------- log
@@ -134,12 +61,11 @@ def test_log_sections_go_newest_first_and_repeats_are_skipped() -> None:
     log = core.add_log_lines(log, date(2026, 9, 5), [core.LogLine("uno")], at=time(6, 0))
     log = core.add_log_lines(log, date(2026, 9, 6), [core.LogLine("dos")], at=time(6, 5))
     log = core.add_log_lines(
-        log, date(2026, 9, 5), [core.LogLine("uno"), core.LogLine("tres", True)], at=time(9, 0)
+        log, date(2026, 9, 5), [core.LogLine("uno"), core.LogLine("tres")], at=time(9, 0)
     )
     assert log.index("## 2026-09-06") < log.index("## 2026-09-05")
     assert log.count("uno") == 1
-    assert "- [ ] (09:00) tres" in log
-    assert log.endswith("- [ ] (09:00) tres\n")
+    assert log.endswith("- (09:00) tres\n")
     assert (
         core.add_log_lines(log, date(2026, 9, 6), [core.LogLine("dos")], at=time(7, 0)) == log
     )

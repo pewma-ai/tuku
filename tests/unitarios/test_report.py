@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from conftest import AHORA
+from conftest import AHORA, tarea_de_periodo
 from tuku import agentic, agentic_core, capitulos, config, init, report, todo, todo_core
 from tuku import report_core as core
 from tuku.cli import EXITO, RECHAZO, main
@@ -425,8 +425,7 @@ def open_todos(vault: Path) -> list[str]:
 
 
 def enter(vault: Path, name: str, day: str, now: datetime) -> None:
-    open_task = ["agents", "task", "open", "--body", f"iniciar {name}"]
-    assert run(vault, now, *open_task, "--period", name, "--due", day) == EXITO
+    tarea_de_periodo(vault, name, day)
     assert agentic.day_in_vault(vault, now=now.replace(day=int(day[-2:]))).ok
 
 
@@ -460,22 +459,7 @@ def reach_the_end_of_a_period(vault: Path) -> None:
     enter(vault, "fin de semana", "2026-10-10", SAT)
     tuesday = datetime(2026, 10, 13, 10, 0)
     run(vault, tuesday, "entry", "create", "--body", "Armé los pedidos.", "--scope", "personal")
-    assert (
-        run(
-            vault,
-            SAT,
-            "agents",
-            "task",
-            "open",
-            "--body",
-            "volver",
-            "--period",
-            "semana laboral",
-            "--due",
-            "2026-10-23",
-        )
-        == EXITO
-    )
+    tarea_de_periodo(vault, "semana laboral", "2026-10-23", "volver")
     assert agentic.day_in_vault(vault, now=FRI).ok
 
 

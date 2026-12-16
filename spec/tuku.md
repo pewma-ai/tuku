@@ -172,15 +172,7 @@ Lo que el agente necesita para decidir, sin abrir archivos. Solo lee. **Sin tema
 tuku agents day
 tuku agents report [--level] [--for] [--from] [--to] [--period]
 tuku agents plan [--period]
-tuku agents learn --body TEXTO --evidence [--topic]
-tuku agents learn list [--status]
-tuku agents learn mark TEXTO --status
-tuku agents log --body TEXTO [--ask]
-tuku agents task open --body TEXTO [--due] [--level] [--period]
-tuku agents task close TEXTO [--reason]
-tuku agents task update TEXTO [--status] [--attempts] [--due]
-tuku agents task list
-tuku agents task next
+tuku agents log --body TEXTO
 tuku agents cadences
 tuku agents link ARCHIVO DESTINO --to|--broken
 tuku agents stylebook set-periods VALOR…
@@ -195,9 +187,9 @@ La operación del equipo de agentes: cada pieza es un comando que un agente corr
 - `day` abre además, si `reports` de los Valores incluye `período`, las tareas `redactar el reporte del período X terminado` (si había período anterior) y `redactar el plan del período Y`, del contralor y del estratega, y vencen hoy, al aplicar un cambio de período, y las anota en la bitácora.
 - `report --level mes|trimestre|año` escribe en cambio el reporte de una unidad de calendario, `reportes/2026-12.md`, `reportes/2026-T4.md` o `reportes/2026.md`, con `type: Report`, `description`, `level`, `from` y `to`. `--for 2026-12`, `2026-T4` o `2026` elige la unidad, y sin él es la última terminada; `--from`, `--to` y `--period` no van con un nivel, y `--for` no va sin él. Cada nivel resume al de abajo, el más cercano que `reports` de los Valores pide (período, mes o trimestre), y un reporte pertenece a la unidad donde empezó (su `from`). Los capítulos son `TL;DR`, `Reportes incluidos`, `Sin reporte` y `Lecciones`: `Reportes incluidos` trae, por cada reporte de abajo, su título enlazado con su ruta relativa, su `TL;DR` y sus `Wins y Señales` o `Lecciones` si ya están redactados; `Sin reporte` lista los períodos cerrados o las unidades terminadas que aún no tienen reporte; `TL;DR` y `Lecciones` quedan como `Por redactar.` para el estratega. Es idempotente: rehace solo los dos capítulos derivados. Abre una vez el pendiente `revisar el reporte del trimestre 2026-T4` (o del mes o del año), con el ámbito por defecto. Los valores de `reports` son `período`, `mes`, `trimestre` y `año`; cualquier otro se rechaza con la lista válida.
 - `day` abre además, si `reports` incluye `mes`, `trimestre` o `año` y el tick cruza el fin de una de esas unidades (el cursor está en una unidad que ya terminó; es el primer tick del trimestre, del año o del mes nuevo, o el primero tras él si TUKU durmió), la tarea `redactar el reporte del trimestre 2026-T4` (o `del mes 2026-12`, `del año 2026`), del contralor y vence hoy, y la anota en la bitácora. Si TUKU durmió varias unidades, abre solo la de la última terminada y anota cuáles no corrieron. Sin cursor no abre nada.
-- `learn` anota en `agentes/APRENDIDO.md` una inferencia sobre el autor y sus proyectos (`type: Learned`): una sección `##` con la regla en una línea (`--body`), `Estado: propuesta`, el `Tema:` si se da y la lista `Evidencia:` con una línea `- AAAA-MM-DD: registro` por cada `--evidence`. Una inferencia sin evidencia se rechaza, y la misma regla otra vez solo suma la evidencia nueva. Anota lo que hizo en la bitácora. `learn list [--status]` imprime una línea por inferencia, y `learn mark TEXTO --status ofrecida|aceptada|descartada` cambia su estado; `ofrecida` deja en la bitácora una línea `- [ ]` que el agente que conversa le pregunta al autor en su próxima sesión, y solo con su sí la inferencia pasa al capítulo `El autor` del libro. `tuku context learned` las trae con su estado y su evidencia, y `tuku doctor learned` revisa que el archivo tenga `type` y que cada inferencia tenga evidencia.
-- `log` anota una línea en la bitácora bajo el día de hoy; con `--ask` es `- [ ]`, lo que el asistente necesita del autor, y sigue ahí hasta que él lo tacha.
-- `task` lleva `agentes/TAREAS.md`, el trabajo del equipo (tareas, no pendientes). `open` es idempotente por detalle, y con `--period VALOR` crea una tarea de período (idempotente por período y día; una de otro período para ese día se reemplaza); `close` saca la fila y lo anota en la bitácora; `update` cambia el estado, los intentos o el vencimiento, y con 3 intentos la tarea queda `bloqueada` y va a la bitácora como `- [ ]`; `list` las muestra y `next` imprime la primera tarea abierta y vencida: sale con código 0 si hay una y con 1, sin error y por `stdout`, si no hay ninguna, para que un cron decida si lanza el modo agéntico.
+- `agentes/APRENDIDO.md` (`type: Learned`) lo escribe el agente a mano, sin comando: una sección `##` con la regla en una línea, `Estado:` (`propuesta`, `ofrecida`, `aceptada` o `descartada`), el `Tema:` si lo hay y la lista `Evidencia:` con una línea `- AAAA-MM-DD: registro` por cada registro que la sostiene. `tuku context learned` las imprime y `tuku doctor` rechaza una inferencia sin evidencia o con un estado desconocido.
+- `log` anota una línea en la bitácora bajo el día de hoy, y no la repite si ya está.
+- `agentes/TAREAS.md` (el trabajo del equipo: tareas, no pendientes) lo editan los agentes a mano. `day` lo diagnostica (tareas sin agente válido, vencidas, bloqueadas o sin próximo período futuro), normaliza sus horas a `HH:MM` (06:00 por defecto) y aplica las tareas de período; `cadences` abre en él `decidir qué hacer con el pendiente anterior de <cadencia>`.
 - `stylebook` agrupa los cambios que el asistente hace en el libro de estilo, para poder enganchar hooks. `set-periods` escribe `periods` en los Valores del libro y comprueba que sigan siendo YAML válido.
 - `cadence emit` abre como `tuku todo open --due` los pendientes de las cadencias de calendario que caen en la ventana, y deja el cursor en `**Emitida hasta:**` de cada una. Si existe `agentes/BITACORA.md` anota en ella lo que abre.
 

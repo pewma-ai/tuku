@@ -130,7 +130,7 @@ def test_una_edicion_del_hoy_mueve_el_reloj_al_dia_nuevo() -> None:
 
 def test_un_comando_con_el_hoy_mueve_el_reloj_al_dia_nuevo() -> None:
     reloj = tutorial.Reloj(11)
-    comando = "TUKU_NOW=2026-09-06 tuku agents task list"
+    comando = "TUKU_NOW=2026-09-06 tuku agents day"
     assert reloj.ahora(tutorial.Paso("comando", comando, "")) == "2026-09-06 08:30"
     assert reloj.ahora(tutorial.Paso("dictar", "x", "", "Dile")) == "2026-09-06 08:40"
     assert reloj.ahora(tutorial.Paso("comando", "tuku doctor", "")) == "2026-09-06 08:50"

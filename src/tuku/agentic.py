@@ -1,11 +1,10 @@
-"""Use cases of `assistant`: tasks, the daily tick and the cadence emission with its log.
+"""Use cases of `agents`: the daily tick, the cadence emission, the log and the periods.
 
 Each one reads the vault, hands the text to a planner of `agentic_core` (or to
 `cadence.plan_emit`) and gives what it decided to `plan.apply`. Nothing here calls git:
 the tick depends on its cursor, never on commits.
 
-**What it reads and writes:** `agents/TAREAS.md`, `agents/BITACORA.md`,
-`agents/APRENDIDO.md` (`learn`), the `period` of
+**What it reads and writes:** `agents/TAREAS.md`, `agents/BITACORA.md`, the `period` of
 `AHORA.md`, the `Valores` of the style book (`periods`), and what the cadence emission and
 the archiving touch (`CADENCIAS.md`, `AHORA.md`, `PENDIENTES.md`, `bitacoras/`). **By hand:**
 see `agentic_core`.
@@ -18,7 +17,7 @@ from dataclasses import replace
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-from tuku import agentic_core, archive, archivo, cadence, learned_core, stylebook
+from tuku import agentic_core, archive, archivo, cadence, stylebook
 from tuku import period as period_mod
 from tuku.config import (
     LIBRO,
@@ -34,50 +33,6 @@ from tuku.resultado import Resultado
 def _read(vault: Path, rel: str, default: str | None) -> str | None:
     path = vault / rel
     return archivo.leer(path) if path.is_file() else default
-
-
-def open_task_in_vault(
-    vault: Path,
-    *,
-    detail: str,
-    due: str,
-    level: str,
-    now: datetime,
-    period_name: str | None = None,
-) -> Resultado:
-    """Opens a task in `agents/TAREAS.md`, which it creates if the vault has none.
-
-    With `period_name` it is a period task, checked against `periods` of the book.
-    """
-    tasks = _read(vault, agentic_core.TASKS_FILE, agentic_core.EMPTY_TASKS) or ""
-    plan = agentic_core.plan_task_open(
-        tasks,
-        detail=detail,
-        due=due or now.date().isoformat(),
-        level=level,
-        now=now,
-        period_name=period_name,
-        periods=periodos(vault),
-    )
-    return apply(vault, plan, today=now.date())
-
-
-def update_task_in_vault(
-    vault: Path,
-    *,
-    detail: str,
-    status: str | None,
-    attempts: int | None,
-    due: str,
-    now: datetime,
-) -> Resultado:
-    """Changes the state, the attempts or the due date of a task; 3 attempts block it."""
-    tasks = _read(vault, agentic_core.TASKS_FILE, agentic_core.EMPTY_TASKS) or ""
-    log = _read(vault, agentic_core.LOG_FILE, agentic_core.EMPTY_LOG) or ""
-    plan = agentic_core.plan_task_update(
-        tasks, log, detail=detail, status=status, attempts=attempts, due=due, now=now
-    )
-    return apply(vault, plan, today=now.date())
 
 
 def set_periods_in_vault(vault: Path, *, names: list[str], now: datetime) -> Resultado:
@@ -114,28 +69,10 @@ def set_periods_in_vault(vault: Path, *, names: list[str], now: datetime) -> Res
     return apply(vault, plan, today=now.date())
 
 
-def close_task_in_vault(vault: Path, *, detail: str, reason: str, now: datetime) -> Resultado:
-    """Takes the task out of the table and notes it in the log."""
-    tasks = _read(vault, agentic_core.TASKS_FILE, agentic_core.EMPTY_TASKS) or ""
-    log = _read(vault, agentic_core.LOG_FILE, agentic_core.EMPTY_LOG) or ""
-    plan = agentic_core.plan_task_close(tasks, log, detail=detail, reason=reason, now=now)
-    return apply(vault, plan, today=now.date())
-
-
-def list_tasks_in_vault(vault: Path) -> Resultado:
-    tasks = _read(vault, agentic_core.TASKS_FILE, agentic_core.EMPTY_TASKS) or ""
-    return agentic_core.plan_task_list(tasks)
-
-
-def next_task_in_vault(vault: Path, *, now: datetime) -> Resultado:
-    tasks = _read(vault, agentic_core.TASKS_FILE, agentic_core.EMPTY_TASKS) or ""
-    return agentic_core.plan_task_next(tasks, now)
-
-
-def log_in_vault(vault: Path, *, body: str, ask: bool, now: datetime) -> Resultado:
+def log_in_vault(vault: Path, *, body: str, now: datetime) -> Resultado:
     """Writes a line in today's section of the log, which it creates if the vault has none."""
     log = _read(vault, agentic_core.LOG_FILE, agentic_core.EMPTY_LOG) or ""
-    plan = agentic_core.plan_log(log, body=body, ask=ask, now=now)
+    plan = agentic_core.plan_log(log, body=body, now=now)
     return apply(vault, plan, today=now.date())
 
 
@@ -216,32 +153,3 @@ def emit_in_vault(vault: Path, *, now: datetime) -> Resultado:
     if new_log is not None:
         files[agentic_core.LOG_FILE] = new_log
     return apply(vault, replace(plan, files=files), today=now.date())
-
-
-def learn_in_vault(
-    vault: Path, *, body: str, evidence: list[str], topic: str | None, now: datetime
-) -> Resultado:
-    """`tuku agents learn`: notes an inference with its evidence in `APRENDIDO.md`.
-
-    The file and the log are created from their skeleton if the vault lacks them.
-    """
-    learned = _read(vault, learned_core.LEARNED_FILE, learned_core.EMPTY_LEARNED) or ""
-    log = _read(vault, agentic_core.LOG_FILE, agentic_core.EMPTY_LOG) or ""
-    plan = learned_core.plan_learn(
-        learned, log, body=body, evidence=evidence, topic=topic, now=now
-    )
-    return apply(vault, plan, today=now.date())
-
-
-def learn_list_in_vault(vault: Path, *, status: str | None) -> Resultado:
-    """`tuku agents learn list`: the inferences, one line each."""
-    learned = _read(vault, learned_core.LEARNED_FILE, learned_core.EMPTY_LEARNED) or ""
-    return learned_core.plan_list(learned, status)
-
-
-def learn_mark_in_vault(vault: Path, *, text: str, status: str, now: datetime) -> Resultado:
-    """`tuku agents learn mark`: changes the state of an inference."""
-    learned = _read(vault, learned_core.LEARNED_FILE, learned_core.EMPTY_LEARNED) or ""
-    log = _read(vault, agentic_core.LOG_FILE, agentic_core.EMPTY_LOG) or ""
-    plan = learned_core.plan_mark(learned, log, text=text, status=status, now=now)
-    return apply(vault, plan, today=now.date())

@@ -53,3 +53,13 @@ def resolver_el_libro(vault: Path) -> None:
         "\n".join(x for x in texto.splitlines() if not x.startswith("#todo:")) + "\n",
         encoding="utf-8",
     )
+
+
+def tarea_de_periodo(vault: Path, nombre: str, vence: str, detalle: str | None = None) -> None:
+    """Agrega a `agents/TAREAS.md` la fila de una tarea de período, a mano como el agente."""
+    from tuku import agentic_core, period
+
+    ruta = vault / agentic_core.TASKS_FILE
+    detalle = period.with_field(detalle or f"iniciar {nombre}", nombre)
+    fila = agentic_core.Task("abierta", vence.split()[0], "conserje", 0, detalle).line()
+    ruta.write_text(ruta.read_text("utf-8").rstrip("\n") + "\n" + fila + "\n", encoding="utf-8")
