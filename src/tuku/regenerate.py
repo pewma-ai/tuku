@@ -380,6 +380,44 @@ def _period_focus_scopes(ahora: str) -> list[str]:
     return []
 
 
+def with_focus_scope(ahora: str, nombre: str, present: bool) -> str:
+    """`ahora` with `nombre` added to (or removed from) the `x-tuku-focus-scopes` list.
+
+    The list is rewritten as one inline line, `x-tuku-focus-scopes: [a, b]`, in the
+    place the key had (or at the end of the frontmatter when it had none); an empty
+    list drops the key. A legacy `x-tuku-focus` key is renamed first. Idempotent.
+    """
+    ahora = renombrar_focus_legado(ahora)
+    fm = _frontmatter(ahora)
+    if fm is None:
+        return ahora
+    lineas, resto = fm
+    actuales = _period_focus_scopes(ahora)
+    nuevos = [n for n in actuales if n != nombre]
+    if present:
+        nuevos = [*actuales, nombre] if nombre not in actuales else actuales
+    if nuevos == actuales:
+        return ahora
+    linea = f"{FOCUS_SCOPES}: [{', '.join(nuevos)}]" if nuevos else None
+    salida: list[str] = []
+    puesta = False
+    i = 0
+    while i < len(lineas):
+        if lineas[i].split(":", 1)[0] == FOCUS_SCOPES:
+            i += 1
+            while i < len(lineas) and (lineas[i][:1] in (" ", "\t", "-")):
+                i += 1
+            if linea is not None:
+                salida.append(linea)
+            puesta = True
+            continue
+        salida.append(lineas[i])
+        i += 1
+    if not puesta and linea is not None:
+        salida.append(linea)
+    return "---\n" + "\n".join(salida) + "\n---\n" + resto
+
+
 def _period_focus_lines(
     scopes: list[str],
     rutas: Mapping[str, str] | None,

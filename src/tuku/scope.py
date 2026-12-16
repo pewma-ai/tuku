@@ -30,6 +30,7 @@ poner la línea `keywords: []` en su frontmatter.
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import unicodedata
@@ -1066,14 +1067,107 @@ def _pedir_keywords(nombre: str) -> str:
     )
 
 
+#: The key of a scope page that holds its current focus, a single short phrase.
+FOCUS_KEY = "x-tuku-focus"
+#: A focus is a phrase the author reads at the top of `AHORA.md`: at most this many words.
+FOCUS_MAX_WORDS = 30
+
+
+def reject_bad_focus(foco: str) -> Resultado | None:
+    """A focus is one short phrase: one line, at most `FOCUS_MAX_WORDS` words."""
+    if "\n" in foco or "\r" in foco:
+        return Resultado.rechazo(
+            "el foco lleva saltos de línea. Escríbelo como una sola frase, sin saltos."
+        )
+    palabras = len(foco.split())
+    if palabras > FOCUS_MAX_WORDS:
+        return Resultado.rechazo(
+            f"el foco tiene {palabras} palabras y el máximo es {FOCUS_MAX_WORDS}. "
+            f"Acórtalo a una frase corta: lo que importa mirar en el ámbito ahora."
+        )
+    return None
+
+
+def with_focus(pagina: str, foco: str) -> str:
+    """`pagina` with `x-tuku-focus` set to `foco`, or the key removed when `foco` is empty.
+
+    The value is a double-quoted YAML scalar on one line. A previous value, even a
+    multi-line one, is replaced in the place it had; the rest of the frontmatter stays.
+    """
+    if not pagina.startswith("---\n"):
+        return pagina
+    fin = pagina.find("\n---", 3)
+    if fin == -1:
+        return pagina
+    lineas = pagina[4:fin].split("\n")
+    nueva = f"{FOCUS_KEY}: {json.dumps(foco, ensure_ascii=False)}" if foco else None
+    salida: list[str] = []
+    puesta = False
+    i = 0
+    while i < len(lineas):
+        if lineas[i].split(":", 1)[0] == FOCUS_KEY:
+            i += 1
+            while i < len(lineas) and lineas[i][:1] in (" ", "\t"):
+                i += 1
+            if nueva is not None:
+                salida.append(nueva)
+            puesta = True
+            continue
+        salida.append(lineas[i])
+        i += 1
+    if not puesta and nueva is not None:
+        salida.append(nueva)
+    return "---\n" + "\n".join(salida) + pagina[fin:]
+
+
+def _actualizar_foco(
+    vault: Path, nombre: str, foco: str, *, today: date | None
+) -> Resultado | list[str]:
+    """Write the focus of `nombre` and its place in `AHORA.md`; the paths it changed.
+
+    `foco` was already checked by `actualizar`.
+    """
+    foco = foco.strip()
+    ahora_ruta = vault / "AHORA.md"
+    if not ahora_ruta.is_file():
+        return Resultado.rechazo(
+            "falta `AHORA.md` en el vault: ahí vive la lista `x-tuku-focus-scopes`. "
+            "Córrelo en un vault creado con `tuku init`."
+        )
+    from tuku import regenerate
+
+    pagina = page_of(carpeta(vault, nombre))
+    texto = archivo.leer(pagina)
+    ahora = archivo.leer(ahora_ruta)
+    nuevo_texto = with_focus(texto, foco)
+    nuevo_ahora = regenerate.with_focus_scope(ahora, nombre, bool(foco))
+    cambios: list[str] = []
+    if nuevo_texto != texto:
+        archivo.escribir(pagina, nuevo_texto)
+        cambios.append(pagina.relative_to(vault).as_posix())
+    if nuevo_ahora != ahora:
+        archivo.escribir(ahora_ruta, nuevo_ahora)
+        cambios.append("AHORA.md")
+    if cambios:
+        regenerate.rehacer(vault, ["AHORA.md", "ambitos/"], hoy=today)
+    return cambios
+
+
 def actualizar(
-    vault: Path, nombre: str, nuevas: Sequence[str], *, today: date | None = None
+    vault: Path,
+    nombre: str,
+    nuevas: Sequence[str],
+    *,
+    focus: str | None = None,
+    today: date | None = None,
 ) -> Resultado:
-    """Suma `nuevas` a las `keywords` de la página del ámbito.
+    """Suma `nuevas` a las `keywords` de la página del ámbito y fija su foco.
 
     Una keyword sirve para elegir el ámbito de lo que el autor dice, y no modifica ni
     enlaza lo que ya está escrito. Idempotente: lo que ya estaba, sin distinguir
     mayúsculas, guiones ni espacios, no se repite, y si nada es nuevo no escribe nada.
+    `focus` escribe `x-tuku-focus` en la página y pone el ámbito en `x-tuku-focus-scopes`
+    de `AHORA.md`; vacío, borra ambos. Sin `focus` ni keywords no hay nada que hacer.
     """
     if today is not None:
         archive.archivar_en_vault(vault, today)
@@ -1083,29 +1177,50 @@ def actualizar(
     nombre = resolved
     if (rechazo := reject_bad_keywords(nuevas)) is not None:
         return rechazo
-    if not palabras_de(nuevas):
+    if not palabras_de(nuevas) and focus is None:
         return Resultado.rechazo(
-            f"nada que actualizar. Uso: `tuku scope update {nombre} --keyword PALABRA`."
+            f"nada que actualizar. Uso: `tuku scope update {nombre} --keyword PALABRA` "
+            f'o `--focus "frase"`.'
         )
-    pagina = page_of(carpeta(vault, nombre))
-    texto = archivo.leer(pagina)
-    if KEYWORDS_LINE.search(texto) is None:
-        return Resultado.rechazo(
-            f"la página de {nombre!r} no declara `keywords:` en su frontmatter. "
-            f"Agrega la línea `keywords: []` a mano y vuelve a correrlo."
-        )
-    previas = keywords(texto)
-    todas = merge_keywords(previas, nuevas, nombre)
-    if todas == previas:
-        return Resultado.hecho(f"{nombre!r} ya tenía esas keywords: {', '.join(previas)}.")
-    archivo.escribir(
-        pagina, KEYWORDS_LINE.sub(lambda _m: f"keywords: [{', '.join(todas)}]", texto, count=1)
-    )
-    nuevas_palabras = [k for k in todas if k not in previas]
-    return Resultado.hecho(
-        f"keywords de {nombre!r}: {', '.join(todas)}.",
-        avisos=avisos_de_keywords(vault, nombre, nuevas_palabras),
-    )
+    if focus is not None and (rechazo := reject_bad_focus(focus)) is not None:
+        return rechazo
+    mensajes: list[str] = []
+    avisos: tuple[str, ...] = ()
+    if palabras_de(nuevas):
+        pagina = page_of(carpeta(vault, nombre))
+        texto = archivo.leer(pagina)
+        if KEYWORDS_LINE.search(texto) is None:
+            return Resultado.rechazo(
+                f"la página de {nombre!r} no declara `keywords:` en su frontmatter. "
+                f"Agrega la línea `keywords: []` a mano y vuelve a correrlo."
+            )
+        previas = keywords(texto)
+        todas = merge_keywords(previas, nuevas, nombre)
+        if todas == previas:
+            mensajes.append(f"{nombre!r} ya tenía esas keywords: {', '.join(previas)}.")
+        else:
+            archivo.escribir(
+                pagina,
+                KEYWORDS_LINE.sub(lambda _m: f"keywords: [{', '.join(todas)}]", texto, count=1),
+            )
+            nuevas_palabras = [k for k in todas if k not in previas]
+            mensajes.append(f"keywords de {nombre!r}: {', '.join(todas)}.")
+            avisos = avisos_de_keywords(vault, nombre, nuevas_palabras)
+    if focus is not None:
+        cambios = _actualizar_foco(vault, nombre, focus, today=today)
+        if isinstance(cambios, Resultado):
+            return cambios
+        if not cambios:
+            mensajes.append(
+                f"{nombre!r} ya tenía ese foco."
+                if focus.strip()
+                else f"{nombre!r} ya no tenía foco."
+            )
+        elif focus.strip():
+            mensajes.append(f"foco de {nombre!r}: {focus.strip()}")
+        else:
+            mensajes.append(f"foco de {nombre!r} quitado.")
+    return Resultado.hecho(" ".join(mensajes), avisos=avisos)
 
 
 def renombrar_en_vault(

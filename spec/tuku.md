@@ -132,7 +132,7 @@ Abre y cierra pendientes: el registro en la bitácora y la fila en `PENDIENTES.m
 
 ```text
 tuku scope create NOMBRE [--parent] [--keyword…] [--since]
-tuku scope update NOMBRE [--keyword…]
+tuku scope update NOMBRE [--keyword…] [--focus FRASE]
 tuku scope move NOMBRE [--parent]
 tuku scope rename NOMBRE NUEVO
 tuku scope archive NOMBRE [--batch]

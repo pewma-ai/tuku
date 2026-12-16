@@ -179,3 +179,40 @@ def test_keywords_rechaza_lo_que_no_cabe_o_no_existe(
         assert _tuku(vault, *argv) == RECHAZO, argv
         assert dice in capsys.readouterr().err, argv
     assert _keywords(vault, "paranal", "paranal.md") == []
+
+
+def test_scope_update_fija_el_foco_y_lo_pone_en_ahora(vault: Path) -> None:
+    """`--focus` escribe `x-tuku-focus`, lista el ámbito en `AHORA.md` y es idempotente."""
+    assert _crear(vault, "paranal", "--keyword", "vlti") == EXITO
+    pagina = vault / "ambitos" / "paranal" / "paranal.md"
+    ahora = vault / "AHORA.md"
+    ahora.write_text(
+        ahora.read_text(encoding="utf-8").replace(
+            "status: draft\n", "status: draft\nperiod: turno\n", 1
+        ),
+        encoding="utf-8",
+    )
+    assert _tuku(vault, "scope", "update", "paranal", "--focus", "cerrar el turno") == EXITO
+    assert 'x-tuku-focus: "cerrar el turno"' in pagina.read_text(encoding="utf-8")
+    assert "x-tuku-focus-scopes: [paranal]" in _ahora(vault)
+    assert "Foco:" in _ahora(vault) and "cerrar el turno" in _ahora(vault)
+
+    antes = (pagina.read_text(encoding="utf-8"), _ahora(vault))
+    assert _tuku(vault, "scope", "update", "paranal", "--focus", "cerrar el turno") == EXITO
+    assert (pagina.read_text(encoding="utf-8"), _ahora(vault)) == antes, (
+        "segunda corrida: delta vacío"
+    )
+
+    assert _tuku(vault, "scope", "update", "paranal", "--focus", "") == EXITO
+    assert "x-tuku-focus" not in pagina.read_text(encoding="utf-8")
+    assert "x-tuku-focus-scopes" not in _ahora(vault)
+    assert _keywords(vault, "paranal", "paranal.md") == ["vlti"], "las keywords quedan"
+
+
+def test_scope_update_rechaza_un_foco_malo_o_sin_nada_que_hacer(vault: Path) -> None:
+    assert _crear(vault, "paranal") == EXITO
+    assert _tuku(vault, "scope", "update", "paranal", "--focus", "una " * 31) == RECHAZO
+    assert _tuku(vault, "scope", "update", "paranal", "--focus", "a\nb") == RECHAZO
+    assert _tuku(vault, "scope", "update", "paranal") == RECHAZO
+    assert _tuku(vault, "scope", "update", "no-existe", "--focus", "x") == RECHAZO
+    assert "x-tuku-focus" not in (vault / "AHORA.md").read_text(encoding="utf-8")
