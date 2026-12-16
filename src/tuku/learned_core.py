@@ -32,7 +32,7 @@ from dataclasses import dataclass
 from datetime import date, datetime
 
 from tuku import todo_core
-from tuku.assistant_core import LOG_FILE, LogLine, add_log_lines
+from tuku.agentic_core import LOG_FILE, LogLine, add_log_lines
 from tuku.plan import Change
 from tuku.resultado import Resultado
 

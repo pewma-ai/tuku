@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from tuku import assistant_core as core
+from tuku import agentic_core as core
 from tuku import cadence, period
 from tuku.plan import Change, State
 from tuku.resultado import Resultado

@@ -29,7 +29,7 @@ from tuku import archive, archivo, cadence, capitulos, context, todo, todo_core
 from tuku import level_core as lv
 from tuku import period as period_mod
 from tuku import report_core as core
-from tuku.assistant_core import LOG_FILE, TASKS_FILE, LogLine, add_log_lines, parse_tasks
+from tuku.agentic_core import LOG_FILE, TASKS_FILE, LogLine, add_log_lines, parse_tasks
 from tuku.config import ambito_por_defecto, periodos, reportes, ventana_de_dias
 from tuku.plan import Change, State, apply
 from tuku.resultado import Resultado

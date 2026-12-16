@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from conftest import AHORA
-from tuku import assistant, assistant_core, capitulos, init, todo
+from tuku import agentic, agentic_core, capitulos, init, todo
 from tuku import level_core as lv
 from tuku import report_core as core
 from tuku.cli import EXITO, RECHAZO, main
@@ -273,13 +273,13 @@ def state(ahora: str) -> State:
 
 
 def tick(cursor: str, now: datetime, reports: tuple[str, ...]) -> Change:
-    log = assistant_core.EMPTY_LOG.replace("nunca", cursor)
+    log = agentic_core.EMPTY_LOG.replace("nunca", cursor)
     ahora = (TEMPLATE / "AHORA.md").read_text("utf-8")
-    change = assistant_core.plan_day(
+    change = agentic_core.plan_day(
         state(ahora),
         {},
         {},
-        assistant_core.EMPTY_TASKS,
+        agentic_core.EMPTY_TASKS,
         log,
         window_days=7,
         day_starts=time(6, 0),
@@ -292,14 +292,14 @@ def tick(cursor: str, now: datetime, reports: tuple[str, ...]) -> Change:
 
 
 def opened(change: Change) -> list[tuple[str, str]]:
-    tasks = assistant_core.parse_tasks(change.files[assistant_core.TASKS_FILE])
+    tasks = agentic_core.parse_tasks(change.files[agentic_core.TASKS_FILE])
     return [(t.level, t.detail) for t in tasks]
 
 
 def test_crossing_a_period_or_year_opens_report_tasks_once_in_order() -> None:
     change = tick("2026-12-31", NOW, ("período", "trimestre"))
     assert opened(change) == [("contralor", "redactar el reporte del trimestre 2026-T4")]
-    log = change.files[assistant_core.LOG_FILE]
+    log = change.files[agentic_core.LOG_FILE]
     assert "abrí la tarea «redactar el reporte del trimestre 2026-T4»" in log
     assert "tarea abierta: redactar el reporte del trimestre 2026-T4" in change.message
 
@@ -310,12 +310,12 @@ def test_crossing_a_period_or_year_opens_report_tasks_once_in_order() -> None:
         "redactar el reporte del año 2026",
     ]
 
-    again = assistant_core.plan_day(
+    again = agentic_core.plan_day(
         state((TEMPLATE / "AHORA.md").read_text("utf-8")),
         {},
         {},
-        change.files[assistant_core.TASKS_FILE],
-        change.files[assistant_core.LOG_FILE],
+        change.files[agentic_core.TASKS_FILE],
+        change.files[agentic_core.LOG_FILE],
         window_days=7,
         day_starts=time(6, 0),
         now=NOW.replace(hour=20),
@@ -323,8 +323,8 @@ def test_crossing_a_period_or_year_opens_report_tasks_once_in_order() -> None:
         reports=("período", "trimestre"),
     )
     assert isinstance(again, Change)
-    assert again.files[assistant_core.TASKS_FILE] == change.files[assistant_core.TASKS_FILE]
-    assert again.files[assistant_core.LOG_FILE] == change.files[assistant_core.LOG_FILE]
+    assert again.files[agentic_core.TASKS_FILE] == change.files[agentic_core.TASKS_FILE]
+    assert again.files[agentic_core.LOG_FILE] == change.files[agentic_core.LOG_FILE]
 
 
 def test_tick_opens_nothing_when_unconfigured_without_crossing_or_without_cursor() -> None:
@@ -343,7 +343,7 @@ def test_a_tick_that_slept_months_opens_the_last_finished_report_and_logs_the_ot
     assert [d for _, d in opened(change)].count(
         "redactar el reporte del trimestre 2026-T2"
     ) == 0
-    log = change.files[assistant_core.LOG_FILE]
+    log = change.files[agentic_core.LOG_FILE]
     assert "no corrió el reporte del trimestre 2026-T2: solo abrí el del 2026-T3." in log
     assert "- [ ]" in log and "preguntar cuánto ponerse al día" in str(opened(change))
 
@@ -442,16 +442,16 @@ def test_the_tick_over_a_vault_crosses_the_year_and_the_tasks_do_not_repeat(
     book.write_text(
         book.read_text("utf-8").replace(BOOK, "reports: [mes, trimestre, año]"), "utf-8"
     )
-    log = vault / assistant_core.LOG_FILE
-    assert assistant.day_in_vault(vault, now=datetime(2026, 12, 31, 7, 0)).ok
+    log = vault / agentic_core.LOG_FILE
+    assert agentic.day_in_vault(vault, now=datetime(2026, 12, 31, 7, 0)).ok
     assert log.read_text("utf-8").count("**Último día procesado:** 2026-12-31") == 1
-    assert assistant.day_in_vault(vault, now=NOW).ok
-    tasks = assistant_core.parse_tasks((vault / assistant_core.TASKS_FILE).read_text("utf-8"))
+    assert agentic.day_in_vault(vault, now=NOW).ok
+    tasks = agentic_core.parse_tasks((vault / agentic_core.TASKS_FILE).read_text("utf-8"))
     assert [t.detail for t in tasks] == [
         "redactar el reporte del mes 2026-12",
         "redactar el reporte del trimestre 2026-T4",
         "redactar el reporte del año 2026",
     ]
     before = snapshot(vault)
-    assert assistant.day_in_vault(vault, now=NOW.replace(hour=22)).ok
+    assert agentic.day_in_vault(vault, now=NOW.replace(hour=22)).ok
     assert snapshot(vault) == before

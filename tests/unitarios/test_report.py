@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from conftest import AHORA
-from tuku import assistant, assistant_core, capitulos, config, init, report, todo, todo_core
+from tuku import agentic, agentic_core, capitulos, config, init, report, todo, todo_core
 from tuku import report_core as core
 from tuku.cli import EXITO, RECHAZO, main
 from tuku.plan import Change, State
@@ -416,8 +416,8 @@ def snapshot(vault: Path) -> dict[str, str]:
 
 
 def tasks_of(vault: Path) -> list[str]:
-    text = (vault / assistant_core.TASKS_FILE).read_text("utf-8")
-    return [t.detail for t in assistant_core.parse_tasks(text)]
+    text = (vault / agentic_core.TASKS_FILE).read_text("utf-8")
+    return [t.detail for t in agentic_core.parse_tasks(text)]
 
 
 def open_todos(vault: Path) -> list[str]:
@@ -427,7 +427,7 @@ def open_todos(vault: Path) -> list[str]:
 def enter(vault: Path, name: str, day: str, now: datetime) -> None:
     open_task = ["agents", "task", "open", "--body", f"iniciar {name}"]
     assert run(vault, now, *open_task, "--period", name, "--due", day) == EXITO
-    assert assistant.day_in_vault(vault, now=now.replace(day=int(day[-2:]))).ok
+    assert agentic.day_in_vault(vault, now=now.replace(day=int(day[-2:]))).ok
 
 
 def test_the_template_book_declares_reports_and_rejects_unknown_ones() -> None:
@@ -450,16 +450,16 @@ def test_the_tick_opens_the_report_and_plan_tasks_when_the_period_changes(vault:
         "redactar el reporte del período semana laboral terminado",
         "redactar el plan del período fin de semana",
     ]
-    tasks = (vault / assistant_core.TASKS_FILE).read_text("utf-8")
-    assert [(t.level, t.detail) for t in assistant_core.parse_tasks(tasks)] == [
+    tasks = (vault / agentic_core.TASKS_FILE).read_text("utf-8")
+    assert [(t.level, t.detail) for t in agentic_core.parse_tasks(tasks)] == [
         ("estratega", "redactar el plan del período semana laboral"),
         ("contralor", "redactar el reporte del período semana laboral terminado"),
         ("estratega", "redactar el plan del período fin de semana"),
     ]
-    log = (vault / assistant_core.LOG_FILE).read_text("utf-8")
+    log = (vault / agentic_core.LOG_FILE).read_text("utf-8")
     assert "abrí la tarea «redactar el reporte del período semana laboral terminado»" in log
     before = snapshot(vault)
-    assert assistant.day_in_vault(vault, now=datetime(2026, 10, 10, 20, 0)).ok
+    assert agentic.day_in_vault(vault, now=datetime(2026, 10, 10, 20, 0)).ok
     assert snapshot(vault) == before
 
 
@@ -498,7 +498,7 @@ def reach_the_end_of_a_period(vault: Path) -> None:
         )
         == EXITO
     )
-    assert assistant.day_in_vault(vault, now=FRI).ok
+    assert agentic.day_in_vault(vault, now=FRI).ok
 
 
 def test_report_writes_skeleton_opens_review_and_is_idempotent(

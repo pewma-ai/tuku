@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from conftest import AHORA
-from tuku import assistant, assistant_core, init, todo
+from tuku import agentic, agentic_core, init, todo
 from tuku.cli import EXITO, RECHAZO, main
 
 RAIZ_REPO = Path(__file__).resolve().parent.parent.parent
@@ -45,11 +45,11 @@ def pending_bodies(vault: Path) -> list[tuple[str, str]]:
 
 
 def log_of(vault: Path) -> str:
-    return (vault / assistant_core.LOG_FILE).read_text("utf-8")
+    return (vault / agentic_core.LOG_FILE).read_text("utf-8")
 
 
-def tasks_of(vault: Path) -> list[assistant_core.Task]:
-    return assistant_core.parse_tasks((vault / assistant_core.TASKS_FILE).read_text("utf-8"))
+def tasks_of(vault: Path) -> list[agentic_core.Task]:
+    return agentic_core.parse_tasks((vault / agentic_core.TASKS_FILE).read_text("utf-8"))
 
 
 def test_init_seeds_the_corner_and_the_doctor_accepts_it(vault: Path) -> None:
@@ -62,14 +62,14 @@ def test_the_tick_opens_the_pending_logs_it_and_leaves_no_trace_the_second_time(
     vault: Path,
 ) -> None:
     now = datetime(2026, 9, 5, 6, 0)
-    result = assistant.day_in_vault(vault, now=now)
+    result = agentic.day_in_vault(vault, now=now)
     assert result.ok and "pagar los gastos comunes (2026-09-10)" in result.mensaje
     assert pending_bodies(vault) == [("pagar los gastos comunes", "2026-09-10")]
     log = log_of(vault)
     assert "**Último día procesado:** 2026-09-05" in log
     assert "## 2026-09-05" in log and "abrí el pendiente «pagar los gastos comunes»" in log
     before = snapshot(vault)
-    again = assistant.day_in_vault(vault, now=datetime(2026, 9, 5, 18, 40))
+    again = agentic.day_in_vault(vault, now=datetime(2026, 9, 5, 18, 40))
     assert again.ok and "ya estaba al día" in again.mensaje
     assert snapshot(vault) == before
 
@@ -77,8 +77,8 @@ def test_the_tick_opens_the_pending_logs_it_and_leaves_no_trace_the_second_time(
 def test_the_tick_works_in_a_vault_without_the_corner_and_creates_it(vault: Path) -> None:
     for name in ("TAREAS.md", "BITACORA.md"):
         (vault / "agents" / name).unlink()
-    assert assistant.day_in_vault(vault, now=datetime(2026, 9, 5, 6, 0)).ok
-    assert assistant_core.log_cursor(log_of(vault)) == date(2026, 9, 5)
+    assert agentic.day_in_vault(vault, now=datetime(2026, 9, 5, 6, 0)).ok
+    assert agentic_core.log_cursor(log_of(vault)) == date(2026, 9, 5)
     assert tasks_of(vault) == []
 
 
@@ -86,9 +86,9 @@ def test_the_tick_reads_day_starts_from_the_book(vault: Path) -> None:
     book = vault / "LIBRO-DE-ESTILO.md"
     book.write_text(book.read_text("utf-8").replace('"06:00"', '"08:00"'), encoding="utf-8")
     assert (
-        "no empieza" in assistant.day_in_vault(vault, now=datetime(2026, 9, 5, 7, 59)).mensaje
+        "no empieza" in agentic.day_in_vault(vault, now=datetime(2026, 9, 5, 7, 59)).mensaje
     )
-    assert "procesado" in assistant.day_in_vault(vault, now=datetime(2026, 9, 5, 8, 0)).mensaje
+    assert "procesado" in agentic.day_in_vault(vault, now=datetime(2026, 9, 5, 8, 0)).mensaje
 
 
 def test_cadence_emit_by_hand_logs_only_when_log_exists(
@@ -101,13 +101,13 @@ def test_cadence_emit_by_hand_logs_only_when_log_exists(
     assert "pendientes abiertos: pagar los gastos comunes" in capsys.readouterr().out
     assert "abrí el pendiente «pagar los gastos comunes»" in log_of(vault)
     # A mano no mueve el cursor del tick.
-    assert assistant_core.log_cursor(log_of(vault)) is None
+    assert agentic_core.log_cursor(log_of(vault)) is None
     # Without the log file, emitting by hand does not create it.
     v2 = init.init(tmp_path / "v2", home=RAIZ_REPO, now=AHORA)
     (v2 / "ambitos" / "personal" / "CADENCIAS.md").write_text(CADENCES, encoding="utf-8")
-    (v2 / assistant_core.LOG_FILE).unlink()
-    assert assistant.emit_in_vault(v2, now=datetime(2026, 9, 5, 6, 30)).ok
-    assert not (v2 / assistant_core.LOG_FILE).exists()
+    (v2 / agentic_core.LOG_FILE).unlink()
+    assert agentic.emit_in_vault(v2, now=datetime(2026, 9, 5, 6, 30)).ok
+    assert not (v2 / agentic_core.LOG_FILE).exists()
     assert pending_bodies(v2) == [("pagar los gastos comunes", "2026-09-10")]
 
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
 
-from tuku import assistant_core as core
+from tuku import agentic_core as core
 from tuku import cadence, config
 from tuku.plan import Change, State
 from tuku.resultado import Resultado

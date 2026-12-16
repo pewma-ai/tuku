@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from conftest import AHORA
-from tuku import assistant_core, init
+from tuku import agentic_core, init
 from tuku import learned_core as lc
 from tuku.cli import EXITO, RECHAZO, main
 from tuku.plan import Change
@@ -26,7 +26,7 @@ def learn(
     text: str, *evidence: str, body: str = RULE, topic: str | None = None
 ) -> Change | Resultado:
     return lc.plan_learn(
-        text, assistant_core.EMPTY_LOG, body=body, evidence=evidence, topic=topic, now=NOW
+        text, agentic_core.EMPTY_LOG, body=body, evidence=evidence, topic=topic, now=NOW
     )
 
 
@@ -76,14 +76,14 @@ def test_learning_leaves_a_line_in_the_log() -> None:
     change = learn(lc.EMPTY_LEARNED, E1, E2)
     assert isinstance(change, Change)
     assert (
-        f"inferencia anotada: «{RULE}» (2 evidencias)." in change.files[assistant_core.LOG_FILE]
+        f"inferencia anotada: «{RULE}» (2 evidencias)." in change.files[agentic_core.LOG_FILE]
     )
 
 
 def test_mark_changes_the_state_by_text_or_by_a_fragment_and_is_idempotent() -> None:
     text = text_of(learn(lc.EMPTY_LEARNED, E1))
     both = text_of(learn(text, E2, body="Cierra la caja los viernes"))
-    log = assistant_core.EMPTY_LOG
+    log = agentic_core.EMPTY_LOG
     done = lc.plan_mark(both, log, text="plan de la semana", status="aceptada", now=NOW)
     assert isinstance(done, Change)
     marked = done.files[lc.LEARNED_FILE]
@@ -94,21 +94,21 @@ def test_mark_changes_the_state_by_text_or_by_a_fragment_and_is_idempotent() -> 
 
 def test_offering_an_inference_leaves_the_question_for_the_author_in_the_log() -> None:
     text = text_of(learn(lc.EMPTY_LEARNED, E1))
-    done = lc.plan_mark(text, assistant_core.EMPTY_LOG, text=RULE, status="ofrecida", now=NOW)
+    done = lc.plan_mark(text, agentic_core.EMPTY_LOG, text=RULE, status="ofrecida", now=NOW)
     assert isinstance(done, Change)
-    log = done.files[assistant_core.LOG_FILE]
+    log = done.files[agentic_core.LOG_FILE]
     assert f"- [ ] (07:00) preguntar al autor si es así: «{RULE}»." in log
     accepted = lc.plan_mark(
         done.files[lc.LEARNED_FILE], log, text=RULE, status="aceptada", now=NOW
     )
     assert isinstance(accepted, Change)
-    assert accepted.files[assistant_core.LOG_FILE].count("preguntar al autor") == 1
+    assert accepted.files[agentic_core.LOG_FILE].count("preguntar al autor") == 1
 
 
 def test_mark_rejects_what_it_does_not_find_or_cannot_tell_apart() -> None:
     text = text_of(learn(lc.EMPTY_LEARNED, E1))
     both = text_of(learn(text, E1, body="Revisa el correo el lunes"))
-    log = assistant_core.EMPTY_LOG
+    log = agentic_core.EMPTY_LOG
     missing = lc.plan_mark(both, log, text="otra cosa", status="aceptada", now=NOW)
     assert isinstance(missing, Resultado) and RULE in missing.mensaje
     vague = lc.plan_mark(both, log, text="el lunes", status="aceptada", now=NOW)
@@ -121,7 +121,7 @@ def test_list_and_context_show_the_state_and_the_evidence() -> None:
     text = text_of(learn(lc.EMPTY_LEARNED, E1, E2, topic="planes"))
     other = text_of(learn(text, E1, body="Cierra la caja los viernes"))
     marked = lc.plan_mark(
-        other, assistant_core.EMPTY_LOG, text="caja", status="descartada", now=NOW
+        other, agentic_core.EMPTY_LOG, text="caja", status="descartada", now=NOW
     )
     assert isinstance(marked, Change)
     final = marked.files[lc.LEARNED_FILE]
@@ -186,7 +186,7 @@ def test_learn_over_a_vault_notes_it_lists_it_and_context_brings_it(
     assert run(vault, "context", "learned") == EXITO
     assert f"## {RULE}" in capsys.readouterr().out
     assert run(vault, "agents", "learn", "mark", RULE, "--status", "ofrecida") == EXITO
-    log = (vault / assistant_core.LOG_FILE).read_text("utf-8")
+    log = (vault / agentic_core.LOG_FILE).read_text("utf-8")
     assert "- [ ]" in log and "preguntar al autor si es así" in log
     assert main(["doctor", "--vault", str(vault)], now=NOW) == EXITO
 

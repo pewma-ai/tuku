@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from conftest import AHORA
-from tuku import assistant, assistant_core, init, period, todo
+from tuku import agentic, agentic_core, init, period, todo
 from tuku.cli import EXITO, RECHAZO, main
 
 RAIZ_REPO = Path(__file__).resolve().parent.parent.parent
@@ -49,8 +49,8 @@ def ahora_period(vault: Path) -> str | None:
     return period.read((vault / "AHORA.md").read_text("utf-8"))
 
 
-def tasks_of(vault: Path) -> list[assistant_core.Task]:
-    return assistant_core.parse_tasks((vault / assistant_core.TASKS_FILE).read_text("utf-8"))
+def tasks_of(vault: Path) -> list[agentic_core.Task]:
+    return agentic_core.parse_tasks((vault / agentic_core.TASKS_FILE).read_text("utf-8"))
 
 
 def test_the_chain_runs_from_a_friday_decision_to_the_saturday_tick(vault: Path) -> None:
@@ -60,13 +60,13 @@ def test_the_chain_runs_from_a_friday_decision_to_the_saturday_tick(vault: Path)
     )
     [task] = tasks_of(vault)
     assert (task.due, task.period, task.state) == ("2026-10-10", "fin de semana", "abierta")
-    assert assistant.next_task_in_vault(vault, now=FRI).ok is False  # aún no vence
+    assert agentic.next_task_in_vault(vault, now=FRI).ok is False  # aún no vence
     assert ahora_period(vault) is None
 
-    assert assistant.day_in_vault(vault, now=SAT).ok
+    assert agentic.day_in_vault(vault, now=SAT).ok
     assert ahora_period(vault) == "fin de semana"
     assert [t.detail for t in tasks_of(vault)] == ["redactar el plan del período fin de semana"]
-    log = (vault / assistant_core.LOG_FILE).read_text("utf-8")
+    log = (vault / agentic_core.LOG_FILE).read_text("utf-8")
     assert "período: fin de semana desde 2026-10-10" in log
     rows = [
         (f.cuerpo, f.vence) for f in todo.filas((vault / "PENDIENTES.md").read_text("utf-8"))
@@ -77,18 +77,18 @@ def test_the_chain_runs_from_a_friday_decision_to_the_saturday_tick(vault: Path)
     assert main(["doctor", "--vault", str(vault)], now=SAT) == EXITO
 
     before = snapshot(vault)
-    assert assistant.day_in_vault(vault, now=datetime(2026, 10, 10, 21, 0)).ok
+    assert agentic.day_in_vault(vault, now=datetime(2026, 10, 10, 21, 0)).ok
     assert snapshot(vault) == before
 
 
 def test_the_period_survives_archiving_and_other_commands(vault: Path) -> None:
     run(vault, FRI, "agents", "task", "open", "--body", "x", "--period", "fin de semana")
-    assistant.day_in_vault(vault, now=FRI)
+    agentic.day_in_vault(vault, now=FRI)
     assert ahora_period(vault) == "fin de semana"
     run(vault, FRI, "entry", "create", "--body", "Armé los pedidos.", "--scope", "personal")
     # tres semanas después: el día de arriba ya salió de la ventana y se archivó
     later = datetime(2026, 11, 2, 8, 30)
-    assistant.day_in_vault(vault, now=later)
+    agentic.day_in_vault(vault, now=later)
     assert any((vault / "bitacoras").glob("*.md"))
     assert ahora_period(vault) == "fin de semana"
 
@@ -139,12 +139,12 @@ def test_task_update_by_the_cli_blocks_after_three_attempts(
     update = ["agents", "task", "update", "revisar enlaces"]
     assert run(vault, FRI, *update, "--attempts", "1") == EXITO
     assert run(vault, FRI, *update, "--attempts", "2", "--status", "en curso") == EXITO
-    assert assistant.next_task_in_vault(vault, now=FRI).ok is False  # en curso: no es de `next`
+    assert agentic.next_task_in_vault(vault, now=FRI).ok is False  # en curso: no es de `next`
     assert run(vault, FRI, *update, "--attempts", "3") == EXITO
     [task] = tasks_of(vault)
     assert (task.state, task.attempts) == ("bloqueada", 3)
     assert "quedó en la bitácora para el autor" in capsys.readouterr().out
-    log = (vault / assistant_core.LOG_FILE).read_text("utf-8")
+    log = (vault / agentic_core.LOG_FILE).read_text("utf-8")
     assert "- [ ] (08:30) tarea bloqueada tras 3 intento(s) fallido(s): revisar enlaces" in log
     assert run(vault, FRI, "agents", "task", "next") == RECHAZO
     assert run(vault, FRI, *update) == RECHAZO

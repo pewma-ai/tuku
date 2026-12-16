@@ -5,8 +5,8 @@ from __future__ import annotations
 import argparse
 import sys
 
-from tuku import assistant, report
-from tuku.assistant_core import LEVELS, MAX_ATTEMPTS, STATES
+from tuku import agentic, report
+from tuku.agentic_core import LEVELS, MAX_ATTEMPTS, STATES
 from tuku.cli.helpers import USO, Handler, Subparsers, traducir
 from tuku.cli.opciones import Opciones, cuerpo_de_registro
 from tuku.config import REPORTES_VALIDOS
@@ -15,17 +15,17 @@ from tuku.learned_core import MARKS, STATUSES
 
 def _cmd_assistant_cadence_emit(args: argparse.Namespace) -> int:
     return traducir(
-        assistant.emit_in_vault(args.vault, now=args.now), "tuku agents cadence emit"
+        agentic.emit_in_vault(args.vault, now=args.now), "tuku agents cadence emit"
     )
 
 
 def _cmd_assistant_day(args: argparse.Namespace) -> int:
-    return traducir(assistant.day_in_vault(args.vault, now=args.now), "tuku agents day")
+    return traducir(agentic.day_in_vault(args.vault, now=args.now), "tuku agents day")
 
 
 def _cmd_assistant_log(args: argparse.Namespace) -> int:
     return traducir(
-        assistant.log_in_vault(args.vault, body=args.body, ask=args.ask, now=args.now),
+        agentic.log_in_vault(args.vault, body=args.body, ask=args.ask, now=args.now),
         "tuku agents log",
     )
 
@@ -55,7 +55,7 @@ def _cmd_assistant_learn(args: argparse.Namespace) -> int:
         )
         return USO
     return traducir(
-        assistant.learn_in_vault(
+        agentic.learn_in_vault(
             args.vault,
             body=args.body,
             evidence=args.evidence or [],
@@ -68,14 +68,14 @@ def _cmd_assistant_learn(args: argparse.Namespace) -> int:
 
 def _cmd_assistant_learn_list(args: argparse.Namespace) -> int:
     return traducir(
-        assistant.learn_list_in_vault(args.vault, status=args.status),
+        agentic.learn_list_in_vault(args.vault, status=args.status),
         "tuku agents learn list",
     )
 
 
 def _cmd_assistant_learn_mark(args: argparse.Namespace) -> int:
     return traducir(
-        assistant.learn_mark_in_vault(
+        agentic.learn_mark_in_vault(
             args.vault, text=args.texto, status=args.status, now=args.now
         ),
         "tuku agents learn mark",
@@ -91,7 +91,7 @@ def _cmd_assistant_plan(args: argparse.Namespace) -> int:
 
 def _cmd_assistant_task_open(args: argparse.Namespace) -> int:
     return traducir(
-        assistant.open_task_in_vault(
+        agentic.open_task_in_vault(
             args.vault,
             detail=args.body,
             due=args.due.celda(),
@@ -105,7 +105,7 @@ def _cmd_assistant_task_open(args: argparse.Namespace) -> int:
 
 def _cmd_assistant_task_update(args: argparse.Namespace) -> int:
     return traducir(
-        assistant.update_task_in_vault(
+        agentic.update_task_in_vault(
             args.vault,
             detail=args.texto,
             status=args.status,
@@ -119,14 +119,14 @@ def _cmd_assistant_task_update(args: argparse.Namespace) -> int:
 
 def _cmd_assistant_stylebook_set_periods(args: argparse.Namespace) -> int:
     return traducir(
-        assistant.set_periods_in_vault(args.vault, names=args.valores, now=args.now),
+        agentic.set_periods_in_vault(args.vault, names=args.valores, now=args.now),
         "tuku agents stylebook set-periods",
     )
 
 
 def _cmd_assistant_task_close(args: argparse.Namespace) -> int:
     return traducir(
-        assistant.close_task_in_vault(
+        agentic.close_task_in_vault(
             args.vault, detail=args.texto, reason=args.reason, now=args.now
         ),
         "tuku agents task close",
@@ -134,12 +134,12 @@ def _cmd_assistant_task_close(args: argparse.Namespace) -> int:
 
 
 def _cmd_assistant_task_list(args: argparse.Namespace) -> int:
-    return traducir(assistant.list_tasks_in_vault(args.vault), "tuku agents task list")
+    return traducir(agentic.list_tasks_in_vault(args.vault), "tuku agents task list")
 
 
 def _cmd_assistant_task_next(args: argparse.Namespace) -> int:
     return traducir(
-        assistant.next_task_in_vault(args.vault, now=args.now), "tuku agents task next"
+        agentic.next_task_in_vault(args.vault, now=args.now), "tuku agents task next"
     )
 
 
