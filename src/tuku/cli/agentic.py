@@ -181,33 +181,18 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
 
     day_p = verbs.add_parser(
         "day",
-        help="el tick del día: archiva, emite las cadencias y anota en la bitácora",
+        help="el tick del día: aplica el período, actualiza el cursor y rehace vistas",
         description=(
-            "Procesa el día de hoy, sin LLM y sin git. Antes de la hora `day_starts` de los "
-            "Valores del libro (06:00 por defecto) el día no empieza: lo dice y no escribe "
-            "nada. Después archiva `AHORA.md` como cualquier comando que escribe, abre los "
-            "pendientes de las cadencias como `tuku agents cadence emit`, rehace las "
-            "vistas, anota en `agents/BITACORA.md`, bajo `## AAAA-MM-DD`, cada pendiente "
-            "que abrió o dejó esperando, y deja el día en `**Último día procesado:**`, arriba "
-            "de esa bitácora. Si la ocurrencia anterior de una cadencia sigue abierta anota "
-            "`no se completó …` y abre en `agents/TAREAS.md` la tarea `decidir qué hacer "
-            "con el pendiente anterior de <cadencia>`, del asistente, que vence hoy. "
-            "Si el cursor "
-            "está a dos o más días de hoy (TUKU durmió), no emite lo atrasado: procesa solo "
-            "hoy, anota con `- [ ]` cuántos días no corrieron y abre la tarea `preguntar "
-            "cuánto ponerse al día`. Sin cursor es la primera vez y nada está atrasado. "
-            "Aplica el período: busca en `agents/TAREAS.md` las tareas de período que "
-            "vencen hoy o antes (`(período: VALOR)` al final del detalle), toma la última, "
-            "escribe `period: VALOR` en el frontmatter de `AHORA.md`, anota en la bitácora "
-            "`período: VALOR desde AAAA-MM-DD` y cierra la tarea. Al cambiar de período "
-            "abre también los pendientes de las cadencias de evento de ese período "
-            "(`Cuándo: al entrar en VALOR`, o `al entrar en VALOR, el jueves del período`). "
-            "Sin tarea de período y si `AHORA.md` ya tiene `period`, lo conserva y abre la "
-            "tarea `decidir el período de hoy` (del estratega, vence hoy), salvo que otra "
-            "tarea "
-            "de período futura ya diga cuándo cambia. "
-            "Crea `agents/TAREAS.md` y `agents/BITACORA.md` si faltan. Correrlo otra "
-            "vez el mismo día no cambia nada."
+            "Procesa el día de hoy de forma determinista, sin LLM y sin git. Antes de la "
+            "hora `day_starts` de los Valores del libro (06:00 por defecto) el día no "
+            "empieza: lo dice y no escribe nada. Si hay tareas de período en "
+            "`agents/TAREAS.md` que vencen hoy o antes (`(período: VALOR)` al final del "
+            "detalle), toma la última, escribe `period: VALOR` en el frontmatter de "
+            "`AHORA.md`, borra la tarea y anota `período: VALOR desde AAAA-MM-DD` en "
+            "`agents/BITACORA.md`. Actualiza `**Último día procesado:**` en "
+            "`agents/BITACORA.md` y regenera `AHORA.md` y `PENDIENTES.md`. Crea "
+            "`agents/TAREAS.md` y `agents/BITACORA.md` si faltan. Correrlo otra vez el "
+            "mismo día no cambia nada."
         ),
     )
     Opciones(day_p).vault()

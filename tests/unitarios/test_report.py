@@ -441,28 +441,6 @@ def test_the_template_book_declares_reports_and_rejects_unknown_ones() -> None:
     assert config.leer_preferencias(texto=several).reports == ("período", "trimestre", "año")
 
 
-def test_the_tick_opens_the_report_and_plan_tasks_when_the_period_changes(vault: Path) -> None:
-    enter(vault, "semana laboral", "2026-10-09", datetime(2026, 10, 9, 8, 30))
-    assert tasks_of(vault) == ["redactar el plan del período semana laboral"]
-    enter(vault, "fin de semana", "2026-10-10", datetime(2026, 10, 9, 8, 30))
-    assert tasks_of(vault) == [
-        "redactar el plan del período semana laboral",
-        "redactar el reporte del período semana laboral terminado",
-        "redactar el plan del período fin de semana",
-    ]
-    tasks = (vault / agentic_core.TASKS_FILE).read_text("utf-8")
-    assert [(t.level, t.detail) for t in agentic_core.parse_tasks(tasks)] == [
-        ("estratega", "redactar el plan del período semana laboral"),
-        ("contralor", "redactar el reporte del período semana laboral terminado"),
-        ("estratega", "redactar el plan del período fin de semana"),
-    ]
-    log = (vault / agentic_core.LOG_FILE).read_text("utf-8")
-    assert "abrí la tarea «redactar el reporte del período semana laboral terminado»" in log
-    before = snapshot(vault)
-    assert agentic.day_in_vault(vault, now=datetime(2026, 10, 10, 20, 0)).ok
-    assert snapshot(vault) == before
-
-
 def test_the_tick_opens_no_report_tasks_if_the_book_does_not_ask_for_periods_reports(
     vault: Path,
 ) -> None:

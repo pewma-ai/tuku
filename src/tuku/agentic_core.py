@@ -34,13 +34,12 @@ the table, write the line of the log under its day, and set the cursor.
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping
 from dataclasses import dataclass, replace
-from datetime import date, datetime, time, timedelta
+from datetime import date, datetime, time
 
-from tuku import cadence, level_core, todo_core
+from tuku import cadence, todo_core
 from tuku import period as period_mod
-from tuku.plan import Change, State
+from tuku.plan import Change
 from tuku.resultado import Resultado
 
 TASKS_FILE = "agents/TAREAS.md"
@@ -598,12 +597,10 @@ def plan_period(
 
     The latest period task due today or before wins (the last row of the table among the
     same day); every other one due is closed as superseded. A task whose period the book no
-    longer declares is blocked and asked of the author. Without a task due, and only the
-    first time the tick processes the day, a vault that uses periods (`AHORA.md` has
-    `period`) keeps the period and opens `decidir el período de hoy`, unless a later
-    period task already says when it changes. Nothing changes if the cursor is already on
-    today and no task is due: that is what makes the second run empty.
+    longer declares is blocked and logged. Without a task due, the current period stays as
+    is and nothing is opened in `TAREAS.md`.
     """
+    del cursor
     today = now.date()
     current = period_mod.read(ahora)
     rows = [t for t in parse_tasks(tasks) if t.period is not None and t.state != "bloqueada"]
@@ -619,7 +616,7 @@ def plan_period(
                 f"la tarea «{t.detail}» pide un período que el libro no declara: "
                 f"{rejected.mensaje} Corrige `periods` o la tarea."
             )
-            log = add_log_lines(log, today, [LogLine(body, needs_author=True)], at=now.time())
+            log = add_log_lines(log, today, [LogLine(body)], at=now.time())
             tasks = _block(tasks, t)
             notes.append(f"período «{t.period}» no declarado")
             continue
@@ -647,145 +644,44 @@ def plan_period(
             notes.append(f"período {declared} desde {since.isoformat()}")
             entered = (declared, since, current)
         return PeriodStep(tasks, log, entered, tuple(notes))
-    later = any(t.due_day() is not None and (t.due_day() or today) > today for t in rows)
-    first_time_today = cursor is None or cursor < today
-    if periods and current is not None and first_time_today and not later:
-        log = add_log_lines(
-            log,
-            today,
-            [LogLine(f"sin tarea de período para hoy: sigo en «{current}».")],
-            at=now.time(),
-        )
-        tasks = _opened(tasks, DECIDE_PERIOD_TASK, today, "estratega")
-        notes.append(f"sin tarea de período: sigo en {current}")
     return PeriodStep(tasks, log, None, tuple(notes))
 
 
 def plan_day(
-    state: State,
-    texts: Mapping[str, str],
-    scopes: Mapping[str, str | None],
+    ahora: str,
     tasks: str,
     log: str,
     *,
-    window_days: int,
     day_starts: time,
     now: datetime,
     periods: tuple[str, ...] = (),
-    reports: tuple[str, ...] = (),
 ) -> Change | Resultado:
-    """The change of `tuku agents day`: today's emission, its log and the cursor.
+    """The change of `tuku agents day`: apply due period, update cursor, regenerate views.
 
-    Before `day_starts` the day has not begun and nothing is decided. Otherwise only today
-    is processed; if the cursor is two or more days behind, what those days would have
-    emitted is not emitted: the log says how many days did not run and the task
-    `preguntar cuánto ponerse al día` opens. The period is applied first (`plan_period`),
-    and when it changes the event cadences of the period entered are emitted along with
-    the calendar ones. If `reports` has `período`, entering a period also opens, at the
-    reporter level and due today, the tasks to write the report of the period that ended (if
-    there was one) and the plan of the one that began. If `reports` has `mes`, `trimestre` or
-    `año` and the tick crosses the end of one (the cursor is in a unit that has ended), it opens
-    the task to write the report of the last one finished, at the strategist level; the ones
-    TUKU slept through are only noted in the log. The second run of a day changes nothing.
+    Before `day_starts` the day has not begun and nothing is written. Otherwise it applies
+    any period task due today or earlier (removing the task from `TAREAS.md`), updates the
+    `cursor` in `BITACORA.md` and requests regeneration of `AHORA.md` and `PENDIENTES.md`.
+    The second run of a day changes nothing.
     """
     if early := not_started(now, day_starts):
         return early
     today = now.date()
     cursor = log_cursor(log)
-    emit, emission = cadence.plan_emit(
-        state, texts, scopes, window_days=window_days, now=now, periods=periods
-    )
-    step = plan_period(
-        tasks, log, emit.files["AHORA.md"], periods=periods, cursor=cursor, now=now
-    )
-    files = dict(emit.files)
-    warnings = list(emit.warnings)
+    step = plan_period(tasks, log, ahora, periods=periods, cursor=cursor, now=now)
+    files: dict[str, str] = {}
     if step.entered is not None:
-        name, since, _ = step.entered
-        after = replace(
-            state,
-            logbook=emit.files["AHORA.md"],
-            todo=emit.files["PENDIENTES.md"],
-            history={
-                **state.history,
-                **{k: v for k, v in emit.files.items() if k.startswith("bitacoras/")},
-            },
-        )
-        after, fired, event_warnings = cadence.plan_events(
-            after, texts, scopes, entering=name, start=since, periods=periods, now=now
-        )
-        files |= cadence.state_files(after)
-        files["AHORA.md"] = period_mod.with_period(files["AHORA.md"], name)
-        warnings += event_warnings
-        emission = cadence.Emission(
-            emission.opened + fired.opened, emission.blocked + fired.blocked
-        )
-    new_tasks, new_log = record_emission(step.tasks, step.log, emission, now=now)
-    assert new_tasks is not None and new_log is not None
+        files["AHORA.md"] = period_mod.with_period(ahora, step.entered[0])
+    new_log = step.log
     notes = list(step.notes)
-    if step.entered is not None and "período" in reports:
-        entered_name, _, before = step.entered
-        wanted = [
-            *([(report_task(before), "contralor")] if before else []),
-            (plan_task(entered_name), "estratega"),
-        ]
-        for detail, agent in wanted:
-            with_task = _opened(new_tasks, detail, today, agent)
-            if with_task != new_tasks:
-                new_tasks = with_task
-                new_log = add_log_lines(
-                    new_log, today, [LogLine(f"abrí la tarea «{detail}».")], at=now.time()
-                )
-                notes.append(f"tarea abierta: {detail}")
-    if cursor is not None:
-        for level in level_core.CALENDAR:
-            done = level_core.finished_between(level, cursor, today) if level in reports else []
-            if not done:
-                continue
-            chosen = done[-1]
-            detail = level_core.task_text(chosen)
-            with_task = _opened(new_tasks, detail, today, "contralor")
-            if with_task != new_tasks:
-                new_tasks = with_task
-                logged = [LogLine(f"abrí la tarea «{detail}».")]
-                if len(done) > 1:
-                    logged.append(LogLine(level_core.skipped_note(done[:-1], chosen)))
-                new_log = add_log_lines(new_log, today, logged, at=now.time())
-                notes.append(f"tarea abierta: {detail}")
-    if emission.opened:
-        notes.append(f"pendientes abiertos: {'; '.join(map(str, emission.opened))}")
-    if emission.blocked:
-        notes.append(f"esperan al pendiente anterior: {'; '.join(map(str, emission.blocked))}")
-    if cursor is not None and (today - cursor).days >= 2:
-        skipped = (today - cursor).days - 1
-        first, last = cursor + timedelta(days=1), today - timedelta(days=1)
-        span = (
-            first.isoformat()
-            if skipped == 1
-            else f"del {first.isoformat()} al {last.isoformat()}"
-        )
-        body = (
-            f"TUKU no corrió {skipped} día(s) ({span}): no emití lo atrasado, "
-            f"solo el {today.isoformat()}. "
-            f"Falta decidir cuánto ponerse al día (tarea «{CATCH_UP_TASK}»)."
-        )
-        before = new_log
-        new_log = add_log_lines(
-            new_log, today, [LogLine(body, needs_author=True)], at=now.time()
-        )
-        if new_log != before:
-            new_tasks = _opened(new_tasks, CATCH_UP_TASK, today, "asistente")
-            notes.append(f"{skipped} día(s) sin correr: no emití lo atrasado")
     if cursor is None or cursor < today:
         new_log = with_log_cursor(new_log, today)
         notes.append(f"día {today.isoformat()} procesado")
-    files |= {TASKS_FILE: new_tasks, LOG_FILE: new_log}
+    files |= {TASKS_FILE: step.tasks, LOG_FILE: new_log}
     message = (
         ". ".join(notes) + "." if notes else f"el día {today.isoformat()} ya estaba al día."
     )
     return Change(
         files,
         message,
-        warnings=tuple(warnings),
         regenerate=("AHORA.md", "PENDIENTES.md"),
     )

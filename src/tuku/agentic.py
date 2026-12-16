@@ -24,7 +24,6 @@ from tuku.config import (
     archivo_vault,
     inicio_del_dia,
     periodos,
-    reportes,
     ventana_de_dias,
 )
 from tuku.plan import Change, apply
@@ -140,29 +139,24 @@ def log_in_vault(vault: Path, *, body: str, ask: bool, now: datetime) -> Resulta
 
 
 def day_in_vault(vault: Path, *, now: datetime) -> Resultado:
-    """The tick: archives, applies the period, emits the cadences, logs it and moves the cursor.
+    """The tick: applies any due period task, updates the cursor and regenerates views.
 
-    Before `day_starts` it does nothing, not even archive. The files of the corner that
-    the vault lacks are created from their skeleton.
+    Before `day_starts` it does nothing. The files of `agents/` that the vault lacks are
+    created from their skeleton.
     """
     start = inicio_del_dia(vault)
     if early := agentic_core.not_started(now, start):
         return early
-    archive.archivar_en_vault(vault, now.date())
-    state, texts, scopes = cadence.read_inputs(vault)
+    ahora = _read(vault, "AHORA.md", "") or ""
     tasks = _read(vault, agentic_core.TASKS_FILE, agentic_core.EMPTY_TASKS) or ""
     log = _read(vault, agentic_core.LOG_FILE, agentic_core.EMPTY_LOG) or ""
     plan = agentic_core.plan_day(
-        state,
-        texts,
-        scopes,
+        ahora,
         tasks,
         log,
-        window_days=ventana_de_dias(vault),
         day_starts=start,
         now=now,
         periods=periodos(vault),
-        reports=reportes(vault),
     )
     return apply(vault, plan, today=now.date())
 

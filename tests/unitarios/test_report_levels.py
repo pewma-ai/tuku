@@ -2,22 +2,19 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime, time
+from datetime import date, datetime
 from pathlib import Path
 
 import pytest
 
 from conftest import AHORA
-from tuku import agentic, agentic_core, capitulos, init, todo
+from tuku import capitulos, init, todo
 from tuku import level_core as lv
 from tuku import report_core as core
 from tuku.cli import EXITO, RECHAZO, main
-from tuku.plan import Change, State
 from tuku.resultado import Resultado
-from tuku.scope_tree import Tree
 
 RAIZ_REPO = Path(__file__).resolve().parent.parent.parent
-TEMPLATE = RAIZ_REPO / "template" / "vanilla"
 
 # ---------------------------------------------------------------------- the calendar
 
@@ -257,98 +254,10 @@ def test_a_year_summarizes_the_quarters() -> None:
     assert "trimestre 2026-T1, desde 2026-01-01 (falta `reportes/2026-T1.md`)" in text
 
 
-# ----------------------------------------------------------------------- the tick
+# ----------------------------------------------------------------- over a vault
 
 NOW = datetime(2027, 1, 1, 6, 30)
 BOOK = "reports: [período, trimestre, año]"
-
-
-def state(ahora: str) -> State:
-    return State(
-        Tree(Path("."), frozenset({"personal"}), {"personal": "ambitos/personal/personal.md"}),
-        logbook=ahora,
-        todo=(TEMPLATE / "PENDIENTES.md").read_text("utf-8"),
-        horizons=("esta semana", "próxima semana", "fin de mes"),
-    )
-
-
-def tick(cursor: str, now: datetime, reports: tuple[str, ...]) -> Change:
-    log = agentic_core.EMPTY_LOG.replace("nunca", cursor)
-    ahora = (TEMPLATE / "AHORA.md").read_text("utf-8")
-    change = agentic_core.plan_day(
-        state(ahora),
-        {},
-        {},
-        agentic_core.EMPTY_TASKS,
-        log,
-        window_days=7,
-        day_starts=time(6, 0),
-        now=now,
-        periods=("semana laboral",),
-        reports=reports,
-    )
-    assert isinstance(change, Change)
-    return change
-
-
-def opened(change: Change) -> list[tuple[str, str]]:
-    tasks = agentic_core.parse_tasks(change.files[agentic_core.TASKS_FILE])
-    return [(t.level, t.detail) for t in tasks]
-
-
-def test_crossing_a_period_or_year_opens_report_tasks_once_in_order() -> None:
-    change = tick("2026-12-31", NOW, ("período", "trimestre"))
-    assert opened(change) == [("contralor", "redactar el reporte del trimestre 2026-T4")]
-    log = change.files[agentic_core.LOG_FILE]
-    assert "abrí la tarea «redactar el reporte del trimestre 2026-T4»" in log
-    assert "tarea abierta: redactar el reporte del trimestre 2026-T4" in change.message
-
-    yearly = tick("2026-12-31", NOW, ("período", "mes", "trimestre", "año"))
-    assert [d for _, d in opened(yearly)] == [
-        "redactar el reporte del mes 2026-12",
-        "redactar el reporte del trimestre 2026-T4",
-        "redactar el reporte del año 2026",
-    ]
-
-    again = agentic_core.plan_day(
-        state((TEMPLATE / "AHORA.md").read_text("utf-8")),
-        {},
-        {},
-        change.files[agentic_core.TASKS_FILE],
-        change.files[agentic_core.LOG_FILE],
-        window_days=7,
-        day_starts=time(6, 0),
-        now=NOW.replace(hour=20),
-        periods=("semana laboral",),
-        reports=("período", "trimestre"),
-    )
-    assert isinstance(again, Change)
-    assert again.files[agentic_core.TASKS_FILE] == change.files[agentic_core.TASKS_FILE]
-    assert again.files[agentic_core.LOG_FILE] == change.files[agentic_core.LOG_FILE]
-
-
-def test_tick_opens_nothing_when_unconfigured_without_crossing_or_without_cursor() -> None:
-    assert opened(tick("2026-12-31", NOW, ("período", "año"))) == [
-        ("contralor", "redactar el reporte del año 2026")
-    ]
-    assert opened(tick("2026-12-31", NOW, ("período",))) == []
-    assert opened(tick("2027-01-01", datetime(2027, 1, 2, 6, 30), ("trimestre", "año"))) == []
-    assert opened(tick("2026-11-02", datetime(2026, 11, 3, 6, 30), ("mes", "trimestre"))) == []
-    assert opened(tick("nunca", NOW, ("trimestre", "año"))) == []
-
-
-def test_a_tick_that_slept_months_opens_the_last_finished_report_and_logs_the_others() -> None:
-    change = tick("2026-05-03", datetime(2026, 10, 2, 6, 30), ("período", "trimestre"))
-    assert opened(change)[:1] == [("contralor", "redactar el reporte del trimestre 2026-T3")]
-    assert [d for _, d in opened(change)].count(
-        "redactar el reporte del trimestre 2026-T2"
-    ) == 0
-    log = change.files[agentic_core.LOG_FILE]
-    assert "no corrió el reporte del trimestre 2026-T2: solo abrí el del 2026-T3." in log
-    assert "- [ ]" in log and "preguntar cuánto ponerse al día" in str(opened(change))
-
-
-# ----------------------------------------------------------------- over a vault
 
 
 @pytest.fixture
@@ -433,25 +342,3 @@ def test_report_levels_reject_what_does_not_fit_with_the_correction(
     assert run(vault, "agents", "report", "--for", "2026-T4") == RECHAZO
     assert "--level" in capsys.readouterr().err
     assert not (vault / "reportes" / "2026-T4.md").exists()
-
-
-def test_the_tick_over_a_vault_crosses_the_year_and_the_tasks_do_not_repeat(
-    vault: Path,
-) -> None:
-    book = vault / "LIBRO-DE-ESTILO.md"
-    book.write_text(
-        book.read_text("utf-8").replace(BOOK, "reports: [mes, trimestre, año]"), "utf-8"
-    )
-    log = vault / agentic_core.LOG_FILE
-    assert agentic.day_in_vault(vault, now=datetime(2026, 12, 31, 7, 0)).ok
-    assert log.read_text("utf-8").count("**Último día procesado:** 2026-12-31") == 1
-    assert agentic.day_in_vault(vault, now=NOW).ok
-    tasks = agentic_core.parse_tasks((vault / agentic_core.TASKS_FILE).read_text("utf-8"))
-    assert [t.detail for t in tasks] == [
-        "redactar el reporte del mes 2026-12",
-        "redactar el reporte del trimestre 2026-T4",
-        "redactar el reporte del año 2026",
-    ]
-    before = snapshot(vault)
-    assert agentic.day_in_vault(vault, now=NOW.replace(hour=22)).ok
-    assert snapshot(vault) == before

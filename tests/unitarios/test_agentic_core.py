@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime, time, timedelta
+from datetime import date, datetime, time
 from pathlib import Path
 
 from tuku import agentic_core as core
@@ -158,26 +158,20 @@ def test_the_cursor_is_read_added_and_replaced() -> None:
 # ---------------------------------------------------------------------- the tick
 
 
-def inputs(log: str = core.EMPTY_LOG, tasks: str = core.EMPTY_TASKS) -> dict[str, object]:
-    state = State(
-        Tree(Path("."), frozenset({"personal"}), {"personal": "ambitos/personal/personal.md"}),
-        logbook=(TEMPLATE / "AHORA.md").read_text("utf-8"),
-        todo=(TEMPLATE / "PENDIENTES.md").read_text("utf-8"),
-        horizons=("esta semana", "próxima semana", "fin de mes"),
+def run(
+    now: datetime,
+    *,
+    ahora: str | None = None,
+    tasks: str = core.EMPTY_TASKS,
+    log: str = core.EMPTY_LOG,
+) -> Change | Resultado:
+    return core.plan_day(
+        ahora if ahora is not None else (TEMPLATE / "AHORA.md").read_text("utf-8"),
+        tasks,
+        log,
+        day_starts=START,
+        now=now,
     )
-    path = "ambitos/personal/CADENCIAS.md"
-    return {
-        "state": state,
-        "texts": {path: CADENCES},
-        "scopes": {path: "personal"},
-        "tasks": tasks,
-        "log": log,
-    }
-
-
-def run(now: datetime, **kw: object) -> Change | Resultado:
-    args = inputs(**kw)  # type: ignore[arg-type]
-    return core.plan_day(**args, window_days=7, day_starts=START, now=now)  # type: ignore[arg-type]
 
 
 def test_before_the_hour_the_day_has_not_started_and_nothing_is_decided() -> None:
@@ -187,93 +181,57 @@ def test_before_the_hour_the_day_has_not_started_and_nothing_is_decided() -> Non
 
 
 def test_the_tick_opens_logs_moves_cursor_and_is_idempotent() -> None:
-    first = files_of(run(NOW))
+    plan = run(NOW)
+    assert isinstance(plan, Change)
+    assert plan.regenerate == ("AHORA.md", "PENDIENTES.md")
+    first = dict(plan.files)
     log = first[core.LOG_FILE]
     assert core.log_cursor(log) == NOW.date()
-    assert "no corrió" not in log
-    assert (
-        "- (07:00) abrí el pendiente «pagar los gastos comunes» (vence 2026-09-10) "
-        "por la cadencia «Gastos comunes»."
-    ) in log
-    assert "| con fecha | 2026-09-10 |" in first["PENDIENTES.md"]
     assert core.parse_tasks(first[core.TASKS_FILE]) == []
-    state = inputs()["state"]
-    assert isinstance(state, State)
-    again = core.plan_day(
-        State(
-            state.tree,
-            logbook=first["AHORA.md"],
-            todo=first["PENDIENTES.md"],
-            horizons=state.horizons,
-            history={k: v for k, v in first.items() if k.startswith("bitacoras/")},
-        ),
-        {"ambitos/personal/CADENCIAS.md": first["ambitos/personal/CADENCIAS.md"]},
-        {"ambitos/personal/CADENCIAS.md": "personal"},
-        first[core.TASKS_FILE],
-        first[core.LOG_FILE],
-        window_days=7,
-        day_starts=START,
-        now=datetime(2026, 9, 5, 9, 30),
+    assert "día 2026-09-05 procesado" in plan.message
+    again = run(
+        datetime(2026, 9, 5, 9, 30),
+        tasks=first[core.TASKS_FILE],
+        log=first[core.LOG_FILE],
     )
     assert isinstance(again, Change)
+    assert again.regenerate == ("AHORA.md", "PENDIENTES.md")
     assert dict(again.files) == first
     assert "ya estaba al día" in again.message
 
 
-def test_sleeping_days_ask_to_catch_up_and_process_only_today() -> None:
-    one_day = core.with_log_cursor(core.EMPTY_LOG, date(2026, 9, 4))
-    assert "no corrió" not in files_of(run(NOW, log=one_day))[core.LOG_FILE]
-    two_days = core.with_log_cursor(core.EMPTY_LOG, date(2026, 9, 3))
-    change = files_of(run(NOW, log=two_days))
-    assert (
-        "- [ ] (07:00) TUKU no corrió 1 día(s) (2026-09-04): no emití lo atrasado, "
-        "solo el 2026-09-05."
-    ) in change[core.LOG_FILE]
-    assert [(t.level, t.due, t.detail) for t in core.parse_tasks(change[core.TASKS_FILE])] == [
-        ("asistente", "2026-09-05", core.CATCH_UP_TASK)
-    ]
-    assert core.log_cursor(change[core.LOG_FILE]) == NOW.date()
-    months = core.with_log_cursor(core.EMPTY_LOG, NOW.date() - timedelta(days=91))
-    long_change = files_of(run(NOW, log=months))
-    assert (
-        "TUKU no corrió 90 día(s) (del 2026-06-07 al 2026-09-04)" in long_change[core.LOG_FILE]
-    )
-    # Solo la ocurrencia de la ventana de hoy; nada de junio, julio ni agosto.
-    rows = [
-        line for line in long_change["PENDIENTES.md"].splitlines() if "gastos comunes" in line
-    ]
-    assert len(rows) == 1 and "2026-09-10" in rows[0]
-
-
 def test_a_cadence_waiting_for_its_previous_pending_is_noted_once_with_its_task() -> None:
-    state = inputs()["state"]
-    assert isinstance(state, State)
-    opened = cadence.plan_emit(
+    state = State(
+        Tree(Path("."), frozenset({"personal"}), {"personal": "ambitos/personal/personal.md"}),
+        logbook=(TEMPLATE / "AHORA.md").read_text("utf-8"),
+        todo=(TEMPLATE / "PENDIENTES.md").read_text("utf-8"),
+        horizons=("esta semana", "próxima semana", "fin de mes"),
+    )
+    path = "ambitos/personal/CADENCIAS.md"
+    opened, _ = cadence.plan_emit(
         state,
-        {"ambitos/personal/CADENCIAS.md": CADENCES},
-        {"ambitos/personal/CADENCIAS.md": "personal"},
+        {path: CADENCES},
+        {path: "personal"},
         window_days=7,
         now=datetime(2026, 9, 5, 7, 0),
-    )[0]
+    )
     state = State(
         state.tree,
         logbook=opened.files["AHORA.md"],
         todo=opened.files["PENDIENTES.md"],
         horizons=state.horizons,
     )
-    texts = {"ambitos/personal/CADENCIAS.md": opened.files["ambitos/personal/CADENCIAS.md"]}
-    scopes = {"ambitos/personal/CADENCIAS.md": "personal"}
-    log = core.with_log_cursor(core.EMPTY_LOG, date(2026, 10, 5))
+    texts = {path: opened.files[path]}
+    scopes = {path: "personal"}
     later = datetime(2026, 10, 6, 7, 0)
-    first = core.plan_day(
-        state, texts, scopes, core.EMPTY_TASKS, log, window_days=7, day_starts=START, now=later
-    )
-    out = files_of(first)
+    _, emission = cadence.plan_emit(state, texts, scopes, window_days=7, now=later)
+    tasks, log = core.record_emission(core.EMPTY_TASKS, core.EMPTY_LOG, emission, now=later)
+    assert tasks is not None and log is not None
     assert (
         "- (07:00) no se completó «pagar los gastos comunes» (vencía 2026-09-10); "
         "la ocurrencia del 2026-10-10 de «Gastos comunes» espera."
-    ) in out[core.LOG_FILE]
-    assert [(t.level, t.due, t.detail) for t in core.parse_tasks(out[core.TASKS_FILE])] == [
+    ) in log
+    assert [(t.level, t.due, t.detail) for t in core.parse_tasks(tasks)] == [
         (
             "asistente",
             "2026-10-06",
@@ -281,18 +239,11 @@ def test_a_cadence_waiting_for_its_previous_pending_is_noted_once_with_its_task(
         )
     ]
     # Con la tarea ya cerrada, el día siguiente no la reabre.
-    closed = core.EMPTY_TASKS
-    next_day = core.plan_day(
-        state,
-        texts,
-        scopes,
-        closed,
-        out[core.LOG_FILE],
-        window_days=7,
-        day_starts=START,
-        now=datetime(2026, 10, 7, 7, 0),
+    next_tasks, next_log = core.record_emission(
+        core.EMPTY_TASKS, log, emission, now=datetime(2026, 10, 7, 7, 0)
     )
-    assert core.parse_tasks(files_of(next_day)[core.TASKS_FILE]) == []
+    assert next_tasks is not None and core.parse_tasks(next_tasks) == []
+    assert next_log == log
 
 
 # ------------------------------------------------------------------------ values

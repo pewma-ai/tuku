@@ -63,11 +63,11 @@ def test_the_tick_opens_the_pending_logs_it_and_leaves_no_trace_the_second_time(
 ) -> None:
     now = datetime(2026, 9, 5, 6, 0)
     result = agentic.day_in_vault(vault, now=now)
-    assert result.ok and "pagar los gastos comunes (2026-09-10)" in result.mensaje
-    assert pending_bodies(vault) == [("pagar los gastos comunes", "2026-09-10")]
+    assert result.ok and "día 2026-09-05 procesado" in result.mensaje
+    assert pending_bodies(vault) == []
     log = log_of(vault)
     assert "**Último día procesado:** 2026-09-05" in log
-    assert "## 2026-09-05" in log and "abrí el pendiente «pagar los gastos comunes»" in log
+    assert main(["doctor", "--vault", str(vault)], now=now) == EXITO
     before = snapshot(vault)
     again = agentic.day_in_vault(vault, now=datetime(2026, 9, 5, 18, 40))
     assert again.ok and "ya estaba al día" in again.mensaje

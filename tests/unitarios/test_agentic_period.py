@@ -85,31 +85,22 @@ def day(
     ahora: str,
     tasks: str = core.EMPTY_TASKS,
     log: str = core.EMPTY_LOG,
-    cadences: str | None = None,
 ) -> Change | Resultado:
-    texts = {EVENTS_PATH: cadences} if cadences else {}
     return core.plan_day(
-        state(ahora),
-        texts,
-        dict.fromkeys(texts, "personal"),
+        ahora,
         tasks,
         log,
-        window_days=7,
         day_starts=START,
         now=now,
         periods=PERIODS,
     )
 
 
-def rerun(first: dict[str, str], now: datetime, cadences: str | None = None) -> Change:
-    historia = {k: v for k, v in first.items() if k.startswith("bitacoras/")}
+def rerun(first: dict[str, str], now: datetime, *, ahora: str | None = None) -> Change:
     again = core.plan_day(
-        state(first["AHORA.md"], first["PENDIENTES.md"], historia),
-        {EVENTS_PATH: first.get(EVENTS_PATH, cadences)} if cadences else {},
-        {EVENTS_PATH: "personal"} if cadences else {},
+        ahora if ahora is not None else first["AHORA.md"],
         first[core.TASKS_FILE],
         first[core.LOG_FILE],
-        window_days=7,
         day_starts=START,
         now=now,
         periods=PERIODS,
@@ -358,40 +349,32 @@ def test_the_tick_applies_the_period_task_and_is_idempotent() -> None:
     assert "- (07:00) período: fin de semana desde 2026-10-10 (antes: semana laboral)" in log
     assert "tarea cerrada: iniciar el fin de semana (período: fin de semana). aplicada" in log
     again = rerun(first, datetime(2026, 10, 10, 18, 0))
-    assert dict(again.files) == first and "ya estaba al día" in again.message
+    assert "AHORA.md" not in again.files
+    assert again.files[core.TASKS_FILE] == first[core.TASKS_FILE]
+    assert again.files[core.LOG_FILE] == first[core.LOG_FILE]
+    assert "ya estaba al día" in again.message
 
 
-def test_tick_keeps_period_without_transition_and_manages_decision_task() -> None:
-    # Same period only closes the task and fires no event.
+def test_tick_keeps_period_without_transition_and_opens_no_tasks() -> None:
+    # Same period only closes the task and does not touch AHORA.md.
     same = files_of(
         day(
             SAT,
             ahora=ahora_with("vacaciones"),
             tasks=tasks_with(("2026-10-10", "vacaciones", "iniciar vacaciones")),
-            cadences=EVENTS,
         )
     )
     assert core.parse_tasks(same[core.TASKS_FILE]) == []
+    assert "AHORA.md" not in same
     assert "período: vacaciones desde" not in same[core.LOG_FILE]
-    assert "avisar al colegio" not in same["PENDIENTES.md"]
-    # Without a task, the tick keeps the period and opens the decision once per day.
-    first = files_of(day(SAT, ahora=ahora_with("semana laboral")))
-    assert period.read(first["AHORA.md"]) == "semana laboral"
-    [task] = core.parse_tasks(first[core.TASKS_FILE])
-    assert (task.level, task.due, task.detail) == (
-        "estratega",
-        "2026-10-10",
-        core.DECIDE_PERIOD_TASK,
-    )
-    assert "sin tarea de período para hoy: sigo en «semana laboral»." in first[core.LOG_FILE]
-    assert dict(rerun(first, datetime(2026, 10, 10, 20, 0)).files) == first
-    # Next day opens a new decision if the previous one was closed.
-    closed = {**first, core.TASKS_FILE: core.EMPTY_TASKS}
-    sunday = rerun(closed, datetime(2026, 10, 11, 7, 0))
-    assert [t.due for t in core.parse_tasks(dict(sunday.files)[core.TASKS_FILE])] == [
-        "2026-10-11"
-    ]
-    # A later period task means the current period lasts until it.
+    # Without a task, the tick keeps the period and opens nothing in TAREAS.md.
+    ahora = ahora_with("semana laboral")
+    first = files_of(day(SAT, ahora=ahora))
+    assert "AHORA.md" not in first
+    assert core.parse_tasks(first[core.TASKS_FILE]) == []
+    again = rerun(first, datetime(2026, 10, 10, 20, 0), ahora=ahora)
+    assert dict(again.files) == first and "ya estaba al día" in again.message
+    # A later period task stays open and leaves the current period intact.
     future = files_of(
         day(
             SAT,
@@ -402,13 +385,13 @@ def test_tick_keeps_period_without_transition_and_manages_decision_task() -> Non
     assert [t.detail for t in core.parse_tasks(future[core.TASKS_FILE])] == [
         "volver (período: semana laboral)"
     ]
-    assert period.read(future["AHORA.md"]) == "vacaciones"
+    assert "AHORA.md" not in future
 
 
 def test_vault_without_period_gets_no_decision_until_a_task_starts_the_chain() -> None:
     empty = files_of(day(SAT, ahora=ahora_with(None)))
     assert core.parse_tasks(empty[core.TASKS_FILE]) == []
-    assert period.read(empty["AHORA.md"]) is None
+    assert "AHORA.md" not in empty
     tasks = tasks_with(("2026-10-10", "fin de semana", "iniciar el fin de semana"))
     started = files_of(day(SAT, ahora=ahora_with(None), tasks=tasks))
     assert period.read(started["AHORA.md"]) == "fin de semana"
@@ -438,30 +421,24 @@ def test_latest_due_period_task_wins_and_missed_task_applies_from_its_day() -> N
     )
 
 
-def test_a_period_the_book_no_longer_declares_blocks_its_task_and_asks_the_author() -> None:
+def test_a_period_the_book_no_longer_declares_blocks_its_task_and_logs_it() -> None:
     tasks = tasks_with(("2026-10-10", "vacaciones", "iniciar vacaciones"))
     ahora = ahora_with("semana laboral")
     change = files_of(
         core.plan_day(
-            state(ahora),
-            {},
-            {},
+            ahora,
             tasks,
             core.EMPTY_LOG,
-            window_days=7,
             day_starts=START,
             now=SAT,
             periods=("semana laboral",),
         )
     )
     states = {t.detail: t.state for t in core.parse_tasks(change[core.TASKS_FILE])}
-    assert states == {
-        "iniciar vacaciones (período: vacaciones)": "bloqueada",
-        core.DECIDE_PERIOD_TASK: "abierta",
-    }
-    assert period.read(change["AHORA.md"]) == "semana laboral"
+    assert states == {"iniciar vacaciones (período: vacaciones)": "bloqueada"}
+    assert "AHORA.md" not in change
     assert (
-        "- [ ] (07:00) la tarea «iniciar vacaciones (período: vacaciones)»"
+        "- (07:00) la tarea «iniciar vacaciones (período: vacaciones)»"
         in (change[core.LOG_FILE])
     )
 
@@ -470,39 +447,66 @@ def test_a_period_the_book_no_longer_declares_blocks_its_task_and_asks_the_autho
 
 
 def test_entering_a_period_emits_its_events_once_and_ignores_other_periods() -> None:
-    other = files_of(
-        day(
-            SAT,
-            ahora=ahora_with("semana laboral"),
-            tasks=tasks_with(("2026-10-10", "fin de semana", "iniciar el fin de semana")),
-            cadences=EVENTS,
-        )
+    texts = {EVENTS_PATH: EVENTS}
+    scopes = {EVENTS_PATH: "personal"}
+    other_state, other_emission, _ = cadence.plan_events(
+        state(ahora_with("fin de semana")),
+        texts,
+        scopes,
+        entering="fin de semana",
+        start=date(2026, 10, 10),
+        periods=PERIODS,
+        now=SAT,
     )
-    assert "avisar al colegio" not in other["PENDIENTES.md"]
-    tasks = tasks_with(("2026-10-10", "vacaciones", "iniciar vacaciones"))
-    first = files_of(day(SAT, ahora=ahora_with("fin de semana"), tasks=tasks, cadences=EVENTS))
+    assert not other_emission.opened
+    assert "avisar al colegio" not in other_state.todo
+    first_state, emission, warnings = cadence.plan_events(
+        state(ahora_with("vacaciones")),
+        texts,
+        scopes,
+        entering="vacaciones",
+        start=date(2026, 10, 10),
+        periods=PERIODS,
+        now=SAT,
+    )
+    assert not warnings
     rows = {
         line.split("|")[6].strip(): line.split("|")[2].strip()
-        for line in first["PENDIENTES.md"].splitlines()
+        for line in first_state.todo.splitlines()
         if ("|" in line and "avisar" in line) or "pasaje" in line
     }
     assert rows == {
         "avisar al colegio que no despacho": "2026-10-10",
         "comprar el pasaje de bus": "2026-10-15",
     }
-    log = first[core.LOG_FILE]
-    assert "abrí el pendiente «avisar al colegio que no despacho» (vence 2026-10-10)" in log
-    assert "abrí el pendiente «comprar el pasaje de bus» (vence 2026-10-15)" in log
-    assert "- (07:00) período: vacaciones desde 2026-10-10" in log
-    assert dict(rerun(first, datetime(2026, 10, 10, 19, 0), cadences=EVENTS).files) == first
+    assert [(o.text, o.due) for o in emission.opened] == [
+        ("avisar al colegio que no despacho", "2026-10-10"),
+        ("comprar el pasaje de bus", "2026-10-15"),
+    ]
+    again_state, again_emission, _ = cadence.plan_events(
+        first_state,
+        texts,
+        scopes,
+        entering="vacaciones",
+        start=date(2026, 10, 10),
+        periods=PERIODS,
+        now=datetime(2026, 10, 10, 19, 0),
+    )
+    assert not again_emission.opened
+    assert again_state.todo == first_state.todo
 
 
 def test_an_event_fired_late_is_never_due_in_the_past() -> None:
-    tasks = tasks_with(("2026-10-08", "vacaciones", "iniciar vacaciones"))
-    change = files_of(
-        day(SAT, ahora=ahora_with("semana laboral"), tasks=tasks, cadences=EVENTS)
+    after, emission, _ = cadence.plan_events(
+        state(ahora_with("vacaciones")),
+        {EVENTS_PATH: EVENTS},
+        {EVENTS_PATH: "personal"},
+        entering="vacaciones",
+        start=date(2026, 10, 8),
+        periods=PERIODS,
+        now=SAT,
     )
-    lines = change["PENDIENTES.md"].splitlines()
+    lines = after.todo.splitlines()
     # el período empezó el jueves 8: el aviso y el jueves del período vencían antes de hoy
     assert all("2026-10-10" in x for x in lines if "avisar al colegio" in x or "pasaje" in x)
-    assert "período: vacaciones desde 2026-10-08" in change[core.LOG_FILE]
+    assert [o.due for o in emission.opened] == ["2026-10-10", "2026-10-10"]

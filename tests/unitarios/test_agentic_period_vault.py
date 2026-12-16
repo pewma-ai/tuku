@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from conftest import AHORA
-from tuku import agentic, agentic_core, init, period, todo
+from tuku import agentic, agentic_core, init, period
 from tuku.cli import EXITO, RECHAZO, main
 
 RAIZ_REPO = Path(__file__).resolve().parent.parent.parent
@@ -65,15 +65,11 @@ def test_the_chain_runs_from_a_friday_decision_to_the_saturday_tick(vault: Path)
 
     assert agentic.day_in_vault(vault, now=SAT).ok
     assert ahora_period(vault) == "fin de semana"
-    assert [t.detail for t in tasks_of(vault)] == ["redactar el plan del período fin de semana"]
+    assert [t.detail for t in tasks_of(vault)] == []
     log = (vault / agentic_core.LOG_FILE).read_text("utf-8")
     assert "período: fin de semana desde 2026-10-10" in log
-    rows = [
-        (f.cuerpo, f.vence) for f in todo.filas((vault / "PENDIENTES.md").read_text("utf-8"))
-    ]
-    assert rows == [("avisar al colegio que no despacho", "2026-10-10")]
+    assert "tarea cerrada: iniciar el fin de semana (período: fin de semana). aplicada" in log
     # las vistas rehechas y el archivo siguen sanos con `period` en el frontmatter
-    assert "Pendientes de hoy: ¡A por ello!" in (vault / "AHORA.md").read_text("utf-8")
     assert main(["doctor", "--vault", str(vault)], now=SAT) == EXITO
 
     before = snapshot(vault)
