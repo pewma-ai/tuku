@@ -401,7 +401,7 @@ def test_book_with_the_calendar_levels_is_valid() -> None:
 def test_report_of_a_quarter_writes_the_file_opens_its_review_and_is_idempotent(
     vault: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    args = ("assistant", "report", "--level", "trimestre", "--for", "2026-T4")
+    args = ("agents", "report", "--level", "trimestre", "--for", "2026-T4")
     assert run(vault, *args) == EXITO
     out = capsys.readouterr().out
     assert "reportes/2026-T4.md" in out and "Por redactar en «TL;DR», «Lecciones»" in out
@@ -421,9 +421,9 @@ def test_report_of_a_quarter_writes_the_file_opens_its_review_and_is_idempotent(
 
 
 def test_report_without_for_takes_the_last_finished_unit(vault: Path) -> None:
-    assert run(vault, "assistant", "report", "--level", "año") == EXITO
+    assert run(vault, "agents", "report", "--level", "año") == EXITO
     assert (vault / "reportes" / "2026.md").is_file()
-    assert run(vault, "assistant", "report", "--level", "mes") == EXITO
+    assert run(vault, "agents", "report", "--level", "mes") == EXITO
     assert (vault / "reportes" / "2026-12.md").is_file()
     text = (vault / "reportes" / "2026.md").read_text("utf-8")
     assert "trimestre 2026-T4, desde 2026-10-01 (falta `reportes/2026-T4.md`)" in text
@@ -431,14 +431,14 @@ def test_report_without_for_takes_the_last_finished_unit(vault: Path) -> None:
 
 def test_the_year_report_summarizes_the_quarterly_one(vault: Path) -> None:
     assert (
-        run(vault, "assistant", "report", "--level", "trimestre", "--for", "2026-T4") == EXITO
+        run(vault, "agents", "report", "--level", "trimestre", "--for", "2026-T4") == EXITO
     )
     path = vault / "reportes" / "2026-T4.md"
     path.write_text(
         path.read_text("utf-8").replace(core.TO_WRITE, "Texto del trimestre.", 1),
         encoding="utf-8",
     )
-    assert run(vault, "assistant", "report", "--level", "año", "--for", "2026") == EXITO
+    assert run(vault, "agents", "report", "--level", "año", "--for", "2026") == EXITO
     year = (vault / "reportes" / "2026.md").read_text("utf-8")
     assert "(2026-T4.md)" in year and "Texto del trimestre." in year
     assert "falta `reportes/2026-T4.md`" not in year
@@ -447,13 +447,13 @@ def test_the_year_report_summarizes_the_quarterly_one(vault: Path) -> None:
 def test_report_levels_reject_what_does_not_fit_with_the_correction(
     vault: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    bad = run(vault, "assistant", "report", "--level", "trimestre", "--for", "2026-T9")
+    bad = run(vault, "agents", "report", "--level", "trimestre", "--for", "2026-T9")
     assert bad == RECHAZO and "--for 2026-T4" in capsys.readouterr().err
     assert (
-        run(vault, "assistant", "report", "--level", "año", "--from", "2026-01-01") == RECHAZO
+        run(vault, "agents", "report", "--level", "año", "--from", "2026-01-01") == RECHAZO
     )
     assert "`--for 2026`" in capsys.readouterr().err
-    assert run(vault, "assistant", "report", "--for", "2026-T4") == RECHAZO
+    assert run(vault, "agents", "report", "--for", "2026-T4") == RECHAZO
     assert "--level" in capsys.readouterr().err
     assert not (vault / "reportes" / "2026-T4.md").exists()
 

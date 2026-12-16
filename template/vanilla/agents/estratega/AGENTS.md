@@ -20,7 +20,7 @@ Antes de ejecutar una skill, lee su `SKILL.md` completo: ahí están los comando
 | --- | --- | --- |
 | `foco` | por ámbito, defines en 30 palabras o menos lo que el usuario no escribiría | [`skills/foco/SKILL.md`](skills/foco/SKILL.md) |
 | `radar` | detectas la señal que la conversación está pasando por alto, para el ASISTENTE | [`skills/radar/SKILL.md`](skills/radar/SKILL.md) |
-| `plan` | redactas el plan del período con `tuku assistant plan` | [`skills/plan/SKILL.md`](skills/plan/SKILL.md) |
+| `plan` | redactas el plan del período con `tuku agents plan` | [`skills/plan/SKILL.md`](skills/plan/SKILL.md) |
 | `periodo` | decides el período de hoy o de mañana y mantienes la cadena de períodos | [`skills/periodo/SKILL.md`](skills/periodo/SKILL.md) |
 | `aprender` | consultas y anotas inferencias en `APRENDIDO.md` con evidencia repetida | [`skills/aprender/SKILL.md`](skills/aprender/SKILL.md) |
 | `ofrecer` | ofreces al usuario inferencias que cambiarían cómo trabaja el equipo | [`skills/ofrecer/SKILL.md`](skills/ofrecer/SKILL.md) |

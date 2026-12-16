@@ -249,7 +249,7 @@ def test_context_cadence_lists_the_assistants_and_skips_archived_scopes(vault: P
 
 def test_the_command_runs_by_hand_and_is_named_in_the_cli(vault: Path, capsys) -> None:  # type: ignore[no-untyped-def]
     code = main(
-        ["assistant", "cadence", "emit", "--vault", str(vault)], now=datetime(2026, 9, 5, 6, 0)
+        ["agents", "cadence", "emit", "--vault", str(vault)], now=datetime(2026, 9, 5, 6, 0)
     )
     assert code == EXITO
     assert "pendientes abiertos: pagar los gastos comunes" in capsys.readouterr().out

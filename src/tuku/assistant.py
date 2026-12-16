@@ -81,7 +81,7 @@ def update_task_in_vault(
 
 
 def set_periods_in_vault(vault: Path, *, names: list[str], now: datetime) -> Resultado:
-    """`tuku assistant stylebook set-periods`: sets `periods` in the `Valores` of the book.
+    """`tuku agents stylebook set-periods`: sets `periods` in the `Valores` of the book.
 
     HOOK POINT: every change the assistant makes to the style book passes through a function
     like this one, after it has the new text and before `apply` writes it. A hook on
@@ -197,7 +197,7 @@ def emit_in_vault(vault: Path, *, now: datetime) -> Resultado:
 def learn_in_vault(
     vault: Path, *, body: str, evidence: list[str], topic: str | None, now: datetime
 ) -> Resultado:
-    """`tuku assistant learn`: notes an inference with its evidence in `APRENDIDO.md`.
+    """`tuku agents learn`: notes an inference with its evidence in `APRENDIDO.md`.
 
     The file and the log are created from their skeleton if the vault lacks them.
     """
@@ -210,13 +210,13 @@ def learn_in_vault(
 
 
 def learn_list_in_vault(vault: Path, *, status: str | None) -> Resultado:
-    """`tuku assistant learn list`: the inferences, one line each."""
+    """`tuku agents learn list`: the inferences, one line each."""
     learned = _read(vault, learned_core.LEARNED_FILE, learned_core.EMPTY_LEARNED) or ""
     return learned_core.plan_list(learned, status)
 
 
 def learn_mark_in_vault(vault: Path, *, text: str, status: str, now: datetime) -> Resultado:
-    """`tuku assistant learn mark`: changes the state of an inference."""
+    """`tuku agents learn mark`: changes the state of an inference."""
     learned = _read(vault, learned_core.LEARNED_FILE, learned_core.EMPTY_LEARNED) or ""
     log = _read(vault, assistant_core.LOG_FILE, assistant_core.EMPTY_LOG) or ""
     plan = learned_core.plan_mark(learned, log, text=text, status=status, now=now)

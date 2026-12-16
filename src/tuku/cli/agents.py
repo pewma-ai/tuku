@@ -1,4 +1,4 @@
-"""Comandos del sustantivo `assistant`: lo que el asistente corre y también se corre a mano."""
+"""Comandos del sustantivo `agents`: caja de herramientas que usan los agentes del vault."""
 
 from __future__ import annotations
 
@@ -15,18 +15,18 @@ from tuku.learned_core import MARKS, STATUSES
 
 def _cmd_assistant_cadence_emit(args: argparse.Namespace) -> int:
     return traducir(
-        assistant.emit_in_vault(args.vault, now=args.now), "tuku assistant cadence emit"
+        assistant.emit_in_vault(args.vault, now=args.now), "tuku agents cadence emit"
     )
 
 
 def _cmd_assistant_day(args: argparse.Namespace) -> int:
-    return traducir(assistant.day_in_vault(args.vault, now=args.now), "tuku assistant day")
+    return traducir(assistant.day_in_vault(args.vault, now=args.now), "tuku agents day")
 
 
 def _cmd_assistant_log(args: argparse.Namespace) -> int:
     return traducir(
         assistant.log_in_vault(args.vault, body=args.body, ask=args.ask, now=args.now),
-        "tuku assistant log",
+        "tuku agents log",
     )
 
 
@@ -41,14 +41,14 @@ def _cmd_assistant_report(args: argparse.Namespace) -> int:
             level=args.report_level,
             ref=args.ref,
         ),
-        "tuku assistant report",
+        "tuku agents report",
     )
 
 
 def _cmd_assistant_learn(args: argparse.Namespace) -> int:
     if not args.body:
         print(
-            "tuku assistant learn: falta `--body`: la regla que infieres, en una línea. "
+            "tuku agents learn: falta `--body`: la regla que infieres, en una línea. "
             'Con `--evidence "AAAA-MM-DD: registro"` por cada registro que la sostiene; '
             "`learn list` y `learn mark` leen y marcan las ya anotadas.",
             file=sys.stderr,
@@ -62,14 +62,14 @@ def _cmd_assistant_learn(args: argparse.Namespace) -> int:
             topic=args.topic,
             now=args.now,
         ),
-        "tuku assistant learn",
+        "tuku agents learn",
     )
 
 
 def _cmd_assistant_learn_list(args: argparse.Namespace) -> int:
     return traducir(
         assistant.learn_list_in_vault(args.vault, status=args.status),
-        "tuku assistant learn list",
+        "tuku agents learn list",
     )
 
 
@@ -78,14 +78,14 @@ def _cmd_assistant_learn_mark(args: argparse.Namespace) -> int:
         assistant.learn_mark_in_vault(
             args.vault, text=args.texto, status=args.status, now=args.now
         ),
-        "tuku assistant learn mark",
+        "tuku agents learn mark",
     )
 
 
 def _cmd_assistant_plan(args: argparse.Namespace) -> int:
     return traducir(
         report.plan_in_vault(args.vault, period_name=args.period, now=args.now),
-        "tuku assistant plan",
+        "tuku agents plan",
     )
 
 
@@ -99,7 +99,7 @@ def _cmd_assistant_task_open(args: argparse.Namespace) -> int:
             now=args.now,
             period_name=args.period,
         ),
-        "tuku assistant task open",
+        "tuku agents task open",
     )
 
 
@@ -113,14 +113,14 @@ def _cmd_assistant_task_update(args: argparse.Namespace) -> int:
             due=args.due.celda(),
             now=args.now,
         ),
-        "tuku assistant task update",
+        "tuku agents task update",
     )
 
 
 def _cmd_assistant_stylebook_set_periods(args: argparse.Namespace) -> int:
     return traducir(
         assistant.set_periods_in_vault(args.vault, names=args.valores, now=args.now),
-        "tuku assistant stylebook set-periods",
+        "tuku agents stylebook set-periods",
     )
 
 
@@ -129,31 +129,30 @@ def _cmd_assistant_task_close(args: argparse.Namespace) -> int:
         assistant.close_task_in_vault(
             args.vault, detail=args.texto, reason=args.reason, now=args.now
         ),
-        "tuku assistant task close",
+        "tuku agents task close",
     )
 
 
 def _cmd_assistant_task_list(args: argparse.Namespace) -> int:
-    return traducir(assistant.list_tasks_in_vault(args.vault), "tuku assistant task list")
+    return traducir(assistant.list_tasks_in_vault(args.vault), "tuku agents task list")
 
 
 def _cmd_assistant_task_next(args: argparse.Namespace) -> int:
     return traducir(
-        assistant.next_task_in_vault(args.vault, now=args.now), "tuku assistant task next"
+        assistant.next_task_in_vault(args.vault, now=args.now), "tuku agents task next"
     )
 
 
 def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
-    assistant_p = sub.add_parser(
-        "assistant",
-        help="lo que hace el asistente: cadencias, tareas, períodos y reportes",
+    agents_p = sub.add_parser(
+        "agents",
+        help="caja de herramientas de los agentes: cadencias, día, períodos y reportes",
         description=(
-            "La operación del asistente del vault. Cada pieza es un comando que el "
-            "asistente corre solo y que también se corre a mano. Solo lo nombra "
-            "`agents/AGENTS.md`."
+            "Caja de herramientas interna de TUKU a la que acuden los agentes del vault "
+            "para operar sobre archivos protegidos. También se puede correr a mano."
         ),
     )
-    verbs = assistant_p.add_subparsers(dest="verb", required=True)
+    verbs = agents_p.add_subparsers(dest="verb", required=True)
 
     cadence_p = verbs.add_parser(
         "cadence",
@@ -187,7 +186,7 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
             "Procesa el día de hoy, sin LLM y sin git. Antes de la hora `day_starts` de los "
             "Valores del libro (06:00 por defecto) el día no empieza: lo dice y no escribe "
             "nada. Después archiva `AHORA.md` como cualquier comando que escribe, abre los "
-            "pendientes de las cadencias como `tuku assistant cadence emit`, rehace las "
+            "pendientes de las cadencias como `tuku agents cadence emit`, rehace las "
             "vistas, anota en `agents/BITACORA.md`, bajo `## AAAA-MM-DD`, cada pendiente "
             "que abrió o dejó esperando, y deja el día en `**Último día procesado:**`, arriba "
             "de esa bitácora. Si la ocurrencia anterior de una cadencia sigue abierta anota "
@@ -221,7 +220,7 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
             "en que el período empezó) con `type: Report` y los capítulos `TL;DR`, `Plan`, "
             "`Intenciones`, `Desglose por ámbito`, `Emergentes` y `Wins y Señales`. Sin "
             "opciones reporta el último período cerrado de `agents/BITACORA.md`, donde "
-            "`tuku assistant day` anota `período: X desde FECHA`; con `--from` y `--to`, ese "
+            "`tuku agents day` anota `período: X desde FECHA`; con `--from` y `--to`, ese "
             "rango (`--to` es hoy si falta). `Desglose por ámbito` se llena solo: por cada "
             "ámbito, los registros del rango de `AHORA.md` y `bitacoras/` con sus enlaces, las "
             "señales (`**Señal:**`), los pendientes cerrados (los wins), los abiertos y los "
@@ -405,7 +404,7 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
             "no la repite. "
             "Con `--period` es una tarea de período: el detalle termina en "
             "`(período: VALOR)` y vence el día en que ese período empieza (`--due`, sin "
-            "hora); `tuku assistant day` la aplica ese día. VALOR debe estar en `periods` de "
+            "hora); `tuku agents day` la aplica ese día. VALOR debe estar en `periods` de "
             "los Valores del libro. Otra tarea del mismo período y día es la misma; una de "
             "otro período para ese día se reemplaza, porque manda la última."
         ),
@@ -537,18 +536,18 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
     Opciones(periods_p).vault()
 
     return {
-        ("assistant", "cadence emit"): _cmd_assistant_cadence_emit,
-        ("assistant", "day"): _cmd_assistant_day,
-        ("assistant", "report"): _cmd_assistant_report,
-        ("assistant", "plan"): _cmd_assistant_plan,
-        ("assistant", "learn"): _cmd_assistant_learn,
-        ("assistant", "learn list"): _cmd_assistant_learn_list,
-        ("assistant", "learn mark"): _cmd_assistant_learn_mark,
-        ("assistant", "log"): _cmd_assistant_log,
-        ("assistant", "task open"): _cmd_assistant_task_open,
-        ("assistant", "task close"): _cmd_assistant_task_close,
-        ("assistant", "task update"): _cmd_assistant_task_update,
-        ("assistant", "stylebook set-periods"): _cmd_assistant_stylebook_set_periods,
-        ("assistant", "task list"): _cmd_assistant_task_list,
-        ("assistant", "task next"): _cmd_assistant_task_next,
+        ("agents", "cadence emit"): _cmd_assistant_cadence_emit,
+        ("agents", "day"): _cmd_assistant_day,
+        ("agents", "report"): _cmd_assistant_report,
+        ("agents", "plan"): _cmd_assistant_plan,
+        ("agents", "learn"): _cmd_assistant_learn,
+        ("agents", "learn list"): _cmd_assistant_learn_list,
+        ("agents", "learn mark"): _cmd_assistant_learn_mark,
+        ("agents", "log"): _cmd_assistant_log,
+        ("agents", "task open"): _cmd_assistant_task_open,
+        ("agents", "task close"): _cmd_assistant_task_close,
+        ("agents", "task update"): _cmd_assistant_task_update,
+        ("agents", "stylebook set-periods"): _cmd_assistant_stylebook_set_periods,
+        ("agents", "task list"): _cmd_assistant_task_list,
+        ("agents", "task next"): _cmd_assistant_task_next,
     }

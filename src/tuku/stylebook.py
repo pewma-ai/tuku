@@ -1,7 +1,7 @@
 """Changes to the style book that the assistant makes, as text to text.
 
 Every change the assistant makes to `LIBRO-DE-ESTILO.md` goes through here and, from the
-outside, through `tuku assistant stylebook …`, so that a hook can be hung on it later
+outside, through `tuku agents stylebook …`, so that a hook can be hung on it later
 (`devel/borradores/agentes.md`). The book is the author's: a change keeps every line of
 `Valores` it does not touch, comments included, and is checked as YAML before it is
 written.
@@ -35,7 +35,7 @@ def set_periods(book: str, names: list[str]) -> str | Resultado:
     clean = [n.strip() for n in names]
     if not clean or any(not n for n in clean):
         return Resultado.rechazo(
-            "indica al menos un período, sin vacíos: `tuku assistant stylebook set-periods "
+            "indica al menos un período, sin vacíos: `tuku agents stylebook set-periods "
             "turno descanso`."
         )
     if len({n.lower() for n in clean}) != len(clean):

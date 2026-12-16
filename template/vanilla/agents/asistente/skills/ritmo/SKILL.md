@@ -16,4 +16,4 @@ Cuando el usuario avisa un cambio en su ritmo («mañana parto mis vacaciones ha
 - Lo dicho por el usuario manda sobre Capacidad y restricciones.
 - Una tarea de período para un día reemplaza a la que había para ese día.
 - Si falta la fecha de vuelta, se la preguntas al usuario antes de abrir la tarea de regreso.
-- Si el aviso nombra un período nuevo que `periods` no tiene en el libro de estilo, propones agregarlo y, con su sí, aplicas la skill [`libro`](../libro/SKILL.md) (`tuku assistant stylebook set-periods "<todos>"`).
+- Si el aviso nombra un período nuevo que `periods` no tiene en el libro de estilo, propones agregarlo y, con su sí, aplicas la skill [`libro`](../libro/SKILL.md) (`tuku agents stylebook set-periods "<todos>"`).

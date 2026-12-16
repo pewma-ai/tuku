@@ -1,6 +1,6 @@
 ---
 name: reporte
-description: "Redactar el reporte de un período terminado o de un nivel de calendario (mes, trimestre o año) con tuku assistant report."
+description: "Redactar el reporte de un período terminado o de un nivel de calendario (mes, trimestre o año) con tuku agents report."
 ---
 
 # Reporte
@@ -11,7 +11,7 @@ Redacta el reporte de un período terminado o el reporte agregado de un mes, tri
 
 Considera los días entre la anterior apertura de período productivo y hoy. Puedes leer el libro de estilo si es necesario. Usa como referencia estructural [template_reporte.md](template_reporte.md).
 
-1. Corre `tuku assistant report`. Escribe `reportes/AAAA-MM-DD-<período>.md` con los capítulos armados y dice en cuáles queda `Por redactar.`; también abre el pendiente para que el usuario lo revise, así que no abras otro.
+1. Corre `tuku agents report`. Escribe `reportes/AAAA-MM-DD-<período>.md` con los capítulos armados y dice en cuáles queda `Por redactar.`; también abre el pendiente para que el usuario lo revise, así que no abras otro.
 2. Lee el archivo entero y corre `tuku context learned`. Puedes editar el archivo, pero solo para reemplazar cada `Por redactar.`; al editar incluye en el texto a reemplazar el título que lo precede, así es único. `Desglose por ámbito` y `Wins y Señales` los rehace el comando: no los toques.
 3. Redacta con lo que el archivo sostiene y nada más:
    - **TL;DR:** tres frases con lo logrado, lo que se desvió y lo aprendido.
@@ -24,7 +24,7 @@ Considera los días entre la anterior apertura de período productivo y hoy. Pue
 
 Un nivel de calendario cerró y falta su reporte, que resume los reportes de abajo:
 
-1. Corre `tuku assistant report --level <trimestre|año|mes> --for <X>`, con el nivel y el nombre del detalle de la tarea (por ejemplo `--level trimestre --for 2026-T4`). Escribe `reportes/<X>.md` con `Reportes incluidos` y `Sin reporte`, y abre el pendiente de revisión: no abras otro.
+1. Corre `tuku agents report --level <trimestre|año|mes> --for <X>`, con el nivel y el nombre del detalle de la tarea (por ejemplo `--level trimestre --for 2026-T4`). Escribe `reportes/<X>.md` con `Reportes incluidos` y `Sin reporte`, y abre el pendiente de revisión: no abras otro.
 2. Lee el archivo entero y corre `tuku context learned`. Reemplaza solo los `Por redactar.` de `TL;DR` y `Lecciones`, con el título que los precede. `Reportes incluidos` y `Sin reporte` los rehace el comando: no los toques.
 3. Redacta con lo que los reportes incluidos sostienen:
    - **TL;DR:** tres frases con lo logrado, lo que se desvió y lo aprendido en el rango, sacadas de los TL;DR que el archivo trae.

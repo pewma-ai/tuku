@@ -1,6 +1,6 @@
 ---
 name: plan
-description: "Redactar el plan de un período con tuku assistant plan reemplazando solo los bloques Por redactar."
+description: "Redactar el plan de un período con tuku agents plan reemplazando solo los bloques Por redactar."
 ---
 
 # Plan del período
@@ -9,7 +9,7 @@ Atiende la tarea `redactar el plan del período <Y>` armando el capítulo `Plan`
 
 ## Procedimiento
 
-1. Corre `tuku assistant plan`. Escribe el capítulo `Plan` de `reportes/AAAA-MM-DD-<período>.md` con los pendientes con fecha, las cadencias y lo atrasado, y abre el pendiente de revisión para el usuario: no abras otro.
+1. Corre `tuku agents plan`. Escribe el capítulo `Plan` de `reportes/AAAA-MM-DD-<período>.md` con los pendientes con fecha, las cadencias y lo atrasado, y abre el pendiente de revisión para el usuario: no abras otro.
 2. Lee el archivo generado y corre `tuku context learned` y `tuku context`.
 3. Reemplaza cada `Por redactar.` (incluyendo su título delante para que el reemplazo sea único) en:
    - `Intención del período`

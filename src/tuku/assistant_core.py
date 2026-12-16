@@ -209,7 +209,7 @@ def _declared(period_name: str, periods: tuple[str, ...]) -> str | Resultado:
     if not periods:
         return Resultado.rechazo(
             "el libro de estilo no declara `periods`. Decláralos con "
-            "`tuku assistant stylebook set-periods VALOR…`."
+            "`tuku agents stylebook set-periods VALOR…`."
         )
     return Resultado.rechazo(
         f"«{period_name}» no es un período del libro. "
@@ -227,7 +227,7 @@ def plan_task_open(
     period_name: str | None = None,
     periods: tuple[str, ...] = (),
 ) -> Change | Resultado:
-    """The change of `tuku assistant task open`: a row at the end of the table.
+    """The change of `tuku agents task open`: a row at the end of the table.
 
     Idempotent: a task with the same detail already in the table is not added again.
     With `period_name` it is a period task: `Detalle` ends with `(período: X)` (X as `periods`
@@ -270,14 +270,14 @@ def _not_found(tasks: str, detail: str) -> Resultado:
     abiertas = "; ".join(t.detail for t in parse_tasks(tasks)) or "ninguna"
     return Resultado.rechazo(
         f"no hay una tarea con el detalle «{detail}». Abiertas: {abiertas}. "
-        "Repite el texto de `tuku assistant task list`."
+        "Repite el texto de `tuku agents task list`."
     )
 
 
 def plan_task_close(
     tasks: str, log: str, *, detail: str, reason: str, now: datetime
 ) -> Change | Resultado:
-    """The change of `tuku assistant task close`: the row leaves the table, the log notes it."""
+    """The change of `tuku agents task close`: the row leaves the table, the log notes it."""
     lines = tasks.splitlines()
     if _table_end(lines) is None:
         return _no_table()
@@ -305,7 +305,7 @@ def plan_task_update(
     due: str,
     now: datetime,
 ) -> Change | Resultado:
-    """The change of `tuku assistant task update`: the row of `detail` with new fields.
+    """The change of `tuku agents task update`: the row of `detail` with new fields.
 
     `due` empty leaves `Vence` as it is. A task that reaches `MAX_ATTEMPTS` failed attempts is
     blocked whatever `status` says: `next` skips it and the log asks for the author with
@@ -363,12 +363,12 @@ def next_task(tasks: str, now: datetime) -> Task | None:
 
 
 def plan_task_next(tasks: str, now: datetime) -> Resultado:
-    """What `tuku assistant task next` prints: the task, or a rejection without error."""
+    """What `tuku agents task next` prints: the task, or a rejection without error."""
     task = next_task(tasks, now)
     if task is None:
         return Resultado.rechazo(
             "sin tareas abiertas y vencidas: no hay nada que hacer. "
-            "Ábrelas con `tuku assistant task open` o espera al próximo `tuku assistant day`.",
+            "Ábrelas con `tuku agents task open` o espera al próximo `tuku agents day`.",
             error=False,
         )
     due = f", vence {task.due}" if task.due else ""
@@ -377,7 +377,7 @@ def plan_task_next(tasks: str, now: datetime) -> Resultado:
 
 
 def plan_task_list(tasks: str) -> Resultado:
-    """What `tuku assistant task list` prints: one line per task."""
+    """What `tuku agents task list` prints: one line per task."""
     rows = parse_tasks(tasks)
     if not rows:
         return Resultado.hecho("sin tareas.")
@@ -480,7 +480,7 @@ def add_log_lines(log: str, day: date, new: list[LogLine], *, at: time) -> str:
 
 
 def plan_log(log: str, *, body: str, ask: bool, now: datetime) -> Change:
-    """The change of `tuku assistant log`: a line under today. `ask` marks it `- [ ]`.
+    """The change of `tuku agents log`: a line under today. `ask` marks it `- [ ]`.
 
     Idempotent: a line with the same text already under today is not written again.
     """
@@ -674,7 +674,7 @@ def plan_day(
     periods: tuple[str, ...] = (),
     reports: tuple[str, ...] = (),
 ) -> Change | Resultado:
-    """The change of `tuku assistant day`: today's emission, its log and the cursor.
+    """The change of `tuku agents day`: today's emission, its log and the cursor.
 
     Before `day_starts` the day has not begun and nothing is decided. Otherwise only today
     is processed; if the cursor is two or more days behind, what those days would have

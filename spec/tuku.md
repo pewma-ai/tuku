@@ -169,20 +169,20 @@ Lo que el agente necesita para decidir, sin abrir archivos. Solo lee. **Sin tema
 ## assistant
 
 ```text
-tuku assistant day
-tuku assistant report [--level] [--for] [--from] [--to] [--period]
-tuku assistant plan [--period]
-tuku assistant learn --body TEXTO --evidence [--topic]
-tuku assistant learn list [--status]
-tuku assistant learn mark TEXTO --status
-tuku assistant log --body TEXTO [--ask]
-tuku assistant task open --body TEXTO [--due] [--level] [--period]
-tuku assistant task close TEXTO [--reason]
-tuku assistant task update TEXTO [--status] [--attempts] [--due]
-tuku assistant task list
-tuku assistant task next
-tuku assistant cadence emit
-tuku assistant stylebook set-periods VALOR…
+tuku agents day
+tuku agents report [--level] [--for] [--from] [--to] [--period]
+tuku agents plan [--period]
+tuku agents learn --body TEXTO --evidence [--topic]
+tuku agents learn list [--status]
+tuku agents learn mark TEXTO --status
+tuku agents log --body TEXTO [--ask]
+tuku agents task open --body TEXTO [--due] [--level] [--period]
+tuku agents task close TEXTO [--reason]
+tuku agents task update TEXTO [--status] [--attempts] [--due]
+tuku agents task list
+tuku agents task next
+tuku agents cadence emit
+tuku agents stylebook set-periods VALOR…
 ```
 
 La operación del equipo de agentes: cada pieza es un comando que un agente corre solo y que también se corre a mano ([borrador](../devel/borradores/agentes.md)). La nombran los `AGENTS.md` de `agentes/`. Una tarea lleva en la columna `Agente` quién la hace: `asistente`, `conserje`, `contralor`, `estratega`, `escriba` o `cuñado`.

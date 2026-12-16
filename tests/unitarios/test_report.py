@@ -438,7 +438,7 @@ def open_todos(vault: Path) -> list[str]:
 
 
 def enter(vault: Path, name: str, day: str, now: datetime) -> None:
-    open_task = ["assistant", "task", "open", "--body", f"iniciar {name}"]
+    open_task = ["agents", "task", "open", "--body", f"iniciar {name}"]
     assert run(vault, now, *open_task, "--period", name, "--due", day) == EXITO
     assert assistant.day_in_vault(vault, now=now.replace(day=int(day[-2:]))).ok
 
@@ -490,7 +490,7 @@ def test_the_tick_opens_no_report_tasks_if_the_book_does_not_ask_for_periods_rep
 
 def reach_the_end_of_a_period(vault: Path) -> None:
     """The weekend becomes a work week: `fin de semana` from the 10th to the 22nd."""
-    book = ["assistant", "stylebook", "set-periods", "semana laboral", "fin de semana"]
+    book = ["agents", "stylebook", "set-periods", "semana laboral", "fin de semana"]
     assert run(vault, SAT, *book) == EXITO
     enter(vault, "fin de semana", "2026-10-10", SAT)
     tuesday = datetime(2026, 10, 13, 10, 0)
@@ -499,7 +499,7 @@ def reach_the_end_of_a_period(vault: Path) -> None:
         run(
             vault,
             SAT,
-            "assistant",
+            "agents",
             "task",
             "open",
             "--body",
@@ -519,7 +519,7 @@ def test_report_writes_the_skeleton_of_the_last_closed_period_and_opens_its_revi
 ) -> None:
     reach_the_end_of_a_period(vault)
     capsys.readouterr()
-    assert run(vault, FRI, "assistant", "report") == EXITO
+    assert run(vault, FRI, "agents", "report") == EXITO
     out = capsys.readouterr().out
     assert "reportes/2026-10-10-fin-de-semana.md" in out and "TL;DR" in out
     text = (vault / "reportes" / "2026-10-10-fin-de-semana.md").read_text("utf-8")
@@ -538,7 +538,7 @@ def test_report_writes_the_skeleton_of_the_last_closed_period_and_opens_its_revi
 
 def test_report_twice_changes_nothing_and_keeps_what_was_written(vault: Path) -> None:
     reach_the_end_of_a_period(vault)
-    assert run(vault, FRI, "assistant", "report") == EXITO
+    assert run(vault, FRI, "agents", "report") == EXITO
     path = vault / "reportes" / "2026-10-10-fin-de-semana.md"
     path.write_text(
         path.read_text("utf-8").replace(
@@ -547,7 +547,7 @@ def test_report_twice_changes_nothing_and_keeps_what_was_written(vault: Path) ->
         encoding="utf-8",
     )
     before = snapshot(vault)
-    assert run(vault, FRI, "assistant", "report") == EXITO
+    assert run(vault, FRI, "agents", "report") == EXITO
     assert snapshot(vault) == before
     assert "Un período corto." in path.read_text("utf-8")
     # cerrada la revisión, un tercer reporte no la reabre
@@ -557,25 +557,25 @@ def test_report_twice_changes_nothing_and_keeps_what_was_written(vault: Path) ->
         now=FRI,
     ).ok
     after_close = snapshot(vault)
-    assert run(vault, FRI, "assistant", "report") == EXITO
+    assert run(vault, FRI, "agents", "report") == EXITO
     assert snapshot(vault) == after_close
 
 
 def test_report_with_a_range_and_without_a_period_is_rejected_with_the_correction(
     vault: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    assert run(vault, FRI, "assistant", "report") == RECHAZO
+    assert run(vault, FRI, "agents", "report") == RECHAZO
     assert "ni un rango" in capsys.readouterr().err
     assert not (vault / "reportes").exists()
     assert (
-        run(vault, FRI, "assistant", "report", "--from", "2026-10-01", "--to", "2026-10-07")
+        run(vault, FRI, "agents", "report", "--from", "2026-10-01", "--to", "2026-10-07")
         == RECHAZO
     )
     assert "--period VALOR" in capsys.readouterr().err
     code = run(
         vault,
         FRI,
-        "assistant",
+        "agents",
         "report",
         "--from",
         "2026-10-01",
@@ -602,7 +602,7 @@ def test_plan_lists_the_dated_pendings_and_the_cadences_of_the_period(vault: Pat
         "--due",
         "2026-10-26",
     )
-    assert run(vault, FRI, "assistant", "plan") == EXITO
+    assert run(vault, FRI, "agents", "plan") == EXITO
     text = (vault / "reportes" / "2026-10-23-semana-laboral.md").read_text("utf-8")
     assert "enviar la cotización (vence 2026-10-26;" in text
     assert "«Pago Previred»: pagar las cotizaciones en Previred (vence 2026-10-28" in text
@@ -613,19 +613,19 @@ def test_plan_lists_the_dated_pendings_and_the_cadences_of_the_period(vault: Pat
         == 1
     )
     before = snapshot(vault)
-    assert run(vault, FRI, "assistant", "plan") == EXITO
+    assert run(vault, FRI, "agents", "plan") == EXITO
     assert snapshot(vault) == before
     assert main(["doctor", "--vault", str(vault)], now=FRI) == EXITO
 
 
 def test_the_report_of_a_period_reuses_the_file_its_plan_created(vault: Path) -> None:
     reach_the_end_of_a_period(vault)
-    assert run(vault, FRI, "assistant", "plan", "--period", "fin de semana") == EXITO
+    assert run(vault, FRI, "agents", "plan", "--period", "fin de semana") == EXITO
     path = vault / "reportes" / "2026-10-10-fin-de-semana.md"
     planned = path.read_text("utf-8")
     assert "to: 2026-10-22" in planned and "Plan del período" in planned
     path.write_text(planned.replace(core.TO_WRITE, "Cuidar la caja.", 1), encoding="utf-8")
-    assert run(vault, FRI, "assistant", "report") == EXITO
+    assert run(vault, FRI, "agents", "report") == EXITO
     text = path.read_text("utf-8")
     assert "Cuidar la caja." in text and "El período no tuvo plan." not in text
     assert text.index("## TL;DR") < text.index("## Plan") < text.index("## Desglose")

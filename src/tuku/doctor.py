@@ -566,13 +566,13 @@ def revisar_periodo(ahora: str | None, periodos: tuple[str, ...]) -> Revision:
     if not periodos:
         problema = (
             "el libro no declara `periods` en `## Valores`. Decláralos con "
-            "`tuku assistant stylebook set-periods VALOR…`."
+            "`tuku agents stylebook set-periods VALOR…`."
         )
     else:
         hay = ", ".join(f"«{p}»" for p in periodos)
         problema = (
             f"«{actual}» no está en `periods` de `## Valores` ({hay}). Cambia el período con "
-            "una tarea de período o agrégalo con `tuku assistant stylebook set-periods`."
+            "una tarea de período o agrégalo con `tuku agents stylebook set-periods`."
         )
     texto = f"AHORA.md: aviso: `period: {actual}`: {problema}"
     return Revision("period", texto, True, aviso=True)

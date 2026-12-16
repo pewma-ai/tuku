@@ -25,7 +25,7 @@ Entrevista al usuario para escribir este capítulo, que dice quién es y cuánto
 
 Entrevista al usuario para escribir este capítulo, que dice qué puede hacer y qué le limita: es lo que el agente consulta para planificar. Escribe sus respuestas aquí, con sus palabras, en lugar de este texto guía, y borra la línea `#todo:`. Pregunta, una cosa por vez:
 
-- su ritmo: qué períodos vive (como turno y descanso), cuándo empiezan y terminan, y si hay variaciones. Si cambian los `periods` de `Valores`, se ajustan con `tuku assistant stylebook set-periods`;
+- su ritmo: qué períodos vive (como turno y descanso), cuándo empiezan y terminan, y si hay variaciones. Si cambian los `periods` de `Valores`, se ajustan con `tuku agents stylebook set-periods`;
 - cuántas horas reales tiene en cada período, en qué horario y en qué días no;
 - qué le consume tiempo fijo (un rol, un traslado, los hijos) y cuánto;
 - qué días o bloques son intocables y para qué tipo de tareas;
@@ -126,10 +126,10 @@ Un frente con identidad propia: una carpeta de `ambitos/` con su página, como `
 
 ## Reporte
 
-El contralor cierra cada período con un reporte, un archivo de `reportes/` con el nombre `AAAA-MM-DD-<período>.md` (la fecha es el día en que el período empezó) y `type: Report`. Lo escribe `tuku assistant report` y el agente redacta lo que pide juicio. Sus capítulos, en este orden:
+El contralor cierra cada período con un reporte, un archivo de `reportes/` con el nombre `AAAA-MM-DD-<período>.md` (la fecha es el día en que el período empezó) y `type: Report`. Lo escribe `tuku agents report` y el agente redacta lo que pide juicio. Sus capítulos, en este orden:
 
 - `TL;DR`: lo logrado, lo que se desvió y lo aprendido.
-- `Plan`: la intención del período, lo que no entra y las señales a vigilar. Es el borrador que `tuku assistant plan` dejó al empezar.
+- `Plan`: la intención del período, lo que no entra y las señales a vigilar. Es el borrador que `tuku agents plan` dejó al empezar.
 - `Intenciones`: cada una con su veredicto y la siguiente acción.
 - `Desglose por ámbito`: por ámbito, los registros, las señales, los pendientes cerrados, abiertos y atrasados, con sus enlaces.
 - `Emergentes`: lo que no estaba en el plan.

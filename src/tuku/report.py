@@ -105,7 +105,7 @@ def plan_report(
     scope: str | None,
     now: datetime,
 ) -> Change | Resultado:
-    """The change of `tuku assistant report`: the file of the period and its review pending.
+    """The change of `tuku agents report`: the file of the period and its review pending.
 
     The derived chapters are rebuilt from `items` (the records of the range) and the open
     pendings of `state`; every other chapter stays as `existing` has it. The review pending
@@ -172,7 +172,7 @@ def plan_level(
     scope: str | None,
     now: datetime,
 ) -> Change | Resultado:
-    """The change of `tuku assistant report --level`: the file of the unit and its review.
+    """The change of `tuku agents report --level`: the file of the unit and its review.
 
     The chapters that summarize the level below are rebuilt from `items`; `TL;DR` and
     `Lecciones` stay as `existing` has them. The review pending opens once.
@@ -225,7 +225,7 @@ def plan_plan(
     scope: str | None,
     now: datetime,
 ) -> Change | Resultado:
-    """The change of `tuku assistant plan`: the `Plan` chapter of the period and its review.
+    """The change of `tuku agents plan`: the `Plan` chapter of the period and its review.
 
     The skeleton lists the open pendings dated within the period, the cadences that emit in
     it and what the previous period left late; the intention, what does not enter and the
@@ -332,7 +332,7 @@ def _cadence_lines(
 def write_level_in_vault(
     vault: Path, *, level: str, ref: str | None, now: datetime
 ) -> Resultado:
-    """`tuku assistant report --level`: the report of a month, quarter or year, and its review.
+    """`tuku agents report --level`: the report of a month, quarter or year, and its review.
 
     Without `ref` it is the last unit of the level that ended before today. It summarizes the
     reports of the nearest lower level the book asks for in `reports`.
@@ -376,7 +376,7 @@ def write_in_vault(
     level: str = "período",
     ref: str | None = None,
 ) -> Resultado:
-    """`tuku assistant report`: writes the report of a period and opens its review pending.
+    """`tuku agents report`: writes the report of a period and opens its review pending.
 
     Without a range it is the last closed period of `agents/BITACORA.md`. The chapters that
     ask for judgment are left as `Por redactar.`; running it again rebuilds only the derived
@@ -429,7 +429,7 @@ def write_in_vault(
 
 
 def plan_in_vault(vault: Path, *, period_name: str | None, now: datetime) -> Resultado:
-    """`tuku assistant plan`: the draft of the plan of the period that begins, and its review.
+    """`tuku agents plan`: the draft of the plan of the period that begins, and its review.
 
     Without a period it is the one in course. Where it ends comes from the period task that
     follows it in `agents/TAREAS.md`, if there is one.

@@ -204,7 +204,7 @@ def test_set_periods_by_the_cli_writes_the_book_and_warns_of_what_it_drops(
     now = datetime(2026, 9, 5, 7, 0)
     ahora = vault / "AHORA.md"
     ahora.write_text(period.with_period(ahora.read_text("utf-8"), "fin de semana"), "utf-8")
-    code = main(["assistant", "stylebook", "set-periods", "turno", "descanso", *base], now=now)
+    code = main(["agents", "stylebook", "set-periods", "turno", "descanso", *base], now=now)
     assert code == EXITO
     out = capsys.readouterr()
     assert "periods: turno, descanso" in out.out and "«fin de semana»" in out.err
@@ -212,4 +212,4 @@ def test_set_periods_by_the_cli_writes_the_book_and_warns_of_what_it_drops(
     assert "periods: [turno, descanso]" in book
     assert main(["doctor", "period", *base], now=now) == EXITO
     assert "«fin de semana» no está en `periods`" in capsys.readouterr().out
-    assert main(["assistant", "stylebook", "set-periods", "a", "a", *base], now=now) == RECHAZO
+    assert main(["agents", "stylebook", "set-periods", "a", "a", *base], now=now) == RECHAZO

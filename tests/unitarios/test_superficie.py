@@ -92,8 +92,8 @@ def test_lee_comandos_opciones_y_pendientes() -> None:
     assert f.opciones == {"--body", "--body-file", "--scope", "--alias"}
     assert firma("tuku todo update TEXTO [--horizon]    # pendiente").pendiente
     assert firma("tuku context").ruta == "context"
-    f = firma("tuku assistant stylebook set-periods VALOR…")
-    assert f.ruta == "assistant stylebook set-periods" and not f.opciones
+    f = firma("tuku agents stylebook set-periods VALOR…")
+    assert f.ruta == "agents stylebook set-periods" and not f.opciones
 
 
 def test_la_spec_tiene_firmas() -> None:

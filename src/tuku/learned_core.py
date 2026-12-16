@@ -156,7 +156,7 @@ def plan_learn(
     topic: str | None,
     now: datetime,
 ) -> Change | Resultado:
-    """The change of `tuku assistant learn`: a section for the inference, and the log.
+    """The change of `tuku agents learn`: a section for the inference, and the log.
 
     Without evidence it is rejected. Idempotent by text: the same inference again adds only
     the evidence it did not have, and with none new changes nothing.
@@ -207,7 +207,7 @@ def _filtered(learned: str, status: str | None) -> list[Inference]:
 
 
 def plan_list(learned: str, status: str | None) -> Resultado:
-    """What `tuku assistant learn list` prints: one line per inference."""
+    """What `tuku agents learn list` prints: one line per inference."""
     found = _filtered(learned, status)
     if not found:
         of = f" con estado {status}" if status else ""
@@ -224,7 +224,7 @@ def plan_list(learned: str, status: str | None) -> Resultado:
 def plan_mark(
     learned: str, log: str, *, text: str, status: str, now: datetime
 ) -> Change | Resultado:
-    """The change of `tuku assistant learn mark`: the `Estado:` of the inference changes.
+    """The change of `tuku agents learn mark`: the `Estado:` of the inference changes.
 
     `text` is the whole rule or a fragment that only one inference has. Marking `ofrecida`
     leaves the question for the author in the log as `- [ ]`. Idempotent.
@@ -243,7 +243,7 @@ def plan_mark(
         hay = "; ".join(i.text for i in every) or "ninguna"
         return Resultado.rechazo(
             f"no hay una inferencia que diga «{text}». Anotadas: {hay}. "
-            "Repite su texto de `tuku assistant learn list`."
+            "Repite su texto de `tuku agents learn list`."
         )
     if len(hits) > 1:
         return Resultado.rechazo(

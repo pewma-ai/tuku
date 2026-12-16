@@ -11,8 +11,8 @@ frontmatter and these chapters, in this order:
 | Chapter | Who writes it |
 | --- | --- |
 | `TL;DR`, `Intenciones`, `Emergentes` | the agent: they ask for judgment (`Por redactar.`) |
-| `Plan` | the plan of the period (`tuku assistant plan`), written when the period starts |
-| `Desglose por ámbito`, `Wins y Señales` | `tuku assistant report`, from records and pendings |
+| `Plan` | the plan of the period (`tuku agents plan`), written when the period starts |
+| `Desglose por ámbito`, `Wins y Señales` | `tuku agents report`, from records and pendings |
 
 **Where a period starts and ends** is read from the log of the assistant: the tick writes
 `período: X desde FECHA (antes: Y)` when it applies a period task, and a period ends the day
@@ -145,7 +145,7 @@ def report_range(
     today: date,
     periods: tuple[str, ...] = (),
 ) -> Range | Resultado:
-    """The range of `tuku assistant report`, or the rejection with how to fix it.
+    """The range of `tuku agents report`, or the rejection with how to fix it.
 
     Without `start` and `end`: the last closed period of the log (of the period `name`, if
     given). With them: that range, named `name`, or else the period the log says was in
@@ -165,14 +165,14 @@ def report_range(
             if current is None and not spans(log) and name is None:
                 return Resultado.rechazo(
                     "el vault no tiene `period` en `AHORA.md` ni un rango: no sé qué reportar. "
-                    "Pasa el rango, `tuku assistant report --from AAAA-MM-DD --to AAAA-MM-DD "
+                    "Pasa el rango, `tuku agents report --from AAAA-MM-DD --to AAAA-MM-DD "
                     "--period VALOR`, o deja que una tarea de período marque el primero."
                 )
             of = f" de «{name}»" if name else ""
             return Resultado.rechazo(
                 f"la bitácora del asistente no registra un período cerrado{of}: un período se "
                 "cierra cuando empieza el siguiente. Pasa el rango, "
-                "`tuku assistant report --from AAAA-MM-DD --to AAAA-MM-DD`."
+                "`tuku agents report --from AAAA-MM-DD --to AAAA-MM-DD`."
             )
         last = max(closed, key=lambda s: s.start)
         assert last.end is not None

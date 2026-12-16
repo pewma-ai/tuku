@@ -173,19 +173,19 @@ def test_the_vault_starts_with_the_file(vault: Path) -> None:
 def test_learn_over_a_vault_notes_it_lists_it_and_context_brings_it(
     vault: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    args = ("assistant", "learn", "--body", RULE, "--evidence", E1, "--evidence", E2)
+    args = ("agents", "learn", "--body", RULE, "--evidence", E1, "--evidence", E2)
     assert run(vault, *args, "--topic", "planes") == EXITO
     assert "inferencia anotada" in capsys.readouterr().out
     before = snapshot(vault)
     assert run(vault, *args, "--topic", "planes") == EXITO
     assert snapshot(vault) == before
-    assert run(vault, "assistant", "learn", "list") == EXITO
+    assert run(vault, "agents", "learn", "list") == EXITO
     assert f"propuesta: {RULE} (2 evidencias; tema planes)" in capsys.readouterr().out
-    assert run(vault, "assistant", "learn", "list", "--status", "aceptada") == EXITO
+    assert run(vault, "agents", "learn", "list", "--status", "aceptada") == EXITO
     assert "sin inferencias con estado aceptada" in capsys.readouterr().out
     assert run(vault, "context", "learned") == EXITO
     assert f"## {RULE}" in capsys.readouterr().out
-    assert run(vault, "assistant", "learn", "mark", RULE, "--status", "ofrecida") == EXITO
+    assert run(vault, "agents", "learn", "mark", RULE, "--status", "ofrecida") == EXITO
     log = (vault / assistant_core.LOG_FILE).read_text("utf-8")
     assert "- [ ]" in log and "preguntar al autor si es así" in log
     assert main(["doctor", "--vault", str(vault)], now=NOW) == EXITO
@@ -194,9 +194,9 @@ def test_learn_over_a_vault_notes_it_lists_it_and_context_brings_it(
 def test_learn_without_evidence_or_body_is_rejected(
     vault: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    assert run(vault, "assistant", "learn", "--body", RULE) == RECHAZO
+    assert run(vault, "agents", "learn", "--body", RULE) == RECHAZO
     assert "--evidence" in capsys.readouterr().err
-    assert run(vault, "assistant", "learn", "--evidence", E1) != EXITO
+    assert run(vault, "agents", "learn", "--evidence", E1) != EXITO
     assert "--body" in capsys.readouterr().err
     assert (vault / lc.LEARNED_FILE).read_text("utf-8") == lc.EMPTY_LEARNED
 
@@ -204,7 +204,7 @@ def test_learn_without_evidence_or_body_is_rejected(
 def test_context_learned_is_only_given_when_asked(
     vault: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    assert run(vault, "assistant", "learn", "--body", RULE, "--evidence", E1) == EXITO
+    assert run(vault, "agents", "learn", "--body", RULE, "--evidence", E1) == EXITO
     capsys.readouterr()
     assert run(vault, "context") == EXITO
     assert RULE not in capsys.readouterr().out

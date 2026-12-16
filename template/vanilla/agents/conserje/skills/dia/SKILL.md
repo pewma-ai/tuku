@@ -1,6 +1,6 @@
 ---
 name: dia
-description: "Ejecutar la ronda del día con tuku assistant day: archivar, emitir cadencias, aplicar el período y rehacer vistas."
+description: "Ejecutar la ronda del día con tuku agents day: archivar, emitir cadencias, aplicar el período y rehacer vistas."
 ---
 
 # Ronda del día
@@ -8,7 +8,7 @@ description: "Ejecutar la ronda del día con tuku assistant day: archivar, emiti
 Ejecutas la ronda diaria del vault:
 
 ```bash
-tuku assistant day
+tuku agents day
 ```
 
 El comando archiva lo antiguo de `AHORA.md`, emite las cadencias que corresponden, aplica el período vigente y rehace las vistas, anotando lo ocurrido en [`BITACORA.md`](../../../BITACORA.md). Si el comando indica que el día aún no empieza, terminas sin hacer nada más.

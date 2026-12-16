@@ -54,7 +54,7 @@ def tasks_of(vault: Path) -> list[assistant_core.Task]:
 
 
 def test_the_chain_runs_from_a_friday_decision_to_the_saturday_tick(vault: Path) -> None:
-    open_task = ["assistant", "task", "open", "--body", "iniciar el fin de semana"]
+    open_task = ["agents", "task", "open", "--body", "iniciar el fin de semana"]
     assert (
         run(vault, FRI, *open_task, "--period", "fin de semana", "--due", "2026-10-10") == EXITO
     )
@@ -82,7 +82,7 @@ def test_the_chain_runs_from_a_friday_decision_to_the_saturday_tick(vault: Path)
 
 
 def test_the_period_survives_archiving_and_other_commands(vault: Path) -> None:
-    run(vault, FRI, "assistant", "task", "open", "--body", "x", "--period", "fin de semana")
+    run(vault, FRI, "agents", "task", "open", "--body", "x", "--period", "fin de semana")
     assistant.day_in_vault(vault, now=FRI)
     assert ahora_period(vault) == "fin de semana"
     run(vault, FRI, "entry", "create", "--body", "Armé los pedidos.", "--scope", "personal")
@@ -94,9 +94,9 @@ def test_the_period_survives_archiving_and_other_commands(vault: Path) -> None:
 
 
 def test_a_dictation_sets_a_task_for_tomorrow_and_one_for_the_return(vault: Path) -> None:
-    book = ["assistant", "stylebook", "set-periods"]
+    book = ["agents", "stylebook", "set-periods"]
     assert run(vault, FRI, *book, "semana laboral", "fin de semana", "vacaciones") == EXITO
-    opened = ["assistant", "task", "open", "--body"]
+    opened = ["agents", "task", "open", "--body"]
     run(
         vault,
         FRI,
@@ -127,7 +127,7 @@ def test_a_dictation_sets_a_task_for_tomorrow_and_one_for_the_return(vault: Path
 def test_task_open_rejects_a_period_the_book_does_not_declare(
     vault: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    code = run(vault, FRI, "assistant", "task", "open", "--body", "x", "--period", "turno")
+    code = run(vault, FRI, "agents", "task", "open", "--body", "x", "--period", "turno")
     assert code == RECHAZO and "«turno» no es un período del libro" in capsys.readouterr().err
     assert tasks_of(vault) == []
 
@@ -135,8 +135,8 @@ def test_task_open_rejects_a_period_the_book_does_not_declare(
 def test_task_update_by_the_cli_blocks_after_three_attempts(
     vault: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    run(vault, FRI, "assistant", "task", "open", "--body", "revisar enlaces")
-    update = ["assistant", "task", "update", "revisar enlaces"]
+    run(vault, FRI, "agents", "task", "open", "--body", "revisar enlaces")
+    update = ["agents", "task", "update", "revisar enlaces"]
     assert run(vault, FRI, *update, "--attempts", "1") == EXITO
     assert run(vault, FRI, *update, "--attempts", "2", "--status", "en curso") == EXITO
     assert assistant.next_task_in_vault(vault, now=FRI).ok is False  # en curso: no es de `next`
@@ -146,9 +146,9 @@ def test_task_update_by_the_cli_blocks_after_three_attempts(
     assert "quedó en la bitácora para el autor" in capsys.readouterr().out
     log = (vault / assistant_core.LOG_FILE).read_text("utf-8")
     assert "- [ ] (08:30) tarea bloqueada tras 3 intento(s) fallido(s): revisar enlaces" in log
-    assert run(vault, FRI, "assistant", "task", "next") == RECHAZO
+    assert run(vault, FRI, "agents", "task", "next") == RECHAZO
     assert run(vault, FRI, *update) == RECHAZO
     assert "no hay nada que cambiar" in capsys.readouterr().err
     assert run(
-        vault, FRI, "assistant", "task", "update", "inexistente", "--status", "abierta"
+        vault, FRI, "agents", "task", "update", "inexistente", "--status", "abierta"
     ) == (RECHAZO)

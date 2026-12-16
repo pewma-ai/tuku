@@ -24,5 +24,5 @@ Si mañana sigue el mismo período, ábrela igualmente: así la cadena no se cor
 Si la ronda no halló tarea de período para hoy y conservó el de ayer:
 
 1. Decide el período de hoy con los mismos criterios que el de mañana.
-2. Si es distinto al de ayer, agrega la tarea en [tareas](../../../TAREAS.md) con la fecha de hoy y corre `tuku assistant day`, que lo aplica.
+2. Si es distinto al de ayer, agrega la tarea en [tareas](../../../TAREAS.md) con la fecha de hoy y corre `tuku agents day`, que lo aplica.
 3. Cierra la tarea borrando su fila de [tareas](../../../TAREAS.md).

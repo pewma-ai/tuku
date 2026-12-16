@@ -325,7 +325,7 @@ def plan_emit(
     now: datetime,
     periods: tuple[str, ...] = (),
 ) -> tuple[Change, Emission]:
-    """The change of `tuku assistant cadence emit`, and what it opened and left blocked.
+    """The change of `tuku agents cadence emit`, and what it opened and left blocked.
 
     For each cadence with a calendar `Cuándo` and `Emite: pendiente con fecha`, every
     occurrence due today or later, opening up to `today + horizon` and after the cursor,
