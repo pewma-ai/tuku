@@ -41,11 +41,11 @@ Cada sección agrupa las tareas periódicas de un agente. El CONSERJE las revisa
 **Emite:** tarea
 **Texto:** ejecutar skill [`plan`](estratega/skills/plan/SKILL.md)
 
-### 2. Radar y foco
+### 2. Radar
 
 **Cuándo:** cada jueves
 **Emite:** tarea
-**Texto:** ejecutar skills [`foco`](estratega/skills/foco/SKILL.md) y [`radar`](estratega/skills/radar/SKILL.md)
+**Texto:** ejecutar skill [`radar`](estratega/skills/radar/SKILL.md)
 
 ### 3. Sugerir cadencias
 

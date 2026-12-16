@@ -5,15 +5,20 @@ description: "Redactar el plan de un período con tuku agents plan reemplazando 
 
 # Plan del período
 
-Atiende la tarea `redactar el plan del período <Y>` armando el capítulo `Plan` del reporte del período con la evidencia del vault.
+Atiende la tarea `redactar el plan del período <Y>`: armas el capítulo `Plan` del reporte del período con la evidencia del vault.
 
 ## Procedimiento
 
-1. Corre `tuku agents plan`. Escribe el capítulo `Plan` de `reportes/AAAA-MM-DD-<período>.md` con los pendientes con fecha, las cadencias y lo atrasado, y abre el pendiente de revisión para el usuario: no abras otro.
-2. Lee el archivo generado y corre `tuku context learned` y `tuku context`.
+1. Corre `tuku agents plan` (con `--period <Y>` si la tarea nombra el período). Escribe el capítulo `Plan` de `reportes/AAAA-MM-DD-<período>.md` con los pendientes con fecha, las cadencias y lo atrasado, y abre el pendiente de revisión para el usuario: no abras otro. Si el capítulo `Plan` ya existía, el comando no lo toca: termina avisándolo.
+2. Lee el archivo generado y el contexto: `tuku context style` (capítulos El autor y Capacidad y restricciones), `tuku context todo`, `tuku context cadence` y `tuku context learned`. Resta de la capacidad el costo fijo (roles operativos, hijos, traslados) antes de proponer intenciones.
 3. Reemplaza cada `Por redactar.` (incluyendo su título delante para que el reemplazo sea único) en:
-   - `Intención del período`
-   - `Lo que no entra`
-   - `Señales a vigilar`
-   Redacta solo con lo que esas listas, `tuku context` y `tuku context learned` sostienen. Si no hay base suficiente para una sección, escribe `Sin definir: lo propone el usuario al revisar.`.
-4. Escribe tu bitácora y cierra la tarea en [tareas](../../../TAREAS.md).
+   - **Intención del período:** tres o cuatro objetivos de alta palanca, cada uno con su ámbito enlazado. Sin descanso biológico, cadencias domésticas ni compras rutinarias: esas ya viven en los pendientes con fecha.
+   - **Lo que no entra:** directrices cualitativas y telegráficas («asegurar tiempo de descanso»). Sin repetir las fechas ni el ritmo del período, que el archivo ya dice.
+   - **Señales a vigilar:** solo eventos observables o accionables dentro de este período, según dónde esté el usuario y qué pueda hacer.
+   Redacta solo con lo que esas listas y el contexto sostienen. Si no hay base suficiente para una sección, escribe `Sin definir: lo propone el usuario al revisar.`.
+
+## Al cerrar
+
+1. Escribe tu bitácora en `agents/estratega/bitacora/AAAA-MM-DD-plan-<período>.md` con [template_bitacora.md](../../../template_bitacora.md).
+2. Anota una línea con `tuku agents log --body "🔭 plan del período <Y> redactado ([bitácora](estratega/bitacora/AAAA-MM-DD-plan-<período>.md))"`.
+3. Borra la fila de la tarea en [tareas](../../../TAREAS.md).
