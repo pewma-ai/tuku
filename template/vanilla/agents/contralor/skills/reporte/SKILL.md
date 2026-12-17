@@ -9,7 +9,7 @@ Redactas el reporte de un período terminado como lo haría el usuario: con juic
 
 ## Reporte de período (`redactar el reporte del período <X> terminado`)
 
-1. **El rango.** Busca en [`BITACORA.md`](../../../BITACORA.md) la línea `período: <X> desde AAAA-MM-DD` y la del período siguiente: el reporte cubre del primer día al último antes de ese cambio. Si no están, pregúntale las fechas al usuario en [la pizarra](../../../PIZARRA.md) y termina.
+1. **El rango.** Busca en `BITACORA.md` la línea `período: <X> desde AAAA-MM-DD` y la del período siguiente: el reporte cubre del primer día al último antes de ese cambio. Si no están, pregúntale las fechas al usuario en `PIZARRA.md` y termina.
 2. **El archivo.** `reportes/AAAA-MM-DD-<período>.md`, con la fecha en que el período empezó. Si ya existe (lo deja `tuku agents plan`), su capítulo `Plan` es la base del Capítulo 1 del template: intenciones, restricciones y señales a vigilar; reescríbelo en la forma del template sin cambiar lo que dice. Si no existe, créalo copiando el template, con su frontmatter (`type: Report`, `date`, `from`, `to`, `period`, `description`).
 3. **Lee lo que pasó.** `tuku context entry --since <from>` (ignora lo posterior a `to`), `tuku context todo` para los pendientes abiertos y cerrados, `tuku context scope` para los ámbitos, `tuku context learned` y `tuku context style` para el ritmo y las restricciones declaradas.
 4. **Redacta** el reporte completo con las reglas del template:
@@ -27,4 +27,4 @@ Los reportes de mes, trimestre o año no tienen procedimiento todavía: si llega
 
 1. Escribe tu bitácora en `agents/contralor/bitacora/AAAA-MM-DD-reporte-<período>.md` con [template_bitacora.md](../../../template_bitacora.md).
 2. Anota una línea con `tuku agents log --body "📊 reporte <X> redactado ([bitácora](contralor/bitacora/AAAA-MM-DD-reporte-<período>.md))"`.
-3. Borra la fila de la tarea en [tareas](../../../TAREAS.md).
+3. Borra la fila de la tarea en `TAREAS.md`.

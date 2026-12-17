@@ -3,6 +3,8 @@ name: foco
 description: "Identificar por ámbito, en 30 palabras o menos, lo que el usuario no escribiría aplicando las 9 heurísticas de prioridad."
 ---
 
+SKILL deshabilitado por ahora, necesita refactor: no ejecutes sus pasos; solo anota la invocación omitida en BITACORA.md, cierra su fila en TAREAS.md si aplica, y termina. #TUKU-REFACTOR
+
 # Foco por ámbito
 
 Por cada ámbito revisado, produces una frase de 30 palabras o menos con lo que el usuario no escribiría él mismo.
@@ -30,4 +32,4 @@ tuku context todo
 
 Antes de dejar la frase, pregúntate: «¿lo escribiría el usuario en su estado?». Si sí, la descartas y piensas otra: un foco que parafrasea el estado o un pendiente es un foco fallido.
 
-Deja el foco en [la pizarra](../../../PIZARRA.md) para el ASISTENTE, acompañado de tu bitácora con la evidencia y la heurística aplicada.
+Deja el foco en `PIZARRA.md` para el ASISTENTE, acompañado de tu bitácora con la evidencia y la heurística aplicada.

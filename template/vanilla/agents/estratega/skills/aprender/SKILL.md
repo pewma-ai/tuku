@@ -3,17 +3,19 @@ name: aprender
 description: "Consultar y registrar inferencias sobre el usuario en APRENDIDO.md con evidencia repetida de al menos dos registros."
 ---
 
+SKILL deshabilitado por ahora, necesita refactor: no ejecutes sus pasos; solo anota la invocación omitida en BITACORA.md, cierra su fila en TAREAS.md si aplica, y termina. #TUKU-REFACTOR
+
 # Aprender
 
-[`APRENDIDO.md`](../../../APRENDIDO.md) guarda lo que infieres del usuario y de sus proyectos, cada inferencia con los registros que la sostienen.
+`APRENDIDO.md` guarda lo que infieres del usuario y de sus proyectos, cada inferencia con los registros que la sostienen.
 
 ## Consultar lo aprendido
 
-Lee [`APRENDIDO.md`](../../../APRENDIDO.md) cuando vayas a redactar un plan, sugerir algo o dudes qué pensaría el usuario.
+Lee `APRENDIDO.md` cuando vayas a redactar un plan, sugerir algo o dudes qué pensaría el usuario.
 
 ## Registrar una inferencia
 
-Anotas una inferencia directamente en [`APRENDIDO.md`](../../../APRENDIDO.md) solo con evidencia de los registros y cuando el patrón se repite: dos o más registros que dicen lo mismo, nunca un hecho que pasó una vez.
+Anotas una inferencia directamente en `APRENDIDO.md` solo con evidencia de los registros y cuando el patrón se repite: dos o más registros que dicen lo mismo, nunca un hecho que pasó una vez.
 
 ```markdown
 ## <la regla, en una línea>

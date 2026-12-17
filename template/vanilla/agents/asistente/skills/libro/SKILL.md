@@ -20,5 +20,5 @@ El [libro de estilo](../../../../LIBRO-DE-ESTILO.md) es del usuario: nunca se mo
    - **Períodos:** `tuku agents stylebook set-periods "<todos los períodos>"`. Es el único subcomando de `stylebook`.
    - **Todo lo demás:** edición directa del libro, cubierta por el sí del usuario. Conserva el resto del texto, y si tocaste `Valores`, que siga siendo YAML válido.
 3. Valida con `tuku doctor stylebook`.
-4. Si el cambio venía de una inferencia ofrecida por el ESTRATEGA, márcala como `aceptada` en [`APRENDIDO.md`](../../../APRENDIDO.md) (edición directa).
+4. Si el cambio venía de una inferencia ofrecida por el ESTRATEGA, márcala como `aceptada` en `APRENDIDO.md` (edición directa).
 5. Confirma al usuario en una línea, con sus palabras, qué quedó acordado.

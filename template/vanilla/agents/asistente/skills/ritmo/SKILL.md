@@ -5,7 +5,7 @@ description: "Registrar avisos del usuario sobre cambios de período (vacaciones
 
 # El dictado del ritmo
 
-Cuando el usuario avisa un cambio en su ritmo («mañana parto mis vacaciones hasta el 22»), agregas en [tareas](../../../TAREAS.md) una fila de período por cada cambio, con vencimiento el día en que empieza, a las 06:00 (`vacaciones` mañana y, el día después de la vuelta, el período de regreso el 23). La ronda del CONSERJE la aplica con `tuku agents day`.
+Cuando el usuario avisa un cambio en su ritmo («mañana parto mis vacaciones hasta el 22»), agregas en `TAREAS.md` una fila de período por cada cambio, con vencimiento el día en que empieza, a las 06:00 (`vacaciones` mañana y, el día después de la vuelta, el período de regreso el 23). La ronda del CONSERJE la aplica con `tuku agents day`.
 
 ```markdown
 | abierta | <AAAA-MM-DD> 06:00 | conserje | 0 | iniciar <período> (período: <período>) |

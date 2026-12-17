@@ -184,6 +184,7 @@ def test_agent_skills_follow_convention_and_dispatch_checks_skill_files(tmp_path
             "aprender",
             "ofrecer",
             "brainstorm",
+            "resumir-aprendido",
             "sugerir-cadencias",
         },
         "escriba": {"nota", "buscar", "idea", "persona", "reparar-links"},

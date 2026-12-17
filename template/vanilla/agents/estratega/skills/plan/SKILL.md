@@ -27,4 +27,4 @@ Atiende la tarea `redactar el plan del período <Y>`: armas el capítulo `Plan` 
 
 1. Escribe tu bitácora en `agents/estratega/bitacora/AAAA-MM-DD-plan-<período>.md` con [template_bitacora.md](../../../template_bitacora.md).
 2. Anota una línea con `tuku agents log --body "🔭 plan del período <Y> redactado ([bitácora](estratega/bitacora/AAAA-MM-DD-plan-<período>.md))"`.
-3. Borra la fila de la tarea en [tareas](../../../TAREAS.md).
+3. Borra la fila de la tarea en `TAREAS.md`.

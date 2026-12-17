@@ -7,12 +7,12 @@ description: "Una línea con la tarea y su resultado."
 
 **Resultado:** lo que quedó hecho, en una o dos frases.
 
-## Lo que leí
-- `[AHORA.md](../../../AHORA.md)`, los días 12 al 15.
-- `[colegio-los-robles](../../../ambitos/colegio-los-robles/colegio-los-robles.md)`.
-
 ## Cómo lo hice
-Los pasos y la regla o heurística que apliqué.
+Resumen rápido de lo hecho y la regla o heurística que apliqué.
+
+## Archivos modificados
+- `[AHORA.md](../../../AHORA.md)`, limpieza en general
+- `[colegio-los-robles](../../../ambitos/colegio-los-robles/colegio-los-robles.md)`. Resumí la descripción.
 
 ## Errores y dudas
 Lo que falló, lo que no entendí y cómo lo resolví, o que quedó sin resolver.
