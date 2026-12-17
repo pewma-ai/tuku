@@ -20,6 +20,8 @@ _ASSISTANT_FILES = (
     "agents/TAREAS.md",
     "agents/PIZARRA.md",
     "agents/BITACORA.md",
+    "agents/CADENCIAS_AGENTES.md",
+    "agents/APRENDIDO.md",
 )
 
 

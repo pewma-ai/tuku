@@ -111,6 +111,15 @@ def test_regenerate_index_genera_indices_preserva_frontmatter_y_es_idempotente(
     (v / "ambitos" / "ARCHIVADOS" / "viejo" / "viejo.md").write_text(
         "---\ntype: Scope\nstatus: deprecated\n---\n# viejo\n", encoding="utf-8"
     )
+    agentes = v / "agents"
+    agentes.mkdir(exist_ok=True)
+    for nombre, desc in (
+        ("CADENCIAS_AGENTES.md", "Cadencias de agentes."),
+        ("APRENDIDO.md", "Aprendizajes de agentes."),
+    ):
+        ruta = agentes / nombre
+        if not ruta.exists():
+            ruta.write_text(f"---\ndescription: {desc}\n---\n# {nombre}\n", encoding="utf-8")
 
     r1 = regenerar(v, tema="index")
     assert r1.ok and "index.md" in r1.mensaje and "notas/index.md" in r1.mensaje
@@ -121,6 +130,9 @@ def test_regenerate_index_genera_indices_preserva_frontmatter_y_es_idempotente(
     assert "[personal](ambitos/personal/personal.md)" in raiz
     assert "[ambitos/ARCHIVADOS/](ambitos/ARCHIVADOS/) (1 archivado)" in raiz
     assert "[notas/index.md](notas/index.md) (1 nota)" in raiz
+    assert "# Agentes" in raiz
+    assert "[agents/CADENCIAS_AGENTES.md](agents/CADENCIAS_AGENTES.md)" in raiz
+    assert "[agents/APRENDIDO.md](agents/APRENDIDO.md)" in raiz
     assert "[LIBRO-DE-ESTILO.md](LIBRO-DE-ESTILO.md)" in raiz
 
     indice_notas = (notas / "index.md").read_text(encoding="utf-8")
