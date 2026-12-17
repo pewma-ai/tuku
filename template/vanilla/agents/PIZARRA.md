@@ -3,5 +3,9 @@ type: Board
 description: "Mensajería entre agentes y entre agentes y el usuario."
 ---
 
-Una línea por mensaje: `- (AAAA-MM-DD, 🧹 → ⚡️) el mensaje`, con la carita de quien lo deja y la de quien lo recibe (o `→ usuario` si requiere respuesta del usuario, que el ASISTENTE le transmite). Sin destinatario es para todos. Cada agente, al partir, lee lo que le toca, borra lo dirigido a él que ya atendió y lo suyo que dejó de servir. Lo que pide más que una línea enlaza a la bitácora del agente que lo escribió.
+## Reglas de la Pizarra
+
+- Una línea por mensaje: `- (AAAA-MM-DD, 🧹 → ⚡️) el mensaje`, con la carita de quien lo deja y la de quien lo recibe (o `→ usuario` si requiere respuesta del usuario, que el ASISTENTE le transmite). Sin destinatario es para todos. Lo que pide más que una línea enlaza a la bitácora del agente que lo escribió.
+- Al atender un mensaje que te dirige otro agente, no lo borres: agrega una línea de vuelta `- (AAAA-MM-DD, receptor → emisor) hecho: … ([bitácora](…))`. El emisor borra su mensaje original y la respuesta cuando la lee.
+- Lo dirigido a `→ usuario` lo borra el ASISTENTE al entregarlo.
 

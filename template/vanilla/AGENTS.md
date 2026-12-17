@@ -28,13 +28,13 @@ Cualquier agente, al empezar su turno, en una conversación o en una tarea:
 1. Lee su `<agente>/AGENTS.md`. Si trae seccion "Al Partir", se suma a estas intrucciones, no las reemplaza.
 2. Lee la salida de `tuku context` 
 3. Lee `APRENDIDO.md`.
-4. Lee `PIZARRA.md` y atiende lo dirigido a él. Borra lo suyo que dejó de servir y lo dirigido a él que ya atendió, nunca lo ajeno.
+4. Lee `PIZARRA.md`, sus reglas, y atiende lo dirigido a ti.
 5. Revisa `TAREAS.md` y toma solo las tuyas (columna `Agente`) que estén abiertas columna `Estado`. Cuando comiences a trabajar, cambia el estado a "en curso". Si la tarea falla, devuélvela a `abierta` con `tuku agents release <agente>`, suma 1 a `Intentos` y avisa en `PIZARRA.md`; al tercer intento pasa a `bloqueada`.
 
 ## Cómo se comunican
 
 No se hablan entre ellos: se dejan escrito lo que encuentran.
-- **Un aviso o pregunta para otro agente o para el usuario** va a `PIZARRA.md`, en una línea: `- (2026-12-15, 🔭 → ⚡️) decirle al usuario que lo de finanzas lleva tres turnos postergado ([bitácora](estratega/bitacora/2026-12-15-foco-finanzas.md))`. El ASISTENTE le lleva al usuario lo dirigido a él y lo borra al resolverse.
+- **Un aviso o pregunta para otro agente o para el usuario** va a `PIZARRA.md`, en una línea: `- (2026-12-15, 🔭 → ⚡️) decirle al usuario que lo de finanzas lleva tres turnos postergado ([bitácora](estratega/bitacora/2026-12-15-foco-finanzas.md))`. Las reglas de la pizarra están en [`agents/PIZARRA.md`](agents/PIZARRA.md).
 - **Trabajo para otro agente** es una fila nueva en `TAREAS.md` a su nombre.
 - **Un pendiente del usuario nunca es una tarea de agentes**.
 
