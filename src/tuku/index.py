@@ -23,6 +23,11 @@ _ASSISTANT_FILES = (
     "agents/CADENCIAS_AGENTES.md",
     "agents/APRENDIDO.md",
 )
+_ASSISTANT_LAYOUT_NOTES = (
+    "- `agents/<AGENTE>/AGENTS.md`: rol, personalidad y límites de cada agente.",
+    "- `agents/<AGENTE>/skills/*`: procedimientos y comandos específicos de cada agente.",
+    "- `agents/<AGENTE>/bitacora/*`: registro de tareas agénticas ejecutadas por cada agente.",
+)
 
 
 def _unquote(value: str) -> str:
@@ -243,6 +248,7 @@ def render_root_index(
 
     assistant = [b for rel in _ASSISTANT_FILES if (b := _file_bullet(vault, rel)) is not None]
     if assistant:
+        assistant.extend(_ASSISTANT_LAYOUT_NOTES)
         sections.append("# Agentes\n\n" + "\n".join(assistant))
 
     if (rules := _file_bullet(vault, "LIBRO-DE-ESTILO.md")) is not None:

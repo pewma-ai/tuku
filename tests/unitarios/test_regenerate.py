@@ -133,6 +133,15 @@ def test_regenerate_index_genera_indices_preserva_frontmatter_y_es_idempotente(
     assert "# Agentes" in raiz
     assert "[agents/CADENCIAS_AGENTES.md](agents/CADENCIAS_AGENTES.md)" in raiz
     assert "[agents/APRENDIDO.md](agents/APRENDIDO.md)" in raiz
+    assert "- `agents/<AGENTE>/AGENTS.md`: rol, personalidad y límites de cada agente." in raiz
+    assert (
+        "- `agents/<AGENTE>/skills/*`: procedimientos y comandos específicos de cada agente."
+        in raiz
+    )
+    assert (
+        "- `agents/<AGENTE>/bitacora/*`: registro de tareas agénticas ejecutadas "
+        "por cada agente." in raiz
+    )
     assert "[LIBRO-DE-ESTILO.md](LIBRO-DE-ESTILO.md)" in raiz
 
     indice_notas = (notas / "index.md").read_text(encoding="utf-8")
