@@ -4,9 +4,10 @@ Pure functions from text to text: they read no disk and no clock. `report` holds
 planner and the use case that read the vault (`devel/borradores/agentes.md`, «El reporte
 del período»).
 
-The plan opens the file of the period, `reportes/AAAA-MM-DD-<período>.md` (the date is the
-day the period starts), with `type: Report`, `description`, `period`, `from` and `to` in its
-frontmatter and the `Plan` chapter (`tuku agents plan`, written when the period starts). The
+The plan opens the file of the period, `reportes/AAAA-MM-DD_AAAA-MM-DD_<período>.md` (the dates
+are the day the period starts and the day it ends), with `type: Report`, `description`,
+`period`, `from` and `to` in its frontmatter and the `Plan` chapter (`tuku agents plan`,
+written when the period starts). The
 rest of the report is written by hand, with judgment, by the CONTRALOR, after
 `template_reporte.md`.
 
@@ -136,9 +137,11 @@ def plan_span(
     return last.name, last.start, last.end
 
 
-def report_path(start: date, period_name: str) -> str:
-    """`reportes/2026-12-01-turno.md`: the report of the period that starts on `start`."""
-    return f"{REPORT_DIR}/{start.isoformat()}-{todo_core.slug(period_name)}.md"
+def report_path(start: date, end: date, period_name: str) -> str:
+    """`reportes/2026-12-17_2026-12-22_turno.md`: the report from `start` to `end`."""
+    return (
+        f"{REPORT_DIR}/{start.isoformat()}_{end.isoformat()}_{todo_core.slug(period_name)}.md"
+    )
 
 
 # ------------------------------------------------------------------ pendings as lines

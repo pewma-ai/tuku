@@ -8,10 +8,11 @@ Nothing here calls git: where a period starts and ends is read from `agents/BITA
 período X` for the author. It is opened once: if it is open, or the log says it was opened, it
 is not opened again.
 
-**What it reads and writes:** `reportes/AAAA-MM-DD-<período>.md` (the plan opens the file of
-the period; the CONTRALOR writes the report in it, by hand), `agents/BITACORA.md` (what it
-opened), and what opening a pending touches (`AHORA.md`, `PENDIENTES.md`, `bitacoras/`). It
-reads `agents/TAREAS.md`, `CADENCIAS.md` and the registers. **By hand:** see `report_core`.
+**What it reads and writes:** `reportes/AAAA-MM-DD_AAAA-MM-DD_<período>.md` (the plan opens
+the file of the period; the CONTRALOR writes the report in it, by hand), `agents/BITACORA.md`
+(what it opened), and what opening a pending touches (`AHORA.md`, `PENDIENTES.md`,
+`bitacoras/`). It reads `agents/TAREAS.md`, `CADENCIAS.md` and the registers. **By hand:** see
+`report_core`.
 """
 
 from __future__ import annotations
@@ -112,9 +113,9 @@ def plan_plan(
     touched, so what the agent wrote stays. The period runs to `end`, or `window_days` days
     from `start` if it is not known.
     """
-    target = core.report_path(start, name)
-    ladder = todo_core.escalera_de(state.horizons)
     high = end if end is not None else start + timedelta(days=window_days - 1)
+    target = core.report_path(start, high, name)
+    ladder = todo_core.escalera_de(state.horizons)
     rows = todo_core.filas(state.todo)
     paths = state.tree.paths
     dated = sorted(
@@ -235,6 +236,8 @@ def plan_in_vault(vault: Path, *, period_name: str | None, now: datetime) -> Res
             if t.period is not None and (d := t.due_day()) is not None and d > start
         )
         end = later[0] if later else None
+    window_days = ventana_de_dias(vault)
+    high = end if end is not None else start + timedelta(days=window_days - 1)
     plan = plan_plan(
         state,
         texts,
@@ -243,9 +246,9 @@ def plan_in_vault(vault: Path, *, period_name: str | None, now: datetime) -> Res
         start=start,
         end=end,
         log=log,
-        existing=_read(vault, core.report_path(start, name)),
+        existing=_read(vault, core.report_path(start, high, name)),
         periods=periods,
-        window_days=ventana_de_dias(vault),
+        window_days=window_days,
         scope=ambito_por_defecto(vault),
         now=now,
     )

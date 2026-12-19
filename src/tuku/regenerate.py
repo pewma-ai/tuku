@@ -344,17 +344,20 @@ def _fin_de_seccion(lineas: list[str], ini: int) -> int:
 
 _MODO = re.compile(r"^>\s*\[!(?:important|info)\][+-]?\s*Estoy en\b", re.IGNORECASE)
 _PLAN = re.compile(r"^>\s*\[!abstract\][+-]?\s*Plan\s*$", re.IGNORECASE)
-_REPORT_NAME = re.compile(r"^(\d{4}-\d{2}-\d{2})-(.+)\.md$")
+_REPORT_NAME = re.compile(
+    r"^(?P<start>\d{4}-\d{2}-\d{2})(?:_\d{4}-\d{2}-\d{2})?[-_](?P<period>.+)\.md$"
+)
 
 
 def plan_stem(
     period_name: str | None, hoy: date | None, reportes: Mapping[str, str] | None
 ) -> str | None:
-    """`reportes/AAAA-MM-DD-<período>` of the plan to show in `AHORA.md`, or `None`.
+    """`reportes/AAAA-MM-DD_AAAA-MM-DD_<período>` of the plan to show in `AHORA.md`, or `None`.
 
     `reportes` maps each file name in `reportes/` to its text. The plan is the latest report
     of `period_name` that starts on or before `hoy` (any date when `hoy` is `None`) and has
-    a `## Plan` chapter, the one `tuku agents plan` writes.
+    a `## Plan` chapter, the one `tuku agents plan` writes. Reports named `AAAA-MM-DD-<período>`
+    are read too.
     """
     if not period_name or not reportes:
         return None
@@ -362,10 +365,10 @@ def plan_stem(
     found: list[tuple[date, str]] = []
     for name, text in reportes.items():
         m = _REPORT_NAME.match(name)
-        if m is None or m.group(2) != wanted:
+        if m is None or m.group("period") != wanted:
             continue
         try:
-            start = date.fromisoformat(m.group(1))
+            start = date.fromisoformat(m.group("start"))
         except ValueError:
             continue
         has_plan = any(x.rstrip() == "## Plan" for x in text.splitlines())

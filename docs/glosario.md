@@ -22,7 +22,7 @@
 | `ambitos/` | El árbol de frentes de actividad de la vida del autor. |
 | `notas/` | El zettelkasten: notas libres y notas tipadas. |
 | `agentes/` | Lo del equipo de agentes: la guía, las tareas, la bitácora, la pizarra, lo aprendido y una carpeta por agente con su `AGENTS.md` y su bitácora. |
-| `reportes/` | Los reportes del asistente, uno por período, mes, trimestre o año (`2026-10-10-vacaciones.md`, `2026-T4.md`). |
+| `reportes/` | Los reportes del asistente, uno por período, mes, trimestre o año (`2026-10-10_2026-10-22_vacaciones.md`, `2026-T4.md`). |
 | `ambitos/ARCHIVADOS/` | Las ramas de ámbitos cerradas, con sus enlaces todavía resolviendo. |
 | `AGENTS.md` | Reglas que aplican a un directorio y a todo lo que cuelga de él. Uno por carpeta. |
 | `CADENCIAS.md` | Las cadencias de un directorio. Existe donde se declaró la primera. |

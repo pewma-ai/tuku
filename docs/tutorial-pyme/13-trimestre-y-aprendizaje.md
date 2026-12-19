@@ -33,7 +33,7 @@ Pasa al viernes 1 de enero de 2027. El asistente corrió por última vez el 31 d
 > [!check] Qué debería pasar
 > - Existe `reportes/2026-T4.md` con `type: Report`, `level: trimestre`, `from: 2026-10-01` y `to: 2026-12-31` en su frontmatter.
 > - Tiene los capítulos `TL;DR`, `Reportes incluidos`, `Sin reporte` y `Lecciones`.
-> - `Reportes incluidos` enlaza `2026-10-09-semana-laboral.md` y `2026-10-10-vacaciones.md`, cada uno con su `TL;DR`.
+> - `Reportes incluidos` enlaza `2026-10-09_2026-10-09_semana-laboral.md` y `2026-10-10_2026-10-22_vacaciones.md`, cada uno con su `TL;DR`.
 > - `TL;DR` y `Lecciones` ya no dicen `Por redactar.`: el agente los escribió solo con lo que esos reportes dicen.
 > - `PENDIENTES.md` tiene la fila «revisar el reporte del trimestre 2026-T4»: la abrió `tuku` al escribir el reporte, no el agente.
 

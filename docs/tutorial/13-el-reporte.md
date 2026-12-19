@@ -2,7 +2,7 @@
 
 > Al terminar un período el asistente deja escrito su reporte, y al empezar otro deja su plan. Tú los revisas después.
 
-`reports: [período]` en los `Valores` del libro pide un reporte por cada período. Cuando el tick cambia de período abre dos tareas: redactar el reporte del que terminó y el plan del que empieza. `tuku assistant report` y `tuku assistant plan` arman el esqueleto sin modelo, con lo que el vault sabe, y el agente solo redacta lo que pide juicio, que el esqueleto marca con `Por redactar.`. Cada período tiene un archivo, `reportes/AAAA-MM-DD-<período>.md`, con la fecha en que empezó.
+`reports: [período]` en los `Valores` del libro pide un reporte por cada período. Cuando el tick cambia de período abre dos tareas: redactar el reporte del que terminó y el plan del que empieza. `tuku assistant report` y `tuku assistant plan` arman el esqueleto sin modelo, con lo que el vault sabe, y el agente solo redacta lo que pide juicio, que el esqueleto marca con `Por redactar.`. Cada período tiene un archivo, `reportes/AAAA-MM-DD_AAAA-MM-DD_<período>.md`, con las fechas en que empezó y terminó.
 
 Los cierres van al revés que en una oficina: primero queda escrito el reporte y después un pendiente para que lo revises tú.
 
@@ -39,7 +39,7 @@ TUKU_NOW=2026-09-07 tuku assistant task list
 ## El reporte del fin de semana
 
 > [!check] Qué debería pasar
-> - Existe `reportes/2026-09-05-fin-de-semana.md` con `type: Report`, `period: fin de semana`, `from: 2026-09-05` y `to: 2026-09-06` en su frontmatter.
+> - Existe `reportes/2026-09-05_2026-09-06_fin-de-semana.md` con `type: Report`, `period: fin de semana`, `from: 2026-09-05` y `to: 2026-09-06` en su frontmatter.
 > - Tiene los capítulos `TL;DR`, `Plan`, `Intenciones`, `Desglose por ámbito`, `Emergentes` y `Wins y Señales`.
 > - `TL;DR`, `Intenciones` y `Emergentes` ya no dicen `Por redactar.`: el agente los escribió solo con lo que el desglose sostiene.
 > - `Desglose por ámbito` tiene, bajo `personal`, el registro del cine.
@@ -48,7 +48,7 @@ TUKU_NOW=2026-09-07 tuku assistant task list
 ## El plan de la semana laboral
 
 > [!check] Qué debería pasar
-> - Existe `reportes/2026-09-07-semana-laboral.md` con el capítulo `Plan`, que lista el pago del arriendo de la bodega (vence 2026-09-10) y lo atrasado, el IVA.
+> - Existe `reportes/2026-09-07_2026-09-13_semana-laboral.md` con el capítulo `Plan`, que lista el pago del arriendo de la bodega (vence 2026-09-10) y lo atrasado, el IVA.
 > - La intención del período, lo que no entra y las señales a vigilar ya no dicen `Por redactar.`.
 > - `PENDIENTES.md` tiene la fila «revisar el plan del período semana laboral (desde 2026-09-07)».
 

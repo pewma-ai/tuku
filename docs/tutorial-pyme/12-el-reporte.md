@@ -4,7 +4,7 @@
 
 El libro de estilo declara qué reportes escribe el asistente: `reports: [período]` en `Valores` pide uno por cada período. Cuando el tick cambia de período abre dos tareas de nivel reportero: redactar el reporte del período que terminó y el plan del que empieza. `tuku assistant report` arma el esqueleto sin LLM, con lo que el vault sabe: los registros del período por ámbito, las señales, los pendientes cerrados, abiertos y atrasados. El agente solo redacta lo que pide juicio, que el esqueleto marca con `Por redactar.`.
 
-Los cierres van al revés: primero queda escrito el reporte y después un pendiente para que lo revises tú. Cada período tiene un archivo, `reportes/AAAA-MM-DD-<período>.md`, y la fecha es el día en que el período empezó.
+Los cierres van al revés: primero queda escrito el reporte y después un pendiente para que lo revises tú. Cada período tiene un archivo, `reportes/AAAA-MM-DD_AAAA-MM-DD_<período>.md`, con las fechas en que empezó y terminó.
 
 ## El día en que vuelve la semana laboral
 
@@ -31,7 +31,7 @@ Pasa al viernes 23 de octubre. Las vacaciones empezaron el 10 y hoy vence la tar
 ## El reporte de las vacaciones
 
 > [!check] Qué debería pasar
-> - Existe `reportes/2026-10-10-vacaciones.md` con `type: Report`, `period: vacaciones`, `from: 2026-10-10` y `to: 2026-10-22` en su frontmatter.
+> - Existe `reportes/2026-10-10_2026-10-22_vacaciones.md` con `type: Report`, `period: vacaciones`, `from: 2026-10-10` y `to: 2026-10-22` en su frontmatter.
 > - Tiene los capítulos `TL;DR`, `Plan`, `Intenciones`, `Desglose por ámbito`, `Emergentes` y `Wins y Señales`.
 > - `TL;DR`, `Intenciones` y `Emergentes` ya no dicen `Por redactar.`: el agente los escribió solo con lo que el desglose sostiene.
 > - `Desglose por ámbito` tiene, bajo `colegio-los-robles`, el pendiente de avisar a don Rodolfo que no se despacha, abierto el 2026-10-10, con su enlace al ámbito.
@@ -41,7 +41,7 @@ Pasa al viernes 23 de octubre. Las vacaciones empezaron el 10 y hoy vence la tar
 ## El plan de la semana laboral
 
 > [!check] Qué debería pasar
-> - Existe `reportes/2026-10-23-semana-laboral.md` con el capítulo `Plan`: pendientes con fecha, cadencias que emiten y lo atrasado del período anterior.
+> - Existe `reportes/2026-10-23_2026-10-29_semana-laboral.md` con el capítulo `Plan`: pendientes con fecha, cadencias que emiten y lo atrasado del período anterior.
 > - La intención del período, lo que no entra y las señales a vigilar ya no dicen `Por redactar.`.
 > - `PENDIENTES.md` tiene la fila «revisar el plan del período semana laboral (desde 2026-10-23)».
 

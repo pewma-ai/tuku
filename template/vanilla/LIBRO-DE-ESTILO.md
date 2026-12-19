@@ -55,7 +55,7 @@ Un compromiso abierto, en infinitivo. Lo abre `tuku todo open` y lo cierra `tuku
 > - [personal](ambitos/personal/personal.md): (10:20) **Pendiente:** enviar la cotización a Colegio Los Robles
 > - [personal](ambitos/personal/personal.md): (16:05) **Pendiente:** ~~enviar la cotización a Colegio Los Robles~~ se la envié por correo
 
-`PENDIENTES.md` guarda los abiertos, con su fecha o su horizonte (`esta semana`, `próxima semana`, `fin de mes`, `más adelante`). Arriba de `AHORA.md` aparecen, plegado, el `Plan` del período en curso (una transclusión del capítulo `Plan` del reporte `reportes/AAAA-MM-DD-<período>.md` más reciente, si existe), el período actual (`Estoy en <período>`, si `period` está en el frontmatter, con los ámbitos que liste `x-tuku-focus-scopes` en el mismo frontmatter, cada uno con su foco), los `Pendientes de hoy: ¡A por ello!`, los `Pendientes atrasados` y los `Pendientes de los próximos 7 días`; un día aparece en `AHORA.md` solo cuando tiene registros:
+`PENDIENTES.md` guarda los abiertos, con su fecha o su horizonte (`esta semana`, `próxima semana`, `fin de mes`, `más adelante`). Arriba de `AHORA.md` aparecen, plegado, el `Plan` del período en curso (una transclusión del capítulo `Plan` del reporte `reportes/AAAA-MM-DD_AAAA-MM-DD_<período>.md` más reciente, si existe), el período actual (`Estoy en <período>`, si `period` está en el frontmatter, con los ámbitos que liste `x-tuku-focus-scopes` en el mismo frontmatter, cada uno con su foco), los `Pendientes de hoy: ¡A por ello!`, los `Pendientes atrasados` y los `Pendientes de los próximos 7 días`; un día aparece en `AHORA.md` solo cuando tiene registros:
 
 > [!example] Ejemplo
 > | Horizonte   | Vence            | Creado     | Autor | Ámbito                                   | Detalle                                       |
@@ -126,7 +126,7 @@ Un frente con identidad propia: una carpeta de `ambitos/` con su página, como `
 
 ## Reporte
 
-El contralor cierra cada período con un reporte, un archivo de `reportes/` con el nombre `AAAA-MM-DD-<período>.md` (la fecha es el día en que el período empezó) y `type: Report`. Lo redacta el contralor con juicio, siguiendo `agents/contralor/skills/reporte/template_reporte.md`: ningún comando lo escribe. El archivo lo abre `tuku agents plan` al empezar el período, con el capítulo `Plan`: la intención del período, lo que no entra y las señales a vigilar. Al cerrar, el contralor agrega al mismo archivo el resto de los capítulos que pide la plantilla.
+El contralor cierra cada período con un reporte, un archivo de `reportes/` con el nombre `AAAA-MM-DD_AAAA-MM-DD_<período>.md` (las fechas son el día en que el período empezó y el día en que terminó) y `type: Report`. Lo redacta el contralor con juicio, siguiendo `agents/contralor/skills/reporte/template_reporte.md`: ningún comando lo escribe. El archivo lo abre `tuku agents plan` al empezar el período, con el capítulo `Plan`: la intención del período, lo que no entra y las señales a vigilar. Al cerrar, el contralor agrega al mismo archivo el resto de los capítulos que pide la plantilla.
 
 Lo que aún espera al agente dice `Por redactar.`. Al escribir el plan queda un pendiente para que lo revises.
 

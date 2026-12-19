@@ -105,7 +105,7 @@ Un frente con identidad propia: una carpeta de `ambitos/` con su página, como `
 
 ## Reporte
 
-El asistente cierra cada período con un reporte, un archivo de `reportes/` con el nombre `AAAA-MM-DD-<período>.md` (la fecha es el día en que el período empezó) y `type: Report`. Lo escribe `tuku assistant report` y el agente redacta lo que pide juicio. Sus capítulos, en este orden:
+El asistente cierra cada período con un reporte, un archivo de `reportes/` con el nombre `AAAA-MM-DD_AAAA-MM-DD_<período>.md` (las fechas son el día en que el período empezó y el día en que terminó) y `type: Report`. Lo escribe `tuku assistant report` y el agente redacta lo que pide juicio. Sus capítulos, en este orden:
 
 - `TL;DR`: lo logrado, lo que se desvió y lo aprendido.
 - `Plan`: la intención del período, lo que no entra y las señales a vigilar. Es el borrador que `tuku assistant plan` dejó al empezar.

@@ -9,7 +9,7 @@ Atiende la tarea `redactar el plan del período <Y>`: armas el capítulo `Plan` 
 
 ## Procedimiento
 
-1. Corre `tuku agents plan` (con `--period <Y>` si la tarea nombra el período). Escribe el capítulo `Plan` de `reportes/AAAA-MM-DD-<período>.md` con los pendientes con fecha, las cadencias y lo atrasado, y abre el pendiente de revisión para el usuario: no abras otro. Si el capítulo `Plan` ya existía, el comando no lo toca: termina avisándolo.
+1. Corre `tuku agents plan` (con `--period <Y>` si la tarea nombra el período). Escribe el capítulo `Plan` de `reportes/AAAA-MM-DD_AAAA-MM-DD_<período>.md` con los pendientes con fecha, las cadencias y lo atrasado, y abre el pendiente de revisión para el usuario: no abras otro. Si el capítulo `Plan` ya existía, el comando no lo toca: termina avisándolo.
 2. Lee el archivo generado y el contexto: `tuku context style` (capítulos El autor y Capacidad y restricciones), `tuku context todo`, `tuku context cadence` y `tuku context learned`. Resta de la capacidad el costo fijo (roles operativos, hijos, traslados) antes de proponer intenciones.
 3. Reemplaza cada `Por redactar.` (incluyendo su título delante para que el reemplazo sea único) en:
    - **Intención del período:** tres o cuatro objetivos de alta palanca, cada uno con su ámbito enlazado. Sin descanso biológico, cadencias domésticas ni compras rutinarias: esas ya viven en los pendientes con fecha.

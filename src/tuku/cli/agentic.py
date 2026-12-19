@@ -186,7 +186,8 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         help="escribe el borrador del plan del período que empieza en reportes/",
         description=(
             "Sin LLM y sin git. Escribe el capítulo `Plan` de "
-            "`reportes/AAAA-MM-DD-<período>.md`, el mismo archivo donde después se escribe "
+            "`reportes/AAAA-MM-DD_AAAA-MM-DD_<período>.md`, el mismo archivo donde después se "
+            "escribe "
             "el reporte a mano, con los pendientes abiertos con "
             "fecha dentro del período, las cadencias que emiten en él y lo que quedó atrasado "
             "del anterior; la intención, lo que no entra y las señales a vigilar quedan como "
