@@ -68,14 +68,11 @@ def test_el_menu_incluye_todas_las_paginas() -> None:
     assert not [page for page in PAGES.values() if f'"{page}"' not in menu]
 
 
-def test_instalar_y_actualizar_salen_de_la_portada_a_su_pagina() -> None:
-    readme = (SCRIPT.parents[1] / "README.md").read_text(encoding="utf-8")
-    home, split = construir.split_home(readme)
-    assert "curl" not in home and "## Cómo funciona" in home
-    assert "curl" in split["instalar.md"]
-    assert split["actualizar.md"].startswith("# Actualizar\n")
-    target = construir.rewrite_target("../README.md#instalar", "docs/brief.md", PAGES)
-    assert target == "instalar.md"
+def test_instalar_y_actualizar_son_paginas_propias_del_sitio() -> None:
+    assert PAGES["sitio/instalar.md"] == "instalar.md"
+    assert PAGES["sitio/actualizar.md"] == "actualizar.md"
+    target = f"{construir.REPO}/blob/devel/sitio/instalar.md"
+    assert construir.rewrite_target(target, "docs/brief.md", PAGES) == "instalar.md"
 
 
 def test_la_apertura_se_intercala_en_la_portada() -> None:

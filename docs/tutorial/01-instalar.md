@@ -2,7 +2,7 @@
 
 > Qué quedó en disco, qué es tuyo y qué es de TUKU.
 
-Tu agente hace la instalación. En una carpeta cualquiera, trae el instalador como dice [Instalar](https://github.com/pewma-ai/tuku/blob/devel/README.md#instalar), abre tu agente ahí y dile:
+Tu agente hace la instalación. En una carpeta cualquiera, trae el instalador como dice [Instalar](https://github.com/pewma-ai/tuku/blob/devel/sitio/instalar.md), abre tu agente ahí y dile:
 
 > Sigue `tuku-instalador/docs/guias/instalar.md` y crea mi vault en `mi-vault`.
 

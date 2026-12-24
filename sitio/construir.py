@@ -36,6 +36,8 @@ RENAMED = {
     "README.md": "index.md",
     "template/vanilla/LIBRO-DE-ESTILO.md": "vault/libro-de-estilo.md",
     "template/vanilla/tuku/agents/GUIA_DE_AGENTES.md": "vault/guia-de-agentes.md",
+    "sitio/instalar.md": "instalar.md",
+    "sitio/actualizar.md": "actualizar.md",
 }
 
 #: Menu sections: label and order. A new folder of `docs/` gets its own section,
@@ -52,8 +54,8 @@ FIRST = ["README", "brief", "principios", "glosario", "instalar", "actualizar"]
 #: Pages shown apart, at the end of the menu.
 REFERENCE = {"tuku.md": "Spec de tuku"}
 
-#: README sections that the site shows on their own page, linked from the home page.
-SPLIT = {"Instalar": "instalar.md", "Actualizar": "actualizar.md"}
+#: Pages for people, from `sitio/`, listed with the guides.
+PEOPLE = {"Instalar": "instalar.md", "Actualizar": "actualizar.md"}
 
 LINK = re.compile(r"(\]\()([^()\s]+)(\))")
 CODE = re.compile(r"(`+)(?:(?!\1).)+\1")
@@ -89,9 +91,6 @@ def rewrite_target(target: str, source: str, published: dict[str, str]) -> str:
             posixpath.join(posixpath.dirname(source), unquote(parts.path))
         )
         anchor = parts.fragment
-    if path == "README.md" and (page := SPLIT.get(anchor.capitalize())):
-        here = posixpath.dirname(published[source])
-        return posixpath.relpath(page, here or ".")
     suffix = f"#{anchor}" if anchor else ""
     if path in published:
         here = posixpath.dirname(published[source])
@@ -146,19 +145,6 @@ def without_contact_data(readme: str) -> str:
     return result
 
 
-def split_home(readme: str) -> tuple[str, dict[str, str]]:
-    """Moves each `SPLIT` section of the README to its own page."""
-    split: dict[str, str] = {}
-    for heading, page in SPLIT.items():
-        section = re.compile(rf"^## {heading}\n(.*?)(?=^## )", re.DOTALL | re.MULTILINE)
-        found = section.search(readme)
-        if not found:
-            raise SystemExit(f"README.md: falta la sección «## {heading}».")
-        split[page] = f"# {heading}\n{found[1]}"
-        readme = section.sub("", readme)
-    return readme, split
-
-
 def with_opening(home: str, opening: str) -> str:
     """Adds `sitio/portada.md`: its lead under the title, its sections before the rest.
 
@@ -190,19 +176,19 @@ def navigation(published: dict[str, str]) -> list[dict[str, object]]:
 
     folders: dict[str, list[dict[str, object]]] = {name: [] for name in SECTIONS}
     for source, destination in sorted(published.items(), key=order):
-        if destination == "index.md" or destination in REFERENCE:
+        if destination == "index.md" or destination in (*REFERENCE, *PEOPLE.values()):
             continue
         folder = posixpath.dirname(destination)
         folders.setdefault(folder, []).append({title(source): destination})
     # The page for people (from the README) goes before the guide the agent follows.
-    people: list[dict[str, object]] = [{name: page} for name, page in SPLIT.items()]
+    people: list[dict[str, object]] = [{name: page} for name, page in PEOPLE.items()]
     agents = [
-        {f"Guía del agente: {name.lower()}": f"guias/{page}"} for name, page in SPLIT.items()
+        {f"Guía del agente: {name.lower()}": f"guias/{page}"} for name, page in PEOPLE.items()
     ]
     others = [
         e
         for e in folders["guias"]
-        if not set(e.values()) & set(f"guias/{p}" for p in SPLIT.values())
+        if not set(e.values()) & set(f"guias/{p}" for p in PEOPLE.values())
     ]
     folders["guias"] = people + agents + others
     menu: list[dict[str, object]] = [{"Inicio": "index.md"}]
@@ -230,12 +216,10 @@ def prepare() -> None:
         target = SOURCES / destination
         target.parent.mkdir(parents=True, exist_ok=True)
         if source == "README.md":
-            home, split = split_home(rewrite(without_contact_data(text), source, published))
+            home = rewrite(without_contact_data(text), source, published)
             opening = (SITE / "portada.md").read_text(encoding="utf-8")
             here = published | {"sitio/portada.md": destination}
             home = with_opening(home, rewrite(opening, "sitio/portada.md", here))
-            for page, section in split.items():
-                (SOURCES / page).write_text(section, encoding="utf-8")
             target.write_text(home, encoding="utf-8")
         else:
             target.write_text(rewrite(text, source, published), encoding="utf-8")

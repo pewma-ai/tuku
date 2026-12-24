@@ -2,7 +2,7 @@
 
 > El vault de Andrea y qué sabe tu agente de él.
 
-Tu agente hace la instalación. En una carpeta cualquiera, trae el instalador como dice [Instalar](https://github.com/pewma-ai/tuku/blob/devel/README.md#instalar), abre tu agente ahí y dile:
+Tu agente hace la instalación. En una carpeta cualquiera, trae el instalador como dice [Instalar](https://github.com/pewma-ai/tuku/blob/devel/sitio/instalar.md), abre tu agente ahí y dile:
 
 > Sigue `tuku-instalador/docs/guias/instalar.md`, crea el vault en `pyme-replica` y copia encima el contenido de `tuku-instalador/docs/tutorial-pyme/vault-inicial/`.
 
