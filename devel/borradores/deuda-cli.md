@@ -16,6 +16,7 @@ origin: "Contraste de spec/tuku.md con el código (9e6ce67)"
 ## Por implementar
 
 - **Cadencias de evento (`al entrar en …`).** El [libro de estilo](../../template/vanilla/LIBRO-DE-ESTILO.md#cadencias) promete que el conserje abre el pendiente y que vence el día en que empieza el período. Ningún comando lo abre: [`cadence.plan_events`](../../src/tuku/cadence.py) está escrito y probado, y nadie lo llama desde `9d41237`. `tuku agents cadences` las lista para que el agente las evalúe y `tuku agents plan` las anuncia en el plan. Falta decidir: las emite `tuku agents day` al aplicar el período, o el libro dice que las abre el agente y `plan_events` se borra.
+- **Validar el `type`.** [`doctor.py`](../../src/tuku/doctor.py) toma los tipos válidos del capítulo «Formato OKF» del libro de estilo, que ya no existe, así que solo exige que `type` exista. Falta decidir si la lista vuelve al libro, pasa al código o se borra la validación.
 
 ## Ayuda que miente
 

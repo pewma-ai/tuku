@@ -33,7 +33,6 @@ Es la única lista de lo que el diseño no decide todavía.
   - **La línea por ámbito del reporte:** si llega a la página de cada ámbito.
 - **Cómo se suman las magnitudes de la capacidad.** Dónde vive está decidido ([ambitos.md](../../../tuku-pre-jpg/devel/VAULT/spec-anterior/ambitos.md)); falta qué queda de un día al restarle `casi todo el día` y `un rato`, y cómo se combinan dos costos el mismo día. Se decide con casos reales, cuando el uso en tuku-jpgil pida la capacidad.
 - **Reenfoque como grafo** ([reenfoque-grafo.md](reenfoque-grafo.md)):
-  - **Bitácoras semanales o anuales.** Hoy son semanales (`bitacora-20261019-20261025.md`); la idea nueva es `bitacoras/2026.md#11-16`. Con una ventana de 7 días móviles las semanas completas dejan de existir, lo que favorece archivos anuales o mensuales.
   - **Otros nodos que cambian de archivo** (registro destilado a nota, pendiente cerrado): seguir la misma regla que el día.
   - **Recorrer el grafo desde `tuku context`:** partir de un nodo (una nota, una persona, un ámbito) y devolver su vecindad, con las aristas de salida y de entrada y la línea que las lleva. Falta decidir la forma del pedido y si la inversa se calcula al leer (propuesta del agente) o se materializa como `## Menciones` en cada archivo.
   - **Las vistas redactadas por IA en `AHORA.md`** (Plan, Compromisos, Último mes): lo que entró fueron recuadros deterministas. Falta decidir si los párrafos siguen siendo la meta.

@@ -12,19 +12,25 @@ Los hitos cortan por lo que puede hacer quien usa TUKU, no por primitiva. Cada h
 
 Una persona, un directorio local, y el agente escribe. Escribir a mano sigue siendo posible por la regla de los 20 años.
 
-- **Solo hacia adelante.** Cada nodo (ámbito, nota, persona) lleva `updated`, y una actualización procesa solo los registros posteriores a esa fecha.
-- **Personas.** `tuku note create --subtype persona` ya existe. Falta lo determinista del janitor de personas de mac-jpgil (`procesos/scripts/jntr.persona.py`): encontrar las menciones sin enlace por nombre, alias o sigla, y enlazarlas.
+**Hecho:** pendientes, ámbitos, notas con alias, y la nota de una persona (skill `persona` del escriba).
+
+**Falta:**
+
+- **Solo hacia adelante.** Cada nodo lleva `updated`, y una actualización procesa solo los registros posteriores a esa fecha. Hoy lo llevan las notas.
+- **Personas.** Lo determinista del janitor de personas de mac-jpgil (`procesos/scripts/jntr.persona.py`): encontrar las menciones sin enlace por nombre, alias o sigla, y enlazarlas.
 - **Instalación.** `tuku` y la configuración del agente funcionan en los tres sistemas ([TODO.md](../TODO.md)).
 
 ## Hito 2. Estrategia
 
-Lo que falta del equipo de agentes está en [agentes.md](borradores/agentes.md).
+**Hecho:** las cadencias de calendario, el plan del período (`tuku agents plan`) y el reporte del período, que redacta el contralor por intención y ámbito.
+
+**Falta:** las [cadencias de evento](borradores/deuda-cli.md#por-implementar), los reportes de mes, trimestre y año, comprobar el criterio de salida sobre el corpus y lo pendiente del [equipo de agentes](borradores/agentes.md).
 
 La bitácora tiene el eje del tiempo; el reporte la gira al eje de los ámbitos, como `actividad/actividad.md` y el proceso `avance-semana` de mac-jpgil.
 
 - **El plan va con el reporte.** Las Desviaciones se leen contra el plan del ciclo (intención y lo que no entra), y el foco es parte de ese plan. Por eso el foco de `AHORA.md` pertenece a este hito y no al 1: en el hito 1 guía la ventana de pendientes.
-- **Lo dispara una cadencia** al cerrar el ciclo del autor: la semana de Andrea, el turno de Damián. Es una cadencia de evento, no de calendario.
-- **Una línea por ámbito**, y Desviaciones, Wins y Señales también por ámbito. Así, el reporte de un ámbito se puede compartir sin arrastrar lo de los demás.
+- **Lo dispara el ciclo del autor,** la semana de Andrea o el turno de Damián: es una cadencia del contralor, al abrir cada período productivo.
+- **Por ámbito.** El reporte de un ámbito se puede compartir sin arrastrar lo de los demás.
 - **El reporte vive en el vault con sus wikilinks**, y el autor lo revisa. El proceso que lo envía por correo o WhatsApp es el que limpia los enlaces, con una regla determinista de `tuku`.
 
 ## Hito 3. Organización
