@@ -127,6 +127,9 @@ def main(argv: list[str] | None = None, *, now: datetime | None = None) -> int:
             )
             return USO
     args.now = now or _reloj(args)
+    # The launcher found the vault from a subfolder: the default `--vault` is that root.
+    if getattr(args, "vault", None) == Path(".") and (root := os.environ.get("TUKU_VAULT")):
+        args.vault = Path(root)
     completar(args, args.now)
     if error := sin_anio(args, argv):
         print(f"tuku: {error}", file=sys.stderr)

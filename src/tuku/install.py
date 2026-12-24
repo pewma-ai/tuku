@@ -27,6 +27,7 @@ from tuku.init import (
     huella,
     init,
     original_dir,
+    package_version,
     tuku_home,
     version_de_tuku,
 )
@@ -58,19 +59,12 @@ def delivered_package(tmp: Path) -> Path:
     return _dist.build(tmp / "paquete", version=f"{base}+h{huella(probe)[:8]}")
 
 
-def package_version(package: Path) -> str:
-    """The version in the package's `tuku/pyproject.toml`."""
-    project = package / "tuku" / "pyproject.toml"
-    if project.is_file():
-        found = re.search(r'^version = "([^"]+)"', project.read_text("utf-8"), re.M)
-        if found:
-            return found.group(1)
-    raise PaqueteInvalido(f"{package} no es un paquete de TUKU: falta la versión en {project}.")
-
-
 def keep_original(package: Path) -> Path:
     """Copy `package` to `originales/<versión>/`, which never changes once written."""
-    target = original_dir(package_version(package))
+    version = package_version(package)
+    if version is None:
+        raise PaqueteInvalido(f"{package} no es un paquete de TUKU: falta tuku/pyproject.toml.")
+    target = original_dir(version)
     if target.is_dir():
         return target
     ahora = package / "AHORA.md"
@@ -111,9 +105,20 @@ def install(dest: Path, *, package: Path | None = None, now: datetime | None = N
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m tuku.install", description=__doc__)
-    parser.add_argument("dest", type=Path, help="carpeta vacía del vault nuevo")
+    parser.add_argument("dest", type=Path, nargs="?", help="carpeta vacía del vault nuevo")
+    parser.add_argument(
+        "--original-only",
+        action="store_true",
+        help="guarda solo el original de este paquete, para un vault traído de otra máquina",
+    )
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
+    if args.original_only == (args.dest is not None):
+        parser.error("pasa la carpeta del vault nuevo o `--original-only`")
     try:
+        if args.original_only:
+            with tempfile.TemporaryDirectory() as tmp:
+                print(f"original guardado en {keep_original(delivered_package(Path(tmp)))}.")
+            return 0
         folder = install(args.dest)
     except (DestinoNoVacio, DestinoProhibido, PaqueteInvalido, TukuHomeInvalido) as error:
         print(f"tuku.install: {error}", file=sys.stderr)

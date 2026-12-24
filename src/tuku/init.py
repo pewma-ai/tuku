@@ -57,16 +57,22 @@ def _raiz_checkout() -> Path | None:
     return None
 
 
+def package_version(root: Path) -> str | None:
+    """The version of the code a vault (or delivery tree) carries, if it carries any."""
+    project = root / "tuku" / "pyproject.toml"
+    if not project.is_file():
+        return None
+    data = tomllib.loads(project.read_text(encoding="utf-8")).get("project", {})
+    return str(data["version"]) if data.get("name") == "tuku-vault" else None
+
+
 def version_de_tuku() -> str:
     """La versión de este `tuku`, o `desconocida` si no se sabe.
 
     Dentro de un vault la dice `tuku/pyproject.toml`; instalado, sus metadatos.
     """
-    project = _PAQUETE.parent.parent / "pyproject.toml"
-    if project.is_file():
-        data = tomllib.loads(project.read_text(encoding="utf-8")).get("project", {})
-        if data.get("name") == "tuku-vault":
-            return str(data["version"])
+    if version := package_version(_PAQUETE.parents[2]):
+        return version
     try:
         return metadata.version("tuku")
     except metadata.PackageNotFoundError:

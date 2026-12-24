@@ -17,6 +17,7 @@ def _tuku_home_aislado(
 ) -> None:
     """Ningún test lee ni escribe el `~/.tuku` de la máquina."""
     monkeypatch.setenv("TUKU_HOME", str(tmp_path_factory.mktemp("tuku-home")))
+    monkeypatch.delenv("TUKU_VAULT", raising=False)
 
 
 def pytest_addoption(parser: pytest.Parser) -> None:

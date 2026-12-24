@@ -3,11 +3,11 @@ type: "Design"
 title: "El código de TUKU dentro del vault"
 description: "Plan para que cada vault lleve su código, sus agentes, sus docs y sus tests en tuku/, con instalación y actualización hechas por un agente."
 status: "borrador"
-progress: 70
+progress: 76
 Created: "2026-12-24"
 Updated: "2026-12-24"
 origin: "conversación del autor del 2026-12-24"
-next: "fase 5: doctor sobre tuku/src"
+next: "fase 6: tests reducidos"
 related: ["buenas-practicas-python.md", "agentes.md", "tuku-jpgil.md", "../../docs/principios.md", "../../src/tuku/init.py"]
 ---
 
@@ -171,10 +171,12 @@ La instalación es [`install.py`](../../src/tuku/install.py) y el lanzador [`lau
 
 ### Fase 5: doctor
 
-- [ ] Compara `tuku/src/` con el original e informa lo modificado.
-- [ ] Falla con un error propio si cambió el hash del doctor.
-- [ ] Exige que se corran los tests.
-- [ ] Sin el original, dice qué versión falta y cómo recuperarla.
+- [x] Compara `tuku/src/` con el original e informa lo modificado.
+- [x] Falla con un error propio si cambió el hash del doctor.
+- [x] Exige que se corran los tests.
+- [x] Sin el original, dice qué versión falta y cómo recuperarla.
+
+Son los temas `src` y `tests` de [`doctor.py`](../../src/tuku/doctor.py). Lo modificado es un aviso; faltar el original, un doctor distinto o tests en rojo son error. El lanzador pasa la raíz del vault (`TUKU_VAULT`), así que los comandos valen desde una subcarpeta.
 
 ### Fase 6: tests reducidos
 

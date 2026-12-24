@@ -11,13 +11,19 @@ salida y el libro, sin más contexto. El doctor nunca escribe: verificar y
 corregir son operaciones distintas, y el conjunto canónico no se sobreescribe
 sin que el autor lo apruebe (principio 3).
 
+En un vault que lleva su código (`tuku/src/`) además lo compara con el original de su
+versión en `~/.tuku/` (tema `src`) y corre sus tests (tema `tests`).
+
 **Qué lee y escribe:** lee todo lo anterior. **No escribe.**
 **A mano:** revisar cada archivo contra los ejemplos del libro, y que `Valores` sea YAML.
 """
 
 from __future__ import annotations
 
+import os
 import re
+import subprocess
+import sys
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date
@@ -619,10 +625,117 @@ def _check_note(c: _Check) -> list[Revision]:
     return [revisar_notas(c.vault, c.nota)]
 
 
+#: Set while the doctor runs the vault's tests, so that a test calling it does not recurse.
+IN_TESTS = "TUKU_IN_TESTS"
+
+
+def _files_of(folder: Path) -> dict[str, bytes]:
+    return {
+        p.relative_to(folder).as_posix(): p.read_bytes()
+        for p in folder.rglob("*")
+        if p.is_file() and "__pycache__" not in p.parts and p.name != ".DS_Store"
+    }
+
+
+def revisar_src(vault: Path) -> Revision:
+    """Compara `tuku/src/` con el original de la versión del vault.
+
+    Lo modificado es un aviso: el código es del autor. Es error que falte el
+    original, porque no hay con qué comparar, y que este archivo sea otro: un
+    doctor modificado no puede dar el vault por sano.
+    """
+    from tuku.init import original_dir, package_version
+
+    version = package_version(vault)
+    if version is None:
+        return Revision(
+            "src",
+            "tuku/pyproject.toml: error: falta o no dice la versión del código. Restáuralo "
+            "desde el original.",
+            False,
+        )
+    original = original_dir(version)
+    if not (original / "tuku" / "src").is_dir():
+        return Revision(
+            "src",
+            f"tuku/src: error: falta el original de la versión {version} en {original}. "
+            "Descarga el paquete de esa versión y corre `uv run --project PAQUETE/tuku "
+            "python -m tuku.install --original-only`.",
+            False,
+        )
+    mine, theirs = _files_of(vault / "tuku" / "src"), _files_of(original / "tuku" / "src")
+    changes = {
+        **{name: "modificado respecto del" for name in mine if name in theirs},
+        **{name: "agregado, no está en el" for name in mine if name not in theirs},
+        **{name: "falta, está en el" for name in theirs if name not in mine},
+    }
+    lines = [
+        f"tuku/src/{name}: aviso: {how} original de la versión {version}."
+        for name, how in sorted(changes.items())
+        if mine.get(name) != theirs.get(name)
+    ]
+    doctor = "tuku/doctor.py"
+    if mine.get(doctor) != theirs.get(doctor):
+        lines.append(
+            f"tuku/src/{doctor}: error: el doctor no es el de la versión {version}. "
+            f"Cópialo desde {original / 'tuku' / 'src' / doctor}."
+        )
+        return Revision("src", "\n".join(lines), False)
+    if not lines:
+        return Revision("src", f"src: igual al original de la versión {version}.", True)
+    lines.append(f"src: {len(lines)} archivo(s) distintos del original.")
+    return Revision("src", "\n".join(lines), True, aviso=True)
+
+
+def revisar_tests(vault: Path) -> Revision:
+    """Corre los tests de `tuku/tests/`: sin ellos en verde el vault no está sano."""
+    product = vault.resolve() / "tuku"
+    if os.environ.get(IN_TESTS):
+        return Revision("tests", "tests: ya están corriendo.", True)
+    if not any((product / "tests").glob("test_*.py")):
+        return Revision(
+            "tests",
+            "tuku/tests: error: no hay tests que correr. Restáuralos desde el original.",
+            False,
+        )
+    env = {k: v for k, v in os.environ.items() if k not in ("TUKU_VAULT", "TUKU_NOW")}
+    env |= {IN_TESTS: "1", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONPATH": str(product / "src")}
+    run = subprocess.run(
+        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests"],
+        cwd=product,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if run.returncode == 0:
+        return Revision("tests", "tests: en verde.", True)
+    tail = "\n".join((run.stdout + run.stderr).strip().splitlines()[-20:])
+    return Revision(
+        "tests",
+        f"tuku/tests: error: los tests no pasan. Arregla el código de tuku/src/.\n{tail}",
+        False,
+    )
+
+
+def _carries_code(vault: Path) -> bool:
+    return (vault / "tuku" / "src").is_dir()
+
+
+def _check_src(c: _Check) -> list[Revision]:
+    return [revisar_src(c.vault)] if _carries_code(c.vault) else []
+
+
+def _check_tests(c: _Check) -> list[Revision]:
+    return [revisar_tests(c.vault)] if _carries_code(c.vault) else []
+
+
 #: Each check with the topics that select it, in the order they run. The topic is
 #: the name of the revision it reports; `link`, `todo` and `scope` are the same
 #: names `tuku fix` and `tuku regenerate` use.
 _CHECKS: tuple[tuple[tuple[str, ...], Callable[[_Check], list[Revision]]], ...] = (
+    (("src",), _check_src),
+    (("tests",), _check_tests),
     (("values",), _check_values),
     (("stylebook",), _check_stylebook),
     (("files",), _check_files),

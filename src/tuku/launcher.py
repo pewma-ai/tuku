@@ -40,6 +40,7 @@ def environment(vault: Path, home: Path) -> dict[str, str]:
     folder = home / "entornos" / f"{vault.name}-{digest}"
     return {
         "TUKU_HOME": str(home),
+        "TUKU_VAULT": str(vault),
         "UV_PROJECT_ENVIRONMENT": str(folder / "venv"),
         "PYTHONPYCACHEPREFIX": str(folder / "pycache"),
         "PYTHONPATH": str(vault / "tuku" / "src"),
