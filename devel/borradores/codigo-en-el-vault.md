@@ -7,7 +7,7 @@ progress: 58
 Created: "2026-12-24"
 Updated: "2026-12-24"
 origin: "conversación del autor del 2026-12-24"
-next: "fase 7: publicar e instalar"
+next: "fase 7: instalar desde unstable"
 related: ["buenas-practicas-python.md", "agentes.md", "tuku-jpgil.md", "../../docs/principios.md", "../../src/tuku/init.py"]
 ---
 
@@ -47,6 +47,7 @@ related: ["buenas-practicas-python.md", "agentes.md", "tuku-jpgil.md", "../../do
 - Otro vault se crea repitiendo la instalación (`curl` y agente); `tuku init` desaparece como comando.
 - `spec/` queda en el repositorio.
 - El [`docs/`](../../docs/README.md) del repositorio se actualiza al terminar.
+- Hay dos canales: `unstable`, el estado actual de la rama `devel`, desde ya; `stable`, un tag y un paquete por versión, cuando se llegue a la primera.
 
 `pydantic` queda fuera de este plan por ahora. Las [buenas prácticas de Python](buenas-practicas-python.md) quedan pendientes para otra sesión.
 
@@ -86,7 +87,7 @@ La actualización toca solo los archivos que están en el original, los de `tuku
 
 ### Instalar
 
-1. El `curl` baja el instalador y su guía.
+1. El `curl` baja el instalador, que trae el código del canal y su guía. En `unstable` es la copia de `devel`, sin git, y cada contenido queda como una versión propia (`0.0.0+h<hash>`).
 2. El agente revisa qué falta, pide permiso e instala.
 3. Trae el template desde la misma ubicación y crea el vault.
 4. Deja `~/.tuku` y el lanzador en el PATH.
@@ -103,7 +104,7 @@ Un entorno virtual tiene rutas absolutas y binarios de un sistema operativo, as�
 
 ### Actualizar
 
-El agente baja un tag publicado y compara tres cosas: el original anterior, el archivo del vault y el original nuevo.
+El agente baja la versión nueva del canal (la copia de `devel` en `unstable`, un tag en `stable`) y compara tres cosas: el original anterior, el archivo del vault y el original nuevo.
 
 | Archivo del vault | Qué pasa |
 | --- | --- |
@@ -112,7 +113,7 @@ El agente baja un tag publicado y compara tres cosas: el original anterior, el a
 | Modificado por los dos | El agente fusiona, pregunta y verifica |
 | Creado por el autor | Se conserva |
 
-Antes de escribir, el agente copia en `~/.tuku/` lo que va a cambiar. Al terminar corre `tuku doctor`, que exige los tests. La guía se lee del tag, porque el agente ejecuta lo que descarga.
+Antes de escribir, el agente copia en `~/.tuku/` lo que va a cambiar. Al terminar corre `tuku doctor`, que exige los tests. La guía se lee de esa misma descarga, porque el agente ejecuta lo que descarga.
 
 ## Qué cambia en el repositorio
 
@@ -184,11 +185,15 @@ Son los temas `src` y `tests` de [`doctor.py`](../../src/tuku/doctor.py). Lo mod
 
 Son los de [`tests/vault/`](../../tests/vault/test_relations.py): sobre un vault desechable sembrado del original, registro y bitácora, pendiente y sus vistas, renombrar un ámbito sin romper enlaces, y `regenerate` idempotente. Corren también en este repositorio.
 
-### Fase 7: publicar e instalar
+### Fase 7: instalar desde `unstable`
 
-- [ ] Paquete por versión publicado en GitHub con un tag.
-- [ ] Instaladores para macOS y Linux (`curl … | sh`) y Windows (PowerShell).
-- [ ] Guía que sigue el agente: revisa, pide permiso, instala `uv`, trae el template y crea el vault.
+- [x] Instaladores para macOS y Linux (`curl … | sh`) y Windows (PowerShell).
+- [x] Guía que sigue el agente: revisa, pide permiso, instala `uv`, trae el template y crea el vault.
+- [ ] Probar la descarga desde GitHub, Linux, Windows y la guía seguida por un agente.
+
+Son [`instalar.sh`](../../instalar/instalar.sh), [`instalar.ps1`](../../instalar/instalar.ps1) y la [guía](../../docs/guias/instalar.md). Probado en macOS con un paquete local y `TUKU_ORIGEN`.
+
+El paquete por versión con su tag (canal `stable`) queda para cuando exista la primera versión, y no bloquea las fases siguientes.
 
 ### Fase 8: actualizar
 

@@ -3,6 +3,8 @@ requires = ["setuptools>=68", "setuptools_scm>=8"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools_scm]
+# Una copia descargada sin .git (canal unstable) también se construye.
+fallback_version = "0.0.0"
 
 [project]
 name = "tuku"
