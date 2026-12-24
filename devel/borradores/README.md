@@ -4,7 +4,7 @@ title: "Borradores"
 description: "Índice de los diseños que todavía se piensan y de la lista única de decisiones abiertas."
 status: "vigente"
 Created: "2026-11-02"
-Updated: "2026-12-16"
+Updated: "2026-12-24"
 ---
 
 # borradores
@@ -17,6 +17,8 @@ Cada borrador lleva en su front matter el `status` (borrador, en evaluación, en
 | --- | --- |
 | [cadencias.md](cadencias.md) | `CADENCIAS.md`: formato, la gramática de `Cuándo`, cómo se emiten y lo que mostró tuku-jpgil |
 | [flujo-informacion.md](flujo-informacion.md) | Del dictado a los comandos, las entidades subordinadas y la ambigüedad |
+| [buenas-practicas-python.md](buenas-practicas-python.md) | La intención de escribir las buenas prácticas del código Python, como el uso de `pydantic` |
+| [codigo-en-el-vault.md](codigo-en-el-vault.md) | El código, los agentes, los docs y los tests en `tuku/` dentro del vault, con instalación y actualización por agente |
 | [agentes.md](agentes.md) | El equipo de agentes: el asistente y cinco agentes con nombre, personalidad y skills, que reemplazan a `tuku assistant`; con el borrador de su [guía](agentes/GUIA.md) |
 | [comunicacion-y-despacho-de-agentes.md](comunicacion-y-despacho-de-agentes.md) | Comunicación por archivos del vault, disparadores y despacho con `due`, `take` y `release` |
 | [reenfoque-grafo.md](reenfoque-grafo.md) | El vault como grafo: nodos gratis, `AHORA.md` con vistas IA, ventanas coherentes con el ámbito |
@@ -26,6 +28,12 @@ Cada borrador lleva en su front matter el `status` (borrador, en evaluación, en
 
 Es la única lista de lo que el diseño no decide todavía.
 
+- **El código dentro del vault** ([codigo-en-el-vault.md](codigo-en-el-vault.md)):
+  - **`spec/`:** si se descarga, porque algunos tests leen `spec/tuku.md`.
+  - **`tuku init`:** si sigue existiendo para crear otro vault en una máquina ya instalada.
+  - **Python y dependencias:** si el instalador trae Python 3.14 con `uv`, y si TUKU conserva `PyYAML`.
+  - **Varios vaults:** cómo se actualiza cada uno y cuándo se borra un original que nadie usa.
+  - **El repositorio de desarrollo:** si su árbol pasa a tener la misma forma que `tuku/`.
 - **El equipo de agentes** ([agentes.md](agentes.md)):
   - **El nombre del agente del recuento:** contralor o cronista.
   - **La guía de agentes:** dónde vive y qué forma tiene para servir al asistente y al usuario.
@@ -46,4 +54,4 @@ Es la única lista de lo que el diseño no decide todavía.
   - **Foco u objetivos:** `x-tuku-focus` cubre hoy lo que iba a ser `## Objetivos`. Falta decidir si la sección en prosa sigue en el diseño.
 - **TUKU desde el uso** ([tuku-jpgil.md](tuku-jpgil.md)):
   - **Qué más pregunta la entrevista de instalación.** `tuku context` ya la entrega cuando el libro tiene capítulos con `#todo:` bajo el título (hoy solo `El autor`; las preguntas viven en el texto del capítulo, en el template); falta decidir qué otros capítulos del template la piden (por ejemplo `Valores`: períodos, `day_starts`) y si la entrevista crea ámbitos iniciales.
-  - **Instalación en Mac, Windows y Linux:** cómo se instala `tuku` y cómo se configura el agente en cada sistema. Se suma al ítem de configuración del agente de [TODO.md](../../TODO.md).
+  - **Instalación en Mac, Windows y Linux:** la instalación de `tuku` se diseña en [codigo-en-el-vault.md](codigo-en-el-vault.md); falta cómo se configura el agente en cada sistema. Se suma al ítem de configuración del agente de [TODO.md](../../TODO.md).
