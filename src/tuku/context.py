@@ -292,7 +292,7 @@ def _cadence(vault: Path) -> str:
     """Las cadencias vivas, cada una con el `CADENCIAS.md` de donde viene.
 
     Las del asistente van primero y después las de los ámbitos, de lo más general a lo más
-    hondo. Se acumulan en cascada (`devel/borradores/cadencias.md`): cada cadencia dice su
+    hondo. Se acumulan en cascada: cada cadencia dice su
     origen y su alcance, que es la carpeta de su archivo. Un ámbito archivado en
     `ambitos/ARCHIVADOS/` ya no aporta las suyas.
     """

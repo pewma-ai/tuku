@@ -1,10 +1,9 @@
 """Changes to the style book that the assistant makes, as text to text.
 
 Every change the assistant makes to `LIBRO-DE-ESTILO.md` goes through here and, from the
-outside, through `tuku agents stylebook …`, so that a hook can be hung on it later
-(`devel/borradores/agentes.md`). The book is the author's: a change keeps every line of
-`Valores` it does not touch, comments included, and is checked as YAML before it is
-written.
+outside, through `tuku agents stylebook …`, so that a hook can be hung on it later. The
+book is the author's: a change keeps every line of `Valores` it does not touch, comments
+included, and is checked as YAML before it is written.
 
 The only change so far is `set_periods`, the vocabulary of periods.
 

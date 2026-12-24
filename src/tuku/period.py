@@ -1,6 +1,6 @@
 """The period in course: the `period` of `AHORA.md` and the `período` field of a task.
 
-Pure text to text, no disk and no clock (`devel/borradores/agentes.md`, «Períodos»).
+Pure text to text, no disk and no clock.
 The vocabulary is declared by the style book in `Valores` (`periods`); the rhythm is
 prose in its chapter `Capacidad y restricciones`. Nothing here decides a period: it only
 reads and writes the two places where one is written.

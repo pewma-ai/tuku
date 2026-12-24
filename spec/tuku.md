@@ -193,7 +193,7 @@ tuku agents link ARCHIVO DESTINO --to|--broken
 tuku agents stylebook set-periods VALOR…
 ```
 
-La operación del equipo de agentes: cada pieza es un comando que un agente corre solo y que también se corre a mano ([borrador](../devel/borradores/agentes.md)). La nombran los `AGENTS.md` de `tuku/agents/`. Una tarea lleva en la columna `Agente` quién la hace: `asistente`, `conserje`, `contralor`, `estratega`, `escriba` o `cuñado`.
+La operación del equipo de agentes: cada pieza es un comando que un agente corre solo y que también se corre a mano. La nombran los `AGENTS.md` de `tuku/agents/`. Una tarea lleva en la columna `Agente` quién la hace: `asistente`, `conserje`, `contralor`, `estratega`, `escriba` o `cuñado`.
 
 - `day` es el tick: sin LLM y sin git, procesa el día de hoy. Antes de `day_starts` (de los Valores del libro, 06:00 por defecto) el día no empieza y no escribe. Aplica el período, poda lo viejo de `tuku/agents/BITACORA.md`, las bitácoras de cada agente (salvo las que aún se enlazan) y `tuku/agents/PIZARRA.md`, mueve el cursor `**Último día procesado:**`, archiva y rehace las vistas, y diagnostica `tuku/agents/TAREAS.md`. Las cadencias las emite `cadences`, aparte.
 - El período: una tarea de período termina su detalle en `(período: VALOR)` y vence el día en que ese período empieza. `day` toma la última que vence hoy o antes, escribe `period: VALOR` en el frontmatter de `AHORA.md`, lo anota en la bitácora y saca la tarea de la tabla. Sin tarea, el período se conserva. El vocabulario es `periods` en los Valores del libro.

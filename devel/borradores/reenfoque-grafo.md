@@ -5,14 +5,14 @@ description: "El vault como grafo que ayuda a encontrar información: nodos grat
 status: "en evaluación"
 progress: "55"   # % estimado: nodos, índices OKF, aristas de ámbito y Ver además en uso en tuku-jpgil; faltan las aristas inversas, recorrer el grafo desde tuku context y la identidad estable del día
 Created: "2026-11-18"
-Updated: "2026-12-15"
+Updated: "2026-12-24"
 origin: "conversación del 2026-11-16 al 2026-11-18; estado real de tuku-jpgil al 2026-12-15"
-related: ["tuku-jpgil.md", "../../src/tuku/context.py", "../../src/tuku/index.py"]
+related: ["../../src/tuku/context.py", "../../src/tuku/index.py"]
 ---
 
 # Reenfoque: el vault como grafo
 
-> Es el objetivo final de TUKU: que el vault sea, matemáticamente, un grafo que ayuda a encontrar información, y que `tuku context` sea la forma de recorrerlo. Las ideas son de la conversación del 2026-11-16 al 18; el estado es el de tuku-jpgil al 2026-12-15.
+> Es el objetivo final de TUKU: que el vault sea, matemáticamente, un grafo que ayuda a encontrar información, y que `tuku context` sea la forma de recorrerlo. Las ideas son de la conversación del 2026-11-16 al 18.
 
 ## La idea
 
@@ -30,15 +30,15 @@ TUKU es el pasado, presente y futuro de los ámbitos de la vida del autor. El va
 - **Una sección que necesita frontmatter propio es un archivo.** Si pide `sources`, `status` o `verified`, se destila a nota.
 - **Lo derivado se marca:** `type: Derived` con `origin` y `command` (hoy `ambitos/RESUMEN-AMBITOS.md`). Corregirlo a mano se pierde; la corrección va en la fuente.
 
-## El grafo hoy, en tuku-jpgil
+## El grafo hoy
 
-| Nodo | Cuántos | Cómo se descubre |
-| --- | --- | --- |
-| Ámbito: `ambitos/<camino>/<nombre>.md` | 3 raíz, 48 subámbitos, 8 archivados | `index.md` de la raíz y `tuku context scope` (árbol indentado con keywords) |
-| Nota: `notas/<nombre>.md` | 265 y 25 archivadas | `notas/index.md`: una línea por nota con su ámbito y su `description` |
-| Día: un encabezado de `AHORA.md` | la ventana de `archive_weeks` | `tuku context entry` |
-| Pendiente: una fila de `PENDIENTES.md` | 63 | `tuku context todo` y los recuadros de `AHORA.md` y `RESUMEN-AMBITOS.md` |
-| Cadencia: un capítulo de `CADENCIAS.md` | 17 | `tuku context cadence` |
+| Nodo | Cómo se descubre |
+| --- | --- |
+| Ámbito: `ambitos/<camino>/<nombre>.md` | `index.md` de la raíz y `tuku context scope` (árbol indentado con keywords) |
+| Nota: `notas/<nombre>.md` | `notas/index.md`: una línea por nota con su ámbito y su `description` |
+| Día: un encabezado de `AHORA.md` | `tuku context entry` |
+| Pendiente: una fila de `PENDIENTES.md` | `tuku context todo` y los recuadros de `AHORA.md` y `RESUMEN-AMBITOS.md` |
+| Cadencia: un capítulo de `CADENCIAS.md` | `tuku context cadence` |
 
 Los dos `index.md` los rehace `tuku regenerate index` y son la puerta OKF: un agente lee una línea por nodo y decide qué abrir.
 
@@ -46,23 +46,23 @@ Los dos `index.md` los rehace `tuku regenerate index` y son la puerta OKF: un ag
 
 | Arista | Cómo está | Dirección inversa |
 | --- | --- | --- |
-| registro → ámbito | primer enlace obligatorio de la línea | materializada en la página del ámbito: `## Esta semana` (la ventana de `AHORA.md`) y `## Actividad reciente` (12 meses, fijo en código) |
+| registro → ámbito | primer enlace obligatorio de la línea | materializada en la página del ámbito: `## Esta semana` (la ventana de `AHORA.md`) y `## Actividad reciente` (`scope_days`) |
 | registro → nota | enlace en el cuerpo; `tuku note create` deja el registro «Escribí la nota …» | no existe |
-| nota → nota y ámbito | `## Ver además`, cada enlace con su motivo (250 de 265 notas lo tienen); `scope` en el frontmatter | no existe |
+| nota → nota y ámbito | `## Ver además`, cada enlace con su motivo; `scope` en el frontmatter | no existe |
 | ámbito → padre e hijos | `parent` en el frontmatter; el recuadro de hijos lo escribe `tuku` | el padre lista a sus hijos |
 | ámbito → resumen | transclusión `![[../RESUMEN-AMBITOS.md#^<nombre>]]` | `RESUMEN-AMBITOS.md` tiene una sección por ámbito |
 | pendiente → ámbito | columna `Ámbito` de `PENDIENTES.md` | el recuadro del ámbito en `RESUMEN-AMBITOS.md` |
 | registro → pendiente | `**Pendiente:** texto` al abrir; `**Pendiente:** ~~texto~~ cómo terminó` al cerrar, cada uno en su día | el cierre busca la fila por texto exacto; no enlaza al día en que se prometió |
 
-La línea ya es la arista, y la marca (`**Señal:**`, `**Decisión:**`, `**Pendiente:**`) es su etiqueta. Los enlaces que todavía no tienen destino se escriben como texto con `( #todo link a nota)`, para que el grafo crezca sin enlaces rotos: en tuku-jpgil quedan 295.
+La línea ya es la arista, y la marca (`**Señal:**`, `**Decisión:**`, `**Pendiente:**`) es su etiqueta. Los enlaces que todavía no tienen destino se escriben como texto con `( #todo link a nota)`, para que el grafo crezca sin enlaces rotos.
 
 **El hueco principal es la dirección inversa.** Desde una nota o una persona no se llega a los registros que la nombran. Solo el ámbito la tiene, y solo por el primer enlace de cada línea: una mención en el cuerpo no cuenta.
 
 ## tuku context: la consulta del grafo
 
-`tuku context` es como un agente lee el vault sin abrir archivos. Sin tema entrega `El autor`, el período en curso, la cabecera de `AHORA.md` (los recuadros de período con su foco, de hoy, de atrasados y de 7 días), los días desde `context_since_days`, el árbol de ámbitos y los pendientes: en tuku-jpgil, unos 13 KB.
+`tuku context` es como un agente lee el vault sin abrir archivos. Sin tema entrega `El autor`, el período en curso, la cabecera de `AHORA.md` (los recuadros de período con su foco, de hoy, de atrasados y de 7 días), los días desde `context_since_days`, el árbol de ámbitos y los pendientes.
 
-- **Las aristas salen compactas y tipadas:** `[ambito: tuku]`, `[nota: zettelkasten.md]`, `[ambito: ARCHIVADOS/antiguo]`. El agente sabe qué tipo de nodo es y cómo pedirlo, sin pagar la ruta relativa. Con eso `tuku context` bajó 30,5 % sus tokens.
+- **Las aristas salen compactas y tipadas:** `[ambito: tuku]`, `[nota: zettelkasten.md]`, `[ambito: ARCHIVADOS/antiguo]`. El agente sabe qué tipo de nodo es y cómo pedirlo, sin pagar la ruta relativa.
 - **Lee una vecindad fija:** lo reciente alrededor de hoy. No recorre: no hay cómo pedir «todo lo conectado con esta nota» ni «qué registros nombran a esta persona».
 - **`tuku context note` está vacío:** responde que las notas no están en el libro, y el libro ya tiene el capítulo Nota. Es el lugar natural para recorrer desde una nota.
 
@@ -78,7 +78,7 @@ Es el archivo principal: el autor trabaja ahí. De arriba abajo, hoy:
 | Pendientes de hoy, atrasados y de los próximos 7 días | `PENDIENTES.md` | `tuku` |
 | Días, de nuevo a viejo, ventana de `archive_weeks` semanas | lo que se registra | el autor, con el agente |
 
-La idea de noviembre ponía párrafos redactados por la IA (Plan a medio plazo, Compromisos, Último mes). Lo que entró fueron recuadros deterministas, y en el uso alcanzan para organizar el día. Al salir de la ventana, los días se archivan en `bitacoras/` y `tuku` arregla los enlaces; en tuku-jpgil todavía no hay bitácoras, porque las de mac-jpgil no se han migrado.
+La idea de noviembre ponía párrafos redactados por la IA (Plan a medio plazo, Compromisos, Último mes). Lo que entró fueron recuadros deterministas, y en el uso alcanzan para organizar el día. Al salir de la ventana, los días se archivan en `bitacoras/` y `tuku` arregla los enlaces.
 
 ## Foco y objetivos
 
@@ -86,7 +86,7 @@ La idea era una sección `## Objetivos` en prosa libre en cada ámbito. Lo que s
 
 ## Identidad del nodo día
 
-El día se escribe `## Martes 15 de diciembre` en `AHORA.md`. Al archivarse cambia de archivo, y las aristas hacia el pasado son las más valiosas. `tuku` regenera los enlaces al archivar. La propuesta de un ancla única en todo lugar (`## 2026-12-15`) no se adoptó: el encabezado es legible pero no es un ancla estable, y por eso `tuku assistant learn` no puede verificar la evidencia que cita.
+El día se escribe `## Martes 15 de diciembre` en `AHORA.md`. Al archivarse cambia de archivo, y las aristas hacia el pasado son las más valiosas. `tuku` regenera los enlaces al archivar. La propuesta de un ancla única en todo lugar (`## 2026-12-15`) no se adoptó: el encabezado es legible pero no es un ancla estable.
 
 ## Página del ámbito, coherente con AHORA.md
 
@@ -101,13 +101,13 @@ La página de un ámbito es `AHORA.md` filtrado por ese ámbito:
 
 Las ventanas siguen sin calzar:
 
-| Ventana | Dónde | Valor en tuku-jpgil |
+| Ventana | Dónde | Valor |
 | --- | --- | --- |
 | días en `AHORA.md` | `archive_weeks` | 2 semanas completas desde el lunes |
 | pendientes de `AHORA.md` | `window_days` | 7 días hacia adelante |
 | lo que lee `tuku context` | `context_since_days` | 2 días |
 | `## Esta semana` del ámbito | lo que hay en `AHORA.md` | 2 a 3 semanas: el nombre no corresponde |
-| `## Actividad reciente` del ámbito | `MESES_DE_ACTIVIDAD` en [scope.py](../../src/tuku/scope.py) | 12 meses, fijo en código |
+| `## Actividad reciente` del ámbito | `scope_days` | 30 días de fábrica |
 
 Propuesta: un solo `window_days` hacia adelante y hacia atrás, y `## Esta semana` renombrada a lo que es.
 

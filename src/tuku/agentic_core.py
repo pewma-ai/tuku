@@ -3,7 +3,7 @@
 Pure functions from text to text: they read no disk and no clock. `assistant` holds the
 use cases that read the vault, call these planners and hand the `Change` to `plan.apply`.
 
-The assistant's corner is `tuku/agents/` (`devel/borradores/agentes.md`):
+The assistant's corner is `tuku/agents/`:
 
 - `TAREAS.md`: its work plan, one table with the columns `Estado`, `Vence`, `Nivel`,
   `Intentos` and `Detalle`. A done task leaves the table and stays in the log.
@@ -48,7 +48,7 @@ BOARD_FILE = "tuku/agents/PIZARRA.md"
 LOG_RETENTION_DAYS = 30
 BOARD_RETENTION_DAYS = 14
 
-#: The agents of the team (`devel/borradores/agentes.md`); a task names the one that does it.
+#: The agents of the team; a task names the one that does it.
 LEVELS = ("asistente", "conserje", "contralor", "estratega", "escriba", "cuñado")
 
 HEADER = "| Estado | Vence | Agente | Intentos | Skill (opcional) | Detalle (opcional) |"

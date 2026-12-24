@@ -1,6 +1,6 @@
 """Cadences: rules that emit a pending with a date, read from `CADENCIAS.md` files.
 
-A cadence is configuration; its pending is an act (`devel/borradores/agentes.md`).
+A cadence is configuration; its pending is an act.
 This module holds both halves:
 
 - the **core**, pure text to text: `parse` reads the cadences of a `CADENCIAS.md`,

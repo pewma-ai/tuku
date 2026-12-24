@@ -1,6 +1,6 @@
 # Roadmap de TUKU
 
-Los hitos cortan por lo que puede hacer quien usa TUKU, no por primitiva. Cada hito tiene una semántica, lo que trae y un criterio de salida, y se abre escribiendo su tutorial. Lo que trae cada uno no se enumera de antemano: sale del uso en tuku-jpgil ([tuku-jpgil.md](borradores/tuku-jpgil.md)). Lo que el diseño todavía no decide está en la [lista única](borradores/README.md#decisiones-abiertas).
+Los hitos cortan por lo que puede hacer quien usa TUKU, no por primitiva. Cada hito tiene una semántica, lo que trae y un criterio de salida, y se abre escribiendo su tutorial. Lo que trae cada uno no se enumera de antemano: sale del uso en tuku-jpgil. Lo que el diseño todavía no decide está en la [lista única](borradores/README.md#decisiones-abiertas).
 
 | Hito | Semántica | Qué trae | Criterio de salida |
 | --- | --- | --- | --- |
@@ -18,7 +18,7 @@ Una persona, un directorio local, y el agente escribe. Escribir a mano sigue sie
 
 ## Hito 2. Estrategia
 
-El diseño en curso, el equipo de agentes, está en [agentes.md](borradores/agentes.md).
+Lo que falta del equipo de agentes está en [agentes.md](borradores/agentes.md).
 
 La bitácora tiene el eje del tiempo; el reporte la gira al eje de los ámbitos, como `actividad/actividad.md` y el proceso `avance-semana` de mac-jpgil.
 

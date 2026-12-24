@@ -511,7 +511,7 @@ Con sus siglas de tres letras, formadas por la inicial del nombre y las dos prim
 
 ## 5. Cadencias vigentes
 
-Cada una vive en el `CADENCIAS.md` del ámbito donde aplica, según [`devel/borradores/cadencias.md`](../../devel/borradores/cadencias.md). Casi todas tienen fecha impuesta desde afuera, que es la diferencia central con el corpus de faena, donde el ritmo lo pone quien escribe.
+Cada una vive en el `CADENCIAS.md` del ámbito donde aplica, según el [libro de estilo](../../template/vanilla/LIBRO-DE-ESTILO.md#cadencias). Casi todas tienen fecha impuesta desde afuera, que es la diferencia central con el corpus de faena, donde el ritmo lo pone quien escribe.
 
 | Cadencia | Ámbito | Cuándo | Emite |
 | --- | --- | --- | --- |

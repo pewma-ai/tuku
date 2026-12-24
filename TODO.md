@@ -1,10 +1,16 @@
 # TODO de TUKU
 
-Lo que hay que hacer y no bloquea a nadie. Desde el 2026-12-13 TUKU se construye desde el uso ([tuku-jpgil.md](devel/borradores/tuku-jpgil.md)): un ítem sale de aquí cuando el uso lo pide y se hace, o cuando deja de importar. Lo que el diseño todavía no decide está en la [lista única](devel/borradores/README.md#decisiones-abiertas). El TODO anterior, con su historia, está en `../tuku-pre-jpg/TODO.md`.
+Lo que hay que hacer y no bloquea a nadie. Desde el 2026-12-13 TUKU se construye desde el uso: un ítem sale de aquí cuando el uso lo pide y se hace, o cuando deja de importar. Lo que el diseño todavía no decide está en la [lista única](devel/borradores/README.md#decisiones-abiertas). El TODO anterior, con su historia, está en `../tuku-pre-jpg/TODO.md`.
 
 ## Instalación y entorno
 
 - **Mac, Windows y Linux.** La [instalación](docs/guias/instalar.md) está probada solo en macOS y no configura al agente que lo va a leer. Claude Code hardcodea `CLAUDE.md` y necesita un hook `SessionStart` que inyecte el `AGENTS.md` del vault, Codex lee `AGENTS.md` de forma nativa y Gemini usa `GEMINI.md`. Falta elegir la forma (una opción de la instalación, un comando propio, o instrucciones documentadas) con su equivalente "A mano" (principio 1).
+- **Probar la instalación y la actualización:** en Linux y Windows, y con las guías de [instalar](docs/guias/instalar.md) y [actualizar](docs/guias/actualizar.md) seguidas por un agente nuevo.
+- **Canal `stable`:** tag y paquete por versión, cuando exista la primera.
+
+## Código
+
+- **Buenas prácticas de Python:** escribirlas (por ejemplo, modelar con `pydantic`, declarado y sin usar), para quien desarrolla TUKU y para el agente que cambia un script en el vault.
 
 ## Tutoriales
 
@@ -16,7 +22,7 @@ Lo que hay que hacer y no bloquea a nadie. Desde el 2026-12-13 TUKU se construye
 - **Defecto: el horizonte se selecciona por texto.** [`regenerate.py`](src/tuku/regenerate.py) busca los pendientes del primer escalón por el literal `esta semana` (`todo_core.ESTA_SEMANA`), y `todo open` lo usa por defecto. Quien renombre el primer horizonte deja la ventana vacía sin aviso. Debe seleccionar por posición.
 - **Cada hallazgo de `doctor` debe bastarse solo.** `tuku` no llama a ningún modelo: el agente del vault arregla con la salida de `doctor` y el libro (`doctor stylebook` ya trae el texto de lo que falta). Revisar que cada hallazgo diga archivo, línea, qué está mal y cómo queda bien, y que el que remite a `tuku fix link` cuente que `fix` sin tema ya lo intentó.
 - **Lo que el libro ya no explica lo dice `tuku`.** El libro de `tuku-pyme` quedó en lo mínimo: qué es cada cosa y qué comando la escribe. El resto vive en el `-h` de cada comando y lo verifica `tuku doctor`: el formato exacto de la línea y de la tabla (`| Horizonte | Vence | Creado | Ámbito | Detalle |`, `Creado` nunca futuro), el orden de los días y de los registros, que abrir y cerrar el mismo día deja solo el cierre, los plazos de cada horizonte y cuándo un pendiente está atrasado, las dos vistas derivadas, las secciones de la página del ámbito y el primer registro de la instalación.
-- **`tuku context cadence`:** las cadencias de todos los `CADENCIAS.md` del árbol en un solo texto, cada una con su archivo de origen ([cadencias.md](devel/borradores/cadencias.md)).
+- **Ventana de cadencia acotada a meses:** «del día 1 al día 4 de cada mes, de marzo a diciembre» no se entiende; la gramática acota a meses solo un día suelto.
 - **`doctor stylebook` y las fechas:** hoy avisa un capítulo con `#todo:` desde el primer día; falta decidir si avisa solo «después de unos días de uso».
 
 ## Pendientes y `AHORA.md`

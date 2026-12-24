@@ -1,8 +1,7 @@
 """The core of `plan`: the plan of a period as text.
 
 Pure functions from text to text: they read no disk and no clock. `report` holds the
-planner and the use case that read the vault (`devel/borradores/agentes.md`, «El reporte
-del período»).
+planner and the use case that read the vault.
 
 The plan opens the file of the period, `reportes/AAAA-MM-DD_AAAA-MM-DD_<período>.md` (the dates
 are the day the period starts and the day it ends), with `type: Report`, `description`,
