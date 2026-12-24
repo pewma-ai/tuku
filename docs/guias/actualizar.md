@@ -8,7 +8,15 @@ description: "Guía que sigue un agente para actualizar un vault sin perder lo q
 
 Esta guía la sigues tú, el agente, con la persona presente. Lee la que viene en la descarga nueva (`tuku-instalador/docs/guias/actualizar.md`), no la del vault. Antes de escribir en el vault, explica qué cambiará y espera el sí.
 
-## 1. Descargar
+## 1. Preparar
+
+- Pide que cierren Obsidian, otros editores y los demás agentes del vault: nadie más escribe mientras actualizas.
+- Corre `tuku doctor` en el vault y anota los hallazgos, para distinguir los que ya estaban.
+- Ofrece una copia completa del vault junto a él. El respaldo del paso 4 guarda solo lo que cambia.
+
+Este camino sirve para un vault que ya trae `tuku/`. Sin esa carpeta, `tuku.update` lo rechaza: avisa y detente.
+
+## 2. Descargar
 
 En una carpeta fuera del vault:
 
@@ -17,7 +25,7 @@ En una carpeta fuera del vault:
 
 Deja `tuku-instalador/` con el canal `unstable`: el estado actual de TUKU, que puede tener fallas. Dilo antes de seguir.
 
-## 2. Comparar
+## 3. Comparar
 
 ```bash
 uv run --project tuku-instalador python -m tuku.update RUTA-DEL-VAULT
@@ -35,7 +43,7 @@ Los archivos que creó el autor, `PIZARRA.md`, `TAREAS.md`, `APRENDIDO.md` y las
 
 Cuéntale a la persona el resumen con sus palabras.
 
-## 3. Aplicar
+## 4. Aplicar
 
 Con su sí:
 
@@ -45,7 +53,7 @@ uv run --project tuku-instalador python -m tuku.update RUTA-DEL-VAULT --aplicar
 
 La salida nombra la carpeta de respaldo. En `antes/` está cada archivo como estaba en el vault y en `conflictos/`, para cada uno por fusionar, `<archivo>.original` y `<archivo>.nuevo`.
 
-## 4. Fusionar
+## 5. Fusionar
 
 Cada archivo `fusionar` sigue en el vault como lo dejó el autor. Uno por uno:
 
@@ -55,9 +63,11 @@ Cada archivo `fusionar` sigue en el vault como lo dejó el autor. Uno por uno:
 
 Sin `.nuevo`, TUKU retiró el archivo: pregunta si se borra. Sin `.original`, los dos lo crearon o no se pudo comparar: muestra las diferencias.
 
+En `LIBRO-DE-ESTILO.md` mandan los capítulos `El autor` y `Capacidad y restricciones` y los valores de la persona; de TUKU entran las reglas nuevas.
+
 En `tuku/pyproject.toml` la línea `version` es la del `.nuevo`. Si cambiaron las dependencias, corre `uv lock --project RUTA-DEL-VAULT/tuku`.
 
-## 5. Verificar
+## 6. Verificar
 
 ```bash
 cd RUTA-DEL-VAULT
@@ -67,6 +77,24 @@ cd RUTA-DEL-VAULT
 tuku doctor
 ```
 
-Si hay un error, muéstralo tal cual y ofrece volver atrás copiando `antes/` sobre el vault. Un aviso de `src/` modificado es esperado donde el autor tiene cambios.
+```bash
+tuku doctor src
+```
 
-Al terminar, ofrece borrar `tuku-instalador/`.
+```bash
+tuku doctor tests
+```
+
+Si hay un error nuevo, muéstralo tal cual y ofrece volver atrás copiando `antes/` sobre el vault. Un aviso de `src/` modificado es esperado donde el autor tiene cambios.
+
+## 7. Cerrar
+
+Una falla de TUKU se arregla en su repositorio y llega con otra actualización: el `tuku/src/` del vault queda como lo entrega TUKU.
+
+Informa en breve, con las palabras de la persona:
+
+- la versión anterior, la nueva y dónde quedó el respaldo;
+- lo que se fusionó y los archivos que dicen `conserva`, por si alguna mejora conviene proponerla a TUKU;
+- dónde dudaste, qué comando falló y qué hiciste a mano que un comando podría hacer. Con eso se mejora esta guía.
+
+Ofrece borrar `tuku-instalador/`.
