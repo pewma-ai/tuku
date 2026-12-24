@@ -12,7 +12,7 @@ Horizonte: veinte años. El sistema completo se podría operar a mano con un edi
 
 ### 2. La organización emerge del uso
 
-Nada se configura para empezar. Lo que el sistema sabe de mis clientes, proyectos y ritmos sale sobre todo de lo registrado; la entrevista del principio es breve y en mis palabras.
+Lo mínimo se configura para empezar. Lo que el sistema sabe de mis clientes, proyectos y ritmos sale sobre todo de lo registrado; la entrevista del principio es breve y en mis palabras.
 
 Lo que debe emerger no se especifica por adelantado: cuando la práctica se consolida, se anota como regla. Y nada de lo que sirve para anticipar (cadencias, capacidad) es requisito para registrar.
 

@@ -1,6 +1,6 @@
 # TUKU: brief
 
-Qué problema resuelve TUKU y para quién. El criterio está en los [principios](principios.md) y el comando en [`spec/`](../spec/README.md).
+Qué problema resuelve TUKU y para quién. El criterio está en los [principios](principios.md) y el comando en la [spec](tuku.md).
 
 ## Qué es
 

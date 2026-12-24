@@ -15,7 +15,7 @@ def test_build_delivers_template_and_tuku(tmp_path: Path) -> None:
         assert (out / rel).is_file(), rel
     assert (out / "tuku" / "src" / "tuku" / "doctor.py").is_file()
     assert (out / "tuku" / "tests").is_dir()
-    for absent in ("corpus", "devel", "spec"):
+    for absent in ("corpus", "devel"):
         assert not (out / "tuku" / absent).exists()
     assert not list(out.rglob("__pycache__"))
     assert not (out / "tuku" / "src" / "tuku" / "_dist.py").exists()

@@ -1,4 +1,4 @@
-"""El mapa de `spec/tuku.md` y el árbol de argparse dicen los mismos comandos.
+"""El mapa de `docs/tuku.md` y el árbol de argparse dicen los mismos comandos.
 
 La spec lista los comandos con sus opciones principales; el detalle de cada opción vive en la
 ayuda. Lo marcado `# pendiente` no se exige en argparse.
@@ -13,7 +13,7 @@ from pathlib import Path
 
 from tuku.cli import _construir_parser
 
-SPEC = Path(__file__).resolve().parent.parent.parent / "spec" / "tuku.md"
+SPEC = Path(__file__).resolve().parent.parent.parent / "docs" / "tuku.md"
 
 #: Opciones que no son parte de ninguna firma: la ayuda, y `--vault`, que vale en todos.
 _IMPLICITAS = {"--help", "--vault"}
@@ -103,7 +103,7 @@ def test_la_spec_tiene_firmas() -> None:
 
 def test_todo_comando_del_cli_esta_en_el_mapa() -> None:
     sobran = sorted(set(CLI) - set(FIRMAS))
-    assert not sobran, f"comandos del CLI sin firma en spec/tuku.md: {sobran}"
+    assert not sobran, f"comandos del CLI sin firma en docs/tuku.md: {sobran}"
 
 
 def test_cada_comando_del_mapa_existe_con_sus_opciones() -> None:

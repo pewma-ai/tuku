@@ -6,12 +6,12 @@ status: "borrador"
 progress: "70"   # % estimado: equipo, skills, cadencias y comandos en uso; falta el despacho autónomo y la seguridad
 Created: "2026-12-14"
 Updated: "2026-12-24"
-related: ["../../spec/tuku.md", "../../template/vanilla/tuku/agents/GUIA_DE_AGENTES.md", "../../src/tuku/agentic_core.py"]
+related: ["../../docs/tuku.md", "../../template/vanilla/tuku/agents/GUIA_DE_AGENTES.md", "../../src/tuku/agentic_core.py"]
 ---
 
 # El equipo de agentes: lo que falta
 
-Lo construido vive en la [guía de agentes](../../template/vanilla/tuku/agents/GUIA_DE_AGENTES.md), en los `AGENTS.md` y skills de [`tuku/agents/`](../../template/vanilla/tuku/agents/) y en [`spec/tuku.md`](../../spec/tuku.md). La intención es que los agentes se comuniquen por archivos del vault y que solo el asistente los lance, para evitar cascadas.
+Lo construido vive en la [guía de agentes](../../template/vanilla/tuku/agents/GUIA_DE_AGENTES.md), en los `AGENTS.md` y skills de [`tuku/agents/`](../../template/vanilla/tuku/agents/) y en [`docs/tuku.md`](../../docs/tuku.md). La intención es que los agentes se comuniquen por archivos del vault y que solo el asistente los lance, para evitar cascadas.
 
 ## Despacho
 

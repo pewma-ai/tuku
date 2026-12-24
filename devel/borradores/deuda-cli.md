@@ -6,12 +6,12 @@ status: "borrador"
 progress: 0
 Created: "2026-12-24"
 Updated: "2026-12-24"
-origin: "Contraste de spec/tuku.md con el código (9e6ce67)"
+origin: "Contraste de docs/tuku.md con el código (9e6ce67)"
 ---
 
 # Deuda del CLI: lo que miente y lo que falta
 
-[`spec/tuku.md`](../../spec/tuku.md) describe lo que el comando hace. Aquí queda lo que todavía dice otra cosa. Cada punto sale de la lista al corregirse.
+[`docs/tuku.md`](../../docs/tuku.md) describe lo que el comando hace. Aquí queda lo que todavía dice otra cosa. Cada punto sale de la lista al corregirse.
 
 ## Por implementar
 
@@ -33,7 +33,7 @@ origin: "Contraste de spec/tuku.md con el código (9e6ce67)"
 
 - [`agentic_core.py`](../../src/tuku/agentic_core.py) describe un tick que emite cadencias, abre `decidir el período de hoy` y `preguntar cuánto ponerse al día`, y habla del rincón del `assistant`. `CATCH_UP_TASK` y `DECIDE_PERIOD_TASK` no se usan.
 - [`cadence.py`](../../src/tuku/cadence.py) dice que `assistant day` dispara los eventos.
-- Varios módulos de [`src/tuku/`](../../src/tuku) citan como contrato `spec/cli.md`, `spec/vault.md`, `spec/bitacora.md`, `spec/pendientes.md`, `spec/ambitos.md` y `spec/notas.md`. La única spec es [`tuku.md`](../../spec/tuku.md).
+- Varios módulos de [`src/tuku/`](../../src/tuku) citan como contrato `spec/cli.md`, `spec/vault.md`, `spec/bitacora.md`, `spec/pendientes.md`, `spec/ambitos.md` y `spec/notas.md`. La única spec es [`tuku.md`](../../docs/tuku.md).
 
 ## Incoherencias por decidir
 

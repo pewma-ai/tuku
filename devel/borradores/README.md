@@ -9,7 +9,7 @@ Updated: "2026-12-24"
 
 # borradores
 
-Diseño que todavía se está pensando. Nada de aquí es norma: el uso real lo mueve, y cuando algo se estabiliza pasa al [libro de estilo](../../template/vanilla/LIBRO-DE-ESTILO.md) o a [`spec/tuku.md`](../../spec/tuku.md). Lo que dejó de ser spec está en [`../../../tuku-pre-jpg/devel/VAULT/spec-anterior/`](../../../tuku-pre-jpg/devel/VAULT/spec-anterior/README.md).
+Diseño que todavía se está pensando. Nada de aquí es norma: el uso real lo mueve, y cuando algo se estabiliza pasa al [libro de estilo](../../template/vanilla/LIBRO-DE-ESTILO.md) o a [`docs/tuku.md`](../../docs/tuku.md). Lo que dejó de ser spec está en [`../../../tuku-pre-jpg/devel/VAULT/spec-anterior/`](../../../tuku-pre-jpg/devel/VAULT/spec-anterior/README.md).
 
 Cada borrador lleva en su front matter el `status` (borrador, en evaluación, en implementación, vigente u obsoleto), el `progress` (% estimado), `Created` y `Updated`, y cuando aplica `origin`, `next`, `related` y `superseded_by`. Se actualizan al tocar el borrador.
 

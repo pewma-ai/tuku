@@ -15,8 +15,7 @@ Las reglas del workspace (alcance, worktrees como hermanos, sesiones de trabajo)
 
 | Directorio | Qué contiene | Naturaleza |
 |---|---|---|
-| [`docs/`](docs/README.md) | Brief, principios, glosario, guías de instalación y actualización, y tutoriales. Viaja al vault como `tuku/docs/` | Fundacional y producto |
-| [`spec/`](spec/README.md) | [`tuku.md`](spec/tuku.md): la superficie del comando `tuku`. Qué se escribe en el vault lo dice el [libro de estilo](template/vanilla/LIBRO-DE-ESTILO.md) | Normativo |
+| [`docs/`](docs/README.md) | Brief, principios, glosario, la [spec del comando](docs/tuku.md), guías de instalación y actualización, y tutoriales. Viaja al vault como `tuku/docs/` | Fundacional y producto |
 | [`devel/`](devel/roadmap.md) | [Roadmap](devel/roadmap.md) por hitos, entorno y [borradores](devel/borradores/README.md) de diseño | Planificación |
 | [`template/`](template/README.md) | Estructuras Markdown iniciales que se siembran en un nuevo vault | Producto |
 | [`src`](src) | Código fuente del paquete Python `tuku`. Viaja al vault como `tuku/src/` | Implementación |
@@ -25,7 +24,7 @@ Las reglas del workspace (alcance, worktrees como hermanos, sesiones de trabajo)
 | [`tests/`](tests/README.md) | Unitarios en memoria, el tutorial como test de integración y las pruebas que viajan al vault (`vault/`) | Verificación |
 | `playground/` | Entornos de prueba efímeros generados por los tests (ignorado por git) | Descartable |
 
-Desde el 2026-12-13 TUKU se construye desde el uso: el autor traspasa su vault a tuku-jpgil, dicta las reglas que descubre, y este repo las incorpora. El uso manda. El [libro de estilo](template/vanilla/LIBRO-DE-ESTILO.md) dice qué se escribe en el vault, `tuku … -h` dice qué hace cada comando, y [`spec/tuku.md`](spec/tuku.md) es referencia débil hasta que se reescriba en retrospectiva.
+Desde el 2026-12-13 TUKU se construye desde el uso: el autor traspasa su vault a tuku-jpgil, dicta las reglas que descubre, y este repo las incorpora. El uso manda. El [libro de estilo](template/vanilla/LIBRO-DE-ESTILO.md) dice qué se escribe en el vault, `tuku … -h` dice qué hace cada comando, y [`docs/tuku.md`](docs/tuku.md) es referencia débil hasta que se reescriba en retrospectiva.
 
 Lo construido hasta ese día (epics, escenarios, `devel/VAULT/` y el diario anterior) está en el tag `pre-tuku-jpg`, con un checkout en `../tuku-pre-jpg/`. Se lee para sacar ideas, no se sigue:
 
@@ -80,8 +79,8 @@ El template es el vault de simulación `tuku-pyme` recién instalado ([`template
 
 ## Reglas de implementación (`src/`)
 
-- **Principio 1 (soberanía y offline):** Todo comando de TUKU opera localmente sobre archivos Markdown, y su ayuda dice qué archivos toca y cómo, con precisión para hacerlo con un editor ([`spec/tuku.md`](spec/tuku.md)). Si una función solo es operable mediante el software, viola el principio 1.
-- **Contrato de CLI ([`spec/tuku.md`](spec/tuku.md)):** Los códigos de salida son contrato y viven en su tabla. Toda salida de error o rechazo debe nombrar explícitamente el defecto y la acción correctiva sugerida. Una sola salida en prosa humana (sin flags como `--json`).
+- **Principio 1 (soberanía y offline):** Todo comando de TUKU opera localmente sobre archivos Markdown, y su ayuda dice qué archivos toca y cómo, con precisión para hacerlo con un editor ([`docs/tuku.md`](docs/tuku.md)). Si una función solo es operable mediante el software, viola el principio 1.
+- **Contrato de CLI ([`docs/tuku.md`](docs/tuku.md)):** Los códigos de salida son contrato y viven en su tabla. Toda salida de error o rechazo debe nombrar explícitamente el defecto y la acción correctiva sugerida. Una sola salida en prosa humana (sin flags como `--json`).
 - **Tres capas, y `tuku/cli/` es solo la de arriba.** El núcleo son funciones puras de texto a texto, sin disco, y es donde vive la lógica: `entry.add`, `todo.abrir`, `note.lint`. Encima, un caso de uso por comando en el módulo de su noun (`entry.add_al_vault`, `todo.cerrar_en_vault`, `note.crear_con_constancia`), que lee el vault, llama a su planner (`todo.plan_open`, `entry.plan_add`, `note.plan_create`) y entrega lo que decidió al ejecutor único [`plan.apply`](src/tuku/plan.py), que escribe solo lo que difiere, regenera lo derivado y devuelve un [`Resultado`](src/tuku/resultado.py). El planner es una función pura: recibe lo leído (`State`) y el instante (`now`), y devuelve un `Change` (los textos nuevos por ruta, el mensaje y los avisos) o el rechazo, así que sus reglas se prueban sobre texto, sin vault. Arriba del todo, [`tuku/cli/`](src/tuku/cli), un módulo por noun: argparse y la traducción de ese `Resultado` a texto y código de salida, nada más. Una regla del sistema que termine dentro de un `_cmd_*` está en la capa equivocada, y la señal es que solo se puede probar con un escenario E2E. El núcleo puro de cada noun puede vivir en su propio módulo (`todo_core`, `scope_tree`), que el módulo del noun reexporta. El reloj se lee una sola vez, en [`cli.main`](src/tuku/cli/__init__.py), y baja como `now` hasta el caso de uso: ningún otro módulo llama a `date.today()` ni a `datetime.now()`.
 - **Código en inglés:** identificadores, docstrings y comentarios del código nuevo van en inglés, sin mezclar castellano. Los mensajes que ve quien invoca `tuku` y los `.md` siguen en español. Lo existente no se renombra salvo que cambie por otra razón.
 - **Centralización de lecturas:** Ningún comando lee archivos de configuración o reglas por su cuenta. Toda lectura de los `Valores` y las clasificaciones de `LIBRO-DE-ESTILO.md` se delega a [`src/tuku/config.py`](src/tuku/config.py).
