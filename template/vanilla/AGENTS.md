@@ -29,7 +29,7 @@ Cualquier agente ejecuta SIEMPRE estos pasos en este orden ANTES de responder.
 2. Lee la salida de `tuku context`
 3. Lee `tuku/agents/APRENDIDO.md`
 4. Lee `tuku/agents/PIZARRA.md`, sus reglas, y atiende lo dirigido a ti.
-5. Revisa `tuku/agents/TAREAS.md` y toma solo las tuyas (columna `Agente`) que estén abiertas columna `Estado`. Cuando comiences a trabajar, cambia el estado a "en curso". Si la tarea falla, devuélvela a `abierta` con `tuku agents release <agente>`, suma 1 a `Intentos` y avisa en `PIZARRA.md`; al tercer intento pasa a `bloqueada`.
+5. Toma tus tareas vencidas con `tuku agents take <agente>`, que las deja `en curso`, y trabaja las filas `en curso` de tu columna `Agente` en `tuku/agents/TAREAS.md`. Al terminar una, borra su fila. Si falla, devuélvela a `abierta` con `tuku agents release <agente>`, suma 1 a `Intentos` y avisa en `PIZARRA.md`; al tercer intento pasa a `bloqueada`.
 6. Atiende la petición del usuario considerando el contexto recién leído.
 
 ## Cómo se comunican

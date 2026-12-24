@@ -15,7 +15,6 @@ Lo construido vive en la [guía de agentes](../../template/vanilla/tuku/agents/G
 
 ## Despacho
 
-- **Defecto: nadie toma ni lanza las tareas ajenas.** `tuku agents take` existe y ningún `AGENTS.md` lo nombra. El paso 5 del [`AGENTS.md`](../../template/vanilla/AGENTS.md) manda cambiar el estado a mano, y el [asistente](../../template/vanilla/tuku/agents/asistente/AGENTS.md) corre `tuku agents due` sin instrucción de lanzar a los demás.
 - **Despertador fuera de conversación.** Un proceso determinista corre `tuku agents due` y arranca el arnés solo si hay filas vencidas.
 - **Tareas huérfanas.** Si un subagente muere, su fila queda `en curso` para siempre. Hace falta registrar cuándo se tomó y liberar las vencidas.
 - **Claim atómico.** `take` necesita un candado sobre `TAREAS.md` para que dos procesos no tomen la misma fila.
