@@ -1,6 +1,6 @@
 # TUKU: glosario
 
-Una línea por término. El formato de cada cosa está en el [libro de estilo](../template/vanilla/LIBRO-DE-ESTILO.md) y el porqué en los [principios](principios.md).
+Una línea por término. El formato de cada cosa está en el [libro de estilo](https://github.com/pewma-ai/tuku/blob/devel/template/vanilla/LIBRO-DE-ESTILO.md) y el porqué en los [principios](principios.md).
 
 ## Lo básico
 

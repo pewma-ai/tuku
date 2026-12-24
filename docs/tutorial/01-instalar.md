@@ -2,7 +2,7 @@
 
 > Qué quedó en disco, qué es tuyo y qué es de TUKU.
 
-Con [`uv`](https://docs.astral.sh/uv/) y `git`, trae TUKU y crea tu primer vault:
+Con `uv` y `git`, trae TUKU y crea tu primer vault:
 
 ```bash
 git clone --branch devel https://github.com/pewma-ai/tuku.git
@@ -16,7 +16,7 @@ Crea el **vault**, la carpeta con todo lo necesario, y deja `tuku` en `~/.tuku/b
 
 ## Mira la carpeta
 
-Todo es texto. Para mirarlo conviene [Obsidian](https://obsidian.md), que muestra los recuadros y las transclusiones.
+Todo es texto. Para mirarlo conviene Obsidian, que muestra los recuadros y las transclusiones.
 
 | Archivo | Qué guarda |
 | --- | --- |

@@ -1,6 +1,6 @@
 # docs
 
-El porqué de TUKU. Qué hace el comando está en [`tuku.md`](tuku.md) y cómo se construye, en [`../DEVEL.md`](../DEVEL.md).
+El porqué de TUKU. Qué hace el comando está en [`tuku.md`](tuku.md) y cómo se construye, en [`../DEVEL.md`](https://github.com/pewma-ai/tuku/blob/devel/DEVEL.md).
 
 | Documento                                    | Qué contiene                                                  |
 | -------------------------------------------- | ------------------------------------------------------------- |

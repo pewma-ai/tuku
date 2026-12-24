@@ -2,7 +2,7 @@
 
 > El vault de Andrea y qué sabe tu agente de él.
 
-Con [`uv`](https://docs.astral.sh/uv/), desde la raíz de este repositorio, instala un vault:
+Con `uv`, desde la raíz de este repositorio, instala un vault:
 
 ```bash
 uv run python -m tuku.install ../pyme-replica

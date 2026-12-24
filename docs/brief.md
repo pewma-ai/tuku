@@ -41,7 +41,7 @@ La bitácora sirve al tiempo, los ámbitos a la estructura, las notas a la delib
 
 ## Qué trae de fábrica
 
-El vault por defecto está en [la plantilla "vanilla"](../template/vanilla/) más el código:
+El vault por defecto está en [la plantilla "vanilla"](https://github.com/pewma-ai/tuku/tree/devel/template/vanilla) más el código:
 
 | Trae | Para qué |
 | --- | --- |
@@ -53,7 +53,7 @@ El vault por defecto está en [la plantilla "vanilla"](../template/vanilla/) má
 | `index.md` y `log.md` | Qué hay en el vault, en formato OKF |
 | `tuku/` | El equipo de agentes con sus skills, el código, los docs y los tests |
 
-Y un equipo de seis. Por defecto habla el asistente, y a los demás se los llama por su nombre ([guía de agentes](../template/vanilla/tuku/agents/GUIA_DE_AGENTES.md)):
+Y un equipo de seis. Por defecto habla el asistente, y a los demás se los llama por su nombre ([guía de agentes](https://github.com/pewma-ai/tuku/blob/devel/template/vanilla/tuku/agents/GUIA_DE_AGENTES.md)):
 
 | Agente       | Qué hace                                                        |
 | ------------ | --------------------------------------------------------------- |
@@ -64,7 +64,7 @@ Y un equipo de seis. Por defecto habla el asistente, y a los demás se los llama
 | 🪶 Escriba   | Notas, personas, ideas y búsquedas en la web                    |
 | 🛠️ Cuñado   | Los favores que yo le enseñe (skills personales)                |
 
-El equipo tiene sus [cadencias](../template/vanilla/tuku/agents/CADENCIAS_AGENTES.md) (ronda diaria, limpieza los viernes, radar los jueves), y las mías viven en cada ámbito. De fábrica los períodos son `semana laboral` y `fin de semana`, `AHORA.md` guarda dos semanas y muestra siete días de pendientes; todo se cambia en los `Valores` del libro.
+El equipo tiene sus [cadencias](https://github.com/pewma-ai/tuku/blob/devel/template/vanilla/tuku/agents/CADENCIAS_AGENTES.md) (ronda diaria, limpieza los viernes, radar los jueves), y las mías viven en cada ámbito. De fábrica los períodos son `semana laboral` y `fin de semana`, `AHORA.md` guarda dos semanas y muestra siete días de pendientes; todo se cambia en los `Valores` del libro.
 
 ## Cómo se ve en uso
 

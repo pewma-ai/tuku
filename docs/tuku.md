@@ -7,9 +7,9 @@
 
 ## Quién manda
 
-1. **El [libro de estilo](../template/vanilla/LIBRO-DE-ESTILO.md) manda sobre todo.** Dice qué se escribe y cómo, y cualquier cosa debe ser compatible con él: un comando `tuku`, una persona o un agente. Si un comando lo contradice, el defecto está en el comando.
+1. **El [libro de estilo](https://github.com/pewma-ai/tuku/blob/devel/template/vanilla/LIBRO-DE-ESTILO.md) manda sobre todo.** Dice qué se escribe y cómo, y cualquier cosa debe ser compatible con él: un comando `tuku`, una persona o un agente. Si un comando lo contradice, el defecto está en el comando.
 2. **Este archivo manda sobre el código de los comandos.** Si discrepan, el defecto está en el código, salvo que este archivo contradiga al libro.
-3. **`tuku … -h` es el detalle**, y los unit tests son el comportamiento verificado. [`test_superficie.py`](../tests/unitarios/test_superficie.py) compara el mapa de abajo con el árbol de argparse.
+3. **`tuku … -h` es el detalle**, y los unit tests son el comportamiento verificado. [`test_superficie.py`](https://github.com/pewma-ai/tuku/blob/devel/tests/unitarios/test_superficie.py) compara el mapa de abajo con el árbol de argparse.
 
 Esta spec cambia cuando el uso la contradice: el experimento manda sobre ella, no al revés.
 

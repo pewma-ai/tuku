@@ -34,7 +34,7 @@ El LLM vive en los extremos: interpretar el dictado (cuántos hechos son, sobre 
 
 ### 5. Las reglas se escriben en prosa, en un solo lugar
 
-Cómo se escribe y organiza el vault vive en un texto que leemos la máquina y yo, y de ahí nacen los automatismos. El código viaja en el vault, apartado de lo que escribo: puedo cambiarlo y una actualización respeta mis cambios. Si el código contradice la prosa, el defecto está en el código.
+Cómo se escribe y organiza el vault vive en el **LIBRO DE ESTILOS** que leemos la máquina y yo, y de ahí nacen los automatismos. El código viaja en el vault, apartado de lo que escribo: puedo cambiarlo y una actualización respeta mis cambios. Si el código contradice la prosa, el defecto está en el código.
 
 ### 6. Tres ejes, y un conjunto canónico que no se regenera
 
@@ -48,7 +48,7 @@ Los directorios siguen la estructura de mi vida, y en ellos **la regla más cerc
 
 ### 8. Lo que se infiere sobre alguien se le podría mostrar
 
-Sobre mí, lo observado se redacta como descripción revisable (*he visto que con estos clientes sueles…*), nunca como norma. Sobre un tercero, además, solo lo que sirve para trabajar mejor con esa persona: **lo que no se le podría mostrar no se escribe**.
+Considerar el respeto y privacidad. Sobre mí, lo observado se redacta como descripción revisable (*he visto que con estos clientes sueles…*), nunca como norma. Sobre un tercero, además, solo lo que sirve para trabajar mejor con esa persona: **lo que no se le podría mostrar no se escribe**.
 
 ### 9. Reconstruir lo derivado debe devolver lo mismo
 
