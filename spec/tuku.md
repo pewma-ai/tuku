@@ -22,6 +22,8 @@ Esta spec cambia cuando el uso la contradice: el experimento manda sobre ella, n
 - **Todo mutador es idempotente.** Repetirlo completa lo que falta y no duplica nada. Por eso el comando que repara un defecto es el comando original.
 - **Verificar no repara.** `doctor` nombra el defecto y la corrección y no modifica archivos; `fix` aplica lo determinista y devuelve como decisiones lo que requiere juicio.
 - **Lo que deriva solo no cuenta como edición.** Las vistas de `AHORA.md`, las páginas de ámbito, `RESUMEN-AMBITOS.md`, el índice, las bitácoras y el traspaso de días fuera de la ventana conservan la fecha de modificación del archivo (`os.utime`, igual en macOS, Linux y Windows); la fecha de creación y la de cambio del inodo no se pueden fijar. La fecha cambia solo cuando el autor, o un comando que él invoca por su contenido (`entry create`, `todo open`), edita.
+- **Lo que un comando crea dice quién lo creó.** `note create`, `scope create` y `agents plan` escriben en el frontmatter del archivo nuevo `generated: { by, at }` y, con `--agent AGENTE`, `by: "agent:AGENTE"` y `x-tuku-authors`. Sin `--agent`, `by` es `tuku`; `agents plan` usa `estratega`. En un archivo que ya existe, `generated` se conserva tal cual.
+- **El reloj se puede fijar.** `TUKU_NOW` (`AAAA-MM-DD` o `AAAA-MM-DD HH:MM`) reemplaza el ahora, para un vault de simulación.
 - **Fuera de un vault no opera.** Sin ninguno de los archivos requeridos, rechaza con código 1 y no lee ni escribe. `tuku init` rechaza además el home del usuario y todo directorio que lo contenga, aun con `--force`.
 - **Escribe con el vault abierto en otro editor.** Cada archivo se reemplaza de una vez y solo si no cambió desde que se leyó; si cambió, reintenta y, si sigue chocando, dice qué quedó escrito y que repetir el comando completa el resto.
 
@@ -29,14 +31,14 @@ Esta spec cambia cuando el uso la contradice: el experimento manda sobre ella, n
 
 `tuku SUSTANTIVO VERBO [POSICIONAL] [--opción]`, y cada pieza significa lo mismo en todos los comandos.
 
-- **Sustantivos:** `entry`, `todo`, `scope` y `note` son las cosas del vault. `process` y `context` llevan un `TEMA`. `init`, `doctor`, `regenerate` y `fix` actúan sobre el vault entero.
-- **Verbos:** `create` nace, `open` y `close` abren y cierran lo que tiene ciclo de vida, `update` cambia atributos, `move` cambia de dónde cuelga, `rename` cambia la identidad y con ella cada link, `archive` saca de circulación sin borrar.
+- **Sustantivos:** `entry`, `todo`, `scope` y `note` son las cosas del vault, y `agents` es la operación del equipo de agentes. `init`, `process`, `context`, `doctor`, `regenerate` y `fix` actúan sobre el vault entero; los cuatro últimos aceptan un `TEMA`.
+- **Verbos:** `create` nace, `open` y `close` abren y cierran lo que tiene ciclo de vida, `update` cambia atributos, `merge` combina, `move` cambia de dónde cuelga, `rename` cambia la identidad y con ella cada link, `archive` saca de circulación sin borrar.
 - **Opciones:** un parámetro tiene un solo significado en todo el CLI, y un comando nuevo usa el que ya existe antes de inventar otro. `--at` es cuándo ocurrió, `--scope` y `--parent` dicen dónde va, `--body` es el contenido, `--match` ubica un registro, `--since` dice desde cuándo leer, `--no-X` omite un efecto colateral. Solo `-h` y `-v` tienen forma corta.
 - **`TEMA`** es el nombre de la cosa y significa lo mismo en `doctor`, `fix`, `regenerate` y `context`. Uno desconocido es un error de uso.
 
 ## Salida y códigos
 
-Un solo mensaje en prosa, para persona y para agente. Sin `--json`: los códigos de salida son el canal para máquinas.
+Un solo mensaje en prosa, para persona y para agente. Los códigos de salida son el canal para máquinas; la única salida JSON es `agents due --json`.
 
 | Código | Significa | Qué hacer |
 | --- | --- | --- |
@@ -65,6 +67,7 @@ flowchart LR
         NOTE["note"]
         PROC["process"]
         CTX["context"]
+        AGENTS["agents"]
         MANT["doctor · fix · regenerate"]
     end
     subgraph VAULT["Vault"]
@@ -73,6 +76,7 @@ flowchart LR
         PE["PENDIENTES.md"]
         AM["ambitos/"]
         NO["notas/"]
+        AG["agents/ y reportes/"]
         LI["LIBRO-DE-ESTILO.md"]
         DER["Lo derivado"]
     end
@@ -83,6 +87,8 @@ flowchart LR
     TODO -->|"close deja constancia"| AH
     SCOPE -->|"crea y reorganiza"| AM
     NOTE -->|"escribe"| NO
+    AGENTS -->|"tareas, bitácora y plan"| AG
+    AGENTS -->|"cadencias y plan abren filas"| PE
     PROC -.->|"lista procesos/"| VAULT
     CTX -.->|"lee, sin escribir"| VAULT
     MANT -.->|"doctor revisa"| VAULT
@@ -92,10 +98,10 @@ flowchart LR
     classDef lee fill:#fce7f3,color:#831843,stroke:#f9a8d4
     classDef archivo fill:#f1f5f9,color:#334155,stroke:#cbd5e1
     classDef derivado fill:#fef3c7,color:#92400e,stroke:#fcd34d
-    class INIT,ENTRY,TODO,SCOPE,NOTE escribe
+    class INIT,ENTRY,TODO,SCOPE,NOTE,AGENTS escribe
     class CTX,PROC lee
     class MANT escribe
-    class AH,PE,AM,NO,LI archivo
+    class AH,PE,AM,NO,AG,LI archivo
     class DER derivado
 ```
 
@@ -105,7 +111,7 @@ flowchart LR
 tuku init DIR [--variant] [--force]
 ```
 
-Copia el template al directorio sin tocar la red y siembra `AHORA.md` con el foco, sin días. Rechaza un destino con contenido salvo `--force`.
+Copia el template al directorio sin tocar la red y escribe el primer registro, «Instalé Tuku», en `AHORA.md` y en `log.md`. Rechaza un destino con contenido salvo `--force`.
 
 ## entry
 
@@ -131,19 +137,19 @@ Abre y cierra pendientes. `todo open` escribe solo la fila en `PENDIENTES.md` (n
 ## scope
 
 ```text
-tuku scope create NOMBRE [--parent] [--keyword…] [--since]
+tuku scope create NOMBRE [--parent] [--keyword…] [--since] [--agent] [--batch]
 tuku scope update NOMBRE [--keyword…] [--focus FRASE]
 tuku scope move NOMBRE [--parent]
 tuku scope rename NOMBRE NUEVO
 tuku scope archive NOMBRE [--batch]
 ```
 
-Crea y reorganiza el árbol de `ambitos/`. `move`, `rename` y `archive` recalculan los links de todo el vault, también los de las bitácoras. Capítulo Ámbito. La página de cada ámbito la rehace `tuku` en dos secciones: `## Esta semana`, con los días que `AHORA.md` aún tiene, y `## Actividad reciente`, con los registros del ámbito de los últimos `scope_days` días (30 por defecto) tomados de `bitacoras/`, sin repetir los días de `AHORA.md`. Lo anterior lo resume el agente, un resumen por mes cerrado, en secciones propias de la página que `tuku` no reescribe.
+Crea y reorganiza el árbol de `ambitos/`. `update` suma `keywords`, lo que delata al ámbito cuando se lo menciona, y `--focus` fija su foco en `x-tuku-focus`, que se ve arriba de `AHORA.md` y en el resumen de ámbitos. `move`, `rename` y `archive` recalculan los links de todo el vault, también los de las bitácoras. Capítulo Ámbito. La página de cada ámbito la rehace `tuku` en dos secciones: `## Esta semana`, con los días que `AHORA.md` aún tiene, y `## Actividad reciente`, con los registros del ámbito de los últimos `scope_days` días (30 por defecto) tomados de `bitacoras/`, sin repetir los días de `AHORA.md`. Lo anterior lo resume el agente, un resumen por mes cerrado, en secciones propias de la página que `tuku` no reescribe.
 
 ## note
 
 ```text
-tuku note create TÍTULO (--body | --body-file) [--scope [--why]] [--alias…]
+tuku note create TÍTULO (--body | --body-file) [--scope [--why]] [--alias…] [--agent] [--no-record]
 tuku note rename TÍTULO NUEVO
 tuku note archive NOTA [--superseded-by] [--batch]
 ```
@@ -156,7 +162,7 @@ Escribe la nota en `notas/` y deja su constancia en la bitácora. `rename` y `ar
 tuku process
 ```
 
-Una rutina con nombre. Sin nombre lista las que el autor escribe en `procesos/` y las que `tuku` traiga como comando, hoy ninguna. Solo lee.
+Las rutinas con nombre: lista las que el autor escribe en `procesos/`, que el agente ejecuta leyendo su archivo. Solo lee.
 
 ## context
 
@@ -164,32 +170,37 @@ Una rutina con nombre. Sin nombre lista las que el autor escribe en `procesos/` 
 tuku context [TEMA] [--since] [--day] [--late] [--chapter]
 ```
 
-Lo que el agente necesita para decidir, sin abrir archivos. Solo lee. **Sin tema, si el libro de estilo tiene capítulos con `#todo:` bajo el título, no trae el contexto sino la entrevista de instalación**: un texto con el capítulo completo de cada `#todo:` (las instrucciones y las preguntas son del template, no del código) que le pide al agente entrevistar al usuario, una pregunta por vez y con sus métodos nativos, escribir cada capítulo con sus palabras, borrar el `#todo:`, correr `tuku doctor stylebook` y volver a leer `tuku context`. Así el `AGENTS.md` del vault no cambia: la entrevista llega por el comando. Sin esos `#todo:`, sin tema trae los capítulos `El autor` y `Capacidad y restricciones` del libro y la línea `Período en curso` si `AHORA.md` tiene `period`, los registros desde `context_since_days`, los ámbitos (bajo el título «Otros ámbitos» y sin los que ya aparecen en los registros, que dicen más que sus keywords) y al final la línea `INSTRUCCIÓN AL AGENTE: si la sesión sigue activa pasadas las HH:mm, vuelve a ejecutar tuku context antes de responder`, con la hora de ahora más una. `context style` devuelve el libro tal cual, entero o un capítulo. `context cadence` y `context learned` solo entran si se piden: las cadencias vivas con su origen, y las inferencias de `agentes/APRENDIDO.md` con su estado y su evidencia.
+Lo que el agente necesita para decidir, sin abrir archivos. Solo lee.
 
-## assistant
+- **Entrevista de instalación:** sin tema, si el libro de estilo tiene capítulos con `#todo:` bajo el título, trae en vez del contexto el capítulo completo de cada uno (las instrucciones y las preguntas son del template, no del código) y le pide al agente entrevistar al usuario, escribir cada capítulo con sus palabras, borrar el `#todo:`, correr `tuku doctor stylebook` y volver a leer `tuku context`. Así el `AGENTS.md` del vault no cambia: la entrevista llega por el comando.
+- **Sin tema:** los capítulos `El autor` y `Capacidad y restricciones` del libro y el período en curso; lo que `AHORA.md` lleva arriba (entre otras cosas, la ventana de pendientes) y los registros desde `context_since_days`; todos los ámbitos con sus `keywords`; y la instrucción de volver a correrlo pasada una hora.
+- **Con tema:** `entry`, `scope`, `todo` y `style` (el libro entero, o un capítulo con `--chapter`) traen solo eso. `cadence` (las cadencias de `ambitos/` con su origen) y `learned` (las inferencias de `agents/APRENDIDO.md`) solo entran si se piden. `note` todavía no trae nada.
+
+## agents
 
 ```text
 tuku agents day
 tuku agents due [--agente AGENTE] [--json]
 tuku agents take AGENTE
 tuku agents release AGENTE
-tuku agents plan [--period]
+tuku agents plan [--period] [--agent]
 tuku agents log --body TEXTO
 tuku agents cadences
 tuku agents link ARCHIVO DESTINO --to|--broken
 tuku agents stylebook set-periods VALOR…
 ```
 
-La operación del equipo de agentes: cada pieza es un comando que un agente corre solo y que también se corre a mano ([borrador](../devel/borradores/agentes.md)). La nombran los `AGENTS.md` de `agentes/`. Una tarea lleva en la columna `Agente` quién la hace: `asistente`, `conserje`, `contralor`, `estratega`, `escriba` o `cuñado`.
+La operación del equipo de agentes: cada pieza es un comando que un agente corre solo y que también se corre a mano ([borrador](../devel/borradores/agentes.md)). La nombran los `AGENTS.md` de `agents/`. Una tarea lleva en la columna `Agente` quién la hace: `asistente`, `conserje`, `contralor`, `estratega`, `escriba` o `cuñado`.
 
-- `day` es el tick: sin LLM y sin git, procesa el día de hoy. Antes de `day_starts` (de los Valores del libro, 06:00 por defecto) el día no empieza y no escribe. Archiva, emite las cadencias, rehace las vistas, anota en `agentes/BITACORA.md` lo que abrió o dejó esperando y mueve el cursor `**Último día procesado:**`. Si el cursor está a dos o más días (TUKU durmió) no emite lo atrasado: procesa solo hoy, anota los días que no corrieron y abre la tarea `preguntar cuánto ponerse al día`. Correrlo otra vez el mismo día no cambia nada.
-- `day` también aplica el período. Una tarea de período termina su detalle en `(período: VALOR)` y vence el día en que ese período empieza; el tick toma la última que vence hoy o antes, escribe `period: VALOR` en el frontmatter de `AHORA.md` (el archivado lo conserva), anota `período: VALOR desde AAAA-MM-DD` en la bitácora y la cierra. Al cambiar de período abre además los pendientes de las cadencias de evento (`Cuándo: al entrar en VALOR` o `al entrar en VALOR, el jueves del período`), con `--due` el día en que el período empieza o el primer día de la semana pedido desde ese día. Sin tarea de período para hoy, si `AHORA.md` ya tiene `period`, lo conserva y abre `decidir el período de hoy`, salvo que haya una tarea de período futura. El vocabulario es `periods` en los Valores del libro; `tuku doctor period` avisa si el `period` de `AHORA.md` no está en él.
-- `plan` escribe el capítulo `Plan` del período que empieza, en el archivo `reportes/AAAA-MM-DD_AAAA-MM-DD_<período>.md` (desde y hasta, con `type: Report`, `description`, `period`, `from` y `to`), donde el contralor escribe después el reporte a mano, con juicio, según `template_reporte.md`: los pendientes abiertos con fecha dentro del período, las cadencias que emiten en él y lo atrasado del anterior; la intención, lo que no entra y las señales a vigilar quedan como `Por redactar.`. Sin `--period` planea el que está en curso. Un capítulo `Plan` que ya existe no se toca. Abre una vez el pendiente `revisar el plan del período X (desde AAAA-MM-DD)`.
-- `agentes/APRENDIDO.md` (`type: Learned`) lo escribe el agente a mano, sin comando: una sección `##` con la regla en una línea, y debajo un párrafo `[NOMBRE_AGENTE:] Evidencia: cita. sorpresa/aprendizaje/nota` (el prefijo de agente es opcional y la palabra `Evidencia:` va en línea). `tuku context learned` las imprime y `tuku doctor` rechaza una inferencia sin evidencia o con un estado desconocido. La forma vieja (`Estado:`, `Tema:` y la lista `Evidencia:` con `- AAAA-MM-DD: registro`) sigue leyéndose.
-- `log` anota una línea en la bitácora bajo el día de hoy, y no la repite si ya está.
-- `agentes/TAREAS.md` (el trabajo del equipo: tareas, no pendientes) lo editan los agentes a mano. `day` lo diagnostica (tareas sin agente válido, vencidas, bloqueadas o sin próximo período futuro), normaliza sus horas a `HH:MM` (06:00 por defecto) y aplica las tareas de período; `cadences` abre en él `decidir qué hacer con el pendiente anterior de <cadencia>`. `due` lista las tareas abiertas cuyo `Vence` ya llegó, agrupadas por agente y sin escribir; `take AGENTE` las marca `en curso` para que otro agente no las tome, y `release AGENTE` devuelve a `abierta` las que ese agente tenía `en curso`.
-- `stylebook` agrupa los cambios que el asistente hace en el libro de estilo, para poder enganchar hooks. `set-periods` escribe `periods` en los Valores del libro y comprueba que sigan siendo YAML válido.
-- `cadence emit` abre como `tuku todo open --due` los pendientes de las cadencias de calendario que caen en la ventana, y deja el cursor en `**Emitida hasta:**` de cada una. Si existe `agentes/BITACORA.md` anota en ella lo que abre.
+- `day` es el tick: sin LLM y sin git, procesa el día de hoy. Antes de `day_starts` (de los Valores del libro, 06:00 por defecto) el día no empieza y no escribe. Aplica el período, poda lo viejo de `agents/BITACORA.md`, las bitácoras de cada agente y `agents/PIZARRA.md`, mueve el cursor `**Último día procesado:**`, archiva y rehace las vistas, y diagnostica `agents/TAREAS.md`. Las cadencias las emite `cadences`, aparte.
+- El período: una tarea de período termina su detalle en `(período: VALOR)` y vence el día en que ese período empieza. `day` toma la última que vence hoy o antes, escribe `period: VALOR` en el frontmatter de `AHORA.md`, lo anota en la bitácora y saca la tarea de la tabla. Sin tarea, el período se conserva. El vocabulario es `periods` en los Valores del libro.
+- `cadences` abre como `tuku todo open --due` los pendientes de las cadencias de calendario de `ambitos/` que caen en la ventana, y deja el cursor en `**Emitida hasta:**` de cada una. Las demás (`al entrar en …` y las que no calzan con la gramática) salen en el mensaje para que el agente las evalúe. Si existen `agents/BITACORA.md` y `agents/TAREAS.md`, anota lo que abre o deja esperando y abre la tarea de decidir qué hacer con el pendiente anterior.
+- `plan` escribe el capítulo `Plan` del período en `reportes/AAAA-MM-DD_AAAA-MM-DD_<período>.md` (desde y hasta), donde el contralor escribe después el reporte a mano, según `template_reporte.md`. Lista lo determinista (pendientes con fecha, cadencias, atrasados) y deja `Por redactar.` donde va juicio. Sin `--period` planea el que está en curso, un `Plan` que ya existe no se toca y abre una vez el pendiente de revisarlo.
+- `due` lista las tareas abiertas cuyo `Vence` ya llegó; `take AGENTE` las marca `en curso` para que otro no las tome, y `release AGENTE` devuelve a `abierta` las que ese agente tenía `en curso`.
+- `log` anota una línea en `agents/BITACORA.md` bajo el día de hoy, y no la repite.
+- `link` corrige un link roto de un archivo, también de `bitacoras/`, o lo marca como `(link roto)`.
+- `stylebook` agrupa los cambios que el asistente hace en el libro de estilo, para poder enganchar hooks.
+- `agents/TAREAS.md` (el trabajo del equipo: tareas, no pendientes) y `agents/APRENDIDO.md` (`type: Learned`, una sección `##` por regla con su `Evidencia:`) los escriben los agentes a mano.
 
 ## Mantención
 
@@ -199,7 +210,7 @@ tuku fix [TEMA]
 tuku regenerate [TEMA]
 ```
 
-Se distinguen por lo que escriben. `doctor` no escribe nada y verifica el vault entero o un tema; `doctor archive` revisa que cada bitácora anual diga en `from` y `to` el año de su nombre y que su sello coincida con su texto, y avisa de los días de `AHORA.md` anteriores a la ventana y de lo que dejaron los ciclos de un vault anterior; `doctor stylebook` avisa los capítulos del libro del vault que llevan una línea `#todo:` justo bajo el título (`#todo: personalizar este capítulo` en el template, `#todo: el usuario debe revisar este capítulo` en un capítulo copiado del template; los resuelve el autor o la entrevista de instalación y borra la línea) y los capítulos y los valores del libro del template que le faltan (como `periods`), con su texto, y el agente del vault los incorpora; `doctor period` avisa si el `period` del frontmatter de `AHORA.md` no está en `periods` de los Valores; `doctor learned` revisa que `agentes/APRENDIDO.md` tenga `type` y que cada inferencia tenga evidencia y un estado válido. `fix TEMA` repara solo lo determinista y devuelve lo demás como decisiones. `fix` sin tema es el ciclo para un cron: aplica todos los `fix`, corre `doctor` y deja la salida del doctor con lo que pide un agente; sano y sin cambios son una línea y código 0, y con hallazgos sale por `stdout` con código 1. El cron y el agente que recibe los hallazgos son del autor: `tuku` solo pone el comando y los códigos. `regenerate` rehace solo lo derivado: las vistas de pendientes (con el resumen por ámbito), la actividad de los ámbitos y los `index.md` (temas `todo`, `scope` e `index`).
+Se distinguen por lo que escriben. `doctor` no escribe nada y verifica el vault entero o un tema; `doctor archive` revisa que cada bitácora anual diga en `from` y `to` el año de su nombre y que su sello coincida con su texto, y avisa de los días de `AHORA.md` anteriores a la ventana y de lo que dejaron los ciclos de un vault anterior; `doctor stylebook` avisa los capítulos del libro del vault que llevan una línea `#todo:` justo bajo el título (`#todo: personalizar este capítulo` en el template, `#todo: el usuario debe revisar este capítulo` en un capítulo copiado del template; los resuelve el autor o la entrevista de instalación y borra la línea) y los capítulos y los valores del libro del template que le faltan (como `periods`), con su texto, y el agente del vault los incorpora; `doctor period` avisa si el `period` del frontmatter de `AHORA.md` no está en `periods` de los Valores; `doctor learned` revisa que `agents/APRENDIDO.md` tenga `type` y que cada inferencia tenga evidencia y un estado válido. `fix TEMA` repara solo lo determinista y devuelve lo demás como decisiones. `fix` sin tema es el ciclo para un cron: aplica todos los `fix`, corre `doctor` y deja la salida del doctor con lo que pide un agente; sano y sin cambios son una línea y código 0, y con hallazgos sale por `stdout` con código 1. El cron y el agente que recibe los hallazgos son del autor: `tuku` solo pone el comando y los códigos. `regenerate` rehace solo lo derivado: las vistas de pendientes (con el resumen por ámbito), la actividad de los ámbitos y los `index.md` (temas `todo`, `scope` e `index`).
 
 ## La ayuda es la spec del detalle
 
