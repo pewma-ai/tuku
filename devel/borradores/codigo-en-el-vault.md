@@ -120,7 +120,7 @@ Antes de escribir, el agente copia `tuku/` en `~/.tuku` para poder volver atrás
 
 ## Plan de implementación
 
-Para una sesión nueva: leer [`DEVEL.md`](../../DEVEL.md), este documento y las [decisiones abiertas](README.md#decisiones-abiertas). Cada fase termina con `uv run ruff check .`, `uv run python tests/tipos.py` y `uv run pytest --unittests` en verde, y con un commit. Los tutoriales con agente se corren solo si el autor los pide.
+Para una sesión nueva: leer [`DEVEL.md`](../../DEVEL.md), este documento y las [decisiones abiertas](README.md#decisiones-abiertas). Cada fase termina con `uv run ruff check .`, `uv run python tests/tipos.py` y `uv run pytest --unittests` en verde, y con un commit. El único tutorial con agente del plan es el de la fase 9.
 
 ### Fase 0: decidir con el autor
 
@@ -132,7 +132,7 @@ Para una sesión nueva: leer [`DEVEL.md`](../../DEVEL.md), este documento y las 
 
 ### Fase 1: `agents/` pasa a `tuku/agents/`
 
-Si el `tuku` de la máquina está instalado en modo editable desde este repositorio ([entorno](../entorno-devel.md#instalación-de-tuku)), estas rutas dejan de calzar con `tuku-jpgil` apenas se cambian. Trabajar en otra rama o migrar `tuku-jpgil` en el mismo momento.
+Si el `tuku` de la máquina está instalado en modo editable desde este repositorio ([entorno](../entorno-devel.md#instalación-de-tuku)), estas rutas dejan de calzar con `tuku-jpgil` apenas se cambian. Trabajar en otra rama y volver a `devel` en la fase 10.
 
 - [ ] Cambiar las rutas en [`agentic_core.py`](../../src/tuku/agentic_core.py), [`agentic.py`](../../src/tuku/agentic.py), [`learned_core.py`](../../src/tuku/learned_core.py), [`cadence.py`](../../src/tuku/cadence.py), [`index.py`](../../src/tuku/index.py) y el resto de lo que salga al buscar `agents/`.
 - [ ] Mover `template/vanilla/agents/` a `template/vanilla/tuku/agents/` y corregir los enlaces relativos de reglas y skills.
@@ -177,10 +177,23 @@ Si el `tuku` de la máquina está instalado en modo editable desde este reposito
 - [ ] Guía del agente con la tabla de [Actualizar](#actualizar): fusiona, pregunta y verifica con los tests y `tuku doctor`.
 - [ ] Prueba con un vault que tenga un archivo modificado por los dos lados.
 
-### Fase 9: migrar y documentar
+### Fase 9: pasar el tutorial corto
 
-- [ ] Migrar `tuku-jpgil`, con autorización del autor.
-- [ ] Actualizar [`docs/`](../../docs/README.md) (principio 5, brief, tutoriales), [`README.md`](../../README.md), [`DEVEL.md`](../../DEVEL.md) y [`devel/entorno-devel.md`](../entorno-devel.md).
+- [ ] Adaptar [`docs/tutorial/`](../../docs/tutorial/README.md) y su motor a la instalación nueva y a `tuku/`. Es el más corto de los dos: 46 dictados contra 49 de `tutorial-pyme`.
+- [ ] Correrlo completo: `TUKU_AGENTE=claude uv run python tests/tutorial/scripts/test-tui.py tutorial`.
+- [ ] Listo cuando ningún capítulo queda en ERROR. El modelo se acuerda antes con el autor: la propuesta es Sonnet, porque con Haiku fallan capítulos por conducta del modelo ([medición](../../DEVEL.md#modelo-de-los-tutoriales-con-agente)).
+
+### Fase 10: actualizar `tuku-jpgil`
+
+Empieza cuando la fase 9 pasa.
+
+- [ ] Respaldar `../tuku-jpgil/` antes de tocarlo.
+- [ ] Llevarlo a la estructura nueva: `agents/` a `tuku/agents/`, más `tuku/src/`, `tuku/docs/` y `tuku/tests/`, y el original en `~/.tuku/`.
+- [ ] Listo cuando `tuku doctor` y los tests pasan en el vault, y sus bitácoras, pendientes y notas siguen intactos.
+
+### Fase 11: documentar
+
+- [ ] Actualizar [`docs/`](../../docs/README.md) (principio 5, brief, el resto de los tutoriales), [`README.md`](../../README.md), [`DEVEL.md`](../../DEVEL.md) y [`devel/entorno-devel.md`](../entorno-devel.md).
 
 ## Decisiones abiertas
 
