@@ -447,12 +447,21 @@ def prompt_del_juez(cap: Capitulo, paso: Paso, registro: dict[str, Any], v: Path
     escribe = "\n".join(f"- {c}" for c in registro["escribe"]) or "(ninguno)"
     arbol = "\n".join(sorted(banco.instantanea(v)))
     afirmaciones = "\n".join(f"{n}. {a}" for n, a in enumerate(paso.checks, 1))
+    if paso.tipo == "dictar":
+        hecho = "Un autor le dijo algo a su agente y el vault cambió."
+        quien = "Lo que respondió el agente"
+    else:
+        hecho = (
+            "En este paso no participó ningún agente: el autor mismo editó a mano o corrió "
+            "un comando, y eso es legítimo."
+        )
+        quien = "Salida que vio el autor"
     return (
         f"Eres el juez de una prueba del tutorial de TUKU, capítulo {cap.numero} "
-        f"«{cap.titulo}». Un autor le dijo algo a su agente y el vault cambió. Decide si "
+        f"«{cap.titulo}». {hecho} Decide si "
         "cada afirmación numerada es cierta sobre el vault tal como quedó.\n\n"
         f"## Paso\n{paso.texto}\n\n"
-        f"## Lo que respondió el agente\n{registro['agente'] or '(nada)'}\n\n"
+        f"## {quien}\n{registro['agente'] or '(nada)'}\n\n"
         f"## Comandos tuku que escribieron\n{escribe}\n\n"
         f"## Archivos que cambiaron\n{cambios}\n\n{archivos_}\n\n"
         f"## Todos los archivos del vault\n{arbol}\n\n"

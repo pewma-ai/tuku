@@ -46,7 +46,7 @@ Cuando es necesaria la colaboración se dejan escrito lo que encuentran.
 ## Tu registro
 Cuando registres tu propio trabajo no necesitas informarle al usuario.
 
-**Bitácora general**: Siempre que comiences una tarea concreta anótalo en la `BITACORA.md`, si inicias más tareas edita esa línea, usa el mínimo de palabras, texto condensado, para evitar que crezca muy rápido.
+**Bitácora general**: Siempre que comiences una tarea concreta anótala con `tuku agents log --body "…"`, que escribe en `BITACORA.md`; no la edites a mano. Usa el mínimo de palabras, texto condensado, para que no crezca muy rápido.
 
 **Bitácora de agente**. Toda tarea o conversación que supere los 5 minutos debe crear e ir actualizando en paralelo un reporte generado por él en `tuku/agents/<agente>/bitacora/AAAA-MM-DD-<slug>.md` (usar [template_bitacora.md](tuku/agents/template_bitacora.md)) y enlazarlo en la `BITACORA.md`. Sirve para responder «¿qué hiciste ayer y por qué?».
 

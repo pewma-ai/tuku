@@ -238,3 +238,15 @@ def test_la_medicion_es_cumple_parcial_o_error() -> None:
     assert tutorial.grado_del_capitulo(parcial) == "PARCIAL"
     assert tutorial.grado_del_capitulo([*parcial, (False, "d")]) == "ERROR"
     assert tutorial.grado_del_capitulo([(True, "a")]) == "CUMPLE"
+
+
+@pytest.mark.parametrize(
+    ("tipo", "dice"),
+    [("dictar", "le dijo algo a su agente"), ("editar", "no participó ningún agente")],
+)
+def test_el_juez_sabe_quien_hizo_cada_paso(tmp_path: Path, tipo: str, dice: str) -> None:
+    cap = tutorial.Capitulo(5, "corregir", "Corregir", tmp_path / "05.md", [])
+    paso = tutorial.Paso(tipo, "anota a mano", "Corregir", checks=["doctor sigue sano"])
+    registro = {"delta": {}, "escribe": [], "agente": "doctor: el vault está sano."}
+
+    assert dice in tutorial.prompt_del_juez(cap, paso, registro, tmp_path)

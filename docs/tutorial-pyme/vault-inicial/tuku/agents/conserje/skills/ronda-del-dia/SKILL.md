@@ -27,7 +27,9 @@ Según lo que reporte `tuku agents day`, ejecutas estos pasos en orden:
 
 Si hay ambigüedad sobre la fecha o el tipo de período, avisa al ASISTENTE en `PIZARRA.md` en lugar de asumirlo.
 
-4. **Cierre y verificación:** ejecuta una segunda pasada de `tuku agents day` para verificar que todo quedó limpio y asegura que la próxima ronda del día (mañana a `day_starts`) quede programada en `TAREAS.md`. Si aplicaste juicio durante la ronda, deja constancia en tu bitácora.
+4. **Período de hoy:** compara el período de `AHORA.md` (`period`) con el que corresponde hoy según las rutinas del libro. Si hoy toca otro y ninguna tarea de hoy lo cambia, agrega la fila con la fecha de hoy (`(período: <período>)`); la segunda pasada de `tuku agents day` la aplica. Si hay ambigüedad, avisa en `PIZARRA.md`.
+
+5. **Cierre y verificación:** ejecuta una segunda pasada de `tuku agents day` para verificar que todo quedó limpio y asegura que la próxima ronda del día (mañana a `day_starts`) quede programada en `TAREAS.md`. Si aplicaste juicio durante la ronda, deja constancia en tu bitácora.
 
 ## Límites
 
