@@ -136,8 +136,7 @@ def without_contact_data(readme: str) -> str:
     """The home page drops the author's personal links and e-mail."""
     author = re.compile(r"## Autor\n.*?(?=\n## )", re.DOTALL)
     replacement = (
-        "## Autor\n\nJuan Pablo Gil Ramírez. Desarrollado por [PEWMA.AI](https://pewma.ai), "
-        "laboratorio de herramientas agénticas.\n"
+        "## Autor\n\nJuan Pablo Gil Ramírez.\n"
     )
     result, count = author.subn(replacement, readme)
     if count != 1:
