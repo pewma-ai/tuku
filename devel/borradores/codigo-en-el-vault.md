@@ -3,11 +3,11 @@ type: "Design"
 title: "El código de TUKU dentro del vault"
 description: "Plan para que cada vault lleve su código, sus agentes, sus docs y sus tests en tuku/, con instalación y actualización hechas por un agente."
 status: "borrador"
-progress: 76
+progress: 58
 Created: "2026-12-24"
 Updated: "2026-12-24"
 origin: "conversación del autor del 2026-12-24"
-next: "fase 6: tests reducidos"
+next: "fase 7: publicar e instalar"
 related: ["buenas-practicas-python.md", "agentes.md", "tuku-jpgil.md", "../../docs/principios.md", "../../src/tuku/init.py"]
 ---
 
@@ -180,7 +180,9 @@ Son los temas `src` y `tests` de [`doctor.py`](../../src/tuku/doctor.py). Lo mod
 
 ### Fase 6: tests reducidos
 
-- [ ] Elegir las pruebas mínimas que comprueban las relaciones y corren dentro de un vault, sin `template/`, `spec/`, `corpus/` ni `devel/` del repositorio.
+- [x] Elegir las pruebas mínimas que comprueban las relaciones y corren dentro de un vault, sin `template/`, `spec/`, `corpus/` ni `devel/` del repositorio.
+
+Son los de [`tests/vault/`](../../tests/vault/test_relations.py): sobre un vault desechable sembrado del original, registro y bitácora, pendiente y sus vistas, renombrar un ámbito sin romper enlaces, y `regenerate` idempotente. Corren también en este repositorio.
 
 ### Fase 7: publicar e instalar
 

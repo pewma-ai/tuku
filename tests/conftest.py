@@ -26,14 +26,14 @@ def pytest_addoption(parser: pytest.Parser) -> None:
         "--unit",
         action="store_true",
         default=False,
-        help="Ejecutar únicamente los tests unitarios (tests/unitarios/)",
+        help="Ejecutar únicamente los tests unitarios (tests/unitarios/ y tests/vault/)",
     )
 
 
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
     for item in items:
         item_path = str(getattr(item, "path", getattr(item, "fspath", "")))
-        if "tests/unitarios" in item_path:
+        if "tests/unitarios" in item_path or "tests/vault" in item_path:
             item.add_marker(pytest.mark.unitario)
             item.add_marker(pytest.mark.unit)
 
