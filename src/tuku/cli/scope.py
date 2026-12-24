@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import argparse
 
-from tuku import scope
+from tuku import agentic_core, scope
 from tuku.cli.helpers import Handler, Subparsers, traducir
 from tuku.cli.opciones import Opciones
 
@@ -20,6 +20,7 @@ def _cmd_scope_create(args: argparse.Namespace) -> int:
             palabras=args.keyword,
             since=args.since,
             batch=args.batch,
+            agent=args.agent,
             now=args.now,
         ),
         "tuku scope create",
@@ -80,8 +81,9 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         help="crea un ámbito bajo ambitos/",
         description=(
             "Crea `ambitos/<nombre>/` con su página `<nombre>.md` (`type: Scope`, "
-            "`keywords: []` y la transclusión de su callout en "
-            "`ambitos/RESUMEN-AMBITOS.md`). Con `--parent`, la carpeta va dentro de la "
+            "`keywords: []`, `generated`, `x-tuku-authors` con `--agent` y la "
+            "transclusión de su callout en `ambitos/RESUMEN-AMBITOS.md`). Con `--parent`, "
+            "la carpeta va dentro de la "
             "del ámbito padre, que debe existir. Registra en `AHORA.md` "
             "`**Decisión:** abrí el ámbito` (con `--parent`, `bajo` el padre) y no cambia "
             "nada de lo ya escrito. Sobre un ámbito existente no escribe nada. Sin "
@@ -103,6 +105,16 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         help=(
             "desde cuándo buscar registros que nombran al ámbito: un número de días o "
             "AAAA-MM-DD; por defecto, 7 días"
+        ),
+    )
+    scope_create_p.add_argument(
+        "--agent",
+        choices=agentic_core.LEVELS,
+        default=None,
+        metavar="AGENTE",
+        help=(
+            'agente que crea el ámbito; escribe `generated: { by: "agent:AGENTE", ... }` '
+            'y `x-tuku-authors: ["agent:AGENTE"]` en el frontmatter (sin él, `by: "tuku"`)'
         ),
     )
     scope_create_p.add_argument(

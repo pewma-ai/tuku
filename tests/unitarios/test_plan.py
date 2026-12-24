@@ -315,7 +315,8 @@ def test_note_writes_the_file_its_record_and_asks_for_the_scope_page() -> None:
     plan = change(plan_note())
     texto = plan.files["notas/contrato-del-colegio.md"]
     assert texto.startswith(
-        "---\ntype: Note\nscope: personal\ncreated: 2026-08-11\nupdated: 2026-08-11\n---"
+        "---\ntype: Note\nscope: personal\ncreated: 2026-08-11\nupdated: 2026-08-11\n"
+        'generated: { by: "tuku", at: 2026-08-11 }\n---'
     )
     assert "mencionada en el cuerpo" not in texto, "el cuerpo no se repite en la sección"
     assert records(plan.files["AHORA.md"], "Martes 11 de agosto") == [

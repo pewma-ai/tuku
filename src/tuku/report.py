@@ -103,6 +103,7 @@ def plan_plan(
     periods: tuple[str, ...],
     window_days: int,
     scope: str | None,
+    agent: str = "estratega",
     now: datetime,
 ) -> Change | Resultado:
     """The change of `tuku agents plan`: the `Plan` chapter of the period and its review.
@@ -144,9 +145,11 @@ def plan_plan(
             name=name,
             start=start,
             end=end,
-            description=core.description_of(name, start, end, ),
+            description=core.description_of(name, start, end),
             title=core.title_of(name, start, end),
             fresh={core.PLAN: plan_body},
+            agent=agent,
+            generated_at=now.date(),
         )
     )
     review_text = core.review_plan_text(name, start)
@@ -209,7 +212,9 @@ def _cadence_lines(
     return [line for _, line in sorted(lines)]
 
 
-def plan_in_vault(vault: Path, *, period_name: str | None, now: datetime) -> Resultado:
+def plan_in_vault(
+    vault: Path, *, period_name: str | None, agent: str = "estratega", now: datetime
+) -> Resultado:
     """`tuku agents plan`: the draft of the plan of the period that begins, and its review.
 
     Without a period it is the one in course. Where it ends comes from the period task that
@@ -250,6 +255,7 @@ def plan_in_vault(vault: Path, *, period_name: str | None, now: datetime) -> Res
         periods=periods,
         window_days=window_days,
         scope=ambito_por_defecto(vault),
+        agent=agent,
         now=now,
     )
     return apply(vault, plan, today=now.date())

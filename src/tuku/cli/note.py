@@ -6,7 +6,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from tuku import note
+from tuku import agentic_core, note
 from tuku.cli.helpers import (
     RECHAZO,
     Handler,
@@ -37,6 +37,7 @@ def _cmd_note_create(args: argparse.Namespace) -> int:
             record=not args.no_record,
             batch=args.batch,
             aliases=_aliases(args.alias),
+            agent=args.agent,
             why=args.why,
             now=args.now,
         ),
@@ -92,7 +93,8 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         help="crea una nota y deja constancia en la bitácora",
         description=(
             "Escribe `notas/<título sin tildes, en minúsculas y con guiones>.md` con "
-            "frontmatter (`type: Note`, `aliases` si se pasan, `created` y `updated`), "
+            "frontmatter (`type: Note`, `aliases` si se pasan, `created`, `updated`, "
+            "`generated` y, con `--agent`, `x-tuku-authors`), "
             "el cuerpo y, si hay ámbito, `scope`, más `## Ver además` con el enlace al "
             "ámbito si se da `--why`. Registra en `AHORA.md` "
             "`Escribí la nota [título](notas/...)`. Una nota que ya existe no "
@@ -130,6 +132,16 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         ),
     )
     crear.at("cuándo se escribe, para la nota y su constancia; lo que falte, hoy y ahora")
+    note_create_p.add_argument(
+        "--agent",
+        choices=agentic_core.LEVELS,
+        default=None,
+        metavar="AGENTE",
+        help=(
+            'agente que crea la nota; escribe `generated: { by: "agent:AGENTE", ... }` '
+            'y `x-tuku-authors: ["agent:AGENTE"]` en el frontmatter (sin él, `by: "tuku"`)'
+        ),
+    )
     note_create_p.add_argument(
         "--no-record",
         dest="no_record",

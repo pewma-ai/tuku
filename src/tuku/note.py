@@ -108,13 +108,16 @@ def compose(
     rutas: Mapping[str, str] | None = None,
     aliases: Sequence[str] = (),
     autor: str | None = None,
+    agent: str | None = None,
     why: str = "",
 ) -> str:
     """The text of a new note.
 
     El frontmatter lleva `type: Note`, que OKF 0.3 exige en cualquier archivo que
     guarde conocimiento, y `aliases`, `scope` y `author` si los hay. Una nota sin
-    ámbito no lleva `scope`: el ámbito por defecto no se le impone.
+    ámbito no lleva `scope`: el ámbito por defecto no se le impone. Also writes
+    `generated` (`agent:<agent>` when `agent` is set, else `tuku`), and
+    `x-tuku-authors` when `agent` is set.
 
     `## Ver además` conecta lo que el texto no dice por sí solo. `tuku` solo escribe
     el enlace al ámbito, y solo si quien escribe da el motivo (`why`): sin motivo
@@ -134,9 +137,12 @@ def compose(
     marca_scope = f"scope: {scope}\n" if scope else ""
     marca_autor = f"author: {autor}\n" if autor else ""
     creada = today.isoformat()
+    by = f"agent:{agent}" if agent else "tuku"
+    marca_generated = f'generated: {{ by: "{by}", at: {creada} }}\n'
+    marca_authors = f'x-tuku-authors: ["agent:{agent}"]\n' if agent else ""
     return (
         f"---\ntype: Note\n{marca_aliases}{marca_scope}{marca_autor}"
-        f"created: {creada}\nupdated: {creada}\n---\n\n"
+        f"created: {creada}\nupdated: {creada}\n{marca_generated}{marca_authors}---\n\n"
         f"# {title}\n\n{body.strip()}\n{ver_ademas}"
     )
 
@@ -198,6 +204,7 @@ def plan_create(
     hour: str | None,
     record: bool,
     aliases: Sequence[str] = (),
+    agent: str | None = None,
     why: str = "",
     now: datetime,
 ) -> Change | Resultado:
@@ -234,6 +241,7 @@ def plan_create(
             rutas=state.tree.paths,
             aliases=aliases,
             autor=state.autor,
+            agent=agent,
             why=why,
         )
     pages: tuple[str, ...] = ()
@@ -278,6 +286,7 @@ def crear_con_constancia(
     record: bool = True,
     batch: bool = False,
     aliases: Sequence[str] = (),
+    agent: str | None = None,
     why: str = "",
     now: datetime,
 ) -> Resultado:
@@ -317,6 +326,7 @@ def crear_con_constancia(
         hour=hour,
         record=record and not batch,
         aliases=aliases,
+        agent=agent,
         why=why,
         now=now,
     )

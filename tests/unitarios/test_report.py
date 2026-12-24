@@ -250,6 +250,8 @@ def test_plan_lists_items_opens_the_review_and_keeps_what_was_written(vault: Pat
     )
     assert run(vault, FRI, "agents", "plan") == EXITO
     text = (vault / "reportes" / "2026-10-23_2026-10-29_semana-laboral.md").read_text("utf-8")
+    assert 'generated: { by: "agent:estratega", at: 2026-10-23 }\n' in text
+    assert 'x-tuku-authors: ["agent:estratega"]\n' in text
     assert "enviar la cotización (vence 2026-10-26;" in text
     assert "«Pago Previred»: pagar las cotizaciones en Previred (vence 2026-10-28" in text
     assert "### Intención del período\n\nPor redactar." in text
@@ -259,13 +261,18 @@ def test_plan_lists_items_opens_the_review_and_keeps_what_was_written(vault: Pat
         == 1
     )
     before = snapshot(vault)
-    assert run(vault, FRI, "agents", "plan") == EXITO
+    assert run(vault, FRI, "agents", "plan", "--agent", "contralor") == EXITO
     assert snapshot(vault) == before
     assert main(["doctor", "--vault", str(vault)], now=FRI) == EXITO
 
-    assert run(vault, FRI, "agents", "plan", "--period", "fin de semana") == EXITO
+    assert (
+        run(vault, FRI, "agents", "plan", "--period", "fin de semana", "--agent", "contralor")
+        == EXITO
+    )
     path = vault / "reportes" / "2026-10-10_2026-10-22_fin-de-semana.md"
     planned = path.read_text("utf-8")
+    assert 'generated: { by: "agent:contralor", at: 2026-10-23 }\n' in planned
+    assert 'x-tuku-authors: ["agent:contralor"]\n' in planned
     assert "to: 2026-10-22" in planned and "Plan del período" in planned
     path.write_text(planned.replace(core.TO_WRITE, "Cuidar la caja.", 1), encoding="utf-8")
     kept = snapshot(vault)
@@ -277,3 +284,98 @@ def test_plan_lists_items_opens_the_review_and_keeps_what_was_written(vault: Pat
 def test_a_book_that_still_carries_reports_is_tolerated() -> None:
     old = "## Valores\n\n```yaml\nreports: [período]\n```\n"
     assert config.problemas_de_valores(config.valores_del_libro(old)) == []
+
+
+def test_build_preserves_generated_and_merges_authors_on_existing_files() -> None:
+    created = core.build(
+        None,
+        name="turno",
+        start=date(2026, 10, 10),
+        end=date(2026, 10, 15),
+        description="Plan.",
+        title="Período turno",
+        fresh={core.PLAN: ["Contenido."]},
+        agent="estratega",
+        generated_at=date(2026, 10, 23),
+    )
+    assert 'generated: { by: "agent:estratega", at: 2026-10-23 }\n' in created
+    assert 'x-tuku-authors: ["agent:estratega"]\n' in created
+
+    legacy = (
+        "---\n"
+        "type: Report\n"
+        'description: "Previo."\n'
+        "period: turno\n"
+        "from: 2026-10-10\n"
+        "---\n\n"
+        "# Período turno\n\n"
+        "## Cierre\n\nHecho.\n"
+    )
+    updated_legacy = core.build(
+        legacy,
+        name="turno",
+        start=date(2026, 10, 10),
+        end=date(2026, 10, 15),
+        description="Plan.",
+        title="Período turno",
+        fresh={core.PLAN: ["Nuevo plan."]},
+        agent="estratega",
+        generated_at=date(2026, 10, 23),
+    )
+    assert "generated:" not in updated_legacy
+    assert "x-tuku-authors:" not in updated_legacy
+    assert "## Plan\n\nNuevo plan." in updated_legacy
+
+    with_meta = (
+        "---\n"
+        "type: Report\n"
+        'description: "Previo."\n'
+        "period: turno\n"
+        "from: 2026-10-10\n"
+        'generated: { by: "agent:contralor", at: 2026-10-01 }\n'
+        'x-tuku-authors: ["agent:contralor"]\n'
+        "---\n\n"
+        "# Período turno\n\n"
+        "## Cierre\n\nHecho.\n"
+    )
+    merged = core.build(
+        with_meta,
+        name="turno",
+        start=date(2026, 10, 10),
+        end=date(2026, 10, 15),
+        description="Plan.",
+        title="Período turno",
+        fresh={core.PLAN: ["Nuevo plan."]},
+        agent="estratega",
+        generated_at=date(2026, 10, 23),
+    )
+    assert 'generated: { by: "agent:contralor", at: 2026-10-01 }\n' in merged
+    assert 'x-tuku-authors: ["agent:contralor", "agent:estratega"]\n' in merged
+
+    # Does not duplicate when the agent is already listed or when no chapter is added.
+    no_dup = core.build(
+        merged,
+        name="turno",
+        start=date(2026, 10, 10),
+        end=date(2026, 10, 15),
+        description="Plan.",
+        title="Período turno",
+        fresh={core.PLAN: ["Otro plan."]},
+        agent="escriba",
+        generated_at=date(2026, 10, 24),
+    )
+    assert 'generated: { by: "agent:contralor", at: 2026-10-01 }\n' in no_dup
+    assert 'x-tuku-authors: ["agent:contralor", "agent:estratega"]\n' in no_dup
+
+    already_listed = core.build(
+        with_meta,
+        name="turno",
+        start=date(2026, 10, 10),
+        end=date(2026, 10, 15),
+        description="Plan.",
+        title="Período turno",
+        fresh={core.PLAN: ["Nuevo plan."]},
+        agent="contralor",
+        generated_at=date(2026, 10, 23),
+    )
+    assert 'x-tuku-authors: ["agent:contralor"]\n' in already_listed

@@ -186,6 +186,7 @@ def crear(
     palabras: Sequence[str] = (),
     today: date | None = None,
     *,
+    agent: str | None = None,
     regenerar: bool = True,
 ) -> Path:
     """Crea el ámbito `name` en la carpeta `padre`, o bajo `ambitos/`. Idempotente.
@@ -193,7 +194,9 @@ def crear(
     Si ya existe no toca nada: `spec/ambitos.md` no admite dos ámbitos con el
     mismo nombre, y volver a crearlo no es un error del autor. Las `palabras`
     son las `keywords` de la página nueva; el nombre no va en la lista, porque ya es
-    el de la carpeta. `today` fecha la sección de actividad.
+    el de la carpeta. `today` fecha la sección de actividad and the `generated`
+    authorship field (`agent:<agent>` when `agent` is set, else `tuku`), adding
+    `x-tuku-authors` when `agent` is set.
     """
     valor = normalizar(name)
     directorio = (padre or vault / "ambitos") / valor
@@ -204,7 +207,16 @@ def crear(
         rel = os.path.relpath(vault / "ambitos" / "RESUMEN-AMBITOS.md", directorio)
         rel = rel.replace(os.sep, "/")
         lista = ", ".join(merge_keywords([], palabras, valor))
-        base = f"---\ntype: Scope\nkeywords: [{lista}]\n---\n# {valor}\n\n![[{rel}#^{valor}]]\n"
+        authorship = ""
+        if today is not None:
+            by = f"agent:{agent}" if agent else "tuku"
+            authorship = f'generated: {{ by: "{by}", at: {today.isoformat()} }}\n'
+            if agent:
+                authorship += f'x-tuku-authors: ["agent:{agent}"]\n'
+        base = (
+            f"---\ntype: Scope\nkeywords: [{lista}]\n{authorship}---\n"
+            f"# {valor}\n\n![[{rel}#^{valor}]]\n"
+        )
         ahora_file = vault / "AHORA.md"
         ahora_texto = archivo.leer(ahora_file) if ahora_file.is_file() else ""
         texto = actualizar_contenido_pagina(
@@ -777,6 +789,7 @@ def crear_con_constancia(
     palabras: Sequence[str] = (),
     since: str | None = None,
     batch: bool = False,
+    agent: str | None = None,
     now: datetime,
 ) -> Resultado:
     """Crea el ámbito y deja constancia. No modifica nada de lo ya escrito.
@@ -858,6 +871,7 @@ def crear_con_constancia(
         existente.parent if existente is not None else padre,
         palabras,
         today=now.date(),
+        agent=agent,
         regenerar=not batch,
     )
     if padre is not None:

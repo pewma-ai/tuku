@@ -60,7 +60,9 @@ def _cmd_assistant_log(args: argparse.Namespace) -> int:
 
 def _cmd_assistant_plan(args: argparse.Namespace) -> int:
     return traducir(
-        report.plan_in_vault(args.vault, period_name=args.period, now=args.now),
+        report.plan_in_vault(
+            args.vault, period_name=args.period, agent=args.agent, now=args.now
+        ),
         "tuku agents plan",
     )
 
@@ -193,7 +195,9 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
             "del anterior; la intención, lo que no entra y las señales a vigilar quedan como "
             "`Por redactar.`. Sin `--period` planea el período en curso de `AHORA.md`; su fin "
             "es el día antes de la siguiente tarea de período, o `window_days` días si no hay "
-            "ninguna. Si el capítulo `Plan` ya existe no lo toca. Abre una vez el pendiente "
+            "ninguna. Si el capítulo `Plan` ya existe no lo toca. Al crear el archivo "
+            "escribe `generated` y `x-tuku-authors` con `agent:AGENTE` (`estratega` por "
+            "defecto). Abre una vez el pendiente "
             "`revisar el plan del período X (desde AAAA-MM-DD)`, con el ámbito por defecto."
         ),
     )
@@ -204,6 +208,16 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         metavar="VALOR",
         default=None,
         help="el período a planear, de `periods`; por defecto, el que está en curso",
+    )
+    plan_p.add_argument(
+        "--agent",
+        choices=agentic_core.LEVELS,
+        default="estratega",
+        metavar="AGENTE",
+        help=(
+            "agente que genera el plan; escribe `generated` y `x-tuku-authors` con "
+            "`agent:AGENTE` al crear el archivo (por defecto, `estratega`)"
+        ),
     )
 
     log_p = verbs.add_parser(

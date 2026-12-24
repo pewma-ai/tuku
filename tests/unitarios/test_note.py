@@ -183,3 +183,84 @@ def test_archive_note_moves_deprecates_rewrites_links_and_updates_index(tmp_path
     assert "- [vieja](vieja.md)" not in notas_idx
     assert "## Archivadas\n\n- [ARCHIVADOS/](ARCHIVADOS/) (1 archivada)" in notas_idx
     assert note.lint_del_vault(tmp_path).ok
+
+
+def test_compose_writes_authorship_metadata_with_and_without_agent() -> None:
+    sin_agente = note.compose(title="Sin agente", body="x", today=date(2026, 8, 10))
+    assert 'generated: { by: "tuku", at: 2026-08-10 }\n' in sin_agente
+    assert "x-tuku-authors:" not in sin_agente
+
+    con_agente = note.compose(
+        title="Con agente", body="x", today=date(2026, 8, 10), agent="escriba"
+    )
+    assert 'generated: { by: "agent:escriba", at: 2026-08-10 }\n' in con_agente
+    assert 'x-tuku-authors: ["agent:escriba"]\n' in con_agente
+
+
+def test_cli_note_create_agent_flag_and_idempotency(tmp_path: Path) -> None:
+    from conftest import AHORA
+    from tuku import init
+    from tuku.cli import EXITO, main
+
+    v = init.init(tmp_path / "v", home=RAIZ, now=AHORA)
+    assert (
+        main(
+            [
+                "note",
+                "create",
+                "Nota sin agente",
+                "--body",
+                "Hola.",
+                "--vault",
+                str(v),
+            ],
+            now=AHORA,
+        )
+        == EXITO
+    )
+    sin = (v / "notas" / "nota-sin-agente.md").read_text(encoding="utf-8")
+    assert f'generated: {{ by: "tuku", at: {AHORA.date().isoformat()} }}\n' in sin
+    assert "x-tuku-authors:" not in sin
+
+    assert (
+        main(
+            [
+                "note",
+                "create",
+                "Nota con agente",
+                "--body",
+                "Hola.",
+                "--agent",
+                "escriba",
+                "--vault",
+                str(v),
+            ],
+            now=AHORA,
+        )
+        == EXITO
+    )
+    ruta = v / "notas" / "nota-con-agente.md"
+    con = ruta.read_text(encoding="utf-8")
+    assert f'generated: {{ by: "agent:escriba", at: {AHORA.date().isoformat()} }}\n' in con
+    assert 'x-tuku-authors: ["agent:escriba"]\n' in con
+
+    # Re-running with another agent keeps the existing note untouched.
+    assert (
+        main(
+            [
+                "note",
+                "create",
+                "Nota con agente",
+                "--body",
+                "Otro.",
+                "--agent",
+                "estratega",
+                "--vault",
+                str(v),
+            ],
+            now=AHORA,
+        )
+        == EXITO
+    )
+    assert ruta.read_text(encoding="utf-8") == con
+    assert main(["doctor", "frontmatter", "--vault", str(v)], now=AHORA) == EXITO

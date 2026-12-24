@@ -269,6 +269,33 @@ def build_with(
     return "\n".join(lines).rstrip("\n") + "\n"
 
 
+def _parse_inline_list(raw: str) -> list[str] | None:
+    """Parse a single-line YAML flow list like `["a", "b"]`, or `None` if not one."""
+    stripped = raw.strip()
+    if not (stripped.startswith("[") and stripped.endswith("]")):
+        return None
+    inner = stripped[1:-1].strip()
+    if not inner:
+        return []
+    return [item.strip().strip("\"'") for item in inner.split(",") if item.strip().strip("\"'")]
+
+
+def _updated_authors_value(front_old: list[str], agent: str | None) -> str | None:
+    """Return the updated inline `x-tuku-authors` value if `agent:<agent>` is missing."""
+    if not agent:
+        return None
+    author = f"agent:{agent}"
+    for line in front_old:
+        key, sep, rest = line.partition(":")
+        if not sep or key.strip() != "x-tuku-authors":
+            continue
+        items = _parse_inline_list(rest)
+        if items is None or author in items:
+            return None
+        return "[" + ", ".join(f'"{item}"' for item in (*items, author)) + "]"
+    return None
+
+
 def build(
     old: str | None,
     *,
@@ -278,17 +305,39 @@ def build(
     description: str,
     title: str,
     fresh: Mapping[str, Sequence[str]],
+    agent: str | None = None,
+    generated_at: date | None = None,
 ) -> str:
-    """The text of the report of a period: `old` with `fresh` applied (`build_with`)."""
+    """The text of the report of a period: `old` with `fresh` applied (`build_with`).
+
+    When creating a new file (`old is None`) and `generated_at` is provided, writes
+    `generated` (with `agent:<agent>` or `tuku`) and `x-tuku-authors` when `agent` is
+    set. When updating an existing file (`old is not None`), `generated` is never
+    touched or invented; if a new chapter is written and `x-tuku-authors` already
+    exists as an inline list without `agent:<agent>`, it is appended without duplicates.
+    """
+    known: dict[str, str] = {
+        "type": "Report",
+        "description": f'"{description}"',
+        "period": name if re.fullmatch(r"[\wáéíóúüñÁÉÍÓÚÜÑ ]+", name) else f'"{name}"',
+        "from": start.isoformat(),
+        **({"to": end.isoformat()} if end is not None else {}),
+    }
+    if old is None:
+        if generated_at is not None:
+            by = f"agent:{agent}" if agent else "tuku"
+            known["generated"] = f'{{ by: "{by}", at: {generated_at.isoformat()} }}'
+            if agent:
+                known["x-tuku-authors"] = f'["agent:{agent}"]'
+    else:
+        front_old, rest = front_of(old)
+        kept = {c.nombre for c in capitulos.separar("\n".join(rest))}
+        wrote_chapter = any(c in fresh and (c in DERIVED or c not in kept) for c in CHAPTERS)
+        if wrote_chapter and (updated := _updated_authors_value(front_old, agent)) is not None:
+            known["x-tuku-authors"] = updated
     return build_with(
         old,
-        known={
-            "type": "Report",
-            "description": f'"{description}"',
-            "period": name if re.fullmatch(r"[\wáéíóúüñÁÉÍÓÚÜÑ ]+", name) else f'"{name}"',
-            "from": start.isoformat(),
-            **({"to": end.isoformat()} if end is not None else {}),
-        },
+        known=known,
         title=title,
         fresh=fresh,
         chapters=CHAPTERS,
