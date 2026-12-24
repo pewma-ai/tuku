@@ -2,7 +2,7 @@
 
 Sistema de gestión personal en archivos Markdown, para quien tiene varios frentes de actividad a la vez. Registra lo que el autor hace, recuerda lo que olvida y convierte eso en pendientes, alertas y reportes. Implementa la metodología MaC (Management as Code) de PEWMA.AI en su variante personal.
 
-Qué es y para quién, en [`docs/brief.md`](docs/brief.md).
+Qué es y para quién, con tutoriales y guías, en el sitio: **[pewma-ai.github.io/tuku](https://pewma-ai.github.io/tuku/)**.
 
 ## Instalar
 
