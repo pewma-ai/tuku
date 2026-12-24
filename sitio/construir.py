@@ -288,13 +288,23 @@ def broken_links(html: Path) -> list[str]:
     return broken
 
 
-def build() -> None:
+def add_analytics(html: Path) -> None:
+    """Puts the visit counter of `sitio/analitica.html` at the end of every page."""
+    snippet = (SITE / "analitica.html").read_text(encoding="utf-8")
+    for path in html.rglob("*.html"):
+        page = path.read_text(encoding="utf-8")
+        path.write_text(page.replace("</body>", f"{snippet}</body>"), encoding="utf-8")
+
+
+def build(*, local: bool = False) -> None:
     prepare()
     shutil.rmtree(HTML, ignore_errors=True)
     command = [sys.executable, "-m", "zensical", "build", "--clean", "--strict"]
     subprocess.run([*command, "-f", str(CONFIG)], check=True)
     if broken := broken_links(HTML.resolve()):
         raise SystemExit("Enlaces rotos:\n" + "\n".join(broken))
+    if not local:  # previews do not count as visits
+        add_analytics(HTML)
     print(f"Sitio en {HTML.relative_to(ROOT)}, sin enlaces internos rotos.")
 
 
@@ -303,7 +313,7 @@ def main() -> None:
     parser.add_argument("--serve", action="store_true", help="sirve el resultado en local")
     parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
-    build()
+    build(local=args.serve)
     if args.serve:
         handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(HTML))
         print(f"http://127.0.0.1:{args.port}/", flush=True)
