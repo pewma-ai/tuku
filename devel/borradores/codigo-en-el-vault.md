@@ -209,6 +209,8 @@ La comparación la hace [`update.py`](../../src/tuku/update.py) (`python -m tuku
 - [ ] Correrlo completo: `TUKU_AGENTE=claude TUKU_AGENTE_MODELO=claude-sonnet-5-6 TUKU_AGENTE_ESFUERZO=low uv run python tests/tutorial/scripts/test-tui.py tutorial`.
 - [ ] Listo cuando ningún capítulo queda en ERROR, con Sonnet en esfuerzo bajo.
 
+Corrida del 2026-12-24 (`eff9dde`): ERROR en los capítulos 1, 5, 8 y 12; PARCIAL en 4, 7, 9 y 10. El 1 sale de que el `AGENTS.md` del template manda anotar en `BITACORA.md` sin nombrar `tuku agents log`; el 5 es un error del juez sobre una edición a mano del propio guion; el 8 es conducta del agente (orden de los atrasados); en el 12 la ronda del conserje no fija el período de hoy si no hay tarea para hoy.
+
 ### Fase 10: actualizar `tuku-jpgil`
 
 Empieza cuando la fase 9 pasa.
