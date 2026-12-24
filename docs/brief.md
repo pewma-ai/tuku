@@ -44,7 +44,7 @@ De ahí salen las primitivas, en ese orden y no al revés: la bitácora sirve al
 
 Tres niveles, en este orden de importancia:
 
-1. **Los archivos de texto.** Todo lo que importa vive en Markdown, es propiedad del autor, se lee con cualquier editor básico, viaja en un pendrive y sigue siendo legible cuando esta herramienta ya no exista (horizonte: 20 años). Hay una sola fuente de verdad, y el sistema completo se puede operar a mano sin ejecutar nada.
+1. **Los archivos de texto.** Todo lo que importa vive en Markdown, es propiedad del autor, se lee con cualquier editor básico, viaja en un pendrive y sigue siendo legible cuando esta herramienta ya no exista (horizonte: 20 años). Hay una sola fuente de verdad, y el sistema completo se puede operar a mano sin ejecutar nada. El programa que los mantiene va en la misma carpeta: respaldarla lo respalda todo, y el autor puede hacerlo suyo.
 2. **Lo que trabaja solo.** Lo mecánico y repetitivo se resuelve sin intervención; lo que requiere criterio se redacta como borrador y se propone al autor. Nada se da por ratificado sin él: el sistema propone hacia arriba y el autor decide.
 3. **Las herramientas.** Editores, visualizadores y canales de conversación son interfaces intercambiables. No cuentan como parte del diseño: se reemplazarán antes que los archivos de texto.
 

@@ -21,7 +21,8 @@
 | `PENDIENTES.md` | Todos los compromisos abiertos. Fuente de verdad, nunca derivado. |
 | `ambitos/` | El árbol de frentes de actividad de la vida del autor. |
 | `notas/` | El zettelkasten: notas libres y notas tipadas. |
-| `agentes/` | Lo del equipo de agentes: la guía, las tareas, la bitácora, la pizarra, lo aprendido y una carpeta por agente con su `AGENTS.md` y su bitácora. |
+| `tuku/` | Lo de TUKU dentro del vault: el equipo de agentes, el código (`src/`), su documentación y sus tests. |
+| `tuku/agents/` | Lo del equipo de agentes: las tareas, la bitácora, la pizarra, lo aprendido y una carpeta por agente con su `AGENTS.md` y su bitácora. |
 | `reportes/` | Los reportes del asistente, uno por período, mes, trimestre o año (`2026-10-10_2026-10-22_vacaciones.md`, `2026-T4.md`). |
 | `ambitos/ARCHIVADOS/` | Las ramas de ámbitos cerradas, con sus enlaces todavía resolviendo. |
 | `AGENTS.md` | Reglas que aplican a un directorio y a todo lo que cuelga de él. Uno por carpeta. |
@@ -86,10 +87,13 @@
 | Término | Qué es |
 |---|---|
 | **`tuku`** | El comando, y la capa determinista del sistema. Es dueño de la forma (dónde va cada cosa, con qué estructura, en qué orden), nunca del juicio. Nada automático toca el vault fuera de una invocación suya. |
-| **Comando** | Cada operación determinista de `tuku`, nombrada `tuku <noun> <verb>`, salvo las que actúan sobre el vault entero (`init`, `doctor`, `fix`, `regenerate`). Su código vive fuera del vault, en el paquete que se instala con `uv` o `pipx`. |
+| **Comando** | Cada operación determinista de `tuku`, nombrada `tuku <noun> <verb>`, salvo las que actúan sobre el vault entero (`doctor`, `fix`, `regenerate`). Su código vive en el vault, en `tuku/src/`. |
+| **Lanzador** | El `tuku` del PATH, en `~/.tuku/bin/`: sube desde la carpeta actual hasta el primer vault y ejecuta el código de ese vault. |
+| **Original** | La copia intacta de la versión instalada, en `~/.tuku/originales/`. Contra ella se sabe qué cambió el autor. |
+| **Canal** | De dónde se descarga TUKU. `unstable` es el estado actual de la rama `devel`. |
 | **Equivalente manual** | Cómo se hace con un editor lo que hace un comando. Lo dice la ayuda del comando, que nombra los archivos que toca y cómo. Un comando cuya ayuda no alcanza para eso es una dependencia disfrazada. |
 | **Agente** | El LLM que conversa con el autor: registra lo que pasó, lleva los pendientes, trae lo olvidado y dice cómo va. Propone lo que requiere decisión y no ratifica. |
-| **Asistente** | El agente que conversa con el usuario y jefe del equipo de agentes (conserje, contralor, estratega, escriba y cuñado). Sin conversación, atiende las tareas del equipo y deja constancia en `agentes/BITACORA.md`. |
+| **Asistente** | El agente que conversa con el usuario y jefe del equipo de agentes (conserje, contralor, estratega, escriba y cuñado). Sin conversación, atiende las tareas del equipo y deja constancia en `tuku/agents/BITACORA.md`. |
 | **Lote** | Los registros de un solo día escritos de una vez con `tuku entry create --table`, una fila por registro (`| hora | ámbito | registro |`), todo o nada. |
 | **Entrevista** | Lo que `tuku context` entrega mientras un capítulo del libro tenga `#todo:`: el texto de preguntas que el agente le hace al autor para escribirlo con sus palabras. |
 | **Conjunto canónico** | Lo que el autor escribió y nunca se regenera: `AHORA.md`, `PENDIENTES.md`, `ambitos/` y `notas/`. `bitacoras/` es su copia histórica y la escribe solo `tuku`. |

@@ -50,7 +50,7 @@ El LLM se aísla en los dos extremos, el registro (interpretar el dictado y deci
 
 Cómo se escribe y cómo se organiza el repositorio vive en un texto en prosa que leen igual el autor y la máquina, y del que nacen los automatismos. No hay lógica de gestión escondida dentro del código.
 
-La especificación de cada automatismo acompaña al libro del autor; el código ejecutable vive fuera, instalado aparte. Así el libro no se vuelve una copia del programa que después diverge por su cuenta.
+La especificación de cada automatismo acompaña al libro del autor. El código que la ejecuta viaja con el repositorio del autor, apartado de lo que él escribe: puede leerlo y cambiarlo, y una actualización respeta sus cambios. La regla se escribe una sola vez, en prosa, y si el código la contradice el defecto está en el código.
 
 ### 6. Tres ejes, y un conjunto canónico que no se regenera
 

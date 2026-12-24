@@ -3,11 +3,11 @@ type: "Design"
 title: "El código de TUKU dentro del vault"
 description: "Plan para que cada vault lleve su código, sus agentes, sus docs y sus tests en tuku/, con instalación y actualización hechas por un agente."
 status: "borrador"
-progress: 91
+progress: 95
 Created: "2026-12-24"
 Updated: "2026-12-24"
 origin: "conversación del autor del 2026-12-24"
-next: "fase 11: documentar"
+next: "probar Linux, Windows y las guías con un agente nuevo"
 related: ["buenas-practicas-python.md", "agentes.md", "tuku-jpgil.md", "../../docs/principios.md", "../../src/tuku/init.py"]
 ---
 
@@ -225,7 +225,7 @@ Hecha el 2026-12-24 por un agente aparte: `doctor`, `doctor src` y `doctor tests
 
 ### Fase 11: documentar
 
-- [ ] Actualizar [`docs/`](../../docs/README.md) (principio 5, brief, el resto de los tutoriales), [`README.md`](../../README.md), [`DEVEL.md`](../../DEVEL.md) y [`devel/entorno-devel.md`](../entorno-devel.md).
+- [x] Actualizar [`docs/`](../../docs/README.md) (principio 5, brief, el resto de los tutoriales), [`README.md`](../../README.md), [`DEVEL.md`](../../DEVEL.md) y [`devel/entorno-devel.md`](../entorno-devel.md).
 
 ## Decisiones abiertas
 

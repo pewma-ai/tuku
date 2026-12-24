@@ -2,17 +2,19 @@
 
 > El vault de Andrea y qué sabe tu agente de él.
 
-Necesitas `tuku` instalado desde este repo:
+Necesitas [`uv`](https://docs.astral.sh/uv/) y este repositorio. Desde su raíz, instala un vault nuevo:
 
 ```bash
-uv tool install --force --editable .
+uv run python -m tuku.install ../pyme-replica
 ```
 
-Copia el vault inicial a una carpeta nueva. Es el vault de Andrea recién instalado:
+Pon encima el vault inicial, que es el de Andrea recién instalado:
 
 ```bash
-cp -R docs/tutorial-pyme/vault-inicial ../pyme-replica
+cp -Rf docs/tutorial-pyme/vault-inicial/. ../pyme-replica/
 ```
+
+La instalación deja el comando `tuku` en `~/.tuku/bin`: agrega esa carpeta a tu PATH.
 
 ## Mira la carpeta
 

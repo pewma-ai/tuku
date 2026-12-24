@@ -95,7 +95,9 @@ _EDITA = re.compile(r"^>\s*\[!warning\]\s*Edita", re.I)
 _ENCABEZADO = re.compile(r"^(#{1,6})\s+(.*?)\s*$")
 _NOMBRE = re.compile(r"^(\d{2})-(.+)\.md$")
 #: lo que el arnés ya hizo al sembrar
-_USO_ANTES = re.compile(r"uv tool install|pipx|^git clone |^cp -R ")
+_USO_ANTES = re.compile(
+    r"uv tool install|pipx|^git clone |^cp -R|^uv run python -m tuku\.install "
+)
 _ALTERNATIVA = re.compile(r"^O\s", re.I)  #: «O dile a tu agente»: otra forma del paso anterior
 
 

@@ -50,7 +50,7 @@ Y debajo, una o dos líneas con el porqué. Cuando te toca editar un archivo a t
 
 ## Para desarrollo
 
-[`recorrido.sh`](recorrido.sh) hace lo mismo sin agente: copia el [vault inicial](vault-inicial/) a una carpeta nueva, corre los comandos que el agente debería correr y termina con `tuku doctor`. Sirve para ver qué escribe `tuku` cuando el agente acierta.
+[`recorrido.sh`](recorrido.sh) hace lo mismo sin agente: instala un vault en una carpeta nueva, le pone encima el [vault inicial](vault-inicial/), corre los comandos que el agente debería correr y termina con `tuku doctor`. Sirve para ver qué escribe `tuku` cuando el agente acierta.
 
 ```bash
 docs/tutorial-pyme/recorrido.sh ../pyme-replica

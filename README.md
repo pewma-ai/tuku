@@ -6,14 +6,35 @@ Qué es y para quién, en [`docs/brief.md`](docs/brief.md).
 
 ## Instalar
 
-Necesita [`uv`](https://docs.astral.sh/uv/) o `pipx`:
+La instalación la hace tu agente (Claude Code, Codex, Antigravity) siguiendo una guía. En una carpeta cualquiera, trae el instalador.
+
+macOS y Linux:
 
 ```bash
-uv tool install --force "git+https://github.com/pewma-ai/tuku.git@devel"
-tuku init mi-vault
+curl -fsSL https://raw.githubusercontent.com/pewma-ai/tuku/devel/instalar/instalar.sh | sh
 ```
 
-`tuku init` copia el template a `mi-vault/` sin tocar la red y siembra `AHORA.md` con el foco. Después, abrir un agente (Claude Code, Codex, Antigravity) sobre esa carpeta y contarle el primer hecho. Para empezar, el [tutorial](docs/tutorial/README.md) recorre una semana de trabajo en diez capítulos.
+Windows (PowerShell):
+
+```powershell
+irm https://raw.githubusercontent.com/pewma-ai/tuku/devel/instalar/instalar.ps1 | iex
+```
+
+Luego abre tu agente en esa misma carpeta y dile:
+
+> Sigue `tuku-instalador/docs/guias/instalar.md`
+
+El agente pide permiso antes de instalar nada, crea tu vault y deja el comando `tuku`. Después abres el agente sobre la carpeta del vault y saludas. Para empezar, el [tutorial](docs/tutorial/README.md) recorre unas semanas de trabajo en trece capítulos.
+
+Lo que se descarga es el canal `unstable`: el estado actual de TUKU, que puede tener fallas. Está probado en macOS; Linux y Windows están sin probar.
+
+## Actualizar
+
+Vuelve a traer el instalador en una carpeta fuera del vault y dile a tu agente:
+
+> Sigue `tuku-instalador/docs/guias/actualizar.md` para actualizar mi vault en RUTA
+
+Lo que tú cambiaste se conserva o se fusiona contigo, con respaldo previo ([guía](docs/guias/actualizar.md)).
 
 ## Cómo funciona
 
@@ -21,6 +42,7 @@ Son archivos Markdown y nada más: se leen con cualquier editor, viajan en un pe
 
 - El autor habla con un agente. El agente escribe con comandos `tuku`: lo que pasó, los pendientes, los frentes de trabajo y las notas.
 - Los comandos son deterministas y `tuku doctor` revisa que todo quede coherente.
+- El vault lleva en `tuku/` el código, los agentes, la documentación y los tests: respaldar esa carpeta respalda todo, y puedes cambiar lo que quieras.
 - Todo lo que importa queda en texto plano, no en la memoria de un modelo, y el sistema entero se puede operar a mano.
 
 ## Autor

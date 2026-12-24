@@ -23,12 +23,12 @@ Un vault nuevo, con su código en `tuku/`, desde este repositorio:
 uv run python -m tuku.install ../mi-vault
 ```
 
-Arma el paquete del checkout, guarda su original en `~/.tuku/originales/`, crea el vault y deja el lanzador en `~/.tuku/bin/`, que se agrega al PATH. La publicación por versión desde GitHub es la [fase 7](borradores/codigo-en-el-vault.md#fase-7-publicar-e-instalar).
+Arma el paquete del checkout, guarda su original en `~/.tuku/originales/`, crea el vault y deja el lanzador en `~/.tuku/bin/`, que se agrega al PATH. Desde GitHub se instala con la [guía](../docs/guias/instalar.md).
 
-Para desarrollar, sobre un vault sin código propio: `tuku` queda en el PATH apuntando a `src/`, y cada edición se ve sin reinstalar.
+El lanzador ejecuta el código del vault. Para probar el código del checkout sobre un vault sin reinstalarlo:
 
 ```bash
-uv tool install --force --editable .
+uv run python -m tuku.cli doctor --vault ../mi-vault
 ```
 
 ## Tres invariantes de determinismo

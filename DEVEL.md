@@ -1,6 +1,6 @@
 # Desarrollo de TUKU: Método y Guía Operativa
 
-Guía de trabajo para agentes y colaboradores. Este repositorio contiene el motor de TUKU en Python; el vault del autor vive en su propio directorio y es lo que el motor crea y asiste.
+Guía de trabajo para agentes y colaboradores. Este repositorio contiene el motor de TUKU en Python; el vault del autor vive en su propio directorio, lleva en `tuku/` una copia del motor y es lo que este crea y asiste.
 
 Las reglas del workspace (alcance, worktrees como hermanos, sesiones de trabajo) viven en [`../AGENTS.md`](../AGENTS.md) y se leen antes que esta guía.
 
@@ -15,13 +15,14 @@ Las reglas del workspace (alcance, worktrees como hermanos, sesiones de trabajo)
 
 | Directorio | Qué contiene | Naturaleza |
 |---|---|---|
-| [`docs/`](docs/README.md) | Marco rector: brief, principios, glosario y libro de estilo | Fundacional |
+| [`docs/`](docs/README.md) | Brief, principios, glosario, guías de instalación y actualización, y tutoriales. Viaja al vault como `tuku/docs/` | Fundacional y producto |
 | [`spec/`](spec/README.md) | [`tuku.md`](spec/tuku.md): la superficie del comando `tuku`. Qué se escribe en el vault lo dice el [libro de estilo](template/vanilla/LIBRO-DE-ESTILO.md) | Normativo |
 | [`devel/`](devel/roadmap.md) | [Roadmap](devel/roadmap.md) por hitos, entorno y [borradores](devel/borradores/README.md) de diseño | Planificación |
 | [`template/`](template/README.md) | Estructuras Markdown iniciales que se siembran en un nuevo vault | Producto |
-| [`src`](src) | Código fuente del paquete Python `tuku` | Implementación |
+| [`src`](src) | Código fuente del paquete Python `tuku`. Viaja al vault como `tuku/src/` | Implementación |
+| [`instalar/`](instalar) | Los scripts que traen el instalador con `curl` o PowerShell | Producto |
 | [`corpus/`](corpus/README.md) | Dictados de referencia reales y ficticios para pruebas de proceso | Datos |
-| [`tests/`](tests/README.md) | Unitarios en memoria y el tutorial como test de integración | Verificación |
+| [`tests/`](tests/README.md) | Unitarios en memoria, el tutorial como test de integración y las pruebas que viajan al vault (`vault/`) | Verificación |
 | `playground/` | Entornos de prueba efímeros generados por los tests (ignorado por git) | Descartable |
 
 Desde el 2026-12-13 TUKU se construye desde el uso ([tuku-jpgil.md](devel/borradores/tuku-jpgil.md)): el autor traspasa su vault a tuku-jpgil, dicta las reglas que descubre, y este repo las incorpora. El uso manda. El [libro de estilo](template/vanilla/LIBRO-DE-ESTILO.md) dice qué se escribe en el vault, `tuku … -h` dice qué hace cada comando, y [`spec/tuku.md`](spec/tuku.md) es referencia débil hasta que se reescriba en retrospectiva.
@@ -31,6 +32,22 @@ Lo construido hasta ese día (epics, escenarios, `devel/VAULT/` y el diario ante
 ```bash
 git worktree add --detach ../tuku-pre-jpg pre-tuku-jpg
 ```
+
+## Cómo llega a un vault
+
+| Paso | Módulo | Qué hace |
+|---|---|---|
+| Armar | [`_dist.py`](src/tuku/_dist.py) | Junta `template/vanilla/` con `tuku/` (`src/`, `docs/`, `tests/vault/`, `pyproject.toml`, `uv.lock`) |
+| Instalar | [`install.py`](src/tuku/install.py) | Guarda el original en `~/.tuku/originales/<versión>/`, crea el vault y deja el [lanzador](src/tuku/launcher.py) |
+| Actualizar | [`update.py`](src/tuku/update.py) | Compara original, vault y versión nueva, respalda y aplica lo que no choca |
+| Revisar | [`doctor.py`](src/tuku/doctor.py) | `doctor src` compara `tuku/src/` con el original y `doctor tests` corre `tuku/tests/` |
+
+Las guías que sigue el agente son [instalar](docs/guias/instalar.md) y [actualizar](docs/guias/actualizar.md). Cuatro cuidados:
+
+- **Un push a `devel` publica.** El canal `unstable` es el estado actual de la rama.
+- **Un vault instalado corre su propio código.** Un cambio en `src/` le llega cuando se actualiza, también a `tuku-jpgil`.
+- **`template/`, `docs/` y `src/` son producto.** Lo que se agrega en ellos viaja a cada vault.
+- **Un archivo nuevo con datos del autor** se agrega a `AUTHOR_DATA` en [`update.py`](src/tuku/update.py), para que una actualización lo deje como está.
 
 ### Vaults de simulación
 
@@ -49,7 +66,7 @@ Antes de cambiar un artefacto del vault, esta tabla dice qué más se toca. La p
 | `ambitos/RESUMEN-AMBITOS.md` | Pendiente, Ámbito | [`regenerate.py`](src/tuku/regenerate.py) | `tuku regenerate` (tema `todo`) |
 | `ambitos/<nombre>/<nombre>.md` | Ámbito | [`scope.py`](src/tuku/scope.py), [`link.py`](src/tuku/link.py) | `tuku scope create`, `tuku scope rename`; la actividad, `tuku regenerate` (tema `scope`) |
 | `LIBRO-DE-ESTILO.md` | todos, con ejemplos; `El autor` arriba y `Valores` al final | [`config.py`](src/tuku/config.py) (los `Valores`), [`lint.py`](src/tuku/lint.py) (sus clasificaciones) | el autor; `tuku doctor` revisa el vault contra él y que `Valores` sea YAML válido, y `tuku doctor stylebook` avisa los capítulos con `#todo:` bajo el título y los capítulos y valores del template que le faltan, con su texto, para que el agente del vault los incorpore |
-| `AGENTS.md`, `ambitos/AGENTS.md` | — | [`doctor.py`](src/tuku/doctor.py) | el autor; `tuku doctor` revisa que los comandos que nombra existan |
+| `AGENTS.md`, `ambitos/AGENTS.md`, `notas/AGENTS.md`, `tuku/agents/` | — | [`doctor.py`](src/tuku/doctor.py) | el autor; `tuku doctor` revisa que los comandos que nombra existan |
 | `index.md`, `notas/index.md`, `log.md` | — | [`init.py`](src/tuku/init.py), [`index.py`](src/tuku/index.py) | la instalación siembra `log.md`; `tuku regenerate` rehace los dos `index.md` |
 
 El template es el vault de simulación `tuku-pyme` recién instalado ([`template/README.md`](template/README.md#el-estado-cero)). El libro es autocontenido: no hay `reglas/`, y [`config.py`](src/tuku/config.py) lee los `Valores` del libro, con los de fábrica para lo que falte. Las notas, las cadencias y la capacidad siguen en el código, sin template.

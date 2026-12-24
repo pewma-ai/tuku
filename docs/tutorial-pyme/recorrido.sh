@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# El recorrido del tutorial de tuku-pyme, de corrido: copia el vault inicial a DESTINO
-# y corre cada comando con el hoy simulado de su paso. Uso: recorrido.sh DESTINO
+# El recorrido del tutorial de tuku-pyme, de corrido: instala un vault en DESTINO,
+# le pone encima el vault inicial y corre cada comando con el hoy simulado de su paso. Uso: recorrido.sh DESTINO
 set -euo pipefail
 
 destino="${1:?uso: recorrido.sh DESTINO}"
@@ -9,7 +9,9 @@ if [ -e "$destino" ]; then
   echo "recorrido.sh: $destino ya existe; elige una carpeta nueva." >&2
   exit 1
 fi
-cp -R "$aqui/vault-inicial" "$destino"
+uv run --project "$aqui/../.." python -m tuku.install "$destino"
+cp -Rf "$aqui/vault-inicial/." "$destino/"
+PATH="${TUKU_HOME:-$HOME/.tuku}/bin:$PATH"
 cd "$destino"
 
 paso() { echo; echo "\$ TUKU_NOW=\"$1\" tuku ${*:2}"; TUKU_NOW="$1" tuku "${@:2}"; }
