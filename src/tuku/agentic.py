@@ -4,11 +4,10 @@ Each one reads the vault, hands the text to a planner of `agentic_core` (or to
 `cadence.plan_emit`) and gives what it decided to `plan.apply`. Nothing here calls git:
 the tick depends on its cursor, never on commits.
 
-**What it reads and writes:** `agents/TAREAS.md`, `agents/BITACORA.md`, the `period` of
-`AHORA.md`, the `Valores` of the style book (`periods`), and what the cadence emission and
-the archiving touch (`CADENCIAS.md`, `AHORA.md`, `PENDIENTES.md`, `bitacoras/`). **By hand:**
-see `agentic_core`.
-"""
+**What it reads and writes:** `tuku/agents/TAREAS.md`, `tuku/agents/BITACORA.md`, the
+`period` of `AHORA.md`, the `Valores` of the style book (`periods`), and what the cadence
+emission and the archiving touch (`CADENCIAS.md`, `AHORA.md`, `PENDIENTES.md`,
+`bitacoras/`). **By hand:** see `agentic_core`. """
 
 from __future__ import annotations
 
@@ -141,8 +140,8 @@ _AGENT_LOG_FILE = re.compile(r"^(\d{4}-\d{2}-\d{2})-.*\.md$")
 
 
 def _prune_agent_log_files(vault: Path, today: date) -> int:
-    """Deletes `agents/<agente>/bitacora/AAAA-MM-DD-*.md` older than `LOG_RETENTION_DAYS`."""
-    agents_dir = vault / "agents"
+    """Deletes agent logs older than `LOG_RETENTION_DAYS` (`tuku/agents/<agente>/bitacora/`)."""
+    agents_dir = vault / "tuku" / "agents"
     if not agents_dir.is_dir():
         return 0
     cutoff = today - timedelta(days=agentic_core.LOG_RETENTION_DAYS)
@@ -162,7 +161,7 @@ def _prune_agent_log_files(vault: Path, today: date) -> int:
 def day_in_vault(vault: Path, *, now: datetime) -> Resultado:
     """The tick: applies due period, prunes logs/board, updates cursor and regenerates views.
 
-    Before `day_starts` it does nothing. The files of `agents/` that the vault lacks are
+    Before `day_starts` it does nothing. The files of `tuku/agents/` that the vault lacks are
     created from their skeleton.
     """
     start = inicio_del_dia(vault)

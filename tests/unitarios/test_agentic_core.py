@@ -36,8 +36,8 @@ def files_of(plan: Change | Resultado) -> dict[str, str]:
 
 
 def test_the_skeletons_are_the_files_the_template_seeds() -> None:
-    assert (TEMPLATE / "agents" / "TAREAS.md").read_text("utf-8") == core.EMPTY_TASKS
-    assert (TEMPLATE / "agents" / "BITACORA.md").read_text("utf-8") == core.EMPTY_LOG
+    assert (TEMPLATE / "tuku" / "agents" / "TAREAS.md").read_text("utf-8") == core.EMPTY_TASKS
+    assert (TEMPLATE / "tuku" / "agents" / "BITACORA.md").read_text("utf-8") == core.EMPTY_LOG
 
 
 # ------------------------------------------------------------------------- tasks

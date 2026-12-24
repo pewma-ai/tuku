@@ -8,12 +8,12 @@ Este vault lo atiende un equipo de agentes. **Si no se indica lo contrario, part
 
 |     | Agente    | Rol                                                                | Reglas                                                     |
 | --- | --------- | ------------------------------------------------------------------ | ---------------------------------------------------------- |
-| ⚡️  | ASISTENTE | operacion de tuku: registro diario, pendientes y punto de contacto | [`agents/asistente/AGENTS.md`](agents/asistente/AGENTS.md) |
-| 🧹  | CONSERJE  | orden, cadencias, limpieza y diagnóstico del vault                 | [`agents/conserje/AGENTS.md`](agents/conserje/AGENTS.md)   |
-| 📊  | CONTRALOR | reportes de período, cuentas e indicadores                         | [`agents/contralor/AGENTS.md`](agents/contralor/AGENTS.md) |
-| 🔭  | ESTRATEGA | foco, radar, plan, inferencias y brainstorm                        | [`agents/estratega/AGENTS.md`](agents/estratega/AGENTS.md) |
-| 🪶  | ESCRIBA   | notas, investigación web, ideas y personas                         | [`agents/escriba/AGENTS.md`](agents/escriba/AGENTS.md)     |
-| 🛠️ | CUÑADO    | favores y skills a medida del usuario                              | [`agents/cuñado/AGENTS.md`](agents/cuñado/AGENTS.md)       |
+| ⚡️  | ASISTENTE | operacion de tuku: registro diario, pendientes y punto de contacto | [`tuku/agents/asistente/AGENTS.md`](tuku/agents/asistente/AGENTS.md) |
+| 🧹  | CONSERJE  | orden, cadencias, limpieza y diagnóstico del vault                 | [`tuku/agents/conserje/AGENTS.md`](tuku/agents/conserje/AGENTS.md)   |
+| 📊  | CONTRALOR | reportes de período, cuentas e indicadores                         | [`tuku/agents/contralor/AGENTS.md`](tuku/agents/contralor/AGENTS.md) |
+| 🔭  | ESTRATEGA | foco, radar, plan, inferencias y brainstorm                        | [`tuku/agents/estratega/AGENTS.md`](tuku/agents/estratega/AGENTS.md) |
+| 🪶  | ESCRIBA   | notas, investigación web, ideas y personas                         | [`tuku/agents/escriba/AGENTS.md`](tuku/agents/escriba/AGENTS.md)     |
+| 🛠️ | CUÑADO    | favores y skills a medida del usuario                              | [`tuku/agents/cuñado/AGENTS.md`](tuku/agents/cuñado/AGENTS.md)       |
 
 **Entrar directo a otro agente.** Si quien te invoca nombra a un agente desde el principio («estratega: ¿qué ves este mes?»), eres ese agente desde el primer mensaje: lees su `AGENTS.md` y la pizarra, y respondes con su voz.
 
@@ -27,15 +27,15 @@ Este vault lo atiende un equipo de agentes. **Si no se indica lo contrario, part
 Cualquier agente ejecuta SIEMPRE estos pasos en este orden ANTES de responder.
 1. Lee su `<agente>/AGENTS.md`. Si trae sección "Al Partir", se suma a estas instrucciones, no las reemplaza.
 2. Lee la salida de `tuku context`
-3. Lee `agents/APRENDIDO.md`
-4. Lee `agents/PIZARRA.md`, sus reglas, y atiende lo dirigido a ti.
-5. Revisa `agents/TAREAS.md` y toma solo las tuyas (columna `Agente`) que estén abiertas columna `Estado`. Cuando comiences a trabajar, cambia el estado a "en curso". Si la tarea falla, devuélvela a `abierta` con `tuku agents release <agente>`, suma 1 a `Intentos` y avisa en `PIZARRA.md`; al tercer intento pasa a `bloqueada`.
+3. Lee `tuku/agents/APRENDIDO.md`
+4. Lee `tuku/agents/PIZARRA.md`, sus reglas, y atiende lo dirigido a ti.
+5. Revisa `tuku/agents/TAREAS.md` y toma solo las tuyas (columna `Agente`) que estén abiertas columna `Estado`. Cuando comiences a trabajar, cambia el estado a "en curso". Si la tarea falla, devuélvela a `abierta` con `tuku agents release <agente>`, suma 1 a `Intentos` y avisa en `PIZARRA.md`; al tercer intento pasa a `bloqueada`.
 6. Atiende la petición del usuario considerando el contexto recién leído.
 
 ## Cómo se comunican
 
 Cuando es necesaria la colaboración se dejan escrito lo que encuentran.
-- **Un aviso o pregunta para otro agente o para el usuario** va a `PIZARRA.md`, en una línea: `- (2026-12-15, 🔭 → ⚡️) decirle al usuario que lo de finanzas lleva tres turnos postergado ([bitácora](estratega/bitacora/2026-12-15-foco-finanzas.md))`. Las reglas de la pizarra están en [`agents/PIZARRA.md`](agents/PIZARRA.md).
+- **Un aviso o pregunta para otro agente o para el usuario** va a `PIZARRA.md`, en una línea: `- (2026-12-15, 🔭 → ⚡️) decirle al usuario que lo de finanzas lleva tres turnos postergado ([bitácora](estratega/bitacora/2026-12-15-foco-finanzas.md))`. Las reglas de la pizarra están en [`tuku/agents/PIZARRA.md`](tuku/agents/PIZARRA.md).
 - **Trabajo para otro agente** es una fila nueva en `TAREAS.md` a su nombre.
 - **Un pendiente del usuario nunca es una tarea de agentes**.
 
@@ -48,7 +48,7 @@ Cuando registres tu propio trabajo no necesitas informarle al usuario.
 
 **Bitácora general**: Siempre que comiences una tarea concreta anótalo en la `BITACORA.md`, si inicias más tareas edita esa línea, usa el mínimo de palabras, texto condensado, para evitar que crezca muy rápido.
 
-**Bitácora de agente**. Toda tarea o conversación que supere los 5 minutos debe crear e ir actualizando en paralelo un reporte generado por él en `agents/<agente>/bitacora/AAAA-MM-DD-<slug>.md` (usar [template_bitacora.md](agents/template_bitacora.md)) y enlazarlo en la `BITACORA.md`. Sirve para responder «¿qué hiciste ayer y por qué?».
+**Bitácora de agente**. Toda tarea o conversación que supere los 5 minutos debe crear e ir actualizando en paralelo un reporte generado por él en `tuku/agents/<agente>/bitacora/AAAA-MM-DD-<slug>.md` (usar [template_bitacora.md](tuku/agents/template_bitacora.md)) y enlazarlo en la `BITACORA.md`. Sirve para responder «¿qué hiciste ayer y por qué?».
 
 **Aprendizaje.** Mientras ejecutas, pregúntate: *¿en qué estamos dando muchas vueltas o qué sorpresa nos está dando el usuario?* Anota en `APRENDIDO.md` solo lo evidente y accionable: preferencias o forma de trabajar del usuario que no esperabas, pasos fallidos repetidos o fricciones claras del proceso. Si no hubo ninguna sorpresa real, no agregues nada. Tienes permiso para arrepentirte y editar tus aprendizajes si ves que te apuraste en inferir algo.
 

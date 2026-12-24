@@ -56,7 +56,7 @@ def resolver_el_libro(vault: Path) -> None:
 
 
 def tarea_de_periodo(vault: Path, nombre: str, vence: str, detalle: str | None = None) -> None:
-    """Agrega a `agents/TAREAS.md` la fila de una tarea de período, a mano como el agente."""
+    """Agrega a mano, como el agente, una tarea de período en `tuku/agents/TAREAS.md`."""
     from tuku import agentic_core, period
 
     ruta = vault / agentic_core.TASKS_FILE

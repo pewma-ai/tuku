@@ -8,7 +8,7 @@ reads and writes the two places where one is written.
 - **`AHORA.md`** carries `period: descanso` in its frontmatter. `without_period` and
   `with_period` read and set it; every other key of the frontmatter is left alone, and
   archiving never drops it (`archive.without_cycle` only drops `cycle`, `from`, `to`).
-- **A period task** is a row of `agents/TAREAS.md` whose `Detalle` ends with the field
+- **A period task** is a row of `tuku/agents/TAREAS.md` whose `Detalle` ends with the field
   `(período: descanso)`. The task is due the day the period starts. The field is plain
   text in the table, so it can be written or fixed with an editor.
 

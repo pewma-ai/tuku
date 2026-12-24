@@ -126,7 +126,7 @@ Un frente con identidad propia: una carpeta de `ambitos/` con su página, como `
 
 ## Reporte
 
-El contralor cierra cada período con un reporte, un archivo de `reportes/` con el nombre `AAAA-MM-DD_AAAA-MM-DD_<período>.md` (las fechas son el día en que el período empezó y el día en que terminó) y `type: Report`. Lo redacta el contralor con juicio, siguiendo `agents/contralor/skills/reporte/template_reporte.md`: ningún comando lo escribe. El archivo lo abre `tuku agents plan` al empezar el período, con el capítulo `Plan`: la intención del período, lo que no entra y las señales a vigilar. Al cerrar, el contralor agrega al mismo archivo el resto de los capítulos que pide la plantilla.
+El contralor cierra cada período con un reporte, un archivo de `reportes/` con el nombre `AAAA-MM-DD_AAAA-MM-DD_<período>.md` (las fechas son el día en que el período empezó y el día en que terminó) y `type: Report`. Lo redacta el contralor con juicio, siguiendo `tuku/agents/contralor/skills/reporte/template_reporte.md`: ningún comando lo escribe. El archivo lo abre `tuku agents plan` al empezar el período, con el capítulo `Plan`: la intención del período, lo que no entra y las señales a vigilar. Al cerrar, el contralor agrega al mismo archivo el resto de los capítulos que pide la plantilla.
 
 Lo que aún espera al agente dice `Por redactar.`. Al escribir el plan queda un pendiente para que lo revises.
 
@@ -134,7 +134,7 @@ Los niveles superiores (mes, trimestre y año) resumen al de abajo y los redacta
 
 ## Los agentes
 
-El equipo que atiende el vault, con la carita que firma lo que cada uno escribe. Quién es cada uno y cómo se le habla está en la [guía de agentes](agents/GUIA_DE_AGENTES.md).
+El equipo que atiende el vault, con la carita que firma lo que cada uno escribe. Quién es cada uno y cómo se le habla está en la [guía de agentes](tuku/agents/GUIA_DE_AGENTES.md).
 
 | Carita | Agente |
 | --- | --- |

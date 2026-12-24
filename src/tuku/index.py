@@ -16,17 +16,18 @@ from tuku.scope_tree import ARCHIVED
 _IGNORED_NOTE_FILES = frozenset({"index.md", "AGENTS.md"})
 _DAILY_FILES = ("AHORA.md", "PENDIENTES.md", "ambitos/RESUMEN-AMBITOS.md")
 _ASSISTANT_FILES = (
-    "agents/GUIA_DE_AGENTES.md",
-    "agents/TAREAS.md",
-    "agents/PIZARRA.md",
-    "agents/BITACORA.md",
-    "agents/CADENCIAS_AGENTES.md",
-    "agents/APRENDIDO.md",
+    "tuku/agents/GUIA_DE_AGENTES.md",
+    "tuku/agents/TAREAS.md",
+    "tuku/agents/PIZARRA.md",
+    "tuku/agents/BITACORA.md",
+    "tuku/agents/CADENCIAS_AGENTES.md",
+    "tuku/agents/APRENDIDO.md",
 )
 _ASSISTANT_LAYOUT_NOTES = (
-    "- `agents/<AGENTE>/AGENTS.md`: rol, personalidad y límites de cada agente.",
-    "- `agents/<AGENTE>/skills/*`: procedimientos y comandos específicos de cada agente.",
-    "- `agents/<AGENTE>/bitacora/*`: registro de tareas agénticas ejecutadas por cada agente.",
+    "- `tuku/agents/<AGENTE>/AGENTS.md`: rol, personalidad y límites de cada agente.",
+    "- `tuku/agents/<AGENTE>/skills/*`: procedimientos y comandos específicos de cada agente.",
+    "- `tuku/agents/<AGENTE>/bitacora/*`: registro de tareas agénticas ejecutadas "
+    "por cada agente.",
 )
 
 

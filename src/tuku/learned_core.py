@@ -1,10 +1,10 @@
-"""The core of `agents/APRENDIDO.md`: what the team inferred about the author, as text.
+"""The core of `tuku/agents/APRENDIDO.md`: what the team inferred about the author, as text.
 
 Pure functions from text to text: they read no disk and no clock. The file is written by
 hand (the agents edit it directly); `tuku context learned` prints it and `tuku doctor`
 checks it.
 
-`agents/APRENDIDO.md` has one `##` section per inference. The heading is the rule, in one
+`tuku/agents/APRENDIDO.md` has one `##` section per inference. The heading is the rule, in one
 line; under it a single paragraph `[AGENTE:] Evidencia: cita. sorpresa/aprendizaje/nota`.
 The `AGENTE:` prefix is optional and the word `Evidencia:` is inline:
 
@@ -40,7 +40,7 @@ import re
 from dataclasses import dataclass
 from datetime import date
 
-LEARNED_FILE = "agents/APRENDIDO.md"
+LEARNED_FILE = "tuku/agents/APRENDIDO.md"
 
 STATUSES = ("propuesta", "ofrecida", "aceptada", "descartada")
 

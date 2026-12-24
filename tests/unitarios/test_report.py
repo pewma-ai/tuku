@@ -172,7 +172,7 @@ def test_the_planner_opens_the_review_pending_and_logs_it() -> None:
         "revisar el plan del período vacaciones (desde 2026-10-10)"
         in change.files["PENDIENTES.md"]
     )
-    assert "abrí el pendiente" in change.files["agents/BITACORA.md"]
+    assert "abrí el pendiente" in change.files["tuku/agents/BITACORA.md"]
     assert "revisar la bodega" in change.files[next(iter(change.files))]
 
 

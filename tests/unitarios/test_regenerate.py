@@ -111,7 +111,7 @@ def test_regenerate_index_genera_indices_preserva_frontmatter_y_es_idempotente(
     (v / "ambitos" / "ARCHIVADOS" / "viejo" / "viejo.md").write_text(
         "---\ntype: Scope\nstatus: deprecated\n---\n# viejo\n", encoding="utf-8"
     )
-    agentes = v / "agents"
+    agentes = v / "tuku" / "agents"
     agentes.mkdir(exist_ok=True)
     for nombre, desc in (
         ("CADENCIAS_AGENTES.md", "Cadencias de agentes."),
@@ -131,15 +131,19 @@ def test_regenerate_index_genera_indices_preserva_frontmatter_y_es_idempotente(
     assert "[ambitos/ARCHIVADOS/](ambitos/ARCHIVADOS/) (1 archivado)" in raiz
     assert "[notas/index.md](notas/index.md) (1 nota)" in raiz
     assert "# Agentes" in raiz
-    assert "[agents/CADENCIAS_AGENTES.md](agents/CADENCIAS_AGENTES.md)" in raiz
-    assert "[agents/APRENDIDO.md](agents/APRENDIDO.md)" in raiz
-    assert "- `agents/<AGENTE>/AGENTS.md`: rol, personalidad y límites de cada agente." in raiz
+    assert "[tuku/agents/CADENCIAS_AGENTES.md](tuku/agents/CADENCIAS_AGENTES.md)" in raiz
+    assert "[tuku/agents/APRENDIDO.md](tuku/agents/APRENDIDO.md)" in raiz
     assert (
-        "- `agents/<AGENTE>/skills/*`: procedimientos y comandos específicos de cada agente."
+        "- `tuku/agents/<AGENTE>/AGENTS.md`: rol, personalidad y límites de cada agente."
         in raiz
     )
     assert (
-        "- `agents/<AGENTE>/bitacora/*`: registro de tareas agénticas ejecutadas "
+        "- `tuku/agents/<AGENTE>/skills/*`: procedimientos y comandos específicos "
+        "de cada agente."
+        in raiz
+    )
+    assert (
+        "- `tuku/agents/<AGENTE>/bitacora/*`: registro de tareas agénticas ejecutadas "
         "por cada agente." in raiz
     )
     assert "[LIBRO-DE-ESTILO.md](LIBRO-DE-ESTILO.md)" in raiz

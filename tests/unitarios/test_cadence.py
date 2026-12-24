@@ -221,7 +221,7 @@ def test_non_deterministic_cadences_output_prompt_and_hasta_ends_temporary(vault
 
 
 def test_context_cadence_lists_living_scopes_and_skips_archived_and_agents(vault: Path) -> None:
-    (vault / "agents" / "CADENCIAS_AGENTES.md").write_text(
+    (vault / "tuku" / "agents" / "CADENCIAS_AGENTES.md").write_text(
         "## Plan del período\n\n**Cuándo:** cada viernes\n**Emite:** tarea\n", encoding="utf-8"
     )
     archived = vault / "ambitos" / "ARCHIVADOS" / "viejo"

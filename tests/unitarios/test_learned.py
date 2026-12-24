@@ -1,4 +1,4 @@
-"""Lo aprendido: `agents/APRENDIDO.md`, lo que `context learned` imprime y `doctor` revisa."""
+"""Lo aprendido: `tuku/agents/APRENDIDO.md`, `context learned` y `doctor`."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from tuku.cli import EXITO, main
 
 RAIZ_REPO = Path(__file__).resolve().parent.parent.parent
 TEMPLATE = RAIZ_REPO / "template" / "vanilla"
-SEED = (TEMPLATE / "agents" / "APRENDIDO.md").read_text("utf-8")
+SEED = (TEMPLATE / "tuku" / "agents" / "APRENDIDO.md").read_text("utf-8")
 NOW = datetime(2026, 10, 26, 7, 0)
 RULE = "Revisa el plan de la semana el lunes temprano"
 E1 = "2026-10-12: Revisé el plan a las 7 de la mañana."

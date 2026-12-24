@@ -2,17 +2,17 @@
 
 Each one reads the vault, hands the text to a planner and gives what it decided to
 `plan.apply`. The planners are pure: they receive what was read and the clock (`now`).
-Nothing here calls git: where a period starts and ends is read from `agents/BITACORA.md`.
+Nothing here calls git: where a period starts and ends is read from `tuku/agents/BITACORA.md`.
 
 **Closing backwards:** writing the plan opens, by itself, the pending `revisar el plan del
 período X` for the author. It is opened once: if it is open, or the log says it was opened, it
 is not opened again.
 
 **What it reads and writes:** `reportes/AAAA-MM-DD_AAAA-MM-DD_<período>.md` (the plan opens
-the file of the period; the CONTRALOR writes the report in it, by hand), `agents/BITACORA.md`
-(what it opened), and what opening a pending touches (`AHORA.md`, `PENDIENTES.md`,
-`bitacoras/`). It reads `agents/TAREAS.md`, `CADENCIAS.md` and the registers. **By hand:** see
-`report_core`.
+the file of the period; the CONTRALOR writes the report in it, by hand),
+`tuku/agents/BITACORA.md` (what it opened), and what opening a pending touches (`AHORA.md`,
+`PENDIENTES.md`, `bitacoras/`). It reads `tuku/agents/TAREAS.md`, `CADENCIAS.md` and the
+registers. **By hand:** see `report_core`.
 """
 
 from __future__ import annotations
@@ -218,7 +218,7 @@ def plan_in_vault(
     """`tuku agents plan`: the draft of the plan of the period that begins, and its review.
 
     Without a period it is the one in course. Where it ends comes from the period task that
-    follows it in `agents/TAREAS.md`, if there is one.
+    follows it in `tuku/agents/TAREAS.md`, if there is one.
     """
     archive.archivar_en_vault(vault, now.date())
     state, texts, scopes = cadence.read_inputs(vault)

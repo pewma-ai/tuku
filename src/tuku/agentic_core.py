@@ -3,7 +3,7 @@
 Pure functions from text to text: they read no disk and no clock. `assistant` holds the
 use cases that read the vault, call these planners and hand the `Change` to `plan.apply`.
 
-The assistant's corner is `agents/` (`devel/borradores/agentes.md`):
+The assistant's corner is `tuku/agents/` (`devel/borradores/agentes.md`):
 
 - `TAREAS.md`: its work plan, one table with the columns `Estado`, `Vence`, `Nivel`,
   `Intentos` and `Detalle`. A done task leaves the table and stays in the log.
@@ -26,7 +26,7 @@ later period task already says when it changes: the worst case is a period one d
 late, never an empty one. Once per day: with the cursor on today only a task due since
 the last run is applied.
 
-**What it reads and writes:** `agents/TAREAS.md` and `agents/BITACORA.md`, `AHORA.md`
+**What it reads and writes:** `tuku/agents/TAREAS.md` and `tuku/agents/BITACORA.md`, `AHORA.md`
 (its `period`) and what the cadence emission touches. **By hand:** add or delete a row of
 the table, write the line of the log under its day, and set the cursor.
 """
@@ -42,9 +42,9 @@ from tuku import period as period_mod
 from tuku.plan import Change
 from tuku.resultado import Resultado
 
-TASKS_FILE = "agents/TAREAS.md"
-LOG_FILE = "agents/BITACORA.md"
-BOARD_FILE = "agents/PIZARRA.md"
+TASKS_FILE = "tuku/agents/TAREAS.md"
+LOG_FILE = "tuku/agents/BITACORA.md"
+BOARD_FILE = "tuku/agents/PIZARRA.md"
 LOG_RETENTION_DAYS = 30
 BOARD_RETENTION_DAYS = 14
 

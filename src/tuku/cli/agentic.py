@@ -96,8 +96,8 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
             "correrlo otra vez no abre nada. Una cadencia sin cursor parte hoy: nada se "
             "emite hacia atrás. Si el pendiente de la ocurrencia anterior sigue abierto, "
             "la cadencia espera: lo reemplaza o lo acumula quien la lee. Las de evento "
-            "(`al …`) no se emiten aquí. Si existen `agents/BITACORA.md` y "
-            "`agents/TAREAS.md`, anota en la bitácora cada pendiente que abre o deja "
+            "(`al …`) no se emiten aquí. Si existen `tuku/agents/BITACORA.md` y "
+            "`tuku/agents/TAREAS.md`, anota en la bitácora cada pendiente que abre o deja "
             "esperando y, por cada cadencia que espera, abre la tarea `decidir qué hacer "
             "con el pendiente anterior de <cadencia>`; no crea esos archivos."
         ),
@@ -111,14 +111,14 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
             "Procesa el día de hoy de forma determinista, sin LLM y sin git. Antes de la "
             "hora `day_starts` de los Valores del libro (06:00 por defecto) el día no "
             "empieza: lo dice y no escribe nada. Si hay tareas de período en "
-            "`agents/TAREAS.md` que vencen hoy o antes (`(período: VALOR)` al final del "
+            "`tuku/agents/TAREAS.md` que vencen hoy o antes (`(período: VALOR)` al final del "
             "detalle), toma la última, escribe `period: VALOR` en el frontmatter de "
             "`AHORA.md`, borra la tarea y anota `período: VALOR desde AAAA-MM-DD` en "
-            "`agents/BITACORA.md`. Poda secciones de `agents/BITACORA.md` y archivos de "
-            "`agents/<agente>/bitacora/` con más de 30 días, y borra avisos de "
-            "`agents/PIZARRA.md` con más de 14 días anotándolo en la bitácora. Actualiza "
+            "`tuku/agents/BITACORA.md`. Poda secciones de esa bitácora y archivos de "
+            "`tuku/agents/<agente>/bitacora/` con más de 30 días, y borra avisos de "
+            "`tuku/agents/PIZARRA.md` con más de 14 días anotándolo en la bitácora. Actualiza "
             "`**Último día procesado:**`, regenera `AHORA.md` y `PENDIENTES.md`, y "
-            "muestra el diagnóstico de `agents/TAREAS.md` (sin agente válido, vencidas, "
+            "muestra el diagnóstico de `tuku/agents/TAREAS.md` (sin agente válido, vencidas, "
             "bloqueadas o sin próximo período futuro). Correrlo otra vez el mismo día no "
             "escribe nada."
         ),
@@ -129,7 +129,7 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         "due",
         help="lista las tareas vencidas y abiertas, agrupadas por agente",
         description=(
-            "Lee `agents/TAREAS.md` (si falta, lo considera vacío) y muestra las filas "
+            "Lee `tuku/agents/TAREAS.md` (si falta, lo considera vacío) y muestra las filas "
             "`abierta` cuyo `Vence` ya llegó, agrupadas por agente. Una fecha sin hora "
             "vence a las 06:00. No escribe nada. `--agente` limita la lista a un agente "
             "y `--json` entrega objetos con `agente` y sus `tareas` (`vence`, `detalle`, "
@@ -154,7 +154,7 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         "take",
         help="marca como `en curso` las tareas vencidas de un agente",
         description=(
-            "Lee `agents/TAREAS.md` y cambia a `en curso` las filas `abierta` de AGENTE "
+            "Lee `tuku/agents/TAREAS.md` y cambia a `en curso` las filas `abierta` de AGENTE "
             "cuyo `Vence` ya llegó. Una fecha sin hora vence a las 06:00. Las filas ya "
             "`en curso` no se vuelven a tomar. Si no hay ninguna, no escribe nada."
         ),
@@ -171,7 +171,7 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         "release",
         help="devuelve a `abierta` las tareas `en curso` de un agente",
         description=(
-            "Lee `agents/TAREAS.md` y devuelve a `abierta` todas las filas `en curso` de "
+            "Lee `tuku/agents/TAREAS.md` y devuelve a `abierta` todas las filas `en curso` de "
             "AGENTE, estén vencidas o no. Si no hay ninguna, no escribe nada."
         ),
     )
@@ -224,7 +224,7 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         "log",
         help="anota una línea en la bitácora de los agentes",
         description=(
-            "Agrega a `agents/BITACORA.md`, bajo `## AAAA-MM-DD` de hoy, la línea "
+            "Agrega a `tuku/agents/BITACORA.md`, bajo `## AAAA-MM-DD` de hoy, la línea "
             "`- (HH:MM) TEXTO`, y crea el archivo y la sección si faltan. Si la misma "
             "línea ya está bajo hoy, no la repite."
         ),

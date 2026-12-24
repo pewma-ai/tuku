@@ -38,7 +38,7 @@ from the start on (the start itself counts), so within the first 7 days. `PERÍO
 be in `periods` of the style book. An event is emitted once per entry, and never by
 `cadence emit`: the entry is applied once, so no cursor is needed.
 
-**What it reads and writes:** `CADENCIAS.md` of `agents/` and of every living scope
+**What it reads and writes:** `CADENCIAS.md` of `tuku/agents/` and of every living scope
 (`ambitos/`, not `ARCHIVADOS`), `AHORA.md`, `PENDIENTES.md` and `bitacoras/`; it writes
 those same files. **By hand:** open the pending with `tuku todo open --due` and write
 the date in `**Emitida hasta:**`.
@@ -64,7 +64,7 @@ from tuku.config import (
 from tuku.plan import Change, State, apply
 from tuku.resultado import Resultado
 
-ASSISTANT_FILE = "agents/CADENCIAS_AGENTES.md"
+ASSISTANT_FILE = "tuku/agents/CADENCIAS_AGENTES.md"
 ARCHIVED = scope_tree.ARCHIVED
 
 MONTHS = (
@@ -271,7 +271,7 @@ def files(vault: Path) -> list[Path]:
     """Every `CADENCIAS.md` of living scopes, shallow to deep.
 
     A scope archived in `ambitos/ARCHIVADOS/` is dead and its cadences with it.
-    Agent cadences live in `agents/CADENCIAS_AGENTES.md` and are managed by agents.
+    Agent cadences live in `tuku/agents/CADENCIAS_AGENTES.md` and are managed by agents.
     """
     root = vault / "ambitos"
     return sorted(

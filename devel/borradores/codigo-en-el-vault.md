@@ -3,11 +3,11 @@ type: "Design"
 title: "El código de TUKU dentro del vault"
 description: "Plan para que cada vault lleve su código, sus agentes, sus docs y sus tests en tuku/, con instalación y actualización hechas por un agente."
 status: "borrador"
-progress: 40
+progress: 50
 Created: "2026-12-24"
 Updated: "2026-12-24"
 origin: "conversación del autor del 2026-12-24"
-next: "resolver la fase 0 del plan y empezar por la fase 1"
+next: "fase 2: dejar tuku/ fuera del contenido del vault"
 related: ["buenas-practicas-python.md", "agentes.md", "tuku-jpgil.md", "../../docs/principios.md", "../../src/tuku/init.py"]
 ---
 
@@ -144,9 +144,9 @@ Para una sesión nueva: leer [`DEVEL.md`](../../DEVEL.md), este documento y las 
 
 Si el `tuku` de la máquina está instalado en modo editable desde este repositorio ([entorno](../entorno-devel.md#instalación-de-tuku)), estas rutas dejan de calzar con `tuku-jpgil` apenas se cambian. Trabajar en otra rama y volver a `devel` en la fase 10.
 
-- [ ] Cambiar las rutas en [`agentic_core.py`](../../src/tuku/agentic_core.py), [`agentic.py`](../../src/tuku/agentic.py), [`learned_core.py`](../../src/tuku/learned_core.py), [`cadence.py`](../../src/tuku/cadence.py), [`index.py`](../../src/tuku/index.py) y el resto de lo que salga al buscar `agents/`.
-- [ ] Mover `template/vanilla/agents/` a `template/vanilla/tuku/agents/` y corregir los enlaces relativos de reglas y skills.
-- [ ] Actualizar los tests. Listo cuando `tuku init` deja la raíz sin `agents/` y `tuku doctor` pasa.
+- [x] Cambiar las rutas en [`agentic_core.py`](../../src/tuku/agentic_core.py), [`agentic.py`](../../src/tuku/agentic.py), [`learned_core.py`](../../src/tuku/learned_core.py), [`cadence.py`](../../src/tuku/cadence.py), [`index.py`](../../src/tuku/index.py) y el resto de lo que salga al buscar `agents/`.
+- [x] Mover `template/vanilla/agents/` a `template/vanilla/tuku/agents/` y corregir los enlaces relativos de reglas y skills.
+- [x] Actualizar los tests. Listo cuando `tuku init` deja la raíz sin `agents/` y `tuku doctor` pasa.
 
 ### Fase 2: `tuku/` queda fuera del contenido del vault
 

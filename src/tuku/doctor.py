@@ -134,7 +134,7 @@ def revisar_despacho(
     """Verify that AGENTS.md and agent SKILL.md files only name real CLI commands.
 
     Root `AGENTS.md` is always required. When `extra_files` is provided (such as
-    `agents/**/AGENTS.md` and `agents/**/SKILL.md`), commands named across all
+    `tuku/agents/**/AGENTS.md` and `tuku/agents/**/SKILL.md`), commands named across all
     of them are checked and any unknown command is reported against its file.
     """
     if agents_md is None:
@@ -585,7 +585,7 @@ def _check_period(c: _Check) -> list[Revision]:
 
 
 def _check_learned(c: _Check) -> list[Revision]:
-    """Que `agents/APRENDIDO.md`, si existe, tenga `type` y cada inferencia su evidencia."""
+    """Que `tuku/agents/APRENDIDO.md` tenga `type` y cada inferencia su evidencia."""
     from tuku import learned_core
 
     found = learned_core.problems(c.read(learned_core.LEARNED_FILE))
