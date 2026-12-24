@@ -17,7 +17,7 @@ Antes de ejecutar una skill, lee su `SKILL.md` completo: ahí están los comando
 
 | Skill | Qué haces | Archivo |
 | --- | --- | --- |
-| `reporte` | redactas el reporte del período o de un mes, trimestre o año | [`skills/reporte/SKILL.md`](skills/reporte/SKILL.md) |
+| `reporte` | redactas el reporte del período | [`skills/reporte/SKILL.md`](skills/reporte/SKILL.md) |
 | `resumen-dia` | resumes un día en pocas palabras cuando te lo piden | [`skills/resumen-dia/SKILL.md`](skills/resumen-dia/SKILL.md) |
 | `medir` | propones un indicador cuando un dato se repite en dos o más reportes | [`skills/medir/SKILL.md`](skills/medir/SKILL.md) |
 

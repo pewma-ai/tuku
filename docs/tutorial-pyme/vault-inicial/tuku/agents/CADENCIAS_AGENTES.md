@@ -37,7 +37,7 @@ Cada sección agrupa las tareas periódicas de un agente. El CONSERJE las revisa
 
 ### 1. Plan del período
 
-**Cuándo:** al entrar en turno y al entrar en descanso
+**Cuándo:** al abrir cada período productivo (sin considerar vacaciones, descanso, fin de semana, feriados, etc.)
 **Emite:** tarea
 **Texto:** ejecutar skill [`plan`](estratega/skills/plan/SKILL.md)
 

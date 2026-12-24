@@ -72,7 +72,7 @@ Lleva las cuentas. Compara lo que te propusiste con lo que hiciste, sin adornos,
 
 | Skill | Qué hace |
 | --- | --- |
-| `reporte` | el reporte del período, del mes, del trimestre o del año |
+| `reporte` | el reporte del período |
 | `resumen-dia` | el resumen de un día en pocas palabras |
 | `medir` | propone un indicador cuando ve que algo se repite |
 
@@ -119,7 +119,7 @@ El que sabe de todo un poco y al que se le piden favores. Sus skills no vienen c
 
 ## Cuándo trabajan solos
 
-Cada agente tiene sus propias cadencias, igual que las tuyas: el CONSERJE cada mañana, el CONTRALOR al cerrar cada período, el ESTRATEGA para el plan. Con la conversación abierta, el ASISTENTE revisa cada tanto si alguno tiene trabajo pendiente y lo pone a trabajar. Sin conversación, lo hace un proceso programado.
+Cada agente tiene sus propias cadencias, igual que las tuyas: el CONSERJE cada mañana, el CONTRALOR al cerrar cada período, el ESTRATEGA para el plan. Con la conversación abierta, el ASISTENTE revisa cada tanto si alguno tiene trabajo pendiente y lo pone a trabajar. Sin conversación nadie trabaja: las tareas esperan a la próxima.
 
 Para cambiar cuándo trabaja uno, díselo al ASISTENTE: él lo propone y queda con tu sí.
 
@@ -129,6 +129,6 @@ Todo queda en esta carpeta, a la vista:
 
 - **La pizarra** (`PIZARRA.md`): mensajería entre agentes y entre agentes y tú (avisos, preguntas que necesitan tu respuesta y señales). Se borran cuando se resuelven.
 - **Las tareas** (`TAREAS.md`): el trabajo del equipo, con quién lo hace y para cuándo. No son tus pendientes.
-- **La bitácora del equipo** (`BITACORA.md`): registro técnico con una línea por cada corrida o acción del equipo; conserva la última semana.
+- **La bitácora del equipo** (`BITACORA.md`): registro técnico con una línea por cada corrida o acción del equipo; conserva los últimos 30 días.
 - **Lo aprendido** (`APRENDIDO.md`): lo que el ESTRATEGA infiere de ti, con lo que lo sostiene.
 - **La bitácora de cada uno** (`<agente>/bitacora/`): el detalle de cada trabajo, para cuando quieras preguntarle por qué.

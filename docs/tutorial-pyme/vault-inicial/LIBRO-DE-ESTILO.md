@@ -113,8 +113,6 @@ El contralor cierra cada período con un reporte, un archivo de `reportes/` con 
 
 Lo que aún espera al agente dice `Por redactar.`. Al escribir el plan queda un pendiente para que lo revises.
 
-Los niveles superiores (mes, trimestre y año) resumen al de abajo y los redacta el contralor del mismo modo, con `type: Report`, `level`, `from` y `to`. Un reporte pertenece a la unidad donde empezó.
-
 ## Los agentes
 
 El equipo que atiende el vault, con la carita que firma lo que cada uno escribe. Quién es cada uno y cómo se le habla está en la [guía de agentes](tuku/agents/GUIA_DE_AGENTES.md).
