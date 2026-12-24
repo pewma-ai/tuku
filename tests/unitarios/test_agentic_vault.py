@@ -162,7 +162,12 @@ def test_due_groups_filters_and_returns_json_without_writing(vault: Path) -> Non
         {
             "agente": "conserje",
             "tareas": [
-                {"vence": "2026-08-12 06:00", "detalle": "revisar cadencias", "intentos": 2}
+                {
+                    "vence": "2026-08-12 06:00",
+                    "skill": "",
+                    "detalle": "revisar cadencias",
+                    "intentos": 2,
+                }
             ],
         }
     ]
@@ -224,7 +229,9 @@ def test_due_take_and_release_commands(vault: Path, capsys: pytest.CaptureFixtur
     assert json.loads(capsys.readouterr().out) == [
         {
             "agente": "conserje",
-            "tareas": [{"vence": "2026-08-12 06:00", "detalle": "revisar", "intentos": 4}],
+            "tareas": [
+                {"vence": "2026-08-12 06:00", "skill": "", "detalle": "revisar", "intentos": 4}
+            ],
         }
     ]
     assert main(["agents", "take", "conserje", "--vault", str(vault)], now=AHORA) == EXITO

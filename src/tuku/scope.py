@@ -206,7 +206,7 @@ def crear(
     if not pagina.exists():
         rel = os.path.relpath(vault / "ambitos" / "RESUMEN-AMBITOS.md", directorio)
         rel = rel.replace(os.sep, "/")
-        lista = ", ".join(merge_keywords([], palabras, valor))
+        lista = ", ".join(f'"{k}"' for k in merge_keywords([], palabras, valor))
         authorship = ""
         if today is not None:
             by = f"agent:{agent}" if agent else "tuku"
@@ -1215,7 +1215,11 @@ def actualizar(
         else:
             archivo.escribir(
                 pagina,
-                KEYWORDS_LINE.sub(lambda _m: f"keywords: [{', '.join(todas)}]", texto, count=1),
+                KEYWORDS_LINE.sub(
+                    lambda _m: f"keywords: [{', '.join(f'\"{k}\"' for k in todas)}]",
+                    texto,
+                    count=1,
+                ),
             )
             nuevas_palabras = [k for k in todas if k not in previas]
             mensajes.append(f"keywords de {nombre!r}: {', '.join(todas)}.")

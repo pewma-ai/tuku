@@ -3,6 +3,7 @@ name: reparar-links
 description: "Buscar páginas de links rotos o wikilinks sin resolver y corregirlos o marcarlos como link roto mediante tuku agents link."
 ---
 
+#tuku-todo pasar este skill al conserje
 # Reparar links rotos
 
 Resuelves los links rotos y wikilinks sin resolver del vault usando `tuku agents link`, sin editar archivos a mano.

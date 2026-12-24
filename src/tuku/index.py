@@ -151,7 +151,8 @@ def _plural(count: int, singular: str, plural: str) -> str:
 def render_notes_index(notes_dir: Path, note_files: list[str], existing: str | None) -> str:
     """Build `notas/index.md`, preserving existing frontmatter verbatim."""
     fm = _existing_frontmatter(existing) or (
-        '---\nokf_version: "0.3"\ntitle: Notas\ndescription: Índice de notas del vault.\n---\n'
+        '---\nokf_version: "0.3"\ntitle: Notas\n'
+        'description: "Índice de notas del vault."\n---\n'
     )
     lines = ["# Notas"]
     if note_files:
@@ -186,8 +187,9 @@ def render_root_index(
     existing: str | None,
 ) -> str:
     """Build root `index.md`, preserving existing frontmatter verbatim."""
+    title_val = f'"{vault.name}"' if any(c in vault.name for c in " :.,;!?()/") else vault.name
     fm = _existing_frontmatter(existing) or (
-        f'---\nokf_version: "0.3"\ntitle: {vault.name}\n---\n'
+        f'---\nokf_version: "0.3"\ntitle: {title_val}\n---\n'
     )
     sections: list[str] = []
 

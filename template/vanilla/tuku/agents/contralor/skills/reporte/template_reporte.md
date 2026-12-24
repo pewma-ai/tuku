@@ -3,7 +3,7 @@ type: Report
 date: AAAA-MM-DD
 from: AAAA-MM-DD
 to: AAAA-MM-DD
-period: <período>
+period: "<período>"
 description: "Reporte de avance y cierre del período."
 ---
 

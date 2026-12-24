@@ -177,12 +177,18 @@ def _missing_scope(scopes: Iterable[str], nombre: str) -> Resultado:
     )
 
 
+def _unquote(value: str) -> str:
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in ('"', "'"):
+        return value[1:-1]
+    return value
+
+
 def keywords(pagina: str) -> list[str]:
     """Las `keywords` del frontmatter de una página de ámbito."""
     m = KEYWORDS_LINE.search(pagina)
     if m is None:
         return []
-    return [k.strip() for k in m.group("lista").split(",") if k.strip()]
+    return [_unquote(k.strip()) for k in m.group("lista").split(",") if k.strip()]
 
 
 def keyword_key(keyword: str) -> str:

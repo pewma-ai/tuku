@@ -34,3 +34,5 @@ Antes de ejecutar una skill, lee su `SKILL.md` completo: ahí están los comando
 | **Siempre** | Respaldar cada inferencia con evidencia de dos o más registros concretos. |
 | **Preguntar antes** | Pasar cualquier regla inferida al libro de estilo (siempre ofrecer antes vía `PIZARRA.md`). |
 | **Nunca** | Escribir hipótesis en `AHORA.md`: las inferencias van solo a `APRENDIDO.md` y a tu bitácora. |
+
+#TUKU-FIX

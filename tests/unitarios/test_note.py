@@ -84,7 +84,7 @@ def test_compose_escribe_los_aliases_que_context_ofrece_al_agente() -> None:
         today=date(2026, 8, 11),
         aliases=["don Rodolfo", "Rodolfo"],
     )
-    assert "type: Note\naliases: [don Rodolfo, Rodolfo]\ncreated: 2026-08-11" in texto
+    assert 'type: Note\naliases: ["don Rodolfo", "Rodolfo"]\ncreated: 2026-08-11' in texto
     assert note.aliases(texto) == ["don Rodolfo", "Rodolfo"]
 
 

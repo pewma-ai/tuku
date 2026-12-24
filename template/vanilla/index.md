@@ -1,7 +1,7 @@
 ---
 okf_version: "0.3"
-title: Mi vault
-description: Bitácora, pendientes y ámbitos de quien lo usa. Úsalo para saber qué pasó cada día y cómo se escribe.
+title: "Mi vault"
+description: "Bitácora, pendientes y ámbitos de quien lo usa. Úsalo para saber qué pasó cada día y cómo se escribe."
 ---
 
 # Registro

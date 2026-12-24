@@ -196,7 +196,8 @@ def test_scope_update_fija_el_foco_y_lo_pone_en_ahora(vault: Path) -> None:
     )
     assert _tuku(vault, "scope", "update", "paranal", "--focus", "cerrar el turno") == EXITO
     assert 'x-tuku-focus: "cerrar el turno"' in pagina.read_text(encoding="utf-8")
-    assert "x-tuku-focus-scopes: [paranal]" in _ahora(vault)
+    assert 'keywords: ["vlti"]' in pagina.read_text(encoding="utf-8")
+    assert 'x-tuku-focus-scopes: ["paranal"]' in _ahora(vault)
     assert "Foco:" in _ahora(vault) and "cerrar el turno" in _ahora(vault)
 
     antes = (pagina.read_text(encoding="utf-8"), _ahora(vault))

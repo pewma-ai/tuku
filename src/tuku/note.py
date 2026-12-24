@@ -133,7 +133,10 @@ def compose(
         else:
             ver_ademas = f"\n{VER_ADEMAS}\n\n* {enlace}: {why.strip()}\n"
 
-    marca_aliases = f"aliases: [{', '.join(aliases)}]\n" if aliases else ""
+    def _q(item: str) -> str:
+        return '"' + item.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+    marca_aliases = f"aliases: [{', '.join(_q(a) for a in aliases)}]\n" if aliases else ""
     marca_scope = f"scope: {scope}\n" if scope else ""
     marca_autor = f"author: {autor}\n" if autor else ""
     creada = today.isoformat()

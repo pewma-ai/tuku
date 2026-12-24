@@ -1,5 +1,5 @@
 ---
-type: Style Guide
+type: "Style Guide"
 description: "Cómo se escribe en el vault, con ejemplos."
 ---
 

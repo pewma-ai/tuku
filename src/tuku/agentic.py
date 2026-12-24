@@ -96,7 +96,12 @@ def due_in_vault(
             {
                 "agente": level,
                 "tareas": [
-                    {"vence": task.due, "detalle": task.detail, "intentos": task.attempts}
+                    {
+                        "vence": task.due,
+                        "skill": task.skill,
+                        "detalle": task.detail,
+                        "intentos": task.attempts,
+                    }
                     for task in level_rows
                 ],
             }
@@ -106,7 +111,7 @@ def due_in_vault(
     lines: list[str] = []
     for level, level_rows in grouped:
         lines.append(f"{level}:")
-        lines.extend(f"- {task.due}: {task.detail}" for task in level_rows)
+        lines.extend(f"- {task.due}: {task.summary}" for task in level_rows)
     return Resultado.hecho("\n".join(lines))
 
 

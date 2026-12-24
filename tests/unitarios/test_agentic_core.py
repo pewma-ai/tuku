@@ -141,8 +141,27 @@ def test_the_cursor_is_read_added_and_replaced() -> None:
     once = core.with_log_cursor(core.EMPTY_LOG, date(2026, 9, 5))
     assert "**Último día procesado:** 2026-09-05" in once and once.count("Último día") == 1
     assert core.log_cursor(core.with_log_cursor(once, date(2026, 9, 9))) == date(2026, 9, 9)
-    bare = core.with_log_cursor("---\ntype: Assistant Log\n---\n", date(2026, 9, 5))
-    assert bare == "---\ntype: Assistant Log\n---\n\n**Último día procesado:** 2026-09-05\n"
+    bare = core.with_log_cursor('---\ntype: "Agent Log"\n---\n', date(2026, 9, 5))
+    assert bare == '---\ntype: "Agent Log"\n---\n\n**Último día procesado:** 2026-09-05\n'
+
+
+def test_six_column_tasks_with_skill_are_parsed_claimed_and_released() -> None:
+    tasks = (
+        core.EMPTY_TASKS
+        + "| abierta  | 2026-09-05 06:00 | conserje  | 0 | `ronda-del-dia` |  |\n"
+        + "| abierta  | 2026-09-05 07:00 | estratega | 0 | `plan`          | descanso |\n"
+    )
+    rows = core.parse_tasks(tasks)
+    assert [(r.level, r.skill, r.detail, r.summary) for r in rows] == [
+        ("conserje", "`ronda-del-dia`", "", "`ronda-del-dia`"),
+        ("estratega", "`plan`", "descanso", "`plan`: descanso"),
+    ]
+    claimed, count = core.claim(tasks, level="conserje", now=datetime(2026, 9, 5, 8, 0))
+    assert count == 1
+    assert core.parse_tasks(claimed)[0].state == "en curso"
+    released, count = core.release(claimed, level="conserje")
+    assert count == 1
+    assert core.parse_tasks(released)[0].state == "abierta"
 
 
 # ---------------------------------------------------------------------- the tick

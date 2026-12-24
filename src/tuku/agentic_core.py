@@ -51,7 +51,7 @@ BOARD_RETENTION_DAYS = 14
 #: The agents of the team (`devel/borradores/agentes.md`); a task names the one that does it.
 LEVELS = ("asistente", "conserje", "contralor", "estratega", "escriba", "cuñado")
 
-HEADER = "| Estado | Vence | Agente | Intentos | Detalle |"
+HEADER = "| Estado | Vence | Agente | Intentos | Skill (opcional) | Detalle (opcional) |"
 
 #: The files as a new vault has them; `template/vanilla/tuku/agents/` holds the same text.
 _STATES_LINE = (
@@ -69,12 +69,12 @@ description: "El trabajo del equipo de agentes: tareas, no pendientes."
 {_STATES_LINE}
 
 {HEADER}
-| ------ | ----- | ----- | -------- | ------- |
+| ------ | ----- | ------ | -------- | ---------------- | ------------------ |
 """
 
 EMPTY_LOG = """\
 ---
-type: Assistant Log
+type: "Agent Log"
 description: "Qué hizo el equipo de agentes, cuándo, y lo que falló o lo sorprendió."
 ---
 
@@ -103,7 +103,10 @@ def decide_task(cadence_name: str) -> str:
 # ---------------------------------------------------------------- the tasks table
 
 _CELL = r"(?:[^|\n\\]|\\.)*"
-_ROW = re.compile(rf"^\|({_CELL})\|({_CELL})\|({_CELL})\|({_CELL})\|({_CELL})\|\s*$")
+_ROW_6 = re.compile(
+    rf"^\|({_CELL})\|({_CELL})\|({_CELL})\|({_CELL})\|({_CELL})\|({_CELL})\|\s*$"
+)
+_ROW_5 = re.compile(rf"^\|({_CELL})\|({_CELL})\|({_CELL})\|({_CELL})\|({_CELL})\|\s*$")
 
 
 @dataclass(frozen=True)
@@ -115,6 +118,14 @@ class Task:
     level: str
     attempts: int
     detail: str
+    skill: str = ""
+
+    @property
+    def summary(self) -> str:
+        """Compact label combining optional `skill` and `detail`."""
+        if self.skill and self.detail:
+            return f"{self.skill}: {self.detail}"
+        return self.skill or self.detail
 
     @property
     def period(self) -> str | None:
@@ -141,31 +152,62 @@ class Task:
         except ValueError:
             return None
 
-    def line(self) -> str:
+    def line(self, columns: int = 6) -> str:
         detail = self.detail.replace("|", r"\|")
-        return f"| {self.state} | {self.due} | {self.level} | {self.attempts} | {detail} |"
+        if columns == 5:
+            return f"| {self.state} | {self.due} | {self.level} | {self.attempts} | {detail} |"
+        skill = self.skill.replace("|", r"\|")
+        return (
+            f"| {self.state} | {self.due} | {self.level} | {self.attempts} | "
+            f"{skill} | {detail} |"
+        )
 
 
 def _is_separator(line: str) -> bool:
     return bool(line.strip()) and set(line.strip()) <= set("| -:")
 
 
+def _table_columns(text: str) -> int:
+    """Detect whether `TAREAS.md` uses the legacy 5-column header or the 6-column header."""
+    for line in text.splitlines():
+        if _ROW_6.match(line):
+            m6 = _ROW_6.match(line)
+            if m6 and m6.group(1).strip() == "Estado":
+                return 6
+        if _ROW_5.match(line):
+            m5 = _ROW_5.match(line)
+            if m5 and m5.group(1).strip() == "Estado":
+                return 5
+    return 6
+
+
 def _task_of(line: str) -> Task | None:
     if _is_separator(line):
         return None
-    m = _ROW.match(line)
-    if m is None:
-        return None
-    state, due, level, attempts, detail = (g.strip() for g in m.groups())
-    if state == "Estado" and detail == "Detalle":
-        return None
-    return Task(
-        state,
-        due,
-        level,
-        int(attempts) if attempts.isdigit() else 0,
-        detail.replace(r"\|", "|"),
-    )
+    if m6 := _ROW_6.match(line):
+        state, due, level, attempts, skill, detail = (g.strip() for g in m6.groups())
+        if state == "Estado" and detail.startswith("Detalle"):
+            return None
+        return Task(
+            state,
+            due,
+            level,
+            int(attempts) if attempts.isdigit() else 0,
+            detail.replace(r"\|", "|"),
+            skill.replace(r"\|", "|"),
+        )
+    if m5 := _ROW_5.match(line):
+        state, due, level, attempts, detail = (g.strip() for g in m5.groups())
+        if state == "Estado" and detail.startswith("Detalle"):
+            return None
+        return Task(
+            state,
+            due,
+            level,
+            int(attempts) if attempts.isdigit() else 0,
+            detail.replace(r"\|", "|"),
+        )
+    return None
 
 
 def parse_tasks(text: str) -> list[Task]:
@@ -352,7 +394,7 @@ def _opened(tasks: str, detail: str, today: date, level: str = "conserje") -> st
     end = _table_end(lines)
     if end is None:
         return tasks
-    row = Task("abierta", today.isoformat(), level, 0, detail).line()
+    row = Task("abierta", today.isoformat(), level, 0, detail).line(_table_columns(tasks))
     return _joined([*lines[:end], row, *lines[end:]])
 
 
@@ -383,21 +425,22 @@ class PeriodStep:
 
 
 def _drop(tasks: str, task: Task) -> str:
-    """`tasks` without the first row that is exactly `task`."""
+    """`tasks` without the first row that matches `task`."""
     lines = tasks.splitlines()
     for i, line in enumerate(lines):
-        if line == task.line():
+        if _task_of(line) == task:
             del lines[i]
             break
     return _joined(lines)
 
 
 def _block(tasks: str, task: Task) -> str:
-    """`tasks` with the first row that is exactly `task` set to `bloqueada`."""
+    """`tasks` with the first row that matches `task` set to `bloqueada`."""
+    cols = _table_columns(tasks)
     lines = tasks.splitlines()
     for i, line in enumerate(lines):
-        if line == task.line():
-            lines[i] = replace(task, state="bloqueada").line()
+        if _task_of(line) == task:
+            lines[i] = replace(task, state="bloqueada").line(cols)
             break
     return _joined(lines)
 
@@ -525,6 +568,7 @@ def prune_board(
 
 def normalize_task_hours(tasks: str, *, default_hour: str = "06:00") -> tuple[str, int]:
     """Ensures every dated row in `TAREAS.md` has `HH:MM` (defaulting to `default_hour`)."""
+    cols = _table_columns(tasks)
     lines = tasks.splitlines()
     changed = 0
     for i, line in enumerate(lines):
@@ -533,7 +577,7 @@ def normalize_task_hours(tasks: str, *, default_hour: str = "06:00") -> tuple[st
             continue
         parts = t.due.split()
         if len(parts) == 1 and t.due_day() is not None:
-            lines[i] = replace(t, due=f"{parts[0]} {default_hour}").line()
+            lines[i] = replace(t, due=f"{parts[0]} {default_hour}").line(cols)
             changed += 1
     if not changed:
         return tasks, 0
@@ -552,6 +596,7 @@ def due_rows(tasks: str, *, now: datetime) -> list[Task]:
 
 def _with_state(tasks: str, rows: list[Task], state: str) -> tuple[str, int]:
     """Rewrite the selected rows to `state`, preserving every other line."""
+    cols = _table_columns(tasks)
     pending = list(rows)
     lines = tasks.splitlines()
     changed = 0
@@ -560,7 +605,7 @@ def _with_state(tasks: str, rows: list[Task], state: str) -> tuple[str, int]:
         if task is None or task not in pending:
             continue
         pending.remove(task)
-        lines[i] = replace(task, state=state).line()
+        lines[i] = replace(task, state=state).line(cols)
         changed += 1
     if not changed:
         return tasks, 0
@@ -591,7 +636,7 @@ def diagnose_tasks(
     today = now.date()
     for t in rows:
         if t.level not in LEVELS:
-            findings.append(f"sin agente válido («{t.level}»): {t.detail}")
+            findings.append(f"sin agente válido («{t.level}»): {t.summary}")
         due_day = t.due_day()
         due_at = t.due_at()
         if (
@@ -603,11 +648,11 @@ def diagnose_tasks(
             has_future_period = True
         if t.state == "bloqueada" or t.attempts >= MAX_ATTEMPTS:
             findings.append(
-                f"bloqueada ({t.attempts} intentos, agente: {t.level}): {t.detail}"
+                f"bloqueada ({t.attempts} intentos, agente: {t.level}): {t.summary}"
             )
         elif t.state == "abierta" and due_at is not None and due_at <= now:
             findings.append(
-                f"vencida desde {t.due} ({t.state}, agente: {t.level}): {t.detail}"
+                f"vencida desde {t.due} ({t.state}, agente: {t.level}): {t.summary}"
             )
     if periods and not has_future_period:
         findings.append("falta tarea futura de próximo período `(período: ...)` en TAREAS.md")

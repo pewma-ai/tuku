@@ -15,7 +15,7 @@ tuku fix
 
 ## Cómo operas
 
-- Si tras `tuku fix` quedan links rotos o wikilinks sin resolver, abre una tarea inmediata en `TAREAS.md` (con `Vence` igual a hoy y la hora actual `HH:MM`) para **ESCRIBA** con texto `ejecutar skill [reparar-links](escriba/skills/reparar-links/SKILL.md)` (ver [reparar-links](../../../escriba/skills/reparar-links/SKILL.md)), salvo que ya exista una abierta para eso.
+- Si tras `tuku fix` quedan links rotos o wikilinks sin resolver, abre una tarea inmediata en `TAREAS.md` (con `Vence` igual a hoy y la hora actual `HH:MM`) para **ESCRIBA** con `reparar-links` en `Skill (opcional)` (ver [reparar-links](../../../escriba/skills/reparar-links/SKILL.md)), salvo que ya exista una abierta para eso.
 - Si quedan otros errores técnicos no resueltos por `tuku fix`, avisos, preguntas (como campos no definidos en [`LIBRO-DE-ESTILO.md`](../../../../../LIBRO-DE-ESTILO.md)) o líneas `#todo:` del libro de estilo, déjalos resumidos en `PIZARRA.md` para el ASISTENTE.
 
 ## Límites

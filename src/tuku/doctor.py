@@ -196,7 +196,12 @@ def tipo_declarado(texto: str) -> str | None:
     if fin == -1:
         return None
     m = _TYPE.search(texto[4:fin])
-    return m.group(1) if m else None
+    if not m:
+        return None
+    val = m.group(1)
+    if len(val) >= 2 and val[0] == val[-1] and val[0] in ('"', "'"):
+        return val[1:-1]
+    return val
 
 
 def ausente(nombre: str, falta: str) -> Revision:
