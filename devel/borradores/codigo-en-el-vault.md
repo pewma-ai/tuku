@@ -122,6 +122,10 @@ Antes de escribir, el agente copia `tuku/` en `~/.tuku` para poder volver atrás
 
 Para una sesión nueva: leer [`DEVEL.md`](../../DEVEL.md), este documento y las [decisiones abiertas](README.md#decisiones-abiertas). Cada fase termina con `uv run ruff check .`, `uv run python tests/tipos.py` y `uv run pytest --unittests` en verde, y con un commit. El único tutorial con agente del plan es el de la fase 9.
 
+### Antes de empezar
+
+- [ ] El autor trae a este repositorio los cambios que hizo en `tuku-jpgil`, en otra sesión. Bloquea la fase 1, que mueve los mismos archivos.
+
 ### Fase 0: decidir con el autor
 
 - [ ] Forma del repositorio. Propuesta: conserva `src/`, `template/` y `tests/`, y un paso de empaquetado arma `tuku/`. Bloquea la fase 3.
