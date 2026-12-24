@@ -64,7 +64,9 @@ def test_cada_tema_es_idempotente_y_el_cli_los_acepta(tmp_path: Path) -> None:
 def test_cada_canonico_rehace_solo_los_temas_que_dependen_de_el() -> None:
     assert regenerate.temas_afectados(["PENDIENTES.md"]) == ["todo"]
     assert regenerate.temas_afectados(["AHORA.md"]) == ["todo", "scope"]
-    assert regenerate.temas_afectados(["bitacoras/bitacora-2026-08-03.md"]) == ["scope"]
+    assert regenerate.temas_afectados(["reportes/bitacoras/bitacora-2026-08-03.md"]) == [
+        "scope"
+    ]
     assert regenerate.temas_afectados(["ambitos/"]) == ["todo", "scope"]
     assert regenerate.temas_afectados(["notas/x.md", "LIBRO-DE-ESTILO.md"]) == []
 

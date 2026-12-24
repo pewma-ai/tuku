@@ -155,7 +155,8 @@ def registrar(
         help="lo que el agente necesita para decidir, sin abrir archivos",
         description=(
             "Solo lee. `entry`: los registros desde `--since`, de `AHORA.md` y de las "
-            "bitácoras de `bitacoras/` que cruza. `scope`: cada ámbito de `ambitos/` con "
+            "bitácoras de `reportes/bitacoras/` que cruza. `scope`: cada ámbito de "
+            "`ambitos/` con "
             "su ruta y sus keywords. `todo`: los pendientes de `PENDIENTES.md`, con los "
             "atrasados marcados (con `--late`, solo esos). `style`: `LIBRO-DE-ESTILO.md` "
             "tal cual, o un capítulo con `--chapter`; sin tema, solo su capítulo `El autor`. "

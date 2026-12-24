@@ -282,7 +282,7 @@ def plan_add(
     return Change(
         {"AHORA.md": placed.logbook, **placed.extra},
         f"{linea}\nen {dia.removeprefix('## ')}.",
-        regenerate=("AHORA.md", *(("bitacoras/",) if placed.extra else ())),
+        regenerate=("AHORA.md", *((f"{archive.LOGBOOK_DIR}/",) if placed.extra else ())),
     )
 
 
@@ -522,7 +522,7 @@ def plan_batch(
     return Change(
         {"AHORA.md": placed.logbook, **placed.extra},
         f"{len(lineas)} registro(s) en {dia}:\n" + "\n".join(lineas),
-        regenerate=("AHORA.md", *(("bitacoras/",) if placed.extra else ())),
+        regenerate=("AHORA.md", *((f"{archive.LOGBOOK_DIR}/",) if placed.extra else ())),
     )
 
 
@@ -900,7 +900,7 @@ def _bitacora_de(vault: Path, dia: date) -> Path | None:
     from tuku.ahora import encabezado_de, fecha_iso, rango
 
     titulo = encabezado_de(dia)
-    for ruta in sorted((vault / "bitacoras").glob("*.md")):
+    for ruta in sorted((vault / archive.LOGBOOK_DIR).glob("*.md")):
         texto = archivo.leer(ruta)
         limites = rango(texto)
         if (
@@ -948,7 +948,7 @@ def mover_en_vault(
             x.strip() == encabezado_de(day) for x in archivo.leer(ruta).splitlines()
         ):
             return Resultado.rechazo(
-                f"ni AHORA.md ni ninguna bitácora de bitacoras/ cubre el "
+                f"ni AHORA.md ni ninguna bitácora de {archive.LOGBOOK_DIR}/ cubre el "
                 f"{day.isoformat()}. Revisa la fecha de CUÁNDO."
             )
     relativa = ruta.relative_to(vault).as_posix()

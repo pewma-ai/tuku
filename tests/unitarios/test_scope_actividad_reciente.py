@@ -20,7 +20,7 @@ def test_agrupa_por_mes_del_mas_reciente_al_mas_antiguo_y_deja_fuera_lo_anterior
 ) -> None:
     v = init.init(tmp_path / "v", home=RAIZ_REPO)
     scope.crear(v, "colegio-los-robles")
-    (v / "bitacoras").mkdir(exist_ok=True)
+    (v / "reportes" / "bitacoras").mkdir(parents=True, exist_ok=True)
     reciente = _bitacora(
         "2026-09-28",
         "2026-10-04",
@@ -33,10 +33,12 @@ def test_agrupa_por_mes_del_mas_reciente_al_mas_antiguo_y_deja_fuera_lo_anterior
         "2026-08-09",
         f"## Lunes 3 de agosto\n\n- {ENLACE}: (09:00) esto ya no cuenta\n",
     )
-    (v / "bitacoras" / "bitacora-2026-09-28-2026-10-04.md").write_text(
+    (v / "reportes" / "bitacoras" / "bitacora-2026-09-28-2026-10-04.md").write_text(
         reciente, encoding="utf-8"
     )
-    (v / "bitacoras" / "bitacora-2026-08-03-2026-08-09.md").write_text(vieja, encoding="utf-8")
+    (v / "reportes" / "bitacoras" / "bitacora-2026-08-03-2026-08-09.md").write_text(
+        vieja, encoding="utf-8"
+    )
 
     scope.actualizar_pagina(v, "colegio-los-robles", date(2026, 10, 5))
     pagina = (v / "ambitos/colegio-los-robles/colegio-los-robles.md").read_text(
@@ -55,8 +57,8 @@ def test_agrupa_por_mes_del_mas_reciente_al_mas_antiguo_y_deja_fuera_lo_anterior
 def test_la_ventana_de_la_pagina_es_scope_days_y_se_cambia_en_el_libro(tmp_path: Path) -> None:
     v = init.init(tmp_path / "v", home=RAIZ_REPO)
     scope.crear(v, "colegio-los-robles")
-    (v / "bitacoras").mkdir(exist_ok=True)
-    (v / "bitacoras" / "bitacora-2026-09-28-2026-10-04.md").write_text(
+    (v / "reportes" / "bitacoras").mkdir(parents=True, exist_ok=True)
+    (v / "reportes" / "bitacoras" / "bitacora-2026-09-28-2026-10-04.md").write_text(
         _bitacora(
             "2026-09-28",
             "2026-10-04",

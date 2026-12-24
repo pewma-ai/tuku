@@ -12,7 +12,7 @@ Tres archivos hacen casi todo:
 | `PENDIENTES.md` | Lo que sigue abierto y cuándo vence |
 | `AGENTS.md` | Lo que tu agente sabe, y que puedes cambiar |
 
-Tres ejes los cruzan: **cuándo** (`AHORA.md`, `bitacoras/`), **de qué ámbito** (`ambitos/`) y **qué concluiste** (`notas/`).
+Tres ejes los cruzan: **cuándo** (`AHORA.md`, `reportes/bitacoras/`), **de qué ámbito** (`ambitos/`) y **qué concluiste** (`notas/`).
 
 En cada frase tu agente decide si lo dicho abre algo, lo cierra o ninguna de las dos. Es la única parte que no es mecánica, y ante la duda pregunta.
 

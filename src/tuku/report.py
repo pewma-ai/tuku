@@ -8,10 +8,11 @@ Nothing here calls git: where a period starts and ends is read from `tuku/agents
 período X` for the author. It is opened once: if it is open, or the log says it was opened, it
 is not opened again.
 
-**What it reads and writes:** `reportes/AAAA-MM-DD_AAAA-MM-DD_<período>.md` (the plan opens
-the file of the period; the CONTRALOR writes the report in it, by hand),
+**What it reads and writes:** `reportes/periodos/AAAA-MM-DD_AAAA-MM-DD_<período>.md` (the plan
+opens the file of the period; the CONTRALOR writes the report in it, by hand),
 `tuku/agents/BITACORA.md` (what it opened), and what opening a pending touches (`AHORA.md`,
-`PENDIENTES.md`, `bitacoras/`). It reads `tuku/agents/TAREAS.md`, `CADENCIAS.md` and the
+`PENDIENTES.md`, `reportes/bitacoras/`). It reads `tuku/agents/TAREAS.md`,
+`CADENCIAS.md` and the
 registers. **By hand:** see `report_core`.
 """
 

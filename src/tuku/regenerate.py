@@ -164,7 +164,7 @@ def regenerar(
 #: carpeta entera.
 DEPENDENCIAS: dict[str, tuple[str, ...]] = {
     "todo": ("PENDIENTES.md", "AHORA.md", "ambitos/"),
-    "scope": ("AHORA.md", "bitacoras/", "ambitos/"),
+    "scope": ("AHORA.md", f"{archive.LOGBOOK_DIR}/", "ambitos/"),
 }
 
 
@@ -352,10 +352,11 @@ _REPORT_NAME = re.compile(
 def plan_stem(
     period_name: str | None, hoy: date | None, reportes: Mapping[str, str] | None
 ) -> str | None:
-    """`reportes/AAAA-MM-DD_AAAA-MM-DD_<período>` of the plan to show in `AHORA.md`, or `None`.
+    """The stem in `reportes/periodos/` of the plan to show in `AHORA.md`, or `None`.
 
-    `reportes` maps each file name in `reportes/` to its text. The plan is the latest report
-    of `period_name` that starts on or before `hoy` (any date when `hoy` is `None`) and has
+    `reportes` maps each file name in `reportes/periodos/` to its text. The plan is the
+    latest report of `period_name` that starts on or before `hoy` (any date when `hoy` is
+    `None`) and has
     a `## Plan` chapter, the one `tuku agents plan` writes. Reports named `AAAA-MM-DD-<período>`
     are read too.
     """
@@ -376,7 +377,7 @@ def plan_stem(
             found.append((start, name.removesuffix(".md")))
     if not found:
         return None
-    return f"{report_core.REPORT_DIR}/{max(found)[1]}"
+    return f"{report_core.PERIOD_DIR}/{max(found)[1]}"
 
 
 def _plan_callout(stem: str | None) -> list[str]:
@@ -391,8 +392,8 @@ def _plan_callout(stem: str | None) -> list[str]:
 
 
 def vault_reportes(vault: Path) -> dict[str, str]:
-    """The text of every report in `reportes/`, by file name."""
-    carpeta = vault / report_core.REPORT_DIR
+    """The text of every report in `reportes/periodos/`, by file name."""
+    carpeta = vault / report_core.PERIOD_DIR
     if not carpeta.is_dir():
         return {}
     return {f.name: archivo.leer(f) for f in sorted(carpeta.glob("*.md"))}

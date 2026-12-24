@@ -5,7 +5,7 @@ Solo lee. Sin tema van `style`, `entry` y `scope`, en ese orden:
 | Tema | Qué trae | De dónde |
 | --- | --- | --- |
 | `style` | Sin tema, `El autor`, `Capacidad` y el período; con el tema, el libro | libro |
-| `entry` | Cabecera viva de `AHORA.md` y registros desde `--since` | `AHORA.md`, `bitacoras/` |
+| `entry` | Cabecera y registros desde `--since` | `AHORA.md`, `reportes/bitacoras/` |
 | `scope` | Cada ámbito con sus keywords; sin tema, solo los no mostrados | `ambitos/` |
 | `todo` | Pendientes abiertos (`--late`: solo atrasados; solo con el tema) | `PENDIENTES.md` |
 | `note` | Nada todavía: las notas no están en el libro (solo con el tema) | — |
@@ -31,6 +31,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path, PurePosixPath
 
 from tuku import archivo, capitulos, period
+from tuku.archive import LOGBOOK_DIR
 from tuku.resultado import Resultado
 
 TEMAS = ("entry", "scope", "todo", "style", "note", "cadence", "learned")
@@ -61,7 +62,7 @@ def desde(valor: str | None, hoy: date, por_defecto: int = DESDE_POR_DEFECTO) ->
 def _archivos_de_registros(vault: Path) -> list[Path]:
     """Las bitácoras y `AHORA.md`, de la más antigua a la más reciente."""
     cerradas = (
-        sorted((vault / "bitacoras").glob("*.md")) if (vault / "bitacoras").is_dir() else []
+        sorted((vault / LOGBOOK_DIR).glob("*.md")) if (vault / LOGBOOK_DIR).is_dir() else []
     )
     return [*cerradas, vault / "AHORA.md"]
 

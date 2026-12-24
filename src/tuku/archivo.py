@@ -10,7 +10,7 @@ que repetirlo completa lo que quedó a medias.
 Fuera de un intento (un test que llama directo a un caso de uso) la escritura sigue
 siendo atómica, pero no compara nada.
 
-Una bitácora de `bitacoras/` es del histórico de `tuku`, no del autor: al escribirla se
+Una bitácora de `reportes/bitacoras/` es del histórico de `tuku`, no del autor: al escribirla se
 le pone un sello (`x-tuku-checksum` en su frontmatter, la suma de su texto) y queda de
 solo lectura. El editor del autor la ve protegida, y `tuku doctor archive` avisa si el
 texto ya no coincide con el sello, que es lo que pasa si algo la edita a mano o un
@@ -95,7 +95,7 @@ _SOLO_LECTURA = 0o444
 
 
 def es_bitacora(ruta: Path) -> bool:
-    """Si `ruta` es una bitácora del histórico: un `.md` dentro de una carpeta `bitacoras/`."""
+    """Si `ruta` es una bitácora del histórico: un `.md` de `reportes/bitacoras/`."""
     return ruta.parent.name == "bitacoras" and ruta.suffix == ".md"
 
 

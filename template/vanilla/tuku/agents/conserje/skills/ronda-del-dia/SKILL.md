@@ -33,4 +33,4 @@ Si hay ambigüedad sobre la fecha o el tipo de período, avisa al ASISTENTE en `
 
 ## Límites
 
-- Nunca toques `bitacoras/` del vault del usuario: esta skill actúa únicamente dentro de `tuku/agents/` y a través de `tuku`.
+- Nunca toques `reportes/bitacoras/` del vault del usuario: esta skill actúa únicamente dentro de `tuku/agents/` y a través de `tuku`.

@@ -67,12 +67,12 @@ def state(
 
 
 def without_history(plan: Change) -> dict[str, str]:
-    return {k: v for k, v in plan.files.items() if not k.startswith("bitacoras/")}
+    return {k: v for k, v in plan.files.items() if not k.startswith("reportes/bitacoras/")}
 
 
 def history_of(plan: Change) -> dict[str, str]:
-    """The logbooks a plan wrote: what the next command reads from `bitacoras/`."""
-    return {k: v for k, v in plan.files.items() if k.startswith("bitacoras/")}
+    """The logbooks a plan wrote: what the next command reads from `reportes/bitacoras/`."""
+    return {k: v for k, v in plan.files.items() if k.startswith("reportes/bitacoras/")}
 
 
 def plan_open(
@@ -261,7 +261,7 @@ def test_add_takes_the_hour_from_now_only_when_the_day_is_today() -> None:
     assert records(plan.files["AHORA.md"], "Miércoles 12 de agosto") == [
         f"- {PERSONAL}: (09:00) llamé a Rodolfo"
     ]
-    assert plan.regenerate == ("AHORA.md", "bitacoras/")
+    assert plan.regenerate == ("AHORA.md", "reportes/bitacoras/")
 
     pasado = change(plan_add(hour=None))
     assert records(pasado.files["AHORA.md"], "Martes 11 de agosto") == [
@@ -349,7 +349,7 @@ def test_note_rejects_a_bad_title_scope_or_future_day() -> None:
 # --- registro con fecha anterior a la ventana --------------------------------
 
 ANTIGUO = date(2026, 7, 1)
-SEMANA = "bitacoras/2026.md"
+SEMANA = "reportes/bitacoras/2026.md"
 BITACORA = (
     "---\ntype: Logbook\nstatus: stable\nfrom: 2026-01-01\nto: 2026-12-31\n---\n"
     "# 2026\n\n## Julio\n\n### 2026-07-01\n\n- (08:00) desayuno\n"
@@ -390,7 +390,7 @@ def test_a_record_before_the_window_goes_to_the_logbook_of_its_year_with_its_lin
         now=AHORA,
     )
     assert "AHORA.md" not in change(creada).files
-    assert "(../notas/contrato.md)" in change(creada).files[SEMANA]
+    assert "(../../notas/contrato.md)" in change(creada).files[SEMANA]
 
 
 # --- el ejecutor --------------------------------------------------------------

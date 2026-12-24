@@ -88,11 +88,11 @@ type: Todo
 def test_plan_chapter_and_build_write_the_plan_and_keep_what_the_agent_wrote() -> None:
     assert (
         core.report_path(date(2026, 12, 1), date(2026, 12, 6), "turno")
-        == "reportes/2026-12-01_2026-12-06_turno.md"
+        == "reportes/periodos/2026-12-01_2026-12-06_turno.md"
     )
     assert (
         core.report_path(date(2026, 10, 23), date(2026, 10, 29), "Semana Laboral")
-        == "reportes/2026-10-23_2026-10-29_semana-laboral.md"
+        == "reportes/periodos/2026-10-23_2026-10-29_semana-laboral.md"
     )
     body = core.plan_chapter(dated=["- a"], cadences=[], late=["- b"])
     plan_text = "\n".join(body)
@@ -167,7 +167,7 @@ def test_the_planner_opens_the_review_pending_and_logs_it() -> None:
         now=datetime(2026, 10, 23, 8, 0),
     )
     assert isinstance(change, Change)
-    assert next(iter(change.files)) == "reportes/2026-10-10_2026-10-22_vacaciones.md"
+    assert next(iter(change.files)) == "reportes/periodos/2026-10-10_2026-10-22_vacaciones.md"
     assert (
         "revisar el plan del período vacaciones (desde 2026-10-10)"
         in change.files["PENDIENTES.md"]
@@ -249,7 +249,9 @@ def test_plan_lists_items_opens_the_review_and_keeps_what_was_written(vault: Pat
         "2026-10-26",
     )
     assert run(vault, FRI, "agents", "plan") == EXITO
-    text = (vault / "reportes" / "2026-10-23_2026-10-29_semana-laboral.md").read_text("utf-8")
+    text = (
+        vault / "reportes" / "periodos" / "2026-10-23_2026-10-29_semana-laboral.md"
+    ).read_text("utf-8")
     assert 'generated: { by: "agent:estratega", at: 2026-10-23 }\n' in text
     assert 'x-tuku-authors: ["agent:estratega"]\n' in text
     assert "enviar la cotización (vence 2026-10-26;" in text
@@ -269,7 +271,7 @@ def test_plan_lists_items_opens_the_review_and_keeps_what_was_written(vault: Pat
         run(vault, FRI, "agents", "plan", "--period", "fin de semana", "--agent", "contralor")
         == EXITO
     )
-    path = vault / "reportes" / "2026-10-10_2026-10-22_fin-de-semana.md"
+    path = vault / "reportes" / "periodos" / "2026-10-10_2026-10-22_fin-de-semana.md"
     planned = path.read_text("utf-8")
     assert 'generated: { by: "agent:contralor", at: 2026-10-23 }\n' in planned
     assert 'x-tuku-authors: ["agent:contralor"]\n' in planned

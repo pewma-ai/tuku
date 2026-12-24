@@ -136,7 +136,8 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
             "campos; el comando les da la forma. Un `**Pendiente:**`, abierto o "
             "tachado, se rechaza: abrir y cerrar pendientes es de `tuku todo open` "
             "y `tuku todo close`. Con `--at` de un día anterior a la ventana de `AHORA.md` "
-            "(`archive_weeks`), la línea va directo a `bitacoras/AAAA.md`, la bitácora de su "
+            "(`archive_weeks`), la línea va directo a "
+            "`reportes/bitacoras/AAAA.md`, la bitácora de su "
             "año, que se crea si falta; con un día dentro de la ventana, va a `AHORA.md` y "
             "su día se copia entero a esa bitácora. La hora puede ser vaga: `tarde`. "
             "Con `--table` escribe todas las filas de un día a la vez, todo o nada: cada fila "
@@ -183,7 +184,7 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
             "Reemplaza el cuerpo del registro más reciente de `AHORA.md` que contiene el "
             "fragmento de `--match` (sin distinguir mayúsculas ni tildes), sin tocar hora "
             "ni ámbito. `CUÁNDO` acota la búsqueda a un día o a un minuto, y un día que ya "
-            "salió de `AHORA.md` se busca en `bitacoras/`. Si es un "
+            "salió de `AHORA.md` se busca en `reportes/bitacoras/`. Si es un "
             "pendiente, reemplaza igual su fila en `PENDIENTES.md`: las dos copias deben "
             "coincidir para que el pendiente se pueda cerrar."
         ),
@@ -199,7 +200,8 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         description=(
             "Cambia el link de ámbito del registro más reciente de `AHORA.md` que contiene el "
             "fragmento de `--match`, sin tocar hora ni cuerpo. Con `CUÁNDO` de un "
-            "día que ya salió de `AHORA.md`, busca en la bitácora de `bitacoras/` que lo "
+            "día que ya salió de `AHORA.md`, busca en la "
+            "bitácora de `reportes/bitacoras/` que lo "
             "cubre. Si es "
             "un pendiente abierto, su fila de `PENDIENTES.md` cambia de ámbito con él."
         ),
@@ -218,7 +220,7 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
             "pendiente abierto (uno ya cerrado sí). La hora del nuevo es el rango entre la "
             "más temprana y la más tardía de los combinados, y queda donde estaba el más "
             "temprano. Cada `--match` calza con un solo registro. `CUÁNDO` busca en una "
-            "bitácora de `bitacoras/` si el día ya salió de `AHORA.md`."
+            "bitácora de `reportes/bitacoras/` si el día ya salió de `AHORA.md`."
         ),
     )
     merge = Opciones(merge_p)

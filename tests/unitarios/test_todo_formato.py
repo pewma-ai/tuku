@@ -121,8 +121,9 @@ def test_el_plan_del_periodo_es_el_primer_callout_y_va_plegado() -> None:
     callout = (
         "# Actividad diaria\n\n"
         "> [!abstract]- Plan\n"
-        "> <!-- Autogenerado desde reportes/2026-08-10_2026-08-16_semana-laboral.md -->\n"
-        "> ![[reportes/2026-08-10_2026-08-16_semana-laboral#Plan]]\n\n"
+        "> <!-- Autogenerado desde "
+        "reportes/periodos/2026-08-10_2026-08-16_semana-laboral.md -->\n"
+        "> ![[reportes/periodos/2026-08-10_2026-08-16_semana-laboral#Plan]]\n\n"
         "> [!important] Estoy en semana laboral"
     )
     assert callout in nuevo
@@ -142,5 +143,5 @@ def test_el_plan_con_nombre_viejo_sigue_siendo_legible() -> None:
     reportes = {"2026-08-10-semana-laboral.md": plan}
     assert (
         plan_stem("semana laboral", date(2026, 8, 10), reportes)
-        == "reportes/2026-08-10-semana-laboral"
+        == "reportes/periodos/2026-08-10-semana-laboral"
     )

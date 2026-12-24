@@ -355,7 +355,7 @@ def plan_close(
         logbook, extra = placed.logbook, placed.extra
 
     files = {"AHORA.md": logbook, "PENDIENTES.md": rows, **extra}
-    regenerate = ("AHORA.md", "PENDIENTES.md", *(("bitacoras/",) if extra else ()))
+    regenerate = ("AHORA.md", "PENDIENTES.md", *((f"{archive.LOGBOOK_DIR}/",) if extra else ()))
     if not paired:
         return Change(
             files,

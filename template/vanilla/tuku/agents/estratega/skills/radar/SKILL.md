@@ -11,7 +11,7 @@ Una señal es lo que el usuario y el equipo están pasando por alto: un pendient
 
 1. **Pendientes atrasados:** `tuku context todo`.
 2. **Compromisos en prosa sin pendiente** y hechos que se contradicen: `tuku context entry --since 7`.
-3. **Cierre de período:** el período en curso o el que acaba de cerrar sin reporte o sin plan en `reportes/`, o con `Por redactar.` pendiente.
+3. **Cierre de período:** el período en curso o el que acaba de cerrar sin reporte o sin plan en `reportes/periodos/`, o con `Por redactar.` pendiente.
 4. **Equipo:** tareas bloqueadas o vencidas en `TAREAS.md` y avisos sin atender en `PIZARRA.md`.
 
 ## Reglas

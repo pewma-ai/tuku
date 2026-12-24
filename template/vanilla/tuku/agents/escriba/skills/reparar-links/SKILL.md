@@ -18,7 +18,7 @@ Resuelves los links rotos y wikilinks sin resolver del vault usando `tuku agents
 tuku agents link <archivo> <destino_roto> --to <ruta_destino>
 ```
 
-El comando calcula la ruta relativa, valida que el destino exista y conserva la fecha de modificación del archivo, incluso en `bitacoras/`.
+El comando calcula la ruta relativa, valida que el destino exista y conserva la fecha de modificación del archivo, incluso en `reportes/bitacoras/`.
 
 4. Si confirmas que la página ya no existe en el vault, desmonta el link con:
 
@@ -33,5 +33,5 @@ Esto reemplaza `[Título de la página](destino_roto)` por `"Título de la pági
 
 ## Límites
 
-- Nunca edites `bitacoras/` ni otros archivos del vault a mano; usa siempre `tuku agents link`.
+- Nunca edites `reportes/bitacoras/` ni otros archivos del vault a mano; usa siempre `tuku agents link`.
 - Si un link roto requiere crear una nota nueva o hay ambigüedad real que no puedas resolver, déjalo en `PIZARRA.md` para el ASISTENTE.

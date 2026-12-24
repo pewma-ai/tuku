@@ -51,7 +51,7 @@ def test_a_record_reaches_the_logbook(vault: Path) -> None:
     tuku(vault, "entry", "create", "--body", "Ordené la bodega.")
 
     assert "Ordené la bodega." in text(vault, "AHORA.md")
-    assert "Ordené la bodega." in text(vault, "bitacoras/2026.md")
+    assert "Ordené la bodega." in text(vault, "reportes/bitacoras/2026.md")
 
 
 def test_a_pending_shows_in_its_views_until_closed(vault: Path) -> None:

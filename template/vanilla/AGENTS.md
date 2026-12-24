@@ -82,6 +82,6 @@ Antes de leer o escribir en una carpeta que tenga su `AGENTS.md`, lo lees: sus r
 | **Siempre**         | Mantener una actitud crítica y anotar hallazgos clave en `APRENDIDO.md`.                                                                                                                         |
 | **Preguntar antes** | Cambios masivos que modificarían muchos archivos, ámbitos, notas o pendientes en bloque: la tarea se detiene, se avisa al usuario en `PIZARRA.md` (o directo si eres ASISTENTE) y queda abierta. |
 | **Nunca**           | Editar el resto del vault salvo autorización explícita del usuario.                                                                                                                              |
-| **Nunca**           | Tocar `bitacoras/`: el histórico es de `tuku`, que lo copia solo desde `AHORA.md`, y lo protege.                                                                                                 |
+| **Nunca**           | Tocar `reportes/bitacoras/`: el histórico es de `tuku`, que lo copia solo desde `AHORA.md`, y lo protege.                                                                                                 |
 | **Nunca**           | Guardar contraseñas, claves o tokens en el vault.                                                                                                                                                |
 

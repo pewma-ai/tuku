@@ -273,7 +273,9 @@ def plan_create(
     return Change(
         files,
         f"nota creada en {state.tree.vault / ruta}.",
-        regenerate=("bitacoras/",) if any(k.startswith("bitacoras/") for k in files) else (),
+        regenerate=(f"{archive.LOGBOOK_DIR}/",)
+        if any(k.startswith(f"{archive.LOGBOOK_DIR}/") for k in files)
+        else (),
         pages=pages,
     )
 

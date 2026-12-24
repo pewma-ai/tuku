@@ -188,7 +188,8 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         help="escribe el borrador del plan del período que empieza en reportes/",
         description=(
             "Sin LLM y sin git. Escribe el capítulo `Plan` de "
-            "`reportes/AAAA-MM-DD_AAAA-MM-DD_<período>.md`, el mismo archivo donde después se "
+            "`reportes/periodos/AAAA-MM-DD_AAAA-MM-DD_<período>.md`, el mismo archivo "
+            "donde después se "
             "escribe "
             "el reporte a mano, con los pendientes abiertos con "
             "fecha dentro del período, las cadencias que emiten en él y lo que quedó atrasado "
@@ -267,7 +268,7 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         help="corrige un link roto en un archivo o lo marca como (link roto)",
         description=(
             "Reescribe o desmonta un link roto en cualquier `.md` del vault (incluido "
-            "`bitacoras/`), conservando la fecha de modificación. Con `--to RUTA` "
+            "`reportes/bitacoras/`), conservando la fecha de modificación. Con `--to RUTA` "
             "valida que el destino exista y calcula la ruta relativa; con `--broken` "
             'reemplaza el link por `"Título" (link roto)`.'
         ),

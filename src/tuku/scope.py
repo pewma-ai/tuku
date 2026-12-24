@@ -227,7 +227,9 @@ def crear(
     if regenerar and (vault / "PENDIENTES.md").is_file():
         from tuku import regenerate
 
-        regenerate.rehacer(vault, ["ambitos/", "AHORA.md", "bitacoras/"], hoy=today)
+        regenerate.rehacer(
+            vault, ["ambitos/", "AHORA.md", f"{archive.LOGBOOK_DIR}/"], hoy=today
+        )
 
     return directorio
 
@@ -563,7 +565,7 @@ def actualizar_contenido_pagina(
 ) -> str:
     """Actualiza o incorpora `## Esta semana` y `## Actividad reciente` en el ámbito.
 
-    Con `cerradas` (las bitácoras de `bitacoras/`), `## Actividad reciente` se rehace
+    Con `cerradas` (las bitácoras de `reportes/bitacoras/`), `## Actividad reciente` se rehace
     desde ellas, contando los últimos `dias` hasta `hoy`. Sin `cerradas` se conserva lo
     que la página ya trae.
     """
@@ -622,7 +624,7 @@ def actualizar_pagina(vault: Path, nombre: str, hoy: date | None = None) -> Path
     actual = archivo.leer(pagina)
     cerradas = [
         (b.relative_to(vault).as_posix(), archivo.leer(b))
-        for b in sorted((vault / "bitacoras").glob("*.md"))
+        for b in sorted((vault / archive.LOGBOOK_DIR).glob("*.md"))
     ]
     nuevo = actualizar_contenido_pagina(
         actual,
@@ -985,7 +987,7 @@ def registros_que_nombran(
                     (fecha, m.group("hora"), duenos[0] if duenos else "", sin_links)
                 )
     anteriores = 0
-    bitacoras = vault / "bitacoras"
+    bitacoras = vault / archive.LOGBOOK_DIR
     if bitacoras.is_dir():
         for b in bitacoras.glob("*.md"):
             limites = rango(archivo.leer(b))
@@ -1313,7 +1315,7 @@ def renombrar_en_vault(
     # El callout de `RESUMEN-AMBITOS.md` lleva el nombre legible del ámbito,
     # y quien sabe componerlo es la propagación: se regenera en vez de parchear.
     if (vault / "PENDIENTES.md").is_file():
-        regenerate.rehacer(vault, ["ambitos/", "AHORA.md", "bitacoras/"])
+        regenerate.rehacer(vault, ["ambitos/", "AHORA.md", f"{archive.LOGBOOK_DIR}/"])
     retitular_hijos(destino)
     refrescar_hijos(destino.parent)
     regenerar_parent(vault)
@@ -1397,7 +1399,7 @@ def mover_en_vault(
     refrescar_hijos(padre)
     regenerar_parent(vault)
     if pendientes.is_file():
-        regenerate.rehacer(vault, ["ambitos/", "AHORA.md", "bitacoras/"])
+        regenerate.rehacer(vault, ["ambitos/", "AHORA.md", f"{archive.LOGBOOK_DIR}/"])
     detalle = f" ({cambiados} archivo(s) con links actualizados)" if cambiados else ""
     return Resultado.hecho(f"ámbito {nombre!r} movido a {nuevo_dir}{detalle}.")
 
@@ -1543,7 +1545,9 @@ def archive_in_vault(
             archivo.escribir(vault / ruta_extra, contenido)
 
     if pendientes.is_file():
-        regenerate.rehacer(vault, ["ambitos/", "AHORA.md", "bitacoras/"], hoy=now.date())
+        regenerate.rehacer(
+            vault, ["ambitos/", "AHORA.md", f"{archive.LOGBOOK_DIR}/"], hoy=now.date()
+        )
 
     avisos: list[str] = []
     if open_todos:

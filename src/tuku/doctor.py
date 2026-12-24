@@ -516,7 +516,7 @@ def _check_link(c: _Check) -> list[Revision]:
 
 def _check_logbook(c: _Check) -> list[Revision]:
     """`archive` and `entry` read the same file, so they run together."""
-    from tuku import archive
+    from tuku import archive, layout
     from tuku.config import leer_config, semanas_de_archivo
     from tuku.lint import ERROR, clasificaciones_del_libro
     from tuku.lint import formatear as format_records
@@ -539,6 +539,7 @@ def _check_logbook(c: _Check) -> list[Revision]:
             if c.hoy is not None
             else []
         ),
+        *layout.lint_layout(c.vault),
     ]
     if errors or warnings:
         archive_text = "\n".join(

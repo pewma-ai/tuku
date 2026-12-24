@@ -158,9 +158,9 @@ def test_update_rechaza_sin_registro_que_calce(vault: Path) -> None:
 def test_update_corrige_un_registro_de_una_bitacora_con_cualquiera_de_los_dos_nombres(
     vault: Path,
 ) -> None:
-    (vault / "bitacoras").mkdir(exist_ok=True)
-    nueva = vault / "bitacoras" / "bitacora-20260803-20260809.md"
-    vieja = vault / "bitacoras" / "bitacora-2026-07-27-2026-08-02-semana.md"
+    (vault / "reportes" / "bitacoras").mkdir(parents=True, exist_ok=True)
+    nueva = vault / "reportes" / "bitacoras" / "bitacora-20260803-20260809.md"
+    vieja = vault / "reportes" / "bitacoras" / "bitacora-2026-07-27-2026-08-02-semana.md"
     for ruta, desde, hasta, dia in (
         (nueva, "2026-08-03", "2026-08-09", "Miércoles 5 de agosto"),
         (vieja, "2026-07-27", "2026-08-02", "Miércoles 29 de julio"),
@@ -180,7 +180,7 @@ def test_update_corrige_un_registro_de_una_bitacora_con_cualquiera_de_los_dos_no
             now=AHORA,
         )
         assert r.ok, r.mensaje
-        assert "- (10:00) hablé con [don Rodolfo](../notas/rodolfo.md)" in ruta.read_text(
+        assert "- (10:00) hablé con [don Rodolfo](../../notas/rodolfo.md)" in ruta.read_text(
             encoding="utf-8"
         )
     assert _ahora(vault) == antes
@@ -202,11 +202,11 @@ def test_move_cambia_el_ambito_y_la_fila_del_pendiente_abierto(vault: Path) -> N
 
 
 def test_move_llega_a_un_ciclo_cerrado_con_la_ruta_desde_bitacoras(vault: Path) -> None:
-    (vault / "bitacoras").mkdir(exist_ok=True)
-    cerrada = vault / "bitacoras" / "bitacora-2026-08-03-2026-08-09.md"
+    (vault / "reportes" / "bitacoras").mkdir(parents=True, exist_ok=True)
+    cerrada = vault / "reportes" / "bitacoras" / "bitacora-2026-08-03-2026-08-09.md"
     cerrada.write_text(
         "---\ntype: Logbook\nstatus: stable\nfrom: 2026-08-03\nto: 2026-08-09\n---\n\n"
-        "## Miércoles 5 de agosto\n\n- [personal](../ambitos/personal/personal.md): (10:00) "
+        "## Miércoles 5 de agosto\n\n- [personal](../../ambitos/personal/personal.md): (10:00) "
         "hablé con don Rodolfo\n",
         encoding="utf-8",
     )
@@ -215,7 +215,8 @@ def test_move_llega_a_un_ciclo_cerrado_con_la_ruta_desde_bitacoras(vault: Path) 
     )
     assert r.ok
     assert (
-        "- [colegio-los-robles](../ambitos/colegio-los-robles/colegio-los-robles.md): (10:00) "
+        "- [colegio-los-robles](../../ambitos/colegio-los-robles/colegio-los-robles.md): "
+        "(10:00) "
         "hablé con don Rodolfo"
     ) in cerrada.read_text(encoding="utf-8")
 

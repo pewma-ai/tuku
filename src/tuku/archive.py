@@ -2,7 +2,7 @@
 
 `AHORA.md` is the author's to edit by hand and keeps the last `archive_weeks` full weeks
 counted from Monday: with 2, from the Monday of the previous week up to today (a Monday
-has 8 days, a Sunday 14). `bitacoras/AAAA.md`, one logbook per year, is `tuku`'s: every
+has 8 days, a Sunday 14). `reportes/bitacoras/AAAA.md`, one logbook per year, is `tuku`'s: every
 day of `AHORA.md` is copied there whole, and only when the day falls out of the window it
 leaves `AHORA.md`, so the history already has it. Only the records travel: the focus and
 the pending callouts are derived or the author's, and are not copied. A yearly logbook
@@ -11,7 +11,7 @@ it the records as `AHORA.md` writes them. The copy of a day replaces the logbook
 `AHORA.md` says is what the history keeps.
 
 `plan_archive` is a pure planner over text: it receives `AHORA.md`, the logbooks
-already in `bitacoras/` and the day of the command's `now`, and returns the `Change`
+already in `reportes/bitacoras/` and the day of the command's `now`, and returns the `Change`
 that mirrors the days and drops the ones past the window. Running it on its own result
 yields an empty `Change`. `archivar_en_vault` runs first in every command that writes
 and again when it finishes (`regenerate.rehacer`); one that only reads (`context`,
@@ -28,12 +28,12 @@ of its day.
 Logbooks of older vaults, weekly (`bitacora-AAAAMMDD-AAAAMMDD.md`), are still read; nothing
 is written to them.
 
-**Qué lee y escribe:** lee `AHORA.md`, `bitacoras/` y los Valores del libro de estilo;
+**Qué lee y escribe:** lee `AHORA.md`, `reportes/bitacoras/` y los Valores del libro de estilo;
 escribe `AHORA.md` y las bitácoras anuales.
 **A mano:** copiar cada `## <día>` de `AHORA.md` a la bitácora de su año
-(`bitacoras/AAAA.md`, con `type: Logbook`, `status: stable`, `from` y `to` del año),
+(`reportes/bitacoras/AAAA.md`, con `type: Logbook`, `status: stable`, `from` y `to` del año),
 bajo `## Mes` y `### AAAA-MM-DD`, solo con sus registros y con los días del más nuevo al
-más viejo, recalcular las rutas de sus links desde `bitacoras/` y quitar de `AHORA.md`
+más viejo, recalcular las rutas de sus links desde `reportes/bitacoras/` y quitar de `AHORA.md`
 los días anteriores a la ventana.
 """
 
@@ -54,8 +54,10 @@ from tuku.init import MESES
 from tuku.plan import Change, apply
 from tuku.resultado import Resultado
 
+#: The folder of the logbooks, relative to the vault.
+LOGBOOK_DIR = "reportes/bitacoras"
 #: The name of a yearly logbook, relative to the vault.
-_NOMBRE = re.compile(r"^bitacoras/(\d{4})\.md$")
+_NOMBRE = re.compile(rf"^{LOGBOOK_DIR}/(\d{{4}})\.md$")
 #: The frontmatter fields of an `AHORA.md` sown with cycles, which no longer exist.
 _CAMPOS_DEL_CICLO = re.compile(r"^(cycle|from|to):")
 
@@ -72,8 +74,8 @@ def window_start(today: date, weeks: int = SEMANAS_POR_DEFECTO) -> date:
 
 
 def year_path(day: date) -> str:
-    """`bitacoras/2026.md`, relative to the vault."""
-    return f"bitacoras/{day.year}.md"
+    """`reportes/bitacoras/2026.md`, relative to the vault."""
+    return f"{LOGBOOK_DIR}/{day.year}.md"
 
 
 def new_year(year: int) -> str:
@@ -90,8 +92,8 @@ def new_year(year: int) -> str:
 
 
 def read_history(vault: Path) -> dict[str, str]:
-    """Every logbook of `bitacoras/` (yearly and weekly), by path relative to the vault."""
-    carpeta = vault / "bitacoras"
+    """Every yearly and weekly logbook of `reportes/bitacoras/`, by relative path."""
+    carpeta = vault / LOGBOOK_DIR
     if not carpeta.is_dir():
         return {}
     return {
@@ -342,9 +344,9 @@ def plan_archive(
     ordenados = {**propio, **dict(sorted(files.items()))}
     return Change(
         ordenados,
-        f"copiados {n} registro(s) de AHORA.md a bitacoras/." if n else "",
+        f"copiados {n} registro(s) de AHORA.md a {LOGBOOK_DIR}/." if n else "",
         warnings=tuple(reversed(avisos)),
-        regenerate=("AHORA.md", "bitacoras/"),
+        regenerate=("AHORA.md", f"{LOGBOOK_DIR}/"),
     )
 
 
@@ -353,9 +355,12 @@ def archivar_en_vault(vault: Path, today: date) -> None:
 
     Idempotent: with nothing out of the window it writes nothing.
     """
+    from tuku import layout
+
     ruta = vault / "AHORA.md"
     if not ruta.is_file() or not (vault / "PENDIENTES.md").is_file():
         return
+    layout.migrate_vault(vault)
     plan = plan_archive(
         archivo.leer(ruta), read_history(vault), today=today, weeks=semanas_de_archivo(vault)
     )
@@ -497,7 +502,7 @@ def lint_window(ahora: str, *, today: date, weeks: int) -> list[str]:
     return [
         f"AHORA.md: aviso: el día {fecha.isoformat()} es anterior a la ventana de "
         f"{weeks} semana(s) (desde el {inicio.isoformat()}). Cualquier comando que escribe "
-        "lo quita de AHORA.md: el histórico de bitacoras/ ya lo tiene."
+        "lo quita de AHORA.md: el histórico de reportes/bitacoras/ ya lo tiene."
         for fecha in fuera
     ]
 

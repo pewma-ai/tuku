@@ -14,7 +14,7 @@ from tuku.entry import leer_tabla
 
 RAIZ_REPO = Path(__file__).resolve().parent.parent.parent
 HOY = datetime(2026, 12, 15, 9, 0)
-ANIO = "bitacoras/2026.md"
+ANIO = "reportes/bitacoras/2026.md"
 P = "[personal](ambitos/personal/personal.md)"
 
 
@@ -194,7 +194,7 @@ def test_cada_cambio_copia_el_dia_entero_a_la_bitacora_del_año_y_la_protege(
     registros = _dia(anual, "### 2026-12-14")
     assert (
         registros[-1]
-        == "- [personal](../ambitos/personal/personal.md): (09:10) Llamé al banco por los "
+        == "- [personal](../../ambitos/personal/personal.md): (09:10) Llamé al banco por los "
         "reembolsos."
     )
     assert not (stat.S_IMODE((vault / ANIO).stat().st_mode) & 0o222), "solo lectura"
@@ -238,8 +238,8 @@ def test_los_dias_fuera_de_la_ventana_salen_de_ahora_y_quedan_en_el_historico(
         == EXITO
     )
     assert "## Lunes 14 de diciembre" not in _leer(vault, "AHORA.md")
-    assert "Revisé el correo" in _leer(vault, "bitacoras/2026.md")
-    assert "Un mes después" in _leer(vault, "bitacoras/2027.md")
+    assert "Revisé el correo" in _leer(vault, "reportes/bitacoras/2026.md")
+    assert "Un mes después" in _leer(vault, "reportes/bitacoras/2027.md")
 
 
 # --- el período del día en la bitácora ---------------------------------------------

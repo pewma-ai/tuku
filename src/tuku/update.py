@@ -25,7 +25,13 @@ from pathlib import Path
 from tuku.init import original_dir, package_version, tuku_home
 from tuku.install import PaqueteInvalido, delivered_package, keep_original, write_launcher
 
-ROOT_RULES = ("AGENTS.md", "LIBRO-DE-ESTILO.md", "ambitos/AGENTS.md", "notas/AGENTS.md")
+ROOT_RULES = (
+    "AGENTS.md",
+    "LIBRO-DE-ESTILO.md",
+    "ambitos/AGENTS.md",
+    "notas/AGENTS.md",
+    "reportes/AGENTS.md",
+)
 AUTHOR_DATA = frozenset(
     f"tuku/agents/{name}.md" for name in ("PIZARRA", "TAREAS", "APRENDIDO", "BITACORA")
 )

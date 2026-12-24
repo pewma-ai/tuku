@@ -3,7 +3,8 @@
 Pure functions from text to text: they read no disk and no clock. `report` holds the
 planner and the use case that read the vault.
 
-The plan opens the file of the period, `reportes/AAAA-MM-DD_AAAA-MM-DD_<período>.md` (the dates
+The plan opens the file of the period,
+`reportes/periodos/AAAA-MM-DD_AAAA-MM-DD_<período>.md` (the dates
 are the day the period starts and the day it ends), with `type: Report`, `description`,
 `period`, `from` and `to` in its frontmatter and the `Plan` chapter (`tuku agents plan`,
 written when the period starts). The
@@ -34,6 +35,8 @@ from tuku.resultado import Resultado
 from tuku.todo_core import Fila
 
 REPORT_DIR = "reportes"
+#: The folder of the plan and report of each period.
+PERIOD_DIR = f"{REPORT_DIR}/periodos"
 
 PLAN = "Plan"
 
@@ -137,9 +140,9 @@ def plan_span(
 
 
 def report_path(start: date, end: date, period_name: str) -> str:
-    """`reportes/2026-12-17_2026-12-22_turno.md`: the report from `start` to `end`."""
+    """`reportes/periodos/2026-12-17_2026-12-22_turno.md`: the report from `start` to `end`."""
     return (
-        f"{REPORT_DIR}/{start.isoformat()}_{end.isoformat()}_{todo_core.slug(period_name)}.md"
+        f"{PERIOD_DIR}/{start.isoformat()}_{end.isoformat()}_{todo_core.slug(period_name)}.md"
     )
 
 

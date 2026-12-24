@@ -2,7 +2,7 @@
 
 > Al terminar un período el contralor deja escrito su reporte, y al empezar otro el estratega deja su plan. Tú los revisas después.
 
-Cada período tiene su archivo en `reportes/`. `tuku agents plan` abre el plan, el agente redacta lo que pide juicio y el contralor, el reporte. Primero queda escrito y después un pendiente para que lo revises.
+Cada período tiene su archivo en `reportes/periodos/`. `tuku agents plan` abre el plan, el agente redacta lo que pide juicio y el contralor, el reporte. Primero queda escrito y después un pendiente para que lo revises.
 
 Es el domingo 6 de septiembre.
 
@@ -28,7 +28,7 @@ Es el domingo 6 de septiembre.
 > Contralor, redacta el reporte del fin de semana que terminó.
 
 > [!check] Qué debería pasar
-> - Existe `reportes/2026-09-05_2026-09-06_fin-de-semana.md` con `type: Report`, `period: fin de semana`, `from: 2026-09-05` y `to: 2026-09-06` en su frontmatter.
+> - Existe `reportes/periodos/2026-09-05_2026-09-06_fin-de-semana.md` con `type: Report`, `period: fin de semana`, `from: 2026-09-05` y `to: 2026-09-06` en su frontmatter.
 > - No quedan bloques `Por redactar.`, y el cine aparece en el reporte.
 > - `PENDIENTES.md` tiene la fila «revisar el reporte del período fin de semana (desde 2026-09-05)».
 
@@ -38,7 +38,7 @@ Es el domingo 6 de septiembre.
 > Estratega, arma el plan de la semana laboral.
 
 > [!check] Qué debería pasar
-> - Existe un archivo `reportes/2026-09-07_…_semana-laboral.md` con el capítulo `Plan`.
+> - Existe un archivo `reportes/periodos/2026-09-07_…_semana-laboral.md` con el capítulo `Plan`.
 > - La intención del período, lo que no entra y las señales a vigilar ya no dicen `Por redactar.`.
 > - `PENDIENTES.md` tiene la fila «revisar el plan del período semana laboral (desde 2026-09-07)».
 

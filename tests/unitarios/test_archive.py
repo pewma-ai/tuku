@@ -14,7 +14,7 @@ from tuku.plan import Change
 
 RAIZ_REPO = Path(__file__).resolve().parent.parent.parent
 P = "[personal](ambitos/personal/personal.md)"
-P_ARCHIVADO = "[personal](../ambitos/personal/personal.md)"
+P_ARCHIVADO = "[personal](../../ambitos/personal/personal.md)"
 
 #: Dos semanas y un poco más: la del lunes 19 (completa), la del 26 (completa) y el lunes 2.
 AHORA = f"""---
@@ -53,7 +53,7 @@ status: draft
 
 - 07:30 - arranque
 """
-ANIO = "bitacoras/2026.md"
+ANIO = "reportes/bitacoras/2026.md"
 
 
 def _plan(
@@ -109,7 +109,7 @@ def test_cada_dia_se_copia_a_la_bitacora_del_año_por_mes_con_los_links_recalcul
         "### 2026-11-02\n\n"
         f"- 08:00 - {P_ARCHIVADO} sigue en la ventana\n\n"
         "### 2026-11-01\n\n"
-        f"- 20:00 - {P_ARCHIVADO} cena con [Carmen](../notas/carmen.md)\n"
+        f"- 20:00 - {P_ARCHIVADO} cena con [Carmen](../../notas/carmen.md)\n"
         "- 09:00 - paseo\n\n"
         "## Octubre\n\n"
         "### 2026-10-26\n\n"
@@ -123,7 +123,7 @@ def test_cada_dia_se_copia_a_la_bitacora_del_año_por_mes_con_los_links_recalcul
     assert "## Lunes 2 de noviembre" in ahora and "Foco" in ahora
     assert "## Domingo 1 de noviembre" in ahora and "cena con" in ahora
     assert "## Domingo 25 de octubre" not in ahora and "from:" not in ahora
-    assert plan.regenerate == ("AHORA.md", "bitacoras/")
+    assert plan.regenerate == ("AHORA.md", "reportes/bitacoras/")
 
 
 def test_solo_con_dias_de_ventana_solo_copia_y_un_dia_vacio_se_descarta() -> None:
@@ -233,7 +233,8 @@ def test_un_comando_que_escribe_archiva_primero_y_repetirlo_no_cambia_nada(vault
     assert "reunión del lunes siguiente" in ahora and "reunión del miércoles" not in ahora
     semana = _leer(vault, ANIO)
     assert (
-        "- [personal](../ambitos/personal/personal.md): (10:00) reunión del miércoles" in semana
+        "- [personal](../../ambitos/personal/personal.md): (10:00) reunión del miércoles"
+        in semana
     )
     assert "status: stable" in semana
     pagina = _leer(vault, "ambitos/personal/personal.md")
@@ -291,7 +292,7 @@ def test_un_registro_antiguo_va_a_su_bitacora_y_entry_update_y_move_lo_encuentra
 
     crear = ("entry", "create", "--scope", "personal", "--at", "2026-10-21 09:00")
     assert _tuku(vault, LUNES_2, *crear, "--body", "llamé a Rodolfo") == EXITO
-    registro = "- [personal](../ambitos/personal/personal.md): (09:00) llamé a Rodolfo"
+    registro = "- [personal](../../ambitos/personal/personal.md): (09:00) llamé a Rodolfo"
     assert registro in _leer(vault, semana)
     assert "Rodolfo" not in _leer(vault, "AHORA.md")
     assert "from: 2026-01-01\nto: 2026-12-31" in _leer(vault, semana)
@@ -305,7 +306,7 @@ def test_un_registro_antiguo_va_a_su_bitacora_y_entry_update_y_move_lo_encuentra
     assert _tuku(vault, LUNES_2, *actualizar, "--body", "llamé a don Rodolfo") == EXITO
     mover = ("entry", "move", "2026-10-21", "--match", "Rodolfo", "--scope", "casa")
     assert _tuku(vault, LUNES_2, *mover) == EXITO
-    assert "- [casa](../ambitos/casa/casa.md): (09:00) llamé a don Rodolfo" in _leer(
+    assert "- [casa](../../ambitos/casa/casa.md): (09:00) llamé a don Rodolfo" in _leer(
         vault, semana
     )
 
@@ -315,7 +316,7 @@ def test_un_dia_futuro_se_rechaza_y_no_deja_nada(vault: Path) -> None:
     futuro = ("entry", "create", "--at", "2026-11-20 09:00", "--body", "x")
     assert _tuku(vault, LUNES_2, *futuro) != EXITO
     archivado = {k: v for k, v in _foto(vault).items() if k not in foto}
-    assert archivado == {} or all(k.startswith("bitacoras/") for k in archivado)
+    assert archivado == {} or all(k.startswith("reportes/bitacoras/") for k in archivado)
 
 
 def test_doctor_archive_avisa_de_dias_antiguos_y_ciclos_sin_archivarlos(
@@ -367,7 +368,10 @@ def test_doctor_avisa_de_dias_antiguos_ciclos_y_falla_si_la_bitacora_esta_mal() 
     assert "error" in hallazgo and "editó fuera de `tuku`" in hallazgo
     assert "sello" in archive.lint_history({ANIO: archive_sin_sello(bien[ANIO])})[0]
     assert (
-        archive.lint_history({"bitacoras/bitacora-2026-10-12-2026-10-18-semana.md": "x"}) == []
+        archive.lint_history(
+            {"reportes/bitacoras/bitacora-2026-10-12-2026-10-18-semana.md": "x"}
+        )
+        == []
     )
 
     viejo = (

@@ -39,7 +39,7 @@ be in `periods` of the style book. An event is emitted once per entry, and never
 `cadence emit`: the entry is applied once, so no cursor is needed.
 
 **What it reads and writes:** `CADENCIAS.md` of `tuku/agents/` and of every living scope
-(`ambitos/`, not `ARCHIVADOS`), `AHORA.md`, `PENDIENTES.md` and `bitacoras/`; it writes
+(`ambitos/`, not `ARCHIVADOS`), `AHORA.md`, `PENDIENTES.md` and `reportes/bitacoras/`; it writes
 those same files. **By hand:** open the pending with `tuku todo open --due` and write
 the date in `**Emitida hasta:**`.
 """

@@ -7,7 +7,7 @@ the tick depends on its cursor, never on commits.
 **What it reads and writes:** `tuku/agents/TAREAS.md`, `tuku/agents/BITACORA.md`, the
 `period` of `AHORA.md`, the `Valores` of the style book (`periods`), and what the cadence
 emission and the archiving touch (`CADENCIAS.md`, `AHORA.md`, `PENDIENTES.md`,
-`bitacoras/`). **By hand:** see `agentic_core`."""
+`reportes/bitacoras/`). **By hand:** see `agentic_core`."""
 
 from __future__ import annotations
 

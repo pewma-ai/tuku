@@ -120,7 +120,9 @@ def test_archiving_and_without_cycle_keep_period() -> None:
     change = archive.plan_archive(ahora, {}, today=date(2026, 8, 24))
     moved = change.files["AHORA.md"]
     assert period.read(moved) == "descanso"
-    assert "algo viejo" not in moved and any(k.startswith("bitacoras/") for k in change.files)
+    assert "algo viejo" not in moved and any(
+        k.startswith("reportes/bitacoras/") for k in change.files
+    )
 
 
 # ----------------------------------------------------------- tuku context y stylebook

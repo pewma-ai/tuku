@@ -17,11 +17,11 @@ Una línea por término. El formato de cada cosa está en el [libro de estilo](h
 | Archivo o carpeta | Qué guarda |
 |---|---|
 | `AHORA.md` | Lo reciente: arriba los pendientes próximos, debajo los días, del más nuevo al más viejo. |
-| `bitacoras/` | El histórico, un archivo por año. Lo escribe solo `tuku`. |
+| `reportes/bitacoras/` | El histórico, un archivo por año. Lo escribe solo `tuku`. |
 | `PENDIENTES.md` | Los compromisos abiertos. |
 | `ambitos/` | Los frentes de la vida del autor; `ARCHIVADOS/` guarda los cerrados. |
 | `notas/` | Ideas y datos que valen más allá de un día. |
-| `reportes/` | El plan y el reporte de cada período. |
+| `reportes/` | Los reportes, cada tipo en su carpeta: `bitacoras/`, `periodos/`. |
 | `tuku/` | Los agentes (`agents/`), el código (`src/`), los docs y los tests. |
 | `LIBRO-DE-ESTILO.md` | Quién es el autor, cómo se ve cada cosa y los `Valores`. |
 | `AGENTS.md` | Reglas de una carpeta y de lo que cuelga de ella. |
@@ -55,7 +55,7 @@ Una línea por término. El formato de cada cosa está en el [libro de estilo](h
 | **Ventana** | Lo que muestra `AHORA.md`: `archive_weeks` semanas hacia atrás y `window_days` días de pendientes hacia adelante. |
 | **Período** | El tipo de tiempo que vive el autor (`semana laboral`, `vacaciones`). |
 | **Tarea de período** | La fila de `TAREAS.md` que cambia el período el día que empieza. |
-| **Plan y reporte** | Lo que se quiere hacer en un período y lo que pasó, en un mismo archivo de `reportes/`. |
+| **Plan y reporte** | Lo que se quiere hacer en un período y lo que pasó, en un mismo archivo de `reportes/periodos/`. |
 | **Capacidad y restricciones** | El capítulo del libro con lo que el autor puede hacer y lo que lo limita. |
 | **Callout** | El recuadro `> [!todo]` con pendientes. |
 | **Transclusión** | `![[archivo#^ancla]]`: muestra un texto sin copiarlo. Es el único wikilink que escribe TUKU. |

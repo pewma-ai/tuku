@@ -16,7 +16,7 @@ hallazgos mixtos aplica lo primero, deja intacto lo segundo y sale con
 ser un agente, y esas decisiones no son suyas.
 
 **Qué lee y escribe:** todos los `.md` del vault, incluidos los ciclos cerrados
-de `bitacoras/`: convertir un link cambia el formato sin agregar enlaces, así
+de `reportes/bitacoras/`: convertir un link cambia el formato sin agregar enlaces, así
 que repara y no enriquece el pasado (`spec/ambitos.md`). Escribe solo los
 archivos que cambian, y les conserva la fecha de modificación, porque una
 conversión de forma no es una edición del autor.
@@ -98,7 +98,7 @@ def repair_link(
 ) -> Resultado:
     """Reescribe o marca como `(link roto)` un link puntual en un archivo del vault.
 
-    Opera sobre cualquier `.md` del vault, incluido `bitacoras/`, conservando su
+    Opera sobre cualquier `.md` del vault, incluido `reportes/bitacoras/`, conservando su
     fecha de modificación. Con `to` valida que el destino exista en el vault y
     calcula la ruta relativa; con `broken` desmonta el link dejando
     `"Título" (link roto)`.
