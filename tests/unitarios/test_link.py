@@ -190,3 +190,9 @@ def test_reubicar_recalcula_los_links_de_lo_movido_y_no_toca_el_resto() -> None:
         link.reubicar("ver [`a.md`](ambitos/a/a.md)", "AHORA.md", "AHORA.md", MOVIDO)
         == "ver [`a.md`](ambitos/g/a/a.md)"
     ), "conserva el código en la etiqueta al reescribir un link"
+
+    rotos = link.rotos(
+        "ver [`LIBRO-DE-ESTILO.md`](../LIBRO-DE-ESTILO.md)", "AHORA.md", lambda _: False
+    )
+    assert rotos == [link.Roto(1, "`LIBRO-DE-ESTILO.md`", "../LIBRO-DE-ESTILO.md")]
+    assert link.wikilinks("ver [[destino|`etiqueta`]]")[0].alias == "`etiqueta`"

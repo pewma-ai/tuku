@@ -231,9 +231,10 @@ def wikilinks(texto: str) -> list[Wikilink]:
     limpio = _sin_codigo(texto)
     salida = []
     for m in _WIKI.finditer(limpio):
-        resto, _, alias = str(m.group("crudo")).partition("|")
+        crudo = texto[m.start("crudo") : m.end("crudo")]
+        resto, _, alias = crudo.partition("|")
         destino, _, ancla = resto.partition("#")
-        tiene_alias = "|" in m.group("crudo")
+        tiene_alias = "|" in crudo
         tiene_ancla = "#" in resto
         salida.append(
             Wikilink(
@@ -354,8 +355,9 @@ def rotos(texto: str, desde: str, existe: Callable[[str], bool]) -> list[Roto]:
         if local is None:
             continue
         if local.startswith("..") or not existe(local):
+            etiqueta = texto[m.start("texto") : m.end("texto")]
             salida.append(
-                Roto(texto.count("\n", 0, m.start()) + 1, m.group("texto"), m.group("destino"))
+                Roto(texto.count("\n", 0, m.start()) + 1, etiqueta, m.group("destino"))
             )
     return salida
 
