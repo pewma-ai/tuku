@@ -5,7 +5,7 @@ description: "Abrir, actualizar y cerrar pendientes del usuario con tuku todo, y
 
 # Pendientes
 
-Un pendiente nace de un compromiso o de un pedido: «anota», «recuérdame», «tengo que», «hay que», «que no se me olvide». Antes de la primera escritura de la sesión, lee el capítulo [Pendientes](../../../../../LIBRO-DE-ESTILO.md#pendientes) del libro de estilo.
+Un pendiente nace de un pedido o de un compromiso. Un pedido («anota», «recuérdame», «que no se me olvide») se abre al momento. Un compromiso dicho en prosa («tengo que», «hay que», «quedé de») se propone, y se abre con el sí del usuario. Antes de la primera escritura de la sesión, lee el capítulo [Pendientes](../../../../../LIBRO-DE-ESTILO.md#pendientes) del libro de estilo.
 
 ## Comandos
 
@@ -17,7 +17,7 @@ tuku todo close "<texto del pendiente>" [--reason "<qué pasó>"]
 
 ## Reglas de pendientes
 
-1. **Un compromiso en prosa se propone como pendiente.** «Quedé de enviársela el martes» propone abrir «enviar la cotización a Colegio Los Robles», con `--due` el martes. Es pendiente desde el sí, y el `**Pendiente:**` es su único registro.
+1. **Un compromiso en prosa se propone y se espera.** En ese turno registras el hecho y preguntas; `tuku todo open` corre después del sí. «Quedé de enviársela el martes» propone abrir «enviar la cotización a Colegio Los Robles», con `--due` el martes. Es pendiente desde el sí, y el `**Pendiente:**` es su único registro.
 2. **Un plazo que no es una fecha se traduce o se pregunta.** «Cuando esté en Santiago» o «el próximo turno» se vuelven una fecha con lo que el vault sabe del ritmo del usuario, o se le pregunta.
 3. **Al cerrar, el texto se repite tal cual** el del pendiente abierto. Si el usuario cuenta cómo terminó («lo hizo Carmen», «se la envié por correo»), va como explicación en `--reason`, y el cierre es su único registro.
 4. **Cuándo se prometió.** Si el usuario dice cuándo adquirió el compromiso («hoy en la mañana quedé de…»), va en `--at`; sin él, el registro queda con la hora de ahora.
