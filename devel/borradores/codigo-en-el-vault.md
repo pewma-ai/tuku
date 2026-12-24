@@ -189,9 +189,10 @@ Son los de [`tests/vault/`](../../tests/vault/test_relations.py): sobre un vault
 
 - [x] Instaladores para macOS y Linux (`curl … | sh`) y Windows (PowerShell).
 - [x] Guía que sigue el agente: revisa, pide permiso, instala `uv`, trae el template y crea el vault.
-- [ ] Probar la descarga desde GitHub, Linux, Windows y la guía seguida por un agente.
+- [x] Probar la descarga desde GitHub en macOS.
+- [ ] Probar Linux, Windows y la guía seguida por un agente.
 
-Son [`instalar.sh`](../../instalar/instalar.sh), [`instalar.ps1`](../../instalar/instalar.ps1) y la [guía](../../docs/guias/instalar.md). Probado en macOS con un paquete local y `TUKU_ORIGEN`.
+Son [`instalar.sh`](../../instalar/instalar.sh), [`instalar.ps1`](../../instalar/instalar.ps1) y la [guía](../../docs/guias/instalar.md). Probado en macOS de punta a punta desde GitHub.
 
 El paquete por versión con su tag (canal `stable`) queda para cuando exista la primera versión, y no bloquea las fases siguientes.
 
