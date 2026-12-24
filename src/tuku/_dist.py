@@ -24,7 +24,7 @@ from tuku.init import version_de_tuku
 _REPO = Path(__file__).resolve().parents[2]
 
 #: Modules that only make sense in the repository.
-_ONLY_REPO = ("_dist.py", "_pack.py")
+_ONLY_REPO = ("_dist.py",)
 _IGNORED = shutil.ignore_patterns(
     "__pycache__", "_home", "*.egg-info", ".DS_Store", *_ONLY_REPO
 )

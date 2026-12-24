@@ -1146,7 +1146,7 @@ def _actualizar_foco(
     if not ahora_ruta.is_file():
         return Resultado.rechazo(
             "falta `AHORA.md` en el vault: ahí vive la lista `x-tuku-focus-scopes`. "
-            "Córrelo en un vault creado con `tuku init`."
+            "Córrelo en un vault creado con la instalación de TUKU."
         )
     from tuku import regenerate
 

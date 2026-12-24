@@ -1,17 +1,13 @@
-"""Comandos del sistema: `init`, `process`, `doctor`, `fix`, `regenerate`, `context`."""
+"""Comandos del sistema: `process`, `doctor`, `fix`, `regenerate`, `context`."""
 
 from __future__ import annotations
 
 import argparse
-import sys
 from collections.abc import Callable
 from pathlib import Path
 
 from tuku import context
 from tuku.cli.helpers import (
-    ENTORNO,
-    EXITO,
-    RECHAZO,
     Handler,
     Subparsers,
     traducir,
@@ -19,34 +15,7 @@ from tuku.cli.helpers import (
 from tuku.cli.opciones import Opciones
 from tuku.doctor import TEMAS as TEMAS_DOCTOR
 from tuku.fix import TEMAS as TEMAS_FIX
-from tuku.init import (
-    DestinoNoVacio,
-    DestinoProhibido,
-    TukuHomeInvalido,
-    init,
-)
 from tuku.regenerate import TEMAS as TEMAS_REGENERATE
-
-
-def _cmd_init(args: argparse.Namespace) -> int:
-    try:
-        destino = init(
-            args.dir,
-            variant=args.variant,
-            force=args.force,
-            now=args.now,
-        )
-    except (DestinoNoVacio, DestinoProhibido) as e:
-        print(f"tuku init: {e}", file=sys.stderr)
-        return RECHAZO
-    except TukuHomeInvalido as e:
-        print(f"tuku init: {e}", file=sys.stderr)
-        return ENTORNO
-    print(
-        f"vault sembrado en {destino}. "
-        "Abre tu agente en esa carpeta y cuéntale tu primer hecho."
-    )
-    return EXITO
 
 
 def _crear_cmd_context(parser: argparse.ArgumentParser) -> Handler:
@@ -136,34 +105,6 @@ def _cmd_regenerate(args: argparse.Namespace) -> int:
 def registrar(
     sub: Subparsers, comandos_fn: Callable[[], frozenset[str]]
 ) -> dict[tuple[str, str | None], Handler]:
-    init_p = sub.add_parser(
-        "init",
-        help="siembra un vault nuevo en un directorio",
-        description=(
-            "Copia el template al directorio destino y escribe el primer registro, "
-            "«Instalé Tuku», en `AHORA.md` y en `log.md`. Rechaza un destino con "
-            "contenido y el home del usuario."
-        ),
-    )
-    init_p.add_argument(
-        "dir",
-        nargs="?",
-        default=".",
-        type=Path,
-        help="directorio destino (por defecto, el actual)",
-    )
-    init_p.add_argument(
-        "--variant",
-        dest="variant",
-        default="vanilla",
-        help="variante de template/ a copiar",
-    )
-    init_p.add_argument(
-        "--force",
-        action="store_true",
-        help="reemplaza el destino aunque ya tenga contenido",
-    )
-
     process_p = sub.add_parser(
         "process",
         help="las rutinas con nombre: las de tuku y las de procesos/",
@@ -312,7 +253,6 @@ def registrar(
     Opciones(regenerate_p).vault("vault a regenerar")
 
     return {
-        ("init", None): _cmd_init,
         ("process", None): _cmd_process,
         ("doctor", None): _crear_cmd_doctor(comandos_fn, doctor_p),
         ("fix", None): _crear_cmd_fix(comandos_fn),

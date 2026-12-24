@@ -4,7 +4,7 @@
 
 Lo que hay dentro de una variante se copia tal cual. Nada de lo que está en este `README.md` viaja al vault del autor.
 
-El mecanismo que copia una variante y resuelve sus valores es código, no template: vive en [`../src/tuku/init.py`](../src/tuku/init.py) y se ejecuta con `tuku init`.
+El mecanismo que copia una variante y resuelve sus valores es código, no template: vive en [`../src/tuku/init.py`](../src/tuku/init.py) y se ejecuta al instalar (`python -m tuku.install`).
 
 ## Variantes
 
@@ -23,7 +23,7 @@ Lo que trae `vanilla/` y nada más: el vault de simulación `tuku-pyme` recién 
 | `AGENTS.md` | El rol del agente, cómo conversa, la tabla de qué comando `tuku` escribe cada cosa, la revisión al iniciar y las reglas de registro y de pendientes |
 | `LIBRO-DE-ESTILO.md` | Autocontenido: arriba, `El autor`; en medio, cómo se ve cada cosa con ejemplos (registro, pendientes, ámbito); al final, lo que falta decidir y los `Valores`, un bloque YAML que leen `tuku` y el agente. El formato lo pone `tuku` y `tuku doctor` señala lo que no calza |
 | `index.md`, `log.md` | El índice y el registro de cambios de OKF 0.3, sin `type` |
-| `AHORA.md` | El encabezado, sin días: `tuku init` escribe el primer registro, «Instalé Tuku» |
+| `AHORA.md` | El encabezado, sin días: la instalación escribe el primer registro, «Instalé Tuku» |
 | `PENDIENTES.md` | La tabla de pendientes, vacía |
 | `ambitos/AGENTS.md` | La tabla de `tuku scope` y las reglas de ámbito |
 | `ambitos/RESUMEN-AMBITOS.md` | El resumen por ámbito (estado, foco y pendientes), que cada página de ámbito transcluye |
@@ -44,4 +44,4 @@ Después ya se puede escribir. Todo lo demás emerge del uso.
 
 ## Por qué se instala a mano
 
-Porque tiene que poder hacerse sin TUKU. Un vault que solo se puede crear ejecutando un programa es un vault que dentro de veinte años no se puede crear. `tuku init` hace exactamente esto, y además anota la inicialización en `log.md`.
+Porque tiene que poder hacerse sin TUKU. Un vault que solo se puede crear ejecutando un programa es un vault que dentro de veinte años no se puede crear. La instalación hace exactamente esto, y además anota la inicialización en `log.md`.

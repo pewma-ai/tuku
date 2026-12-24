@@ -320,19 +320,18 @@ def revisar_links(vault: Path) -> Revision:
 
 
 def fuente_de_referencia(variante: str = "vanilla") -> Path | None:
-    """El template original con el que comparar un vault roto, si está.
+    """El template original con el que comparar el vault, si está.
 
-    Es el mismo árbol del que salió el vault: `~/.tuku/` tras un `uv tool
-    install`, el checkout en desarrollo. `None` si no se encuentra ninguno, que
-    es el caso de un vault movido a una máquina sin TUKU instalado.
+    Es el árbol del que salió el vault: el original de su versión en `~/.tuku/`, o
+    el checkout en desarrollo. `None` si no hay ninguno, que es el caso de un vault
+    llevado a otra máquina.
     """
-    from tuku.init import TukuHomeInvalido, resolver_home
+    from tuku.init import TukuHomeInvalido, template_dir
 
     try:
-        candidato = resolver_home() / "template" / variante
+        return template_dir(variante)
     except TukuHomeInvalido:
         return None
-    return candidato if candidato.is_dir() else None
 
 
 def archivo_opcional(vault: Path, relativo: str) -> str | None:

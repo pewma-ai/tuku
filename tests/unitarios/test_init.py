@@ -1,4 +1,4 @@
-"""`tuku init`: el destino prohibido y el primer registro que siembra."""
+"""Sembrar un vault: el destino prohibido y el primer registro que siembra."""
 
 from __future__ import annotations
 

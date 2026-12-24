@@ -45,9 +45,6 @@ share/python-wheels/
 *.egg
 MANIFEST
 
-# Árbol que el build copia dentro del paquete (ver setup.py). Fuente única: template/
-src/tuku/_home/
-
 # Python Virtual Environments
 .env
 .venv
@@ -89,3 +86,6 @@ uv.lock
 playground/*
 !playground/.gitkeep
 !playground/README.md
+
+# Árbol del wheel de versiones anteriores; si quedó en el checkout, se puede borrar.
+src/tuku/_home/

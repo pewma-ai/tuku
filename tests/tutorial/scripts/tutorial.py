@@ -26,7 +26,9 @@ from typing import Any
 
 import conversar
 import tui
+
 import vault as banco
+from tuku.init import init
 
 RAIZ_REPO = Path(__file__).resolve().parents[3]
 TUTORIAL = RAIZ_REPO / "docs" / "tutorial"
@@ -36,7 +38,7 @@ ESCENARIO = "tutorial"
 PREFIJO = "010"
 
 #: El vault del que parte el capítulo 1, o `None` si parte de un directorio vacío
-#: (el tutorial de `docs/tutorial/` empieza con `tuku init`).
+#: (el tutorial de `docs/tutorial/` empieza creando uno).
 VAULT_INICIAL: Path | None = None
 
 #: El día de cada capítulo en la historia de Andrea. El 1 al 6 son su lunes.
@@ -319,11 +321,14 @@ def correr_comando(comando: str, trabajo: Path, ahora: str) -> tuple[int, str]:
         raise CapituloNoEncontrado(f"el tutorial corre solo comandos `tuku`, no {comando!r}")
     argv = partes[1:]
     if argv[:1] == ["init"]:
-        cwd = trabajo
-    else:
-        cwd = trabajo / "mi-vault"
-        if "--vault" not in argv:
-            argv = [*argv, "--vault", str(cwd)]
+        # El capítulo 1 aún dice `tuku init`: se siembra como lo hace la instalación.
+        momento = datetime.fromisoformat(ahora.replace(" ", "T"))
+        destino = trabajo / (argv[1] if len(argv) > 1 else ".")
+        init(destino, home=RAIZ_REPO, now=momento)
+        return 0, f"vault sembrado en {destino.name}."
+    cwd = trabajo / "mi-vault"
+    if "--vault" not in argv:
+        argv = [*argv, "--vault", str(cwd)]
     p = subprocess.run(
         [sys.executable, "-c", tui._ARRANQUE, *argv],
         cwd=cwd,

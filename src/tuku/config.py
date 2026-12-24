@@ -36,7 +36,7 @@ def archivo_vault(vault: Path, nombre: str) -> Path:
     if not ruta.is_file():
         raise VaultInvalido(
             f"{vault} no parece un vault de TUKU: falta {nombre}. "
-            f"Siémbralo con `tuku init {vault}`, o corre el comando dentro de un vault."
+            f"Corre el comando dentro de un vault, o crea uno con la instalación de TUKU."
         )
     return ruta
 
@@ -55,7 +55,7 @@ def exigir_vault(vault: Path) -> None:
         raise VaultInvalido(
             f"{vault.resolve()} no es un vault de TUKU: no tiene ninguno de sus archivos "
             f"({', '.join(ARCHIVOS_REQUERIDOS[:2])}, ...). "
-            "Entra a un vault, pasa `--vault <ruta>`, o siembra uno con `tuku init <dir>`."
+            "Entra a un vault o pasa `--vault <ruta>`. Uno nuevo se crea instalando TUKU."
         )
 
 

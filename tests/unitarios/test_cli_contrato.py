@@ -31,7 +31,7 @@ def test_rechaza_fuera_de_un_vault_y_nombra_que_falta(
         assert main([*argv, "--vault", str(tmp_path)]) == RECHAZO, argv
         err = capsys.readouterr().err
         assert "no es un vault de TUKU" in err
-        assert "AHORA.md" in err and "tuku init" in err, "no dice qué falta ni qué hacer"
+        assert "AHORA.md" in err and "--vault" in err, "no dice qué falta ni qué hacer"
     assert list(tmp_path.iterdir()) == []
 
 

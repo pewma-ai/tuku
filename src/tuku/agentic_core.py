@@ -53,7 +53,7 @@ LEVELS = ("asistente", "conserje", "contralor", "estratega", "escriba", "cuñado
 
 HEADER = "| Estado | Vence | Agente | Intentos | Detalle |"
 
-#: The files as `tuku init` seeds them; `template/vanilla/agents/` holds the same text.
+#: The files as a new vault has them; `template/vanilla/tuku/agents/` holds the same text.
 _STATES_LINE = (
     "Estados: abierta, en curso, bloqueada. "
     "Agentes: asistente, conserje, contralor, estratega, escriba, cuñado. "

@@ -1,0 +1,129 @@
+"""Install TUKU: keep the original, create the vault and leave the launcher.
+
+`uv run --project PAQUETE/tuku python -m tuku.install DESTINO`, where `PAQUETE` is the
+downloaded delivery tree. From the repository, `uv run python -m tuku.install DESTINO`
+builds that tree first. It is how every new vault is created.
+
+**Qué lee y escribe:** lee el paquete; escribe `DESTINO`, que debe estar vacío,
+`~/.tuku/originales/<versión>/` y `~/.tuku/bin/`.
+**A mano:** copiar el paquete a esas dos rutas y agregar el día de hoy a `AHORA.md`.
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from datetime import datetime
+from pathlib import Path
+
+from tuku.init import (
+    DestinoNoVacio,
+    DestinoProhibido,
+    TukuHomeInvalido,
+    huella,
+    init,
+    original_dir,
+    tuku_home,
+    version_de_tuku,
+)
+
+_PAQUETE = Path(__file__).resolve().parent
+_JUNK = shutil.ignore_patterns("__pycache__", ".venv", ".pytest_cache", ".DS_Store")
+
+_SH = """#!/bin/sh
+TUKU_HOME="${{TUKU_HOME:-{home}}}" exec uv run --no-project --quiet python "{launcher}" "$@"
+"""
+_CMD = """@echo off
+if not defined TUKU_HOME set "TUKU_HOME={home}"
+uv run --no-project --quiet python "{launcher}" %*
+"""
+
+
+class PaqueteInvalido(Exception):
+    """The tree to install from cannot be kept as the original."""
+
+
+def delivered_package(tmp: Path) -> Path:
+    """The delivery tree this code belongs to; from the repository, a fresh build."""
+    if not (_PAQUETE / "_dist.py").is_file():
+        return _PAQUETE.parents[2]
+    from tuku import _dist
+
+    base = version_de_tuku().split("+")[0]
+    probe = _dist.build(tmp / "probe", version="0", lock=False)
+    return _dist.build(tmp / "paquete", version=f"{base}+h{huella(probe)[:8]}")
+
+
+def package_version(package: Path) -> str:
+    """The version in the package's `tuku/pyproject.toml`."""
+    project = package / "tuku" / "pyproject.toml"
+    if project.is_file():
+        found = re.search(r'^version = "([^"]+)"', project.read_text("utf-8"), re.M)
+        if found:
+            return found.group(1)
+    raise PaqueteInvalido(f"{package} no es un paquete de TUKU: falta la versión en {project}.")
+
+
+def keep_original(package: Path) -> Path:
+    """Copy `package` to `originales/<versión>/`, which never changes once written."""
+    target = original_dir(package_version(package))
+    if target.is_dir():
+        return target
+    ahora = package / "AHORA.md"
+    if not ahora.is_file() or re.search(r"^## ", ahora.read_text("utf-8"), re.M):
+        raise PaqueteInvalido(
+            f"{package} ya se usa como vault y no sirve de original. Descarga el paquete."
+        )
+    target.parent.mkdir(parents=True, exist_ok=True)
+    partial = target.with_name(f"{target.name}.partial")
+    shutil.rmtree(partial, ignore_errors=True)
+    shutil.copytree(package, partial, ignore=_JUNK)
+    partial.rename(target)
+    return target
+
+
+def write_launcher() -> Path:
+    """Leave `tuku`, `tuku.cmd` and `tuku.py` in `~/.tuku/bin/`; returns that folder."""
+    home = tuku_home().resolve()
+    folder = home / "bin"
+    folder.mkdir(parents=True, exist_ok=True)
+    launcher = folder / "tuku.py"
+    shutil.copyfile(_PAQUETE / "launcher.py", launcher)
+    paths = {"home": home, "launcher": launcher}
+    (folder / "tuku.cmd").write_text(_CMD.format(**paths), encoding="utf-8")
+    script = folder / "tuku"
+    script.write_text(_SH.format(**paths), encoding="utf-8")
+    script.chmod(0o755)
+    return folder
+
+
+def install(dest: Path, *, package: Path | None = None, now: datetime | None = None) -> Path:
+    """Create a vault in `dest` from `package`; returns the launcher's folder."""
+    with tempfile.TemporaryDirectory() as tmp:
+        original = keep_original(package or delivered_package(Path(tmp)))
+        init(dest, source=original, now=now)
+    return write_launcher()
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="python -m tuku.install", description=__doc__)
+    parser.add_argument("dest", type=Path, help="carpeta vacía del vault nuevo")
+    args = parser.parse_args(sys.argv[1:] if argv is None else argv)
+    try:
+        folder = install(args.dest)
+    except (DestinoNoVacio, DestinoProhibido, PaqueteInvalido, TukuHomeInvalido) as error:
+        print(f"tuku.install: {error}", file=sys.stderr)
+        return 1
+    except subprocess.CalledProcessError as error:
+        print(f"tuku.install: {error}", file=sys.stderr)
+        return 3
+    print(f"vault creado en {args.dest}. El lanzador quedó en {folder}: agrégalo al PATH.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

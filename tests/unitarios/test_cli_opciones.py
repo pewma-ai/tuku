@@ -74,7 +74,6 @@ def test_cada_opcion_tiene_una_sola_forma_en_ingles(capsys: pytest.CaptureFixtur
         ("todo open --body x", "--cuerpo", "--ambito", "--cuando", "--vence", "--horizonte"),
         ("scope create x", "--padre"),
         ("note create x", "--cuerpo-archivo", "--sin-constancia"),
-        ("init", "--variante", "--autor"),
     )
     for comando, *alias in casos:
         for opcion in alias:

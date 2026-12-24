@@ -3,11 +3,11 @@ type: "Design"
 title: "El código de TUKU dentro del vault"
 description: "Plan para que cada vault lleve su código, sus agentes, sus docs y sus tests en tuku/, con instalación y actualización hechas por un agente."
 status: "borrador"
-progress: 62
+progress: 70
 Created: "2026-12-24"
 Updated: "2026-12-24"
 origin: "conversación del autor del 2026-12-24"
-next: "fase 4: lanzador y ~/.tuku"
+next: "fase 5: doctor sobre tuku/src"
 related: ["buenas-practicas-python.md", "agentes.md", "tuku-jpgil.md", "../../docs/principios.md", "../../src/tuku/init.py"]
 ---
 
@@ -162,10 +162,12 @@ Lo arma `uv run python -m tuku._dist DESTINO` ([`_dist.py`](../../src/tuku/_dist
 
 ### Fase 4: lanzador y `~/.tuku/`
 
-- [ ] Lanzador mínimo: busca `tuku/src/` hacia arriba y ejecuta con `uv`, con el entorno en `~/.tuku/entornos/<nombre>-<huella>/` y las cachés fuera del vault.
-- [ ] `~/.tuku/originales/<versión>/` con `tuku/` y el template.
-- [ ] Retirar `tuku init` como comando: la instalación crea el vault desde el original. Su lógica en [`init.py`](../../src/tuku/init.py) queda para la instalación y los tests, y se revisan el tutorial y la regeneración de los vaults de simulación ([`DEVEL.md`](../../DEVEL.md#vaults-de-simulación)).
-- [ ] Listo cuando dos vaults con versiones distintas funcionan en la misma máquina y ninguno gana archivos de entorno.
+- [x] Lanzador mínimo: busca `tuku/src/` hacia arriba y ejecuta con `uv`, con el entorno en `~/.tuku/entornos/<nombre>-<huella>/` y las cachés fuera del vault.
+- [x] `~/.tuku/originales/<versión>/` con `tuku/` y el template.
+- [x] Retirar `tuku init` como comando: la instalación crea el vault desde el original. Su lógica en [`init.py`](../../src/tuku/init.py) queda para la instalación y los tests, y se revisan el tutorial y la regeneración de los vaults de simulación ([`DEVEL.md`](../../DEVEL.md#vaults-de-simulación)).
+- [x] Listo cuando dos vaults con versiones distintas funcionan en la misma máquina y ninguno gana archivos de entorno.
+
+La instalación es [`install.py`](../../src/tuku/install.py) y el lanzador [`launcher.py`](../../src/tuku/launcher.py). Desaparecen `_pack.py` y `setup.py`: el wheel ya no lleva el template. Falta poner `~/.tuku/bin/` en el PATH, que lo hace el agente instalador (fase 7).
 
 ### Fase 5: doctor
 

@@ -17,20 +17,19 @@ El hook de `pre-commit` está en `.pre-commit-config.yaml`: corre `ruff`, `mypy`
 
 ## Instalación de `tuku`
 
-Desde GitHub, para usarlo:
+Un vault nuevo, con su código en `tuku/`, desde este repositorio:
 
 ```bash
-uv tool install "git+https://github.com/pewma-ai/tuku.git@devel"
-tuku init mi-vault
+uv run python -m tuku.install ../mi-vault
 ```
 
-Sincronizada con este repo, para desarrollar: `tuku` queda en el PATH apuntando a `src/`, y cada edición se ve sin reinstalar. Desde la raíz:
+Arma el paquete del checkout, guarda su original en `~/.tuku/originales/`, crea el vault y deja el lanzador en `~/.tuku/bin/`, que se agrega al PATH. La publicación por versión desde GitHub es la [fase 7](borradores/codigo-en-el-vault.md#fase-7-publicar-e-instalar).
+
+Para desarrollar, sobre un vault sin código propio: `tuku` queda en el PATH apuntando a `src/`, y cada edición se ve sin reinstalar.
 
 ```bash
-uv run python -m tuku._pack; uv tool install --force --editable .
+uv tool install --force --editable .
 ```
-
-El primer comando regenera `src/tuku/_home/` desde `template/`; `tuku init` siembra desde ahí.
 
 ## Tres invariantes de determinismo
 

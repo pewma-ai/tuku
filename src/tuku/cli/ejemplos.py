@@ -13,7 +13,6 @@ import argparse
 
 #: Cada comando (`sustantivo` o `sustantivo verbo`) con sus ejemplos, uno por línea.
 EJEMPLOS: dict[str, tuple[str, ...]] = {
-    "init": ("tuku init mi-vault",),
     "process": ("tuku process",),
     "entry create": (
         'tuku entry create --body "entregué 40 cuadernos" --scope colegio-los-robles',

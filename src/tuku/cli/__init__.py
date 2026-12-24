@@ -3,9 +3,6 @@
 `tuku <noun> <verb>`, todo en inglés. La lógica no vive acá: cada comando llama
 a una función importable de `tuku/` y traduce su resultado a texto y a un código
 de salida. El contrato de esa traducción está en `spec/cli.md`.
-
-`init` es la excepción a la forma `<noun> <verb>`: siembra el vault y no opera
-sobre uno, así que no tiene sustantivo sobre el que actuar.
 """
 
 from __future__ import annotations
@@ -155,6 +152,3 @@ def main(argv: list[str] | None = None, *, now: datetime | None = None) -> int:
         print(f"tuku {args.noun}: {e}", file=sys.stderr)
         return RECHAZO
 
-
-if __name__ == "__main__":
-    raise SystemExit(main())

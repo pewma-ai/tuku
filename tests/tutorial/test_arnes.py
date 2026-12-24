@@ -24,20 +24,14 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent / "scripts"))
 
 import agente
-import vault
 
-#: Sembrar el vault con el CLI del checkout, sin depender de que TUKU esté
-#: instalado en la máquina que corre la suite. Es lo mismo que hace el shim.
-_ARRANQUE = "import sys; from tuku.cli import main; sys.exit(main(sys.argv[1:]))"
+import vault
+from tuku.init import init
 
 
 def _sembrar(v: Path) -> None:
-    subprocess.run(
-        [sys.executable, "-c", _ARRANQUE, "init", str(v)],
-        env={**os.environ, "TUKU_HOME": str(vault.RAIZ_REPO)},
-        check=True,
-        capture_output=True,
-    )
+    """Sembrar desde el template del checkout, como hace la instalación."""
+    init(v, home=vault.RAIZ_REPO)
 
 
 def test_el_banco_esta_fuera_del_repo_y_sin_nada_heredable_encima() -> None:

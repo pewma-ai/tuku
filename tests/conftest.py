@@ -11,6 +11,14 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent / "tutorial" / "scripts"))
 
 
+@pytest.fixture(autouse=True)
+def _tuku_home_aislado(
+    tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Ningún test lee ni escribe el `~/.tuku` de la máquina."""
+    monkeypatch.setenv("TUKU_HOME", str(tmp_path_factory.mktemp("tuku-home")))
+
+
 def pytest_addoption(parser: pytest.Parser) -> None:
     parser.addoption(
         "--unittests",

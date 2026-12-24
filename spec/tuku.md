@@ -24,14 +24,14 @@ Esta spec cambia cuando el uso la contradice: el experimento manda sobre ella, n
 - **Lo que deriva solo no cuenta como edición.** Las vistas de `AHORA.md`, las páginas de ámbito, `RESUMEN-AMBITOS.md`, el índice, las bitácoras y el traspaso de días fuera de la ventana conservan la fecha de modificación del archivo (`os.utime`, igual en macOS, Linux y Windows); la fecha de creación y la de cambio del inodo no se pueden fijar. La fecha cambia solo cuando el autor, o un comando que él invoca por su contenido (`entry create`, `todo open`), edita.
 - **Lo que un comando crea dice quién lo creó.** `note create`, `scope create` y `agents plan` escriben en el frontmatter del archivo nuevo `generated: { by, at }` y, con `--agent AGENTE`, `by: "agent:AGENTE"` y `x-tuku-authors`. Sin `--agent`, `by` es `tuku`; `agents plan` usa `estratega`. En un archivo que ya existe, `generated` se conserva tal cual.
 - **El reloj se puede fijar.** `TUKU_NOW` (`AAAA-MM-DD` o `AAAA-MM-DD HH:MM`) reemplaza el ahora, para un vault de simulación.
-- **Fuera de un vault no opera.** Sin ninguno de los archivos requeridos, rechaza con código 1 y no lee ni escribe. `tuku init` rechaza además el home del usuario y todo directorio que lo contenga, aun con `--force`.
+- **Fuera de un vault no opera.** Sin ninguno de los archivos requeridos, rechaza con código 1 y no lee ni escribe.
 - **Escribe con el vault abierto en otro editor.** Cada archivo se reemplaza de una vez y solo si no cambió desde que se leyó; si cambió, reintenta y, si sigue chocando, dice qué quedó escrito y que repetir el comando completa el resto.
 
 ## Gramática
 
 `tuku SUSTANTIVO VERBO [POSICIONAL] [--opción]`, y cada pieza significa lo mismo en todos los comandos.
 
-- **Sustantivos:** `entry`, `todo`, `scope` y `note` son las cosas del vault, y `agents` es la operación del equipo de agentes. `init`, `process`, `context`, `doctor`, `regenerate` y `fix` actúan sobre el vault entero; los cuatro últimos aceptan un `TEMA`.
+- **Sustantivos:** `entry`, `todo`, `scope` y `note` son las cosas del vault, y `agents` es la operación del equipo de agentes. `process`, `context`, `doctor`, `regenerate` y `fix` actúan sobre el vault entero; los cuatro últimos aceptan un `TEMA`.
 - **Verbos:** `create` nace, `open` y `close` abren y cierran lo que tiene ciclo de vida, `update` cambia atributos, `merge` combina, `move` cambia de dónde cuelga, `rename` cambia la identidad y con ella cada link, `archive` saca de circulación sin borrar.
 - **Opciones:** un parámetro tiene un solo significado en todo el CLI, y un comando nuevo usa el que ya existe antes de inventar otro. `--at` es cuándo ocurrió, `--scope` y `--parent` dicen dónde va, `--body` es el contenido, `--match` ubica un registro, `--since` dice desde cuándo leer, `--no-X` omite un efecto colateral. Solo `-h` y `-v` tienen forma corta.
 - **`TEMA`** es el nombre de la cosa y significa lo mismo en `doctor`, `fix`, `regenerate` y `context`. Uno desconocido es un error de uso.
@@ -60,7 +60,6 @@ Un bloque por sustantivo, con la firma en lo alto: los comandos y sus argumentos
 flowchart LR
     subgraph CMD["Comandos"]
         direction TB
-        INIT["init"]
         ENTRY["entry"]
         TODO["todo"]
         SCOPE["scope"]
@@ -98,20 +97,22 @@ flowchart LR
     classDef lee fill:#fce7f3,color:#831843,stroke:#f9a8d4
     classDef archivo fill:#f1f5f9,color:#334155,stroke:#cbd5e1
     classDef derivado fill:#fef3c7,color:#92400e,stroke:#fcd34d
-    class INIT,ENTRY,TODO,SCOPE,NOTE,AGENTS escribe
+    class ENTRY,TODO,SCOPE,NOTE,AGENTS escribe
     class CTX,PROC lee
     class MANT escribe
     class AH,PE,AM,NO,AG,LI archivo
     class DER derivado
 ```
 
-## Sembrar
+## Instalar
 
 ```text
-tuku init DIR [--variant] [--force]
+python -m tuku.install DIR
 ```
 
-Copia el template al directorio sin tocar la red y escribe el primer registro, «Instalé Tuku», en `AHORA.md` y en `log.md`. Rechaza un destino con contenido salvo `--force`.
+Un vault nuevo se crea instalando, no con un comando de `tuku`. Desde el paquete de una versión, `uv run --project PAQUETE/tuku python -m tuku.install DIR` guarda el original en `~/.tuku/originales/<versión>/`, copia el vault a `DIR` sin tocar la red, escribe el primer registro, «Instalé Tuku», en `AHORA.md` y en `log.md`, y deja el lanzador en `~/.tuku/bin/`. `DIR` tiene que estar vacío y no puede ser el home del usuario.
+
+El lanzador `tuku` sube desde la carpeta actual, o desde `--vault`, hasta la primera con `tuku/src/`, y ejecuta ese código con `uv`. El entorno de Python y las cachés de cada vault quedan en `~/.tuku/entornos/<nombre>-<huella>/`.
 
 ## entry
 

@@ -34,13 +34,13 @@ git worktree add --detach ../tuku-pre-jpg pre-tuku-jpg
 
 ### Vaults de simulación
 
-`../tuku-pyme/` y `../tuku-faena/` son vaults de juego, hermanos de este repo. Son repositorios git: lo que se va construyendo se versiona con commit, y se rehacen borrando todo salvo `.git` y lo que empieza con `_`, para luego correr `tuku init`. La historia queda en git aunque el vault se rehaga. Cada uno simula a un perfil del [corpus](corpus/README.md) ([pyme](corpus/referencia/referencia-pyme.md), [faena](corpus/referencia/referencia-faena.md)): el dictado de su Parte 1 se entrega a `tuku` y al agente como lo haría el autor, y la Parte 2 dice qué debió quedar escrito.
+`../tuku-pyme/` y `../tuku-faena/` son vaults de juego, hermanos de este repo. Son repositorios git: lo que se va construyendo se versiona con commit, y se rehacen borrando todo salvo `.git` y lo que empieza con `_`, para luego sembrarlos (`uv run python -m tuku.install` pide una carpeta vacía: se siembra en una nueva y se mueve su contenido). La historia queda en git aunque el vault se rehaga. Cada uno simula a un perfil del [corpus](corpus/README.md) ([pyme](corpus/referencia/referencia-pyme.md), [faena](corpus/referencia/referencia-faena.md)): el dictado de su Parte 1 se entrega a `tuku` y al agente como lo haría el autor, y la Parte 2 dice qué debió quedar escrito.
 
 Todo lo que empieza con `_` en esos directorios (`_notas_devel/`) es del desarrollo: nunca se borra, porque al rehacer un vault se borra el resto, y el agente del vault nunca lo lee, porque contaminaría la simulación. Lo dice el `AGENTS.md` de cada vault de simulación. Lo que el juego descubre no se queda en el vault: una regla va al [libro de estilo](template/vanilla/LIBRO-DE-ESTILO.md) o al CLI, y un recorrido que vale la pena repetir se vuelve un capítulo del tutorial. Se distinguen de [`playground/`](playground/README.md), que son corridas de los tests dentro del repo, y de tuku-jpgil, que es el vault real del autor.
 
 ### Artefactos, libro y código
 
-Antes de cambiar un artefacto del vault, esta tabla dice qué más se toca. La plantilla es `template/vanilla/<la misma ruta>`, que `python -m tuku._pack` empaqueta en `src/tuku/_home/` (ignorado por git). Un archivo derivado se cambia en su función constructora, nunca solo en disco.
+Antes de cambiar un artefacto del vault, esta tabla dice qué más se toca. La plantilla es `template/vanilla/<la misma ruta>`, que `python -m tuku._dist` arma junto con `tuku/` en el árbol que se entrega a un vault. Un archivo derivado se cambia en su función constructora, nunca solo en disco.
 
 | Artefacto | Capítulo del libro | Módulos | Lo escriben |
 |---|---|---|---|
@@ -50,7 +50,7 @@ Antes de cambiar un artefacto del vault, esta tabla dice qué más se toca. La p
 | `ambitos/<nombre>/<nombre>.md` | Ámbito | [`scope.py`](src/tuku/scope.py), [`link.py`](src/tuku/link.py) | `tuku scope create`, `tuku scope rename`; la actividad, `tuku regenerate` (tema `scope`) |
 | `LIBRO-DE-ESTILO.md` | todos, con ejemplos; `El autor` arriba y `Valores` al final | [`config.py`](src/tuku/config.py) (los `Valores`), [`lint.py`](src/tuku/lint.py) (sus clasificaciones) | el autor; `tuku doctor` revisa el vault contra él y que `Valores` sea YAML válido, y `tuku doctor stylebook` avisa los capítulos con `#todo:` bajo el título y los capítulos y valores del template que le faltan, con su texto, para que el agente del vault los incorpore |
 | `AGENTS.md`, `ambitos/AGENTS.md` | — | [`doctor.py`](src/tuku/doctor.py) | el autor; `tuku doctor` revisa que los comandos que nombra existan |
-| `index.md`, `notas/index.md`, `log.md` | — | [`init.py`](src/tuku/init.py), [`index.py`](src/tuku/index.py) | `tuku init` siembra `log.md`; `tuku regenerate` rehace los dos `index.md` |
+| `index.md`, `notas/index.md`, `log.md` | — | [`init.py`](src/tuku/init.py), [`index.py`](src/tuku/index.py) | la instalación siembra `log.md`; `tuku regenerate` rehace los dos `index.md` |
 
 El template es el vault de simulación `tuku-pyme` recién instalado ([`template/README.md`](template/README.md#el-estado-cero)). El libro es autocontenido: no hay `reglas/`, y [`config.py`](src/tuku/config.py) lee los `Valores` del libro, con los de fábrica para lo que falte. Las notas, las cadencias y la capacidad siguen en el código, sin template.
 
