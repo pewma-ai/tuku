@@ -3,11 +3,11 @@ type: "Design"
 title: "El código de TUKU dentro del vault"
 description: "Plan para que cada vault lleve su código, sus agentes, sus docs y sus tests en tuku/, con instalación y actualización hechas por un agente."
 status: "borrador"
-progress: 55
+progress: 62
 Created: "2026-12-24"
 Updated: "2026-12-24"
 origin: "conversación del autor del 2026-12-24"
-next: "fase 3: armar tuku/"
+next: "fase 4: lanzador y ~/.tuku"
 related: ["buenas-practicas-python.md", "agentes.md", "tuku-jpgil.md", "../../docs/principios.md", "../../src/tuku/init.py"]
 ---
 
@@ -154,9 +154,11 @@ Si el `tuku` de la máquina está instalado en modo editable desde este reposito
 
 ### Fase 3: armar `tuku/`
 
-- [ ] El empaquetado produce `tuku/` con `src/`, `agents/`, `docs/`, `tests/`, `pyproject.toml` y `uv.lock`, sin `corpus/` ni `devel/`.
-- [ ] Versión fija en un archivo de `tuku/`: hoy la calcula `setuptools_scm` desde git, que el vault puede no tener.
-- [ ] `.gitignore` en el template con `.venv/`, `__pycache__/` y `.pytest_cache/`.
+- [x] El empaquetado produce `tuku/` con `src/`, `agents/`, `docs/`, `tests/`, `pyproject.toml` y `uv.lock`, sin `corpus/` ni `devel/`.
+- [x] Versión fija en un archivo de `tuku/`: hoy la calcula `setuptools_scm` desde git, que el vault puede no tener.
+- [x] `.gitignore` en el template con `.venv/`, `__pycache__/` y `.pytest_cache/`.
+
+Lo arma `uv run python -m tuku._dist DESTINO` ([`_dist.py`](../../src/tuku/_dist.py)): el template más `tuku/`, con la versión en `tuku/pyproject.toml`. Los tests del vault salen de [`tests/vault/`](../../tests/vault/).
 
 ### Fase 4: lanzador y `~/.tuku/`
 

@@ -23,6 +23,7 @@ from __future__ import annotations
 import hashlib
 import os
 import shutil
+import tomllib
 from datetime import datetime
 from importlib import metadata
 from pathlib import Path
@@ -77,7 +78,15 @@ def _raiz_checkout() -> Path | None:
 
 
 def version_de_tuku() -> str:
-    """La versión del `tuku` instalado, o `desconocida` si no hay metadatos."""
+    """La versión de este `tuku`, o `desconocida` si no se sabe.
+
+    Dentro de un vault la dice `tuku/pyproject.toml`; instalado, sus metadatos.
+    """
+    project = _PAQUETE.parent.parent / "pyproject.toml"
+    if project.is_file():
+        data = tomllib.loads(project.read_text(encoding="utf-8")).get("project", {})
+        if data.get("name") == "tuku-vault":
+            return str(data["version"])
     try:
         return metadata.version("tuku")
     except metadata.PackageNotFoundError:
