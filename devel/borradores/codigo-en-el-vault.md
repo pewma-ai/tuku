@@ -40,6 +40,7 @@ related: ["buenas-practicas-python.md", "agentes.md", "tuku-jpgil.md", "../../do
 - El instalador usa `uv`, que crea el entorno de Python. `PyYAML` se conserva.
 - El entorno de Python queda fuera del vault, en `~/.tuku/`, y el vault lleva un `.gitignore` como respaldo.
 - Varios TUKU conviven en `~/.tuku/`: los originales por versión y un entorno por vault.
+- Antes de actualizar `tuku-jpgil`, el tutorial corto pasa con Sonnet en esfuerzo bajo.
 - El [`docs/`](../../docs/README.md) del repositorio se actualiza al terminar.
 
 `pydantic` queda fuera de este plan por ahora. Las [buenas prácticas de Python](buenas-practicas-python.md) quedan pendientes para otra sesión.
@@ -184,8 +185,8 @@ Si el `tuku` de la máquina está instalado en modo editable desde este reposito
 ### Fase 9: pasar el tutorial corto
 
 - [ ] Adaptar [`docs/tutorial/`](../../docs/tutorial/README.md) y su motor a la instalación nueva y a `tuku/`. Es el más corto de los dos: 46 dictados contra 49 de `tutorial-pyme`.
-- [ ] Correrlo completo: `TUKU_AGENTE=claude uv run python tests/tutorial/scripts/test-tui.py tutorial`.
-- [ ] Listo cuando ningún capítulo queda en ERROR. El modelo se acuerda antes con el autor: la propuesta es Sonnet, porque con Haiku fallan capítulos por conducta del modelo ([medición](../../DEVEL.md#modelo-de-los-tutoriales-con-agente)).
+- [ ] Correrlo completo: `TUKU_AGENTE=claude TUKU_AGENTE_MODELO=claude-sonnet-5-6 TUKU_AGENTE_ESFUERZO=low uv run python tests/tutorial/scripts/test-tui.py tutorial`.
+- [ ] Listo cuando ningún capítulo queda en ERROR, con Sonnet en esfuerzo bajo.
 
 ### Fase 10: actualizar `tuku-jpgil`
 
