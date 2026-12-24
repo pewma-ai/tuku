@@ -91,6 +91,8 @@ El template es el vault de simulación `tuku-pyme` recién instalado ([`template
 
 Las reglas de los tests, el lenguaje de los escenarios y cómo se corre la suite viven en [`tests/AGENTS.md`](tests/AGENTS.md).
 
+El sitio lo construye y publica [el workflow](.github/workflows/sitio.yml): tras el push el trabajo está terminado, sin esperar ni revisar la publicación.
+
 ### Modelo de los tutoriales con agente
 
 El arnés ([`tests/tutorial/scripts/agente.py`](tests/tutorial/scripts/agente.py)) corre un capítulo con el agente que diga el entorno, y por diseño corre barato: modelo mínimo y esfuerzo `low`, porque un `AGENTS.md` que solo funciona con el modelo más caro no cumple lo que promete. Haiku entra en ese rango (`BARATOS` lo reconoce):
