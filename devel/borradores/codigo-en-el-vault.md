@@ -41,6 +41,11 @@ related: ["buenas-practicas-python.md", "agentes.md", "tuku-jpgil.md", "../../do
 - El entorno de Python queda fuera del vault, en `~/.tuku/`, y el vault lleva un `.gitignore` como respaldo.
 - Varios TUKU conviven en `~/.tuku/`: los originales por versión y un entorno por vault.
 - Antes de actualizar `tuku-jpgil`, el tutorial corto pasa con Sonnet en esfuerzo bajo.
+- El repositorio de desarrollo conserva `src/`, `template/` y `tests/`; un paso de empaquetado arma `tuku/`.
+- `AGENTS.md`, `LIBRO-DE-ESTILO.md` y los `AGENTS.md` de `ambitos/` y `notas/` se actualizan con la misma regla que `tuku/`.
+- Antes de actualizar, el agente copia en `~/.tuku/` lo que va a cambiar.
+- Otro vault se crea repitiendo la instalación (`curl` y agente); `tuku init` desaparece como comando.
+- `spec/` queda en el repositorio.
 - El [`docs/`](../../docs/README.md) del repositorio se actualiza al terminar.
 
 `pydantic` queda fuera de este plan por ahora. Las [buenas prácticas de Python](buenas-practicas-python.md) quedan pendientes para otra sesión.
@@ -67,7 +72,7 @@ El `AGENTS.md` de la raíz se queda ahí, porque es donde lo busca el agente.
 
 ### Producto y datos
 
-La actualización toca solo los archivos que están en el original. Todo lo demás en el vault es del autor, incluidos `PIZARRA.md`, las bitácoras de los agentes y sus scripts nuevos.
+La actualización toca solo los archivos que están en el original, los de `tuku/` y las reglas de la raíz. Todo lo demás en el vault es del autor, incluidos `PIZARRA.md`, las bitácoras de los agentes y sus scripts nuevos.
 
 ### El original
 
@@ -107,7 +112,7 @@ El agente baja un tag publicado y compara tres cosas: el original anterior, el a
 | Modificado por los dos | El agente fusiona, pregunta y verifica |
 | Creado por el autor | Se conserva |
 
-Antes de escribir, el agente copia `tuku/` en `~/.tuku` para poder volver atrás. Al terminar corre `tuku doctor`, que exige los tests. La guía se lee del tag, porque el agente ejecuta lo que descarga.
+Antes de escribir, el agente copia en `~/.tuku/` lo que va a cambiar. Al terminar corre `tuku doctor`, que exige los tests. La guía se lee del tag, porque el agente ejecuta lo que descarga.
 
 ## Qué cambia en el repositorio
 
@@ -129,11 +134,11 @@ Para una sesión nueva: leer [`DEVEL.md`](../../DEVEL.md), este documento y las 
 
 ### Fase 0: decidir con el autor
 
-- [ ] Forma del repositorio. Propuesta: conserva `src/`, `template/` y `tests/`, y un paso de empaquetado arma `tuku/`. Bloquea la fase 3.
-- [ ] Archivos de la raíz. Propuesta: se actualizan con la misma regla que `tuku/`. Bloquea las fases 4 y 8.
-- [ ] Respaldo antes de actualizar. Propuesta: copiar `tuku/` en `~/.tuku/`. Bloquea la fase 8.
-- [ ] `tuku init` fuera de un vault. Propuesta: el lanzador lo ejecuta con la versión más reciente de `~/.tuku/originales/`. Bloquea la fase 4.
-- [ ] `spec/`. Propuesta: queda en el repositorio. Bloquea la fase 6.
+- [x] Forma del repositorio: conserva `src/`, `template/` y `tests/`, y un paso de empaquetado arma `tuku/`.
+- [x] Archivos de la raíz: se actualizan con la misma regla que `tuku/`.
+- [x] Respaldo antes de actualizar: copia en `~/.tuku/` de lo que va a cambiar.
+- [x] Otro vault: se repite la instalación y `tuku init` desaparece como comando.
+- [x] `spec/`: queda en el repositorio.
 
 ### Fase 1: `agents/` pasa a `tuku/agents/`
 
@@ -157,7 +162,7 @@ Si el `tuku` de la máquina está instalado en modo editable desde este reposito
 
 - [ ] Lanzador mínimo: busca `tuku/src/` hacia arriba y ejecuta con `uv`, con el entorno en `~/.tuku/entornos/<nombre>-<huella>/` y las cachés fuera del vault.
 - [ ] `~/.tuku/originales/<versión>/` con `tuku/` y el template.
-- [ ] `tuku init` crea el vault desde el original; reemplaza la lógica actual de [`init.py`](../../src/tuku/init.py) sobre `~/.tuku`.
+- [ ] Retirar `tuku init` como comando: la instalación crea el vault desde el original. Su lógica en [`init.py`](../../src/tuku/init.py) queda para la instalación y los tests, y se revisan el tutorial y la regeneración de los vaults de simulación ([`DEVEL.md`](../../DEVEL.md#vaults-de-simulación)).
 - [ ] Listo cuando dos vaults con versiones distintas funcionan en la misma máquina y ninguno gana archivos de entorno.
 
 ### Fase 5: doctor
