@@ -1,12 +1,12 @@
 # TUKU: principios
 
-Con qué criterio decido lo que nadie ha escrito todavía. Orientan, no son contrato. Un principio sobrevive a cualquier `git mv`; si no, era una spec.
+Con qué criterio decido lo que nadie ha escrito todavía. Orientan, no son contrato. TUKU sigue los siguientes principios:
 
 ### 1. El archivo de texto es lo primero
 
 Todo lo que importa vive en Markdown legible sin software propietario ni bases de datos, con el frontmatter mínimo.
 
-Horizonte: veinte años. El sistema completo se opera a mano con un editor, con más esfuerzo. Por eso toda automatización declara su equivalente manual: la que no lo declara es una dependencia disfrazada.
+Horizonte: veinte años. El sistema completo se podría operar a mano con un editor de texto simple, solo que con más esfuerzo. Por eso toda automatización declara su equivalente manual: la que no lo declara es una dependencia disfrazada.
 
 **La especificación sobrevive, la implementación se reemplaza.**
 

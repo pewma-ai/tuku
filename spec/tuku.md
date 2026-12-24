@@ -1,9 +1,9 @@
 # spec · tuku
 
 > [!warning] Referencia débil desde el 2026-12-13
-> TUKU se construye desde el uso, y esta spec se reescribe en retrospectiva a partir de lo que funcione. Mientras tanto recuerda lo que se pensó: `tuku … -h` y el libro de estilo mandan sobre ella.
+> TUKU se construye desde el uso, y esta spec se reescribe en retrospectiva a partir de lo que ha funcionado para el autor. Mientras tanto recuerda lo que se pensó: `tuku … -h` y el libro de estilo mandan sobre ella.
 
-> La única spec del repositorio: la superficie del comando `tuku` y lo que garantiza. Es un mapa de alto nivel. El detalle de cada opción vive en `tuku … -h`, que dice qué archivos toca y cómo.
+> La única spec del repositorio: el comando `tuku` y lo que garantiza. Es un mapa de alto nivel. El detalle de cada opción vive en `tuku … -h`, que dice qué archivos toca y cómo.
 
 ## Quién manda
 

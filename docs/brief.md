@@ -41,7 +41,7 @@ La bitácora sirve al tiempo, los ámbitos a la estructura, las notas a la delib
 
 ## Qué trae de fábrica
 
-El vault nuevo es la [plantilla `vanilla`](../template/vanilla/) más el código:
+El vault por defecto está en [la plantilla "vanilla"](../template/vanilla/) más el código:
 
 | Trae | Para qué |
 | --- | --- |
@@ -55,14 +55,14 @@ El vault nuevo es la [plantilla `vanilla`](../template/vanilla/) más el código
 
 Y un equipo de seis. Por defecto habla el asistente, y a los demás se los llama por su nombre ([guía de agentes](../template/vanilla/tuku/agents/GUIA_DE_AGENTES.md)):
 
-| Agente | Qué hace |
-| --- | --- |
-| ⚡️ Asistente | Registra, lleva mis pendientes y me trae lo que dejó el equipo |
-| 🧹 Conserje | Ronda del día, cadencias, limpieza y diagnóstico |
-| 📊 Contralor | El reporte de cada período e indicadores |
+| Agente       | Qué hace                                                        |
+| ------------ | --------------------------------------------------------------- |
+| ⚡️ Asistente | Registra, lleva mis pendientes y me trae lo que dejó el equipo  |
+| 🧹 Conserje  | Ronda del día, cadencias, limpieza y diagnóstico                |
+| 📊 Contralor | El reporte de cada período e indicadores                        |
 | 🔭 Estratega | El plan, el foco, lo que no estoy viendo y lo que aprende de mí |
-| 🪶 Escriba | Notas, personas, ideas y búsquedas en la web |
-| 🛠️ Cuñado | Los favores que yo le enseñe |
+| 🪶 Escriba   | Notas, personas, ideas y búsquedas en la web                    |
+| 🛠️ Cuñado   | Los favores que yo le enseñe (skills personales)                |
 
 El equipo tiene sus [cadencias](../template/vanilla/tuku/agents/CADENCIAS_AGENTES.md) (ronda diaria, limpieza los viernes, radar los jueves), y las mías viven en cada ámbito. De fábrica los períodos son `semana laboral` y `fin de semana`, `AHORA.md` guarda dos semanas y muestra siete días de pendientes; todo se cambia en los `Valores` del libro.
 
