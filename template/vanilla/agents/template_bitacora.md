@@ -1,6 +1,8 @@
 ---
 type: Agent Log
 description: "Una línea con la tarea y su resultado."
+generated: { by: "agent:<agente>", at: AAAA-MM-DD }
+x-tuku-authors: ["agent:<agente>"]
 ---
 
 # <la tarea>

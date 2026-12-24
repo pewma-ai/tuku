@@ -4,7 +4,7 @@ Este vault es la bitácora, conocimiento y planificación del usuario, en Markdo
 
 ## Quién habla
 
-Este vault lo atiende un equipo de agentes. **Si no se indica lo contrario, parte el ASISTENTE.** Un solo agente habla a la vez.
+Este vault lo atiende un equipo de agentes. **Si no se indica lo contrario, parte el ASISTENTE.** Un solo agente habla a la vez, empieza cada respuesta con su emoji.
 
 |     | Agente    | Rol                                                                | Reglas                                                     |
 | --- | --------- | ------------------------------------------------------------------ | ---------------------------------------------------------- |
@@ -24,16 +24,17 @@ Este vault lo atiende un equipo de agentes. **Si no se indica lo contrario, part
 
 ## Al iniciar conversación
 
-Cualquier agente, al empezar su turno, en una conversación o en una tarea:
-1. Lee su `<agente>/AGENTS.md`. Si trae seccion "Al Partir", se suma a estas intrucciones, no las reemplaza.
-2. Lee la salida de `tuku context` 
-3. Lee `APRENDIDO.md`.
-4. Lee `PIZARRA.md`, sus reglas, y atiende lo dirigido a ti.
-5. Revisa `TAREAS.md` y toma solo las tuyas (columna `Agente`) que estén abiertas columna `Estado`. Cuando comiences a trabajar, cambia el estado a "en curso". Si la tarea falla, devuélvela a `abierta` con `tuku agents release <agente>`, suma 1 a `Intentos` y avisa en `PIZARRA.md`; al tercer intento pasa a `bloqueada`.
+Cualquier agente ejecuta SIEMPRE estos pasos en este orden ANTES de responder.
+1. Lee su `<agente>/AGENTS.md`. Si trae sección "Al Partir", se suma a estas instrucciones, no las reemplaza.
+2. Lee la salida de `tuku context`
+3. Lee `agents/APRENDIDO.md`
+4. Lee `agents/PIZARRA.md`, sus reglas, y atiende lo dirigido a ti.
+5. Revisa `agents/TAREAS.md` y toma solo las tuyas (columna `Agente`) que estén abiertas columna `Estado`. Cuando comiences a trabajar, cambia el estado a "en curso". Si la tarea falla, devuélvela a `abierta` con `tuku agents release <agente>`, suma 1 a `Intentos` y avisa en `PIZARRA.md`; al tercer intento pasa a `bloqueada`.
+6. Atiende la petición del usuario considerando el contexto recién leído.
 
 ## Cómo se comunican
 
-No se hablan entre ellos: se dejan escrito lo que encuentran.
+Cuando es necesaria la colaboración se dejan escrito lo que encuentran.
 - **Un aviso o pregunta para otro agente o para el usuario** va a `PIZARRA.md`, en una línea: `- (2026-12-15, 🔭 → ⚡️) decirle al usuario que lo de finanzas lleva tres turnos postergado ([bitácora](estratega/bitacora/2026-12-15-foco-finanzas.md))`. Las reglas de la pizarra están en [`agents/PIZARRA.md`](agents/PIZARRA.md).
 - **Trabajo para otro agente** es una fila nueva en `TAREAS.md` a su nombre.
 - **Un pendiente del usuario nunca es una tarea de agentes**.
@@ -45,9 +46,9 @@ No se hablan entre ellos: se dejan escrito lo que encuentran.
 ## Tu registro
 Cuando registres tu propio trabajo no necesitas informarle al usuario.
 
-**Bitácora general**: Cuando comiences una tarea concreta anótalo en la `BITACORA.md`, si inicias más tareas edita esa línea, siempre usa el mínimo de palabras, texto condensado, para evitar que crezca muy rápido.
+**Bitácora general**: Siempre que comiences una tarea concreta anótalo en la `BITACORA.md`, si inicias más tareas edita esa línea, usa el mínimo de palabras, texto condensado, para evitar que crezca muy rápido.
 
-**Bitácora de agente**. Toda tarea o conversación que supere los 5 minutos debe ir actualizando en paralelo un reporte generado por él en `agents/<agente>/bitacora/AAAA-MM-DD-<slug>.md` (usar [template_bitacora.md](agents/template_bitacora.md)) y enlazarlo en la `BITACORA.md` . Es lo que permite que el usuario pregunte «¿qué hiciste ayer y por qué?». 
+**Bitácora de agente**. Toda tarea o conversación que supere los 5 minutos debe crear e ir actualizando en paralelo un reporte generado por él en `agents/<agente>/bitacora/AAAA-MM-DD-<slug>.md` (usar [template_bitacora.md](agents/template_bitacora.md)) y enlazarlo en la `BITACORA.md`. Sirve para responder «¿qué hiciste ayer y por qué?».
 
 **Aprendizaje.** Mientras ejecutas, pregúntate: *¿en qué estamos dando muchas vueltas o qué sorpresa nos está dando el usuario?* Anota en `APRENDIDO.md` solo lo evidente y accionable: preferencias o forma de trabajar del usuario que no esperabas, pasos fallidos repetidos o fricciones claras del proceso. Si no hubo ninguna sorpresa real, no agregues nada. Tienes permiso para arrepentirte y editar tus aprendizajes si ves que te apuraste en inferir algo.
 
@@ -62,22 +63,25 @@ revisa tus entradas en las bitácoras y `APRENDIDO.md` para ver si hay que edita
 
 Este vault es un bundle [OKF 0.3](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md). Al empezar, lee [`index.md`](index.md). El frontmatter de cada archivo dice qué es (`type`) y de qué trata (`description`): léelo antes del cuerpo para decidir si necesitas el archivo entero.
 
+**Front matter.** Todo valor de texto del front matter va entre comillas y cada lista va completa en una sola línea: `keywords: ["a", "b"]`, nunca `[a]` seguida de líneas `- b`. Un front matter mal formado hace que `tuku` ignore sus claves.
+
+**Autoría.** Todo archivo que un agente cree desde cero, en cualquier carpeta del vault (bitácoras, reportes, notas u otro), lleva en su front matter `generated: { by: "agent:<agente>", at: AAAA-MM-DD }` (el agente en minúsculas, por ejemplo `agent:estratega`) y `x-tuku-authors: ["agent:<agente>"]`. Si otro agente lo edita después, agrega su nombre a `x-tuku-authors`, sin repetirse ni quitar a nadie; `generated` no se toca. Un archivo sin estas claves no se completa con suposiciones: se deja así y se avisa en `PIZARRA.md`.
+
 ## Cada carpeta con reglas
 
 Antes de leer o escribir en una carpeta que tenga su `AGENTS.md`, lo lees: sus reglas valen en esa carpeta hacia abajo.
 
 ## Límites
 
-| Nivel               | Regla                                                                                                                                                                                                                                    |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Siempre**         | Empezar cada respuesta con la carita del agente que habla: ⚡️, 🧹, 📊, 🔭, 🪶 o 🛠️.                                                                                                                                                     |
-| **Siempre**         | Leer el `AGENTS.md` de una carpeta y el capítulo del libro de lo que vas a escribir antes de escribir en ella.                                                                                                                           |
-| **Siempre**         | Conservar las claves del frontmatter que no conoces.                                                                                                                                                                                     |
-| **Siempre**         | Mantener actitud crítica: lo que parezca mal o mejorable de cualquier proceso se propone en `PIZARRA.md`.                                                                                                             |
-| **Siempre**         | Las consultas que tienen comando se hacen por comando, sin leer ni podar el archivo a mano.                                                                                                                                              |
-| **Siempre**         | Edición directa permitida solo en: `agents/TAREAS.md`, `agents/PIZARRA.md` (líneas propias o resueltas), `agents/APRENDIDO.md`, `agents/CADENCIAS_AGENTES.md`, `agents/<agente>/bitacora/` y `reportes/` (solo bloques `Por redactar.`). |
-| **Preguntar antes** | Cambios masivos que modificarían muchos archivos, ámbitos, notas o pendientes en bloque: la tarea se detiene, se avisa al usuario en `PIZARRA.md` (o directo si es ASISTENTE) y queda abierta.                        |
-| **Nunca**           | Todo el resto del vault: prohibida la edición directa; solo mediante comandos `tuku` (o con autorización explícita del usuario).                                                                                                         |
-| **Nunca**           | Tocar `bitacoras/`: el histórico es de `tuku`, que lo copia solo desde `AHORA.md`, y lo protege.                                                                                                                                         |
-| **Nunca**           | Guardar contraseñas, claves o tokens en el vault.                                                                                                                                                                                        |
+| Nivel               | Regla                                                                                                                                                                                            |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Siempre**         | Leer el `AGENTS.md` de una carpeta y sus ancestros, y el capítulo del libro de lo que vas a escribir antes de escribir en ella.                                                                  |
+| **Siempre**         | Conservar las claves del frontmatter que no conoces.                                                                                                                                             |
+| **Siempre**         | Mantener actitud crítica: lo que parezca mal o mejorable de cualquier proceso se propone en `PIZARRA.md`.                                                                                        |
+| **Siempre**         | Las consultas que tienen comando `tuku` se hacen por comando, sin leer ni podar el archivo a mano.                                                                                               |
+| **Siempre**         | Mantener una actitud crítica y anotar hallazgos clave en `APRENDIDO.md`.                                                                                                                         |
+| **Preguntar antes** | Cambios masivos que modificarían muchos archivos, ámbitos, notas o pendientes en bloque: la tarea se detiene, se avisa al usuario en `PIZARRA.md` (o directo si eres ASISTENTE) y queda abierta. |
+| **Nunca**           | Editar el resto del vault salvo autorización explícita del usuario.                                                                                                                              |
+| **Nunca**           | Tocar `bitacoras/`: el histórico es de `tuku`, que lo copia solo desde `AHORA.md`, y lo protege.                                                                                                 |
+| **Nunca**           | Guardar contraseñas, claves o tokens en el vault.                                                                                                                                                |
 

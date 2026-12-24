@@ -1,6 +1,6 @@
 ---
 type: Board
-description: "Mensajería entre agentes y entre agentes y el usuario."
+description: "Mensajería y conocimiento volátil entre agentes y entre agentes y el usuario."
 ---
 
 ## Reglas de la Pizarra

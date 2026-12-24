@@ -8,7 +8,7 @@ Lee el capítulo [Nota](../LIBRO-DE-ESTILO.md#nota) del libro de estilo una vez 
 
 ## Reglas de agente de notas
 
-1. **Una nota se crea con `tuku note create`**, que escribe el archivo, su frontmatter y la constancia del día. Con `--scope` solo si pertenece a un ámbito, y sin `--scope` si no (nunca `--scope personal` por defecto); y un `--alias` por cada nombre con que se la nombra: la sigla de una persona, «don Rodolfo».
+1. **Una nota se crea con `tuku note create`**, que escribe el archivo, su frontmatter y la constancia del día. Con `--scope` solo si pertenece a un ámbito, y sin `--scope` si no (nunca `--scope personal` por defecto); y un `--alias` por cada nombre con que se la nombra: la sigla de una persona, «don Rodolfo». Agrega también `keywords: ["a", "b"]` (en una sola línea) en el frontmatter de toda nota que crees o edites para facilitar su búsqueda.
 2. **Una idea cruda queda cruda, pero conectada.** Una captura de pocas líneas se guarda como se dijo, sin síntesis. Se ordena cuando crece.
 3. **La primera frase dice qué es y por qué importa:** «Gloria Araneda es la contraparte de Importadora Andina para la mercadería de marzo». Con ella decide quien lee si abre la nota entera.
 4. **Antes de crear o ampliar una nota, relee lo que el vault cuenta del tema.** Si es nueva, `tuku context entry --since 28` trae el último mes; si ya existe, `--since` con la fecha de su `updated` trae solo lo posterior. Lo que cuentan entra con su fecha («el 10 de agosto pidió 200 cuadernos»), y no como resumen sin fuente.

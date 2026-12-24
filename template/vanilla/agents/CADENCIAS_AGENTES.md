@@ -53,6 +53,12 @@ Cada sección agrupa las tareas periódicas de un agente. El CONSERJE las revisa
 **Emite:** tarea
 **Texto:** ejecutar skill [`sugerir-cadencias`](estratega/skills/sugerir-cadencias/SKILL.md)
 
+### 4. Resumir lo aprendido
+
+**Cuándo:** el día 1 de cada mes
+**Emite:** tarea
+**Texto:** ejecutar skill [`resumir-aprendido`](estratega/skills/resumir-aprendido/SKILL.md)
+
 ## 📊 CONTRALOR
 
 ### 1. Reporte del período
