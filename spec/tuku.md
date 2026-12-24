@@ -112,6 +112,8 @@ python -m tuku.install DIR
 
 Un vault nuevo se crea instalando, no con un comando de `tuku`. Desde el paquete de una versión, `uv run --project PAQUETE/tuku python -m tuku.install DIR` guarda el original en `~/.tuku/originales/<versión>/`, copia el vault a `DIR` sin tocar la red, escribe el primer registro, «Instalé Tuku», en `AHORA.md` y en `log.md`, y deja el lanzador en `~/.tuku/bin/`. `DIR` tiene que estar vacío y no puede ser el home del usuario.
 
+Un vault se actualiza desde el paquete nuevo, con `uv run --project PAQUETE python -m tuku.update VAULT`: compara original, vault y versión nueva, y con `--aplicar` escribe lo que no choca, con respaldo en `~/.tuku/respaldos/`. La [guía de actualizar](../docs/guias/actualizar.md) dice cómo se fusiona el resto.
+
 El lanzador `tuku` sube desde la carpeta actual, o desde `--vault`, hasta la primera con `tuku/src/`, y ejecuta ese código con `uv`. El entorno de Python y las cachés de cada vault quedan en `~/.tuku/entornos/<nombre>-<huella>/`.
 
 ## entry

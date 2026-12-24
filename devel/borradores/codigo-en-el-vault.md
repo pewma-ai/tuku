@@ -3,11 +3,11 @@ type: "Design"
 title: "El código de TUKU dentro del vault"
 description: "Plan para que cada vault lleve su código, sus agentes, sus docs y sus tests en tuku/, con instalación y actualización hechas por un agente."
 status: "borrador"
-progress: 58
+progress: 72
 Created: "2026-12-24"
 Updated: "2026-12-24"
 origin: "conversación del autor del 2026-12-24"
-next: "fase 7: instalar desde unstable"
+next: "fase 9: pasar el tutorial corto"
 related: ["buenas-practicas-python.md", "agentes.md", "tuku-jpgil.md", "../../docs/principios.md", "../../src/tuku/init.py"]
 ---
 
@@ -198,8 +198,10 @@ El paquete por versión con su tag (canal `stable`) queda para cuando exista la 
 
 ### Fase 8: actualizar
 
-- [ ] Guía del agente con la tabla de [Actualizar](#actualizar): fusiona, pregunta y verifica con los tests y `tuku doctor`.
-- [ ] Prueba con un vault que tenga un archivo modificado por los dos lados.
+- [x] Guía del agente con la tabla de [Actualizar](#actualizar): fusiona, pregunta y verifica con los tests y `tuku doctor`.
+- [x] Prueba con un vault que tenga un archivo modificado por los dos lados.
+
+La comparación la hace [`update.py`](../../src/tuku/update.py) (`python -m tuku.update VAULT [--aplicar]`) y la [guía](../../docs/guias/actualizar.md) dice cómo se fusiona. La prueba la siguió la misma sesión que la escribió: falta que la siga un agente nuevo.
 
 ### Fase 9: pasar el tutorial corto
 

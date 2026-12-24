@@ -1,0 +1,179 @@
+"""Update a vault to the TUKU of a downloaded package, without losing the author's changes.
+
+`uv run --project PAQUETE python -m tuku.update VAULT` compares three versions of every
+product file (the original the vault came from, the vault, the new original) and prints
+what would happen. With `--aplicar` it does it, except for the files changed on both
+sides, which are left as they are for the agent to merge with the author.
+
+**Qué lee y escribe:** lee el paquete, el vault y `~/.tuku/originales/<versión>/`; guarda
+`~/.tuku/originales/<nueva>/`. Con `--aplicar` escribe en el vault solo archivos de
+producto, rehace `~/.tuku/bin/` y antes copia lo que cambia en
+`~/.tuku/respaldos/<vault>/<fecha>/`.
+**A mano:** comparar las tres carpetas y copiar según la tabla de la guía de actualizar.
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+import tempfile
+from dataclasses import dataclass
+from datetime import datetime
+from enum import StrEnum
+from pathlib import Path
+
+from tuku.init import original_dir, package_version, tuku_home
+from tuku.install import PaqueteInvalido, delivered_package, keep_original, write_launcher
+
+ROOT_RULES = ("AGENTS.md", "LIBRO-DE-ESTILO.md", "ambitos/AGENTS.md", "notas/AGENTS.md")
+AUTHOR_DATA = frozenset(
+    f"tuku/agents/{name}.md" for name in ("PIZARRA", "TAREAS", "APRENDIDO", "BITACORA")
+)
+#: The doctor is never modified: it is restored even if the author changed it.
+DOCTOR = "tuku/src/tuku/doctor.py"
+_JUNK = frozenset({"__pycache__", ".venv", ".pytest_cache", ".DS_Store"})
+
+
+class Action(StrEnum):
+    REPLACE = "reemplaza"
+    ADD = "agrega"
+    REMOVE = "retira"
+    KEEP = "conserva"
+    MERGE = "fusionar"
+
+
+@dataclass(frozen=True)
+class Step:
+    path: str
+    action: Action
+
+
+class NoEsVault(Exception):
+    """The folder does not carry TUKU's code."""
+
+
+def classify(
+    path: str, old: bytes | None, mine: bytes | None, new: bytes | None
+) -> Action | None:
+    """What to do with one product file; `None` if there is nothing to say."""
+    if mine == new:
+        return None
+    if path == DOCTOR and new is not None:
+        return Action.REPLACE
+    if old == new:
+        return Action.KEEP
+    if mine == old:
+        if new is None:
+            return Action.REMOVE
+        return Action.ADD if mine is None else Action.REPLACE
+    return Action.MERGE
+
+
+def product_files(root: Path) -> set[str]:
+    """The product files a tree (original or vault) has, as relative paths."""
+    found = {name for name in ROOT_RULES if (root / name).is_file()}
+    for file in (root / "tuku").rglob("*"):
+        rel = file.relative_to(root)
+        if not file.is_file() or _JUNK.intersection(rel.parts) or "bitacora" in rel.parts:
+            continue
+        if rel.as_posix() not in AUTHOR_DATA:
+            found.add(rel.as_posix())
+    return found
+
+
+def _read(root: Path | None, rel: str) -> bytes | None:
+    if root is None or not (root / rel).is_file():
+        return None
+    return (root / rel).read_bytes()
+
+
+def _write(target: Path, content: bytes) -> None:
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(content)
+
+
+def plan(old: Path | None, vault: Path, new: Path) -> list[Step]:
+    """The steps to take `vault` to `new`. Files only the vault has are the author's."""
+    paths = product_files(new) | (product_files(old) if old else set())
+    steps = []
+    for rel in sorted(paths):
+        action = classify(rel, _read(old, rel), _read(vault, rel), _read(new, rel))
+        if action is not None:
+            steps.append(Step(rel, action))
+    return steps
+
+
+def apply(steps: list[Step], old: Path | None, vault: Path, new: Path, backup: Path) -> None:
+    """Write the steps, keeping in `backup` what changes and what has to be merged."""
+    for step in steps:
+        if step.action is Action.KEEP:
+            continue
+        mine, theirs = _read(vault, step.path), _read(new, step.path)
+        if mine is not None:
+            _write(backup / "antes" / step.path, mine)
+        if step.action is Action.MERGE:
+            for suffix, content in ((".original", _read(old, step.path)), (".nuevo", theirs)):
+                if content is not None:
+                    _write(backup / "conflictos" / f"{step.path}{suffix}", content)
+        elif theirs is None:
+            (vault / step.path).unlink()
+        else:
+            _write(vault / step.path, theirs)
+
+
+def report(steps: list[Step]) -> str:
+    lines = [f"{step.action.value:<10} {step.path}" for step in steps]
+    merges = sum(step.action is Action.MERGE for step in steps)
+    lines.append(f"{len(steps)} archivo(s) con diferencias, {merges} por fusionar.")
+    return "\n".join(lines)
+
+
+def update(
+    vault: Path, *, write: bool, now: datetime, package: Path | None = None
+) -> tuple[str, Path | None]:
+    """Compare, and with `write` apply; returns the report and the backup folder."""
+    vault = vault.expanduser().resolve()
+    current = package_version(vault)
+    if current is None:
+        raise NoEsVault(f"{vault} no es un vault con su código: falta tuku/pyproject.toml.")
+    with tempfile.TemporaryDirectory() as tmp:
+        new = keep_original(package or delivered_package(Path(tmp)))
+    version = package_version(new)
+    if version == current:
+        return f"El vault ya está en la versión {current}.", None
+
+    old: Path | None = original_dir(current)
+    header = f"De la versión {current} a la {version}:"
+    if old is not None and not old.is_dir():
+        old = None
+        header += (
+            f"\naviso: falta el original de {current}; todo lo que difiere se fusiona "
+            "y no se retira nada."
+        )
+    steps = plan(old, vault, new)
+    text = f"{header}\n{report(steps)}"
+    if not write:
+        return f"{text}\nNo se escribió en el vault. Repite con --aplicar.", None
+    backup = tuku_home() / "respaldos" / vault.name / f"{now:%Y-%m-%d_%H%M%S}"
+    backup.mkdir(parents=True)
+    apply(steps, old, vault, new, backup)
+    write_launcher()
+    return f"{text}\nAplicado. Respaldo y archivos por fusionar en {backup}.", backup
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="python -m tuku.update", description=__doc__)
+    parser.add_argument("vault", type=Path, help="carpeta del vault que se actualiza")
+    parser.add_argument("--aplicar", action="store_true", help="escribe lo que no choca")
+    args = parser.parse_args(sys.argv[1:] if argv is None else argv)
+    try:
+        text, _ = update(args.vault, write=args.aplicar, now=datetime.now())
+    except (NoEsVault, PaqueteInvalido) as error:
+        print(f"tuku.update: {error}", file=sys.stderr)
+        return 1
+    print(text)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

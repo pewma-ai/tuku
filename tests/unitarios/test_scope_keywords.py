@@ -190,7 +190,7 @@ def test_scope_update_fija_el_foco_y_lo_pone_en_ahora(vault: Path) -> None:
     ahora = vault / "AHORA.md"
     ahora.write_text(
         ahora.read_text(encoding="utf-8").replace(
-            "status: draft\n", "status: draft\nperiod: turno\n", 1
+            "type: Logbook\n", "type: Logbook\nperiod: turno\n", 1
         ),
         encoding="utf-8",
     )
