@@ -390,7 +390,7 @@ def renombrar_en_vault(vault: Path, viejo: str, nuevo: str, *, now: datetime) ->
 
     # Los enlaces apuntan al nombre del archivo, no al título: `notas/<slug>.md`.
     enlaces = 0
-    for ruta in sorted(vault.rglob("*.md")):
+    for ruta in archivo.vault_markdown(vault):
         texto = archivo.leer(ruta)
         salida, n = rename.renombrar_enlaces(texto, origen.stem, destino.stem)
         if n:
@@ -512,9 +512,8 @@ def archive_in_vault(
     note_text = archivo.leer(origen)
     textos = {
         p: archivo.leer(p)
-        for p in sorted(vault.rglob("*.md"))
-        if not any(parte.startswith(".") for parte in p.relative_to(vault).parts)
-        and rel(p) != "notas/index.md"
+        for p in archivo.vault_markdown(vault)
+        if rel(p) != "notas/index.md"
     }
 
     destino.parent.mkdir(parents=True, exist_ok=True)

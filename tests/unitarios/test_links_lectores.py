@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path
 
-from tuku import entry, regenerate, scope, todo
+from tuku import doctor, entry, regenerate, scope, todo
 
 MD = "[personal](ambitos/personal/personal.md)"
 
@@ -65,3 +65,14 @@ def test_rutas_trae_ambitos_anidados_actividades_y_categorias(tmp_path: Path) ->
         "pewma": "ambitos/trabajo/pewma/pewma.md",
         "reunion": "ambitos/trabajo/pewma/reunion.md",
     }
+
+
+def test_tuku_product_files_are_not_vault_content(tmp_path: Path) -> None:
+    """`tuku/docs` yields no findings; `tuku/agents` is still checked."""
+    broken = "[x](no-existe.md)\n"
+    for rel in ("tuku/docs/guia.md", "tuku/agents/PIZARRA.md", "notas/a.md"):
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_text(broken, encoding="utf-8")
+
+    assert doctor.archivos_md(tmp_path) == ["notas/a.md", "tuku/agents/PIZARRA.md"]
+    assert "tuku/docs" not in doctor.revisar_links(tmp_path).salida

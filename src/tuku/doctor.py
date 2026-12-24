@@ -279,16 +279,13 @@ def revisar_valores(libro: str | None, vault: Path | None = None) -> Revision:
 
 
 def archivos_md(vault: Path) -> list[str]:
-    """Los `.md` del vault, relativos a él y con `/`.
+    """Los `.md` del vault (`archivo.vault_markdown`), relativos a él y con `/`.
 
-    Sin lo oculto (`.`) ni lo que empieza con `_`, que no es del vault: son notas
-    de quien desarrolla, y la salida del doctor la lee un agente del vault.
+    Además sin lo que empieza con `_`, que no es del vault: son notas de quien
+    desarrolla, y la salida del doctor la lee un agente del vault.
     """
-    return sorted(
-        p.relative_to(vault).as_posix()
-        for p in vault.rglob("*.md")
-        if not any(parte.startswith((".", "_")) for parte in p.relative_to(vault).parts)
-    )
+    relative = [p.relative_to(vault).as_posix() for p in archivo.vault_markdown(vault)]
+    return [rel for rel in relative if not any(x.startswith("_") for x in rel.split("/"))]
 
 
 def revisar_links(vault: Path) -> Revision:

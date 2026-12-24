@@ -3,11 +3,11 @@ type: "Design"
 title: "El código de TUKU dentro del vault"
 description: "Plan para que cada vault lleve su código, sus agentes, sus docs y sus tests en tuku/, con instalación y actualización hechas por un agente."
 status: "borrador"
-progress: 50
+progress: 55
 Created: "2026-12-24"
 Updated: "2026-12-24"
 origin: "conversación del autor del 2026-12-24"
-next: "fase 2: dejar tuku/ fuera del contenido del vault"
+next: "fase 3: armar tuku/"
 related: ["buenas-practicas-python.md", "agentes.md", "tuku-jpgil.md", "../../docs/principios.md", "../../src/tuku/init.py"]
 ---
 
@@ -150,7 +150,7 @@ Si el `tuku` de la máquina está instalado en modo editable desde este reposito
 
 ### Fase 2: `tuku/` queda fuera del contenido del vault
 
-- [ ] [`note.py`](../../src/tuku/note.py), [`scope.py`](../../src/tuku/scope.py) y [`doctor.py`](../../src/tuku/doctor.py) distinguen los `.md` de `tuku/` de los del autor. Listo cuando un enlace o nota de `tuku/docs/` no genera hallazgos ni aparece como nota.
+- [x] [`note.py`](../../src/tuku/note.py), [`scope.py`](../../src/tuku/scope.py) y [`doctor.py`](../../src/tuku/doctor.py) distinguen los `.md` de `tuku/` de los del autor. Listo cuando un enlace o nota de `tuku/docs/` no genera hallazgos ni aparece como nota.
 
 ### Fase 3: armar `tuku/`
 

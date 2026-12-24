@@ -1286,7 +1286,7 @@ def renombrar_en_vault(
     enlaces = 0
     viejo_dir = origen.relative_to(vault).as_posix()
     nuevo_dir = destino.relative_to(vault).as_posix()
-    for ruta in sorted(vault.rglob("*.md")):
+    for ruta in archivo.vault_markdown(vault):
         texto = archivo.leer(ruta)
         salida, n = rename.renombrar_enlaces(texto, viejo, nuevo)
         enlaces += n
@@ -1374,11 +1374,7 @@ def mover_en_vault(
         return ruta.relative_to(vault).as_posix()
 
     viejo_dir, nuevo_dir = rel(origen), rel(destino)
-    textos = {
-        p: archivo.leer(p)
-        for p in sorted(vault.rglob("*.md"))
-        if not any(parte.startswith(".") for parte in p.relative_to(vault).parts)
-    }
+    textos = {p: archivo.leer(p) for p in archivo.vault_markdown(vault)}
     destino.parent.mkdir(parents=True, exist_ok=True)
     origen.rename(destino)
 
@@ -1496,11 +1492,7 @@ def archive_in_vault(
         return ruta.relative_to(vault).as_posix()
 
     viejo_dir, nuevo_dir = rel(origen), rel(destino)
-    textos = {
-        p: archivo.leer(p)
-        for p in sorted(vault.rglob("*.md"))
-        if not any(parte.startswith(".") for parte in p.relative_to(vault).parts)
-    }
+    textos = {p: archivo.leer(p) for p in archivo.vault_markdown(vault)}
     destino.parent.mkdir(parents=True, exist_ok=True)
     origen.rename(destino)
 
