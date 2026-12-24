@@ -43,8 +43,8 @@ Un compromiso abierto, en infinitivo. Lo abre `tuku todo open` y lo cierra `tuku
 > [!example] Ejemplo
 > | Horizonte   | Vence            | Creado     | Autor | Ámbito                                   | Detalle                                       |
 > | ----------- | ---------------- | ---------- | ----- | ---------------------------------------- | --------------------------------------------- |
-> | con fecha   | 2026-08-13 19:00 | 2026-08-10 | jpgil | [personal](ambitos/personal/personal.md) | asistir a la reunión de apoderados de Emilia  |
-> | esta semana |                  | 2026-08-10 | jpgil | [personal](ambitos/personal/personal.md) | confirmar a Gloria la mercadería de marzo     |
+> | con fecha   | 2026-08-13 19:00 | 2026-08-10 | andrea | [personal](ambitos/personal/personal.md) | asistir a la reunión de apoderados de Emilia  |
+> | esta semana |                  | 2026-08-10 | andrea | [personal](ambitos/personal/personal.md) | confirmar a Gloria la mercadería de marzo     |
 
 ## Cadencias
 
@@ -92,7 +92,7 @@ Una idea o un dato que vale más allá de un día, en su propio archivo de `nota
 > - `type: Note`
 > - `aliases: [Gloria]`
 > - `scope: personal`
-> - `author: jpgil`
+> - `author: andrea`
 > - `created: 2026-08-10`
 > - `updated: 2026-08-10`
 > - `---`
@@ -136,7 +136,7 @@ Lo que `tuku` y el agente usan por defecto. Cámbialos si quieres otro ritmo; `t
 
 ```yaml
 scope_default: personal          # dónde cae lo que no nombra otro ámbito
-author: jpgil                    # tu slug, opcional: firma cada nota que crea `tuku`
+author: andrea                   # tu slug, opcional: firma cada nota que crea `tuku`
 context_since_days: 2            # cuántos días atrás lee `tuku context`
 window_days: 7                   # cuántos días adelante muestra AHORA.md
 archive_weeks: 2                 # semanas que conserva AHORA.md; antes ya se copiaron a reportes/bitacoras/
