@@ -125,7 +125,7 @@ Para una sesión nueva: leer [`DEVEL.md`](../../DEVEL.md), este documento y las 
 
 ### Antes de empezar
 
-- [ ] El autor trae a este repositorio los cambios que hizo en `tuku-jpgil`, en otra sesión. Bloquea la fase 1, que mueve los mismos archivos.
+- [x] El autor trajo a este repositorio los cambios de `tuku-jpgil` (`0acf52c`, `3659114`).
 
 ### Fase 0: decidir con el autor
 
