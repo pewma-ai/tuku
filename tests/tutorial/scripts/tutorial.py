@@ -85,6 +85,10 @@ def seleccionar(nombre: str) -> None:
         )
 
 
+#: El capítulo 1 de `docs/tutorial/` pide la instalación a un agente. El arnés la hace
+#: con este comando, antes del primer chequeo.
+INSTALACION = "uv run --project tuku python -m tuku.install mi-vault"
+
 HORA_INICIAL = "08:30"
 MINUTOS_POR_PASO = 10
 APERTURA = "Buenos días."
@@ -201,6 +205,8 @@ def leer_capitulo(numero: int, archivo: Path | None = None) -> Capitulo:
     seccion = ""
     subseccion = False
     pasos: list[Paso] = []
+    if archivo == RAIZ_REPO / "docs" / "tutorial" / "01-instalar.md":
+        pasos.append(Paso("comando", INSTALACION, ""))
     i = 0
     while i < len(lineas):
         linea = lineas[i]

@@ -24,3 +24,10 @@ repos:
         language: system
         pass_filenames: false
         types: [python]
+
+      - id: sitio
+        name: sitio (se construye y sin enlaces rotos)
+        entry: uv run sitio/construir.py
+        language: system
+        pass_filenames: false
+        files: ^(README\.md|docs/|sitio/|template/vanilla/(LIBRO-DE-ESTILO\.md|tuku/agents/GUIA_DE_AGENTES\.md))

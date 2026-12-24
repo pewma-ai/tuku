@@ -58,10 +58,10 @@ Un compromiso abierto, en infinitivo. Lo abre `tuku todo open` y lo cierra `tuku
 `PENDIENTES.md` guarda los abiertos, con su fecha o su horizonte (`esta semana`, `próxima semana`, `fin de mes`, `más adelante`). Arriba de `AHORA.md` aparecen, plegado, el `Plan` del período en curso (una transclusión del capítulo `Plan` del reporte `reportes/periodos/AAAA-MM-DD_AAAA-MM-DD_<período>.md` más reciente, si existe), el período actual (`Estoy en <período>`, si `period` está en el frontmatter, con los ámbitos que liste `x-tuku-focus-scopes` en el mismo frontmatter, cada uno con su foco), los `Pendientes de hoy: ¡A por ello!`, los `Pendientes atrasados` y los `Pendientes de los próximos 7 días`; un día aparece en `AHORA.md` solo cuando tiene registros:
 
 > [!example] Ejemplo
-> | Horizonte   | Vence            | Creado     | Autor | Ámbito                                   | Detalle                                       |
-> | ----------- | ---------------- | ---------- | ----- | ---------------------------------------- | --------------------------------------------- |
-> | con fecha   | 2026-08-13 19:00 | 2026-08-10 | jpgil | [personal](ambitos/personal/personal.md) | asistir a la reunión de apoderados de Emilia  |
-> | esta semana |                  | 2026-08-10 | jpgil | [personal](ambitos/personal/personal.md) | confirmar a Gloria la mercadería de marzo     |
+> | Horizonte   | Vence            | Creado     | Autor            | Ámbito                                   | Detalle                                      |
+> | ----------- | ---------------- | ---------- | ---------------- | ---------------------------------------- | -------------------------------------------- |
+> | con fecha   | 2026-08-13 19:00 | 2026-08-10 | nombre-del-autor | [personal](ambitos/personal/personal.md) | asistir a la reunión de apoderados de Emilia |
+> | esta semana |                  | 2026-08-10 | nombre-del-autor | [personal](ambitos/personal/personal.md) | confirmar a Gloria la mercadería de marzo    |
 
 ## Cadencias
 
@@ -109,7 +109,7 @@ Una idea o un dato que vale más allá de un día, en su propio archivo de `nota
 > - `type: Note`
 > - `aliases: [Gloria]`
 > - `scope: personal`
-> - `author: jpgil`
+> - `author: nombre-del-autor`
 > - `created: 2026-08-10`
 > - `updated: 2026-08-10`
 > - `---`
@@ -153,7 +153,7 @@ Lo que `tuku` y el agente usan por defecto. Cámbialos si quieres otro ritmo; `t
 
 ```yaml
 scope_default: personal          # dónde cae lo que no nombra otro ámbito
-author: jpgil                    # tu slug, opcional: firma cada nota que crea `tuku`
+# author: nombre-del-autor       # reemplaza por el nombre del autor y quita el primer #: firma cada nota que crea `tuku`
 context_since_days: 2            # cuántos días atrás lee `tuku context`
 window_days: 7                   # cuántos días adelante muestra AHORA.md
 archive_weeks: 2                 # semanas que conserva AHORA.md; antes ya se copiaron a reportes/bitacoras/

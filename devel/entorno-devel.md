@@ -13,7 +13,7 @@ Las capas de tests y sus comandos están en [`../tests/README.md`](../tests/READ
 
 Todo cambio los mantiene limpios; `tests/tipos.py` corre mypy sobre `src/` y los tests habilitados. El código sin uso se busca con `uv run vulture`.
 
-El hook de `pre-commit` está en `.pre-commit-config.yaml`: corre `ruff`, `mypy` y los unitarios (`uv run pytest --unittests`) antes de cada commit. Se instala una vez con `uv run pre-commit install`.
+El hook de `pre-commit` está en `.pre-commit-config.yaml`: corre `ruff`, `mypy` y los unitarios (`uv run pytest --unittests`) antes de cada commit. Si el commit toca las fuentes del sitio, además lo reconstruye en `sitio/_build/` y se detiene ante un enlace roto. Se instala una vez con `uv run pre-commit install`.
 
 ## Instalación de `tuku`
 

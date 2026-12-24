@@ -20,6 +20,7 @@ Las reglas del workspace (alcance, worktrees como hermanos, sesiones de trabajo)
 | [`template/`](template/README.md) | Estructuras Markdown iniciales que se siembran en un nuevo vault | Producto |
 | [`src`](src) | Código fuente del paquete Python `tuku`. Viaja al vault como `tuku/src/` | Implementación |
 | [`instalar/`](instalar) | Los scripts que traen el instalador con `curl` o PowerShell | Producto |
+| [`sitio/`](sitio/construir.py) | El sitio público, generado desde `README.md`, `docs/`, el libro de estilo y la guía de agentes. Se revisa con `uv run sitio/construir.py --serve`; [el workflow](.github/workflows/sitio.yml) lo publica con la variable `PUBLICAR_SITIO` en `true` | Publicación |
 | [`corpus/`](corpus/README.md) | Dictados de referencia reales y ficticios para pruebas de proceso | Datos |
 | [`tests/`](tests/README.md) | Unitarios en memoria, el tutorial como test de integración y las pruebas que viajan al vault (`vault/`) | Verificación |
 | `playground/` | Entornos de prueba efímeros generados por los tests (ignorado por git) | Descartable |
@@ -98,7 +99,7 @@ El arnés ([`tests/tutorial/scripts/agente.py`](tests/tutorial/scripts/agente.py
 TUKU_AGENTE=claude TUKU_AGENTE_MODELO=claude-haiku-5-5 uv run python tests/tutorial/scripts/test-tui.py tutorial-pyme 1-8
 ```
 
-`tutorial-pyme` corre [`docs/tutorial-pyme/`](docs/tutorial-pyme/README.md): el capítulo 1 parte de su `vault-inicial/` y cada capítulo del vault del anterior, archivado en `playground/011-NN-…/`. Con `--listar` muestra los pasos sin correr nada, y `tutorial` sin sufijo corre el de `docs/tutorial/`.
+`tutorial-pyme` corre [`docs/tutorial-pyme/`](docs/tutorial-pyme/README.md): el capítulo 1 parte de su `vault-inicial/` y cada capítulo del vault del anterior, archivado en `playground/011-NN-…/`. Con `--listar` muestra los pasos sin correr nada, y `tutorial` sin sufijo corre el de `docs/tutorial/`. [`recorrido.sh`](docs/tutorial-pyme/recorrido.sh) hace el recorrido de pyme sin agente, con los comandos que el agente debería correr: `docs/tutorial-pyme/recorrido.sh ../pyme-replica`.
 
 - Sin `TUKU_AGENTE_MODELO` el arnés le pregunta al CLI cuál es su modelo más barato y usa ese.
 - `TUKU_AGENTE_ESFUERZO` sube el esfuerzo cuando lo que se mide es el techo.

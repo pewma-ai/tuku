@@ -1,0 +1,49 @@
+# Se construye con `uv run sitio/construir.py`, que copia este archivo a `_build/`.
+[project]
+site_name = "TUKU"
+site_description = "Asistente de gestión personal basado en archivos de texto Markdown"
+site_url = "https://pewma-ai.github.io/tuku/"
+repo_url = "https://github.com/pewma-ai/tuku"
+repo_name = "pewma-ai/tuku"
+docs_dir = "fuentes"
+site_dir = "html"
+extra_css = ["estilo.css"]
+copyright = "Mantenido por <a href=\"https://pewma.ai\">PEWMA.AI</a> · Licencia Apache 2.0"
+
+# El menú lo arma `construir.py` a partir de los archivos.
+nav = []
+
+[project.theme]
+variant = "classic"
+language = "es"
+font = { text = "Merriweather", code = "JetBrains Mono" }
+features = [
+  "content.code.copy",
+  "navigation.footer",
+  "navigation.indexes",
+  "navigation.sections",
+  "navigation.top",
+  "search.highlight",
+  "toc.integrate",
+]
+
+[[project.theme.palette]]
+scheme = "default"
+primary = "custom"
+accent = "custom"
+
+[project.markdown_extensions]
+admonition = {}
+attr_list = {}
+md_in_html = {}
+tables = {}
+toc.permalink = true
+toc.slugify = { object = "pymdownx.slugs.slugify", kwds = { case = "lower" } }
+"pymdownx.quotes" = { callouts = true }
+pymdownx.tasklist.custom_checkbox = true
+pymdownx.tilde = {}
+pymdownx.highlight.pygments_lang_class = true
+pymdownx.inlinehilite = {}
+pymdownx.superfences.custom_fences = [
+  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
+]

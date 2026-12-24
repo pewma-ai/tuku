@@ -2,17 +2,11 @@
 
 > Qué quedó en disco, qué es tuyo y qué es de TUKU.
 
-Con `uv` y `git`, trae TUKU y crea tu primer vault:
+Tu agente hace la instalación. En una carpeta cualquiera, trae el instalador como dice [Instalar](https://github.com/pewma-ai/tuku/blob/devel/README.md#instalar), abre tu agente ahí y dile:
 
-```bash
-git clone --branch devel https://github.com/pewma-ai/tuku.git
-```
+> Sigue `tuku-instalador/docs/guias/instalar.md` y crea mi vault en `mi-vault`.
 
-```bash
-uv run --project tuku python -m tuku.install mi-vault
-```
-
-Crea el **vault**, la carpeta con todo lo necesario, y deja `tuku` en `~/.tuku/bin`: agrega esa carpeta a tu PATH.
+El agente pide permiso antes de instalar nada y crea el **vault**, la carpeta con todo lo necesario.
 
 ## Mira la carpeta
 

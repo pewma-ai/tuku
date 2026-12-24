@@ -1,0 +1,48 @@
+name: sitio
+
+# Construye el sitio y revisa sus enlaces. Publica en GitHub Pages solo si la
+# variable del repositorio PUBLICAR_SITIO vale «true».
+
+on:
+  push:
+    branches: [devel]
+    paths:
+      - "README.md"
+      - "docs/**"
+      - "template/vanilla/**"
+      - "sitio/**"
+      - ".github/workflows/sitio.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sitio
+  cancel-in-progress: true
+
+jobs:
+  construir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv run sitio/construir.py
+      - if: vars.PUBLICAR_SITIO == 'true'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: sitio/_build/html
+
+  publicar:
+    if: vars.PUBLICAR_SITIO == 'true'
+    needs: construir
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - id: despliegue
+        uses: actions/deploy-pages@v5

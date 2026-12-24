@@ -89,3 +89,7 @@ playground/*
 
 # Árbol del wheel de versiones anteriores; si quedó en el checkout, se puede borrar.
 src/tuku/_home/
+
+# Sitio generado (sitio/construir.py)
+sitio/_build/
+sitio/.cache/

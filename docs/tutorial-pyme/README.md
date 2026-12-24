@@ -47,11 +47,3 @@ Y debajo, una o dos líneas con el porqué. Cuando te toca editar un archivo a t
 | 11 | [Períodos](11-periodos.md) | El equipo marca el período en curso, deja preparado el que sigue y abre lo que trae uno nuevo |
 | 12 | [El reporte](12-el-reporte.md) | Al cerrar un período el contralor escribe su reporte y el estratega el plan del siguiente |
 | 13 | [Lo aprendido](13-lo-aprendido.md) | Lo que el equipo aprende de ti queda escrito y lo puedes corregir |
-
-## Para desarrollo
-
-[`recorrido.sh`](recorrido.sh) hace lo mismo sin agente, con los comandos que el agente debería correr, y termina con `tuku doctor`.
-
-```bash
-docs/tutorial-pyme/recorrido.sh ../pyme-replica
-```

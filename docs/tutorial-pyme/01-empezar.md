@@ -2,19 +2,11 @@
 
 > El vault de Andrea y qué sabe tu agente de él.
 
-Con `uv`, desde la raíz de este repositorio, instala un vault:
+Tu agente hace la instalación. En una carpeta cualquiera, trae el instalador como dice [Instalar](https://github.com/pewma-ai/tuku/blob/devel/README.md#instalar), abre tu agente ahí y dile:
 
-```bash
-uv run python -m tuku.install ../pyme-replica
-```
+> Sigue `tuku-instalador/docs/guias/instalar.md`, crea el vault en `pyme-replica` y copia encima el contenido de `tuku-instalador/docs/tutorial-pyme/vault-inicial/`.
 
-Pon encima el vault inicial, que es el de Andrea recién instalado:
-
-```bash
-cp -Rf docs/tutorial-pyme/vault-inicial/. ../pyme-replica/
-```
-
-La instalación deja el comando `tuku` en `~/.tuku/bin`: agrega esa carpeta a tu PATH.
+Queda el vault de Andrea, recién instalado.
 
 ## Mira la carpeta
 
@@ -36,7 +28,7 @@ Lee `AGENTS.md` y el libro de estilo: en cinco minutos sabes todo lo que sabe tu
 
 ## Abre tu agente
 
-Ábrelo apuntando a `../pyme-replica`. Sirve cualquiera que lea la carpeta y corra comandos: Claude Code, Codex, agy.
+Ábrelo apuntando a `pyme-replica`. Sirve cualquiera que lea la carpeta y corra comandos: Claude Code, Codex, agy.
 
 > [!tip] Dile a tu agente
 > Hola.

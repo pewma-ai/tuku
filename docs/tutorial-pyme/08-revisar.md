@@ -2,7 +2,7 @@
 
 > Qué revisa `tuku doctor` y qué pasa si editas a mano.
 
-Es el único comando de `tuku` que corres tú. Córrelo en `../pyme-replica` con el hoy de la simulación:
+Es el único comando de `tuku` que corres tú. Córrelo en `pyme-replica` con el hoy de la simulación:
 
 ```bash
 TUKU_NOW=2026-08-12 tuku doctor

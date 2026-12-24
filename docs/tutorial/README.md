@@ -36,7 +36,7 @@ Cuando te pido tocar un archivo tú, lo ves así. El bloque `edit` dice la edici
 
 ## Sobre el comando `tuku`
 
-Tú corres solo dos comandos: instalar (`python -m tuku.install`) y revisar (`tuku doctor`). Los capítulos 11 a 13 simulan el paso de los días.
+Tú corres un solo comando, `tuku doctor`, que revisa el vault. La instalación la hace tu agente. Los capítulos 11 a 13 simulan el paso de los días.
 
 ## Quién es Andrea
 
@@ -60,5 +60,3 @@ Andrea vende insumos escolares y trabaja sola: sus clientes son Los Robles y el 
 | 12 | [Períodos](12-periodos.md) | El equipo marca el período en curso y deja preparado el que sigue |
 | 13 | [El reporte](13-el-reporte.md) | Al cambiar de período el contralor redacta el reporte del que terminó y el estratega el plan del que empieza, y te dejan un pendiente para revisarlos |
 | | [Conclusión](99-conclusion.md) | Lo que hiciste y por qué funciona |
-
-Es además el test de integración: `tests/tutorial/scripts/test-tui.py tutorial` lo corre con un agente y mide cada chequeo como CUMPLE, PARCIAL o ERROR.

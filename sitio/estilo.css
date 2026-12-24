@@ -1,0 +1,123 @@
+/* Identidad PEWMA.AI: la misma del sitio de MaC. */
+[data-md-color-scheme="default"][data-md-color-primary="custom"][data-md-color-accent="custom"] {
+  --md-primary-fg-color: #fdfdfd;
+  --md-primary-fg-color--light: #fdfdfd;
+  --md-primary-fg-color--dark: #f4f6f8;
+  --md-primary-bg-color: #2c3e50;
+  --md-primary-bg-color--light: #596a7b;
+  --md-accent-fg-color: #e67e22;
+  --md-default-bg-color: #fdfdfd;
+  --md-default-fg-color: #2c3e50;
+  --md-typeset-color: #2c3e50;
+  --md-typeset-a-color: #d35400;
+  --md-code-bg-color: #f1f5f9;
+  --md-footer-bg-color: #f4f6f8;
+  --md-footer-bg-color--dark: #f4f6f8;
+  --md-footer-fg-color: #2c3e50;
+  --md-footer-fg-color--light: #596a7b;
+  --md-footer-fg-color--lighter: #596a7b;
+}
+
+.md-header {
+  border-bottom: 1px solid #e2e8f0;
+  box-shadow: none;
+}
+
+.md-typeset {
+  font-size: 0.8rem;
+  line-height: 1.8;
+}
+
+/* Títulos como en pewma.ai: el de la página con su filete y las secciones en terracota. */
+.md-typeset h1 {
+  color: #2c3e50;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+.md-typeset h1::after {
+  border-top: 2px solid #d35400;
+  content: "";
+  display: block;
+  margin-top: 0.4em;
+  width: 2.5rem;
+}
+
+.md-typeset h2,
+.md-typeset h3 {
+  color: #d35400;
+  font-weight: 700;
+}
+
+.md-typeset h2 {
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.md-typeset h2 code {
+  text-transform: none;
+}
+
+.md-typeset :not(pre) > code {
+  color: #d35400;
+}
+
+/* Barra lateral gris, con la página activa marcada en terracota. */
+@media screen and (min-width: 76.25em) {
+  .md-sidebar--primary {
+    background: #f4f6f8;
+    border-right: 1px solid #e2e8f0;
+  }
+
+  .md-sidebar--primary .md-nav__title,
+  .md-sidebar--primary .md-nav__item--section > .md-nav__link {
+    background: #f4f6f8;
+    box-shadow: none;
+  }
+}
+
+.md-nav {
+  color: #596a7b;
+}
+
+.md-nav__link--active,
+.md-nav__item .md-nav__link--active {
+  color: #2c3e50;
+  font-weight: 700;
+}
+
+a.md-nav__link--active {
+  border-right: 2px solid #d35400;
+}
+
+.md-typeset blockquote {
+  border-left-color: #d35400;
+  color: #596a7b;
+}
+
+.md-typeset table:not([class]) th {
+  background: #f4f6f8;
+}
+
+.md-typeset table:not([class]) tbody tr:nth-child(odd) {
+  background: #f4f6f8;
+}
+
+.md-typeset .admonition {
+  font-size: 0.75rem;
+}
+
+/* «check» es un callout de GitHub y Obsidian que el tema no trae. */
+.md-typeset .admonition.check {
+  border-color: #00bfa5;
+}
+
+.md-typeset .check > .admonition-title {
+  background-color: #00bfa51a;
+}
+
+.md-typeset .check > .admonition-title::before {
+  background-color: #00bfa5;
+  -webkit-mask-image: var(--md-admonition-icon--success);
+  mask-image: var(--md-admonition-icon--success);
+}
