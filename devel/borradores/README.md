@@ -23,11 +23,13 @@ Cada borrador lleva en su front matter el `status` (borrador, en evaluación, en
 | [comunicacion-y-despacho-de-agentes.md](comunicacion-y-despacho-de-agentes.md) | Comunicación por archivos del vault, disparadores y despacho con `due`, `take` y `release` |
 | [reenfoque-grafo.md](reenfoque-grafo.md) | El vault como grafo: nodos gratis, `AHORA.md` con vistas IA, ventanas coherentes con el ámbito |
 | [tuku-jpgil.md](tuku-jpgil.md) | TUKU desde el uso: tuku-jpgil en uso, el desarrollo desde su fricción y las sesiones de armonización |
+| [deuda-cli.md](deuda-cli.md) | Ayuda, docstrings y libro que no calzan con el código, y lo prometido sin implementar |
 
 ## Decisiones abiertas
 
 Es la única lista de lo que el diseño no decide todavía.
 
+- **Quién abre las cadencias de evento** ([deuda-cli.md](deuda-cli.md#por-implementar)): `tuku agents day` o el agente.
 - **El código dentro del vault** ([codigo-en-el-vault.md](codigo-en-el-vault.md)):
   - **Limpieza de `~/.tuku/`:** cuándo se borran los originales y los entornos que ningún vault usa.
 - **El equipo de agentes** ([agentes.md](agentes.md)):
