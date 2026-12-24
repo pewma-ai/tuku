@@ -16,7 +16,7 @@ El período en curso (`period` en `AHORA.md`) cambia por tareas de período, y c
 3. Agrega la fila en `TAREAS.md`:
 
 ```markdown
-| abierta | <fecha de mañana> | estratega | 0 | iniciar <período> (período: <período>) |
+| abierta | <fecha de mañana> | estratega | 0 | | iniciar <período> (período: <período>) |
 ```
 
 Si mañana sigue el mismo período, ábrela igualmente: así la cadena no se corta.

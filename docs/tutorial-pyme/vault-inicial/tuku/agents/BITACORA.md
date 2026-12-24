@@ -1,5 +1,5 @@
 ---
-type: Assistant Log
+type: "Agent Log"
 description: "Qué hizo el equipo de agentes, cuándo, y lo que falló o lo sorprendió."
 ---
 

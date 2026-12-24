@@ -1,8 +1,8 @@
 ---
 type: Derived
 description: "Resumen por ámbito (estado, foco y pendientes), derivado de PENDIENTES.md y ambitos/."
-origin: PENDIENTES.md
-command: tuku regenerate todo
+origin: "PENDIENTES.md"
+command: "tuku regenerate todo"
 ---
 
 # Resumen de ámbitos

@@ -1,7 +1,7 @@
 ---
 okf_version: "0.3"
-title: Insumos Kelluwün
-description: Vault de Andrea Bustos, dueña de una PYME de insumos educacionales. Úsalo para saber qué pasó cada día en su negocio y su vida, y cómo se escribe.
+title: "Insumos Kelluwün"
+description: "Vault de Andrea Bustos, dueña de una PYME de insumos educacionales. Úsalo para saber qué pasó cada día en su negocio y su vida, y cómo se escribe."
 ---
 
 # Registro

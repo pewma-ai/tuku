@@ -11,7 +11,7 @@ Revisas cada cadencia definida en `CADENCIAS_AGENTES.md` contra `TAREAS.md`:
 
 1. Las tareas del equipo se programan **siempre para el futuro** (nunca hacia atrás).
 2. Si una cadencia **ya tiene una tarea abierta en el futuro** en `TAREAS.md`, la dejas como está y te saltas esa cadencia.
-3. Si **no tiene ninguna tarea futura**, agregas su fila en `TAREAS.md` con el plazo mínimo que corresponda a su próxima ocurrencia futura, siempre con fecha y hora `AAAA-MM-DD HH:MM` (si no se especifica otra hora, usa `06:00` por defecto).
+3. Si **no tiene ninguna tarea futura**, agregas su fila en `TAREAS.md` con el plazo mínimo que corresponda a su próxima ocurrencia futura, siempre con fecha y hora `AAAA-MM-DD HH:MM` (si no se especifica otra hora, usa `06:00` por defecto), poniendo el nombre de la skill en `Skill (opcional)` y dejando `Detalle (opcional)` vacío salvo que haga falta contexto adicional.
 
 ## Cadencias del usuario
 

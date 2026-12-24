@@ -22,7 +22,7 @@ Según lo que reporte `tuku agents day`, ejecutas estos pasos en orden:
 3. **Próximo cambio de período:** si falta una tarea futura de próximo período (`(período: …)`), revisa las rutinas declaradas en `LIBRO-DE-ESTILO.md` (`Capacidad y restricciones`), `tuku context cadence` y los avisos o registros recientes (viajes, feriados, cambios de turno), y agrega la fila en `TAREAS.md`:
 
 ```markdown
-| abierta | <AAAA-MM-DD> 06:00 | conserje | 0 | iniciar <período> (período: <período>) |
+| abierta | <AAAA-MM-DD> 06:00 | conserje | 0 | | iniciar <período> (período: <período>) |
 ```
 
 Si hay ambigüedad sobre la fecha o el tipo de período, avisa al ASISTENTE en `PIZARRA.md` en lugar de asumirlo.
