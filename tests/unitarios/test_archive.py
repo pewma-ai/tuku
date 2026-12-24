@@ -331,8 +331,8 @@ def test_doctor_archive_avisa_de_dias_antiguos_y_ciclos_sin_archivarlos(
     ahora = vault / "AHORA.md"
     ahora.write_text(
         _leer(vault, "AHORA.md").replace(
-            "status: draft\n",
-            "status: draft\ncycle: semana\nfrom: 2026-10-26\nto: 2026-11-01\n",
+            "type: Logbook\n",
+            "type: Logbook\ncycle: semana\nfrom: 2026-10-26\nto: 2026-11-01\n",
         ),
         encoding="utf-8",
     )
