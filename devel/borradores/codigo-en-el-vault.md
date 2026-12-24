@@ -3,11 +3,11 @@ type: "Design"
 title: "El código de TUKU dentro del vault"
 description: "Plan para que cada vault lleve su código, sus agentes, sus docs y sus tests en tuku/, con instalación y actualización hechas por un agente."
 status: "borrador"
-progress: 82
+progress: 91
 Created: "2026-12-24"
 Updated: "2026-12-24"
 origin: "conversación del autor del 2026-12-24"
-next: "fase 10: actualizar tuku-jpgil"
+next: "fase 11: documentar"
 related: ["buenas-practicas-python.md", "agentes.md", "tuku-jpgil.md", "../../docs/principios.md", "../../src/tuku/init.py"]
 ---
 
@@ -217,9 +217,11 @@ El autor cierra la fase el 2026-12-24 sin repetir la corrida: las cuatro causas 
 
 Empieza cuando la fase 9 pasa.
 
-- [ ] Respaldar `../tuku-jpgil/` antes de tocarlo.
-- [ ] Llevarlo a la estructura nueva: `agents/` a `tuku/agents/`, más `tuku/src/`, `tuku/docs/` y `tuku/tests/`, y el original en `~/.tuku/`.
-- [ ] Listo cuando `tuku doctor` y los tests pasan en el vault, y sus bitácoras, pendientes y notas siguen intactos.
+- [x] Respaldar `../tuku-jpgil/` antes de tocarlo.
+- [x] Llevarlo a la estructura nueva: `agents/` a `tuku/agents/`, más `tuku/src/`, `tuku/docs/` y `tuku/tests/`, y el original en `~/.tuku/`.
+- [x] Listo cuando `tuku doctor` y los tests pasan en el vault, y sus bitácoras, pendientes y notas siguen intactos.
+
+Hecha el 2026-12-24 por un agente aparte: `doctor`, `doctor src` y `doctor tests` en verde, con los datos del autor comparados por SHA-256. El respaldo queda en `../tuku-jpgil.respaldo-2026-12-24/`. Después se actualizó con `tuku.update` a `b22e26c`, sin archivos por fusionar.
 
 ### Fase 11: documentar
 
