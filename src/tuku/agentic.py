@@ -17,7 +17,7 @@ from dataclasses import replace
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-from tuku import agentic_core, archive, archivo, cadence, stylebook
+from tuku import agentic_core, archive, archivo, cadence, link, stylebook
 from tuku import period as period_mod
 from tuku.config import (
     LIBRO,
@@ -139,13 +139,28 @@ def release_in_vault(vault: Path, *, level: str) -> Resultado:
 _AGENT_LOG_FILE = re.compile(r"^(\d{4}-\d{2}-\d{2})-.*\.md$")
 
 
+def _linked_paths(vault: Path, file: Path) -> set[str]:
+    """The local paths, relative to the vault, that the Markdown links of `file` point to."""
+    found: set[str] = set()
+
+    def seen(path: str) -> bool:
+        found.add(path)
+        return True
+
+    link.rotos(file.read_text(encoding="utf-8"), file.relative_to(vault).as_posix(), seen)
+    return found
+
+
 def _prune_agent_log_files(vault: Path, today: date) -> int:
-    """Deletes agent logs older than `LOG_RETENTION_DAYS` (`tuku/agents/<agente>/bitacora/`)."""
+    """Deletes agent logs older than `LOG_RETENTION_DAYS` (`tuku/agents/<agente>/bitacora/`).
+
+    A log that a surviving file still links stays, so pruning never leaves a broken link.
+    """
     agents_dir = vault / "tuku" / "agents"
     if not agents_dir.is_dir():
         return 0
     cutoff = today - timedelta(days=agentic_core.LOG_RETENTION_DAYS)
-    removed = 0
+    old: dict[str, Path] = {}
     for log_file in sorted(agents_dir.glob("*/bitacora/*.md")):
         if m := _AGENT_LOG_FILE.match(log_file.name):
             try:
@@ -153,9 +168,17 @@ def _prune_agent_log_files(vault: Path, today: date) -> int:
             except ValueError:
                 continue
             if day < cutoff:
-                log_file.unlink()
-                removed += 1
-    return removed
+                old[log_file.relative_to(vault).as_posix()] = log_file
+    if not old:
+        return 0
+    survivors = [f for f in archivo.vault_markdown(vault) if f not in old.values()]
+    while survivors:
+        for path in _linked_paths(vault, survivors.pop()):
+            if kept := old.pop(path, None):
+                survivors.append(kept)
+    for log_file in old.values():
+        log_file.unlink()
+    return len(old)
 
 
 def day_in_vault(vault: Path, *, now: datetime) -> Resultado:

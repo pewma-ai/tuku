@@ -11,7 +11,7 @@ Ejecutas la ronda diaria del vault corriendo el comando determinista:
 tuku agents day
 ```
 
-El comando verifica `day_starts`, aplica el cambio de período si existe una tarea vencida en `TAREAS.md` (y borra esa tarea), poda `BITACORA.md` y `tuku/agents/<agente>/bitacora/` eliminando lo anterior a 30 días, poda `PIZARRA.md` borrando avisos con más de 14 días sin atender (anotando lo borrado en `BITACORA.md`), actualiza el `cursor`, regenera las vistas (`AHORA.md`, `PENDIENTES.md`) y reporta en consola el diagnóstico de `TAREAS.md` (tareas sin agente válido, vencidas, bloqueadas o sin próximo período futuro). Si el comando indica que el día aún no empieza, terminas sin hacer nada más.
+El comando verifica `day_starts`, aplica el cambio de período si existe una tarea vencida en `TAREAS.md` (y borra esa tarea), poda `BITACORA.md` y `tuku/agents/<agente>/bitacora/` eliminando lo anterior a 30 días (una bitácora que aún se enlaza se queda), poda `PIZARRA.md` borrando avisos con más de 14 días sin atender (anotando lo borrado en `BITACORA.md`), actualiza el `cursor`, regenera las vistas (`AHORA.md`, `PENDIENTES.md`) y reporta en consola el diagnóstico de `TAREAS.md` (tareas sin agente válido, vencidas, bloqueadas o sin próximo período futuro). Si el comando indica que el día aún no empieza, terminas sin hacer nada más.
 
 ## Pasos agénticos
 

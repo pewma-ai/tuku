@@ -233,3 +233,24 @@ def test_due_take_and_release_commands(vault: Path, capsys: pytest.CaptureFixtur
     assert main(["agents", "release", "conserje", "--vault", str(vault)], now=AHORA) == EXITO
     assert capsys.readouterr().out == "conserje: 1 tarea(s) devueltas a abierta.\n"
     assert [t.state for t in tasks_of(vault)] == ["abierta"]
+
+
+def test_a_tick_keeps_the_old_agent_logs_that_something_still_links(vault: Path) -> None:
+    logs = vault / "tuku" / "agents" / "conserje" / "bitacora"
+    logs.mkdir(parents=True, exist_ok=True)
+    (logs / "2026-06-01-ronda.md").write_text("[antes](2026-05-01-ronda.md)\n", "utf-8")
+    (logs / "2026-05-01-ronda.md").write_text("ronda\n", "utf-8")
+    (logs / "2026-04-01-ronda.md").write_text("[otra](2026-03-01-ronda.md)\n", "utf-8")
+    (logs / "2026-03-01-ronda.md").write_text("ronda\n", "utf-8")
+    (vault / agentic_core.LOG_FILE).write_text(
+        f"{agentic_core.EMPTY_LOG}\n## 2026-08-05\n\n"
+        "- (08:40) borré de la pizarra ([bitácora](conserje/bitacora/2026-06-01-ronda.md))\n",
+        "utf-8",
+    )
+
+    agentic.day_in_vault(vault, now=datetime(2026, 8, 10, 8, 0))
+
+    assert sorted(p.name for p in logs.glob("2026-*.md")) == [
+        "2026-05-01-ronda.md",
+        "2026-06-01-ronda.md",
+    ]
