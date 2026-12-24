@@ -3,11 +3,11 @@ type: "Design"
 title: "El código de TUKU dentro del vault"
 description: "Plan para que cada vault lleve su código, sus agentes, sus docs y sus tests en tuku/, con instalación y actualización hechas por un agente."
 status: "borrador"
-progress: 20
+progress: 40
 Created: "2026-12-24"
 Updated: "2026-12-24"
 origin: "conversación del autor del 2026-12-24"
-next: "resolver las decisiones abiertas y acordar el orden de implementación"
+next: "resolver la fase 0 del plan y empezar por la fase 1"
 related: ["buenas-practicas-python.md", "agentes.md", "tuku-jpgil.md", "../../docs/principios.md", "../../src/tuku/init.py"]
 ---
 
@@ -26,7 +26,7 @@ related: ["buenas-practicas-python.md", "agentes.md", "tuku-jpgil.md", "../../do
 - Instala un agente, que pide permiso para instalar lo que falte, como `uv` o PowerShell.
 - Actualiza un agente, que lee GitHub, sigue una guía y decide cómo traer el código nuevo.
 - Git es opcional para el usuario.
-- El original de TUKU se guarda en `~/.tuku`, fuera del vault. Es un concepto que se puede retirar.
+- El original de TUKU se guarda en `~/.tuku`, fuera del vault. Es la referencia para saber qué se modificó.
 - Un lanzador `tuku` en el PATH ejecuta el código del vault en que se está.
 - Se descargan `src/`, `agents/`, `docs/` y `tests/`. `corpus/` y `devel/` quedan en el repositorio.
 - `tuku/docs/` trae tutoriales y guías.
@@ -34,6 +34,12 @@ related: ["buenas-practicas-python.md", "agentes.md", "tuku-jpgil.md", "../../do
 - `tuku doctor` ubica la raíz del vault y aplica a `tuku/` reglas propias, que se infieren. Por ejemplo, un `src/` distinto del original de `~/.tuku` está modificado.
 - `tuku doctor` nunca se modifica, y exige que se corran los tests. Si detecta que su propio hash cambió, falla con ese error.
 - El template se trae desde la misma ubicación que entrega el `curl`, como paso de las instrucciones de instalación.
+- `PIZARRA.md`, `TAREAS.md`, `APRENDIDO.md` y las bitácoras quedan en `tuku/agents/`, junto a las reglas.
+- Lo modificado se detecta comparando directamente con el original de `~/.tuku`.
+- Si un archivo cambió en el vault y en TUKU, el agente fusiona, pregunta y verifica con los tests y `tuku doctor`.
+- El instalador usa `uv`, que crea el entorno de Python. `PyYAML` se conserva.
+- El entorno de Python queda fuera del vault, en `~/.tuku/`, y el vault lleva un `.gitignore` como respaldo.
+- Varios TUKU conviven en `~/.tuku/`: los originales por versión y un entorno por vault.
 - El [`docs/`](../../docs/README.md) del repositorio se actualiza al terminar.
 
 `pydantic` queda fuera de este plan por ahora. Las [buenas prácticas de Python](buenas-practicas-python.md) quedan pendientes para otra sesión.
@@ -53,17 +59,24 @@ mi-vault/
     agents/     reglas y skills, más PIZARRA.md, TAREAS.md, APRENDIDO.md y bitácoras
     docs/       tutoriales y guías de instalación, actualización y uso
     tests/      pruebas mínimas
+    pyproject.toml  uv.lock
 ```
 
 El `AGENTS.md` de la raíz se queda ahí, porque es donde lo busca el agente.
 
 ### Producto y datos
 
-TUKU lleva la lista de los archivos que entregó, con su versión y el hash de cada uno. La actualización toca solo esos archivos. Todo lo demás en el vault es del autor, incluidos `PIZARRA.md`, las bitácoras de los agentes y sus scripts nuevos.
+La actualización toca solo los archivos que están en el original. Todo lo demás en el vault es del autor, incluidos `PIZARRA.md`, las bitácoras de los agentes y sus scripts nuevos.
 
 ### El original
 
-`~/.tuku/<versión>/` guarda cada versión entregada, y la comparten los vaults de la máquina. El doctor compara contra ella su propio hash y el de `src/`. El vault anota su versión, así que en otro computador el agente la vuelve a descargar.
+```
+~/.tuku/
+  originales/<versión>/              compartido por los vaults de esa versión
+  entornos/<nombre>-<huella>/        uno por vault; la huella sale de su ruta
+```
+
+`originales/` guarda cada versión entregada. El doctor compara contra ella su propio hash y el de `src/`. El vault anota su versión, así que en otro computador el agente la vuelve a descargar.
 
 ### Instalar
 
@@ -72,7 +85,15 @@ TUKU lleva la lista de los archivos que entregó, con su versión y el hash de c
 3. Trae el template desde la misma ubicación y crea el vault.
 4. Deja `~/.tuku` y el lanzador en el PATH.
 
-El lanzador sube desde la carpeta actual hasta encontrar `tuku/src/`, como hace `git` con `.git`, y ejecuta ese código. El entorno virtual queda fuera del vault, porque depende de cada sistema operativo.
+El lanzador sube desde la carpeta actual hasta encontrar `tuku/src/`, como hace `git` con `.git`, y ejecuta ese código.
+
+### El entorno de Python
+
+Un entorno virtual tiene rutas absolutas y binarios de un sistema operativo, así que se queda en la máquina:
+
+- El lanzador crea uno por vault en `~/.tuku/entornos/` (`UV_PROJECT_ENVIRONMENT`), así una librería que el autor agrega en un vault queda solo ahí. Si el vault se mueve, se reconstruye uno nuevo y el anterior se puede borrar. El lanzador manda ahí también las cachés de Python y de los tests.
+- El vault lleva solo `pyproject.toml` y `uv.lock`, con los que `uv` lo reconstruye en otro computador. La primera vez necesita red.
+- El template trae un `.gitignore` con `.venv/`, `__pycache__/` y `.pytest_cache/`, como red de seguridad. Sirve a git, y los scripts de sincronización del autor lo pueden leer con `rsync --filter=':- .gitignore'`.
 
 ### Actualizar
 
@@ -82,7 +103,7 @@ El agente baja un tag publicado y compara tres cosas: el original anterior, el a
 | --- | --- |
 | Intacto | Se reemplaza o se retira según la versión nueva |
 | Modificado por el autor, sin cambios en TUKU | Se conserva |
-| Modificado por los dos | El agente fusiona y le muestra el resultado al autor |
+| Modificado por los dos | El agente fusiona, pregunta y verifica |
 | Creado por el autor | Se conserva |
 
 Antes de escribir, el agente copia `tuku/` en `~/.tuku` para poder volver atrás. Al terminar corre `tuku doctor`, que exige los tests. La guía se lee del tag, porque el agente ejecuta lo que descarga.
@@ -92,10 +113,74 @@ Antes de escribir, el agente copia `tuku/` en `~/.tuku` para poder volver atrás
 - **Rutas `agents/`:** [`agentic_core.py`](../../src/tuku/agentic_core.py), [`agentic.py`](../../src/tuku/agentic.py), [`learned_core.py`](../../src/tuku/learned_core.py), [`cadence.py`](../../src/tuku/cadence.py), [`index.py`](../../src/tuku/index.py), el template, los tutoriales y los tests. Los enlaces relativos de las skills ganan un nivel.
 - **Recorridos del vault:** [`note.py`](../../src/tuku/note.py), [`scope.py`](../../src/tuku/scope.py) y [`doctor.py`](../../src/tuku/doctor.py) leen todos los `.md`, así que deben saber qué hacer con los de `tuku/`.
 - **Instalación:** [`init.py`](../../src/tuku/init.py), [`_pack.py`](../../src/tuku/_pack.py) y [`setup.py`](../../setup.py) dejan de empaquetar el template dentro del wheel.
-- **Dependencias:** Python 3.14 y `PyYAML` pesan en una instalación en tres sistemas.
+- **Dependencias:** Python 3.14 y `PyYAML` llegan con `uv` en los tres sistemas.
 - **Tests:** varios leen [`template/`](../../template/README.md) y [`spec/tuku.md`](../../spec/tuku.md), así que la versión reducida se diseña para correr dentro de un vault.
 - **`docs/`:** el [principio 5](../../docs/principios.md) pone el código fuera del vault y se reescribe. También cambian el brief y los tutoriales.
 - **`tuku-jpgil`:** se migra moviendo `agents/` a `tuku/agents/`.
+
+## Plan de implementación
+
+Para una sesión nueva: leer [`DEVEL.md`](../../DEVEL.md), este documento y las [decisiones abiertas](README.md#decisiones-abiertas). Cada fase termina con `uv run ruff check .`, `uv run python tests/tipos.py` y `uv run pytest --unittests` en verde, y con un commit. Los tutoriales con agente se corren solo si el autor los pide.
+
+### Fase 0: decidir con el autor
+
+- [ ] Forma del repositorio. Propuesta: conserva `src/`, `template/` y `tests/`, y un paso de empaquetado arma `tuku/`. Bloquea la fase 3.
+- [ ] Archivos de la raíz. Propuesta: se actualizan con la misma regla que `tuku/`. Bloquea las fases 4 y 8.
+- [ ] Respaldo antes de actualizar. Propuesta: copiar `tuku/` en `~/.tuku/`. Bloquea la fase 8.
+- [ ] `tuku init` fuera de un vault. Propuesta: el lanzador lo ejecuta con la versión más reciente de `~/.tuku/originales/`. Bloquea la fase 4.
+- [ ] `spec/`. Propuesta: queda en el repositorio. Bloquea la fase 6.
+
+### Fase 1: `agents/` pasa a `tuku/agents/`
+
+Si el `tuku` de la máquina está instalado en modo editable desde este repositorio ([entorno](../entorno-devel.md#instalación-de-tuku)), estas rutas dejan de calzar con `tuku-jpgil` apenas se cambian. Trabajar en otra rama o migrar `tuku-jpgil` en el mismo momento.
+
+- [ ] Cambiar las rutas en [`agentic_core.py`](../../src/tuku/agentic_core.py), [`agentic.py`](../../src/tuku/agentic.py), [`learned_core.py`](../../src/tuku/learned_core.py), [`cadence.py`](../../src/tuku/cadence.py), [`index.py`](../../src/tuku/index.py) y el resto de lo que salga al buscar `agents/`.
+- [ ] Mover `template/vanilla/agents/` a `template/vanilla/tuku/agents/` y corregir los enlaces relativos de reglas y skills.
+- [ ] Actualizar los tests. Listo cuando `tuku init` deja la raíz sin `agents/` y `tuku doctor` pasa.
+
+### Fase 2: `tuku/` queda fuera del contenido del vault
+
+- [ ] [`note.py`](../../src/tuku/note.py), [`scope.py`](../../src/tuku/scope.py) y [`doctor.py`](../../src/tuku/doctor.py) distinguen los `.md` de `tuku/` de los del autor. Listo cuando un enlace o nota de `tuku/docs/` no genera hallazgos ni aparece como nota.
+
+### Fase 3: armar `tuku/`
+
+- [ ] El empaquetado produce `tuku/` con `src/`, `agents/`, `docs/`, `tests/`, `pyproject.toml` y `uv.lock`, sin `corpus/` ni `devel/`.
+- [ ] Versión fija en un archivo de `tuku/`: hoy la calcula `setuptools_scm` desde git, que el vault puede no tener.
+- [ ] `.gitignore` en el template con `.venv/`, `__pycache__/` y `.pytest_cache/`.
+
+### Fase 4: lanzador y `~/.tuku/`
+
+- [ ] Lanzador mínimo: busca `tuku/src/` hacia arriba y ejecuta con `uv`, con el entorno en `~/.tuku/entornos/<nombre>-<huella>/` y las cachés fuera del vault.
+- [ ] `~/.tuku/originales/<versión>/` con `tuku/` y el template.
+- [ ] `tuku init` crea el vault desde el original; reemplaza la lógica actual de [`init.py`](../../src/tuku/init.py) sobre `~/.tuku`.
+- [ ] Listo cuando dos vaults con versiones distintas funcionan en la misma máquina y ninguno gana archivos de entorno.
+
+### Fase 5: doctor
+
+- [ ] Compara `tuku/src/` con el original e informa lo modificado.
+- [ ] Falla con un error propio si cambió el hash del doctor.
+- [ ] Exige que se corran los tests.
+- [ ] Sin el original, dice qué versión falta y cómo recuperarla.
+
+### Fase 6: tests reducidos
+
+- [ ] Elegir las pruebas mínimas que comprueban las relaciones y corren dentro de un vault, sin `template/`, `spec/`, `corpus/` ni `devel/` del repositorio.
+
+### Fase 7: publicar e instalar
+
+- [ ] Paquete por versión publicado en GitHub con un tag.
+- [ ] Instaladores para macOS y Linux (`curl … | sh`) y Windows (PowerShell).
+- [ ] Guía que sigue el agente: revisa, pide permiso, instala `uv`, trae el template y crea el vault.
+
+### Fase 8: actualizar
+
+- [ ] Guía del agente con la tabla de [Actualizar](#actualizar): fusiona, pregunta y verifica con los tests y `tuku doctor`.
+- [ ] Prueba con un vault que tenga un archivo modificado por los dos lados.
+
+### Fase 9: migrar y documentar
+
+- [ ] Migrar `tuku-jpgil`, con autorización del autor.
+- [ ] Actualizar [`docs/`](../../docs/README.md) (principio 5, brief, tutoriales), [`README.md`](../../README.md), [`DEVEL.md`](../../DEVEL.md) y [`devel/entorno-devel.md`](../entorno-devel.md).
 
 ## Decisiones abiertas
 

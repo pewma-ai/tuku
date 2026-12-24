@@ -31,8 +31,9 @@ Es la única lista de lo que el diseño no decide todavía.
 - **El código dentro del vault** ([codigo-en-el-vault.md](codigo-en-el-vault.md)):
   - **`spec/`:** si se descarga, porque algunos tests leen `spec/tuku.md`.
   - **`tuku init`:** si sigue existiendo para crear otro vault en una máquina ya instalada.
-  - **Python y dependencias:** si el instalador trae Python 3.14 con `uv`, y si TUKU conserva `PyYAML`.
-  - **Varios vaults:** cómo se actualiza cada uno y cuándo se borra un original que nadie usa.
+  - **Respaldo al actualizar:** si el agente copia `tuku/` en `~/.tuku` antes de escribir.
+  - **Archivos de la raíz:** cómo se actualizan `AGENTS.md`, `LIBRO-DE-ESTILO.md` y los `AGENTS.md` de `ambitos/` y `notas/`, que vienen de TUKU y el autor edita.
+  - **Limpieza de `~/.tuku/`:** cuándo se borran los originales y los entornos que ningún vault usa.
   - **El repositorio de desarrollo:** si su árbol pasa a tener la misma forma que `tuku/`.
 - **El equipo de agentes** ([agentes.md](agentes.md)):
   - **El nombre del agente del recuento:** contralor o cronista.
