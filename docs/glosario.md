@@ -42,6 +42,7 @@ Una línea por término. El formato de cada cosa está en el [libro de estilo](.
 | **Clasificación** | `**Señal:**` o `**Decisión:**` al inicio del cuerpo. Ningún comando actúa sobre ellas. |
 | **Señal** | Un hecho que importa más allá de hoy y pide una acción. |
 | **Propuesta** | Lo que el sistema sugiere y espera el sí del autor. |
+| **Keywords** | Las palabras que delatan un ámbito sin nombrarlo. |
 
 ## Pendientes y tiempo
 
@@ -53,6 +54,8 @@ Una línea por término. El formato de cada cosa está en el [libro de estilo](.
 | **Cadencia** | Una regla que emite un pendiente cada cierto tiempo. |
 | **Ventana** | Lo que muestra `AHORA.md`: `archive_weeks` semanas hacia atrás y `window_days` días de pendientes hacia adelante. |
 | **Período** | El tipo de tiempo que vive el autor (`semana laboral`, `vacaciones`). |
+| **Tarea de período** | La fila de `TAREAS.md` que cambia el período el día que empieza. |
+| **Plan y reporte** | Lo que se quiere hacer en un período y lo que pasó, en un mismo archivo de `reportes/`. |
 | **Capacidad y restricciones** | El capítulo del libro con lo que el autor puede hacer y lo que lo limita. |
 | **Callout** | El recuadro `> [!todo]` con pendientes. |
 | **Transclusión** | `![[archivo#^ancla]]`: muestra un texto sin copiarlo. Es el único wikilink que escribe TUKU. |
@@ -77,6 +80,10 @@ Una línea por término. El formato de cada cosa está en el [libro de estilo](.
 | **Canal** | De dónde se descarga TUKU. `unstable` es la rama `devel`. |
 | **Equivalente manual** | Cómo hacer con un editor lo que hace un comando. Lo dice su ayuda. |
 | **Asistente** | El agente que conversa con el autor y lanza al resto: conserje, contralor, estratega, escriba y cuñado. |
+| **Ronda** | El día del conserje: `tuku agents day`, cadencias y tareas. |
+| **Tareas, pizarra, bitácora** | El trabajo del equipo, sus avisos y lo que hizo, en `tuku/agents/`. No son los pendientes del autor. |
+| **Aprendido** | Lo que los agentes infieren del autor, con su evidencia, en `APRENDIDO.md`. |
+| **Doctor** | `tuku doctor`: revisa el vault, señala y no escribe. |
 | **Entrevista** | Las preguntas que hace el agente mientras un capítulo del libro tenga `#todo:`. |
 | **Conjunto canónico** | Lo que nunca se regenera: `AHORA.md`, `PENDIENTES.md`, `ambitos/` y `notas/`. |
 | **Derivado** | Lo que se puede borrar y regenerar sin perder nada. |

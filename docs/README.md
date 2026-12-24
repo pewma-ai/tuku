@@ -2,12 +2,12 @@
 
 El porqué de TUKU. Qué hace el comando está en [`../spec/`](../spec/README.md) y cómo se construye, en [`../DEVEL.md`](../DEVEL.md).
 
-| Documento | Qué contiene |
-|---|---|
-| [`brief.md`](brief.md) | Qué es y para quién |
-| [`principios.md`](principios.md) | Con qué criterio decido |
-| [`glosario.md`](glosario.md) | El vocabulario, una línea por término |
-| [`guias/instalar.md`](guias/instalar.md) | Guía del agente para instalar |
-| [`guias/actualizar.md`](guias/actualizar.md) | Guía del agente para actualizar un vault |
-| [`tutorial-pyme/`](tutorial-pyme/README.md) | El tutorial vigente: tres días de Andrea dictados a un agente |
-| [`tutorial/`](tutorial/README.md) | El tutorial simple: las primeras semanas de un vault nuevo |
+| Documento                                    | Qué contiene                                                  |
+| -------------------------------------------- | ------------------------------------------------------------- |
+| [`brief.md`](brief.md)                       | Qué es y para quién                                           |
+| [`principios.md`](principios.md)             | Con qué criterio decido                                       |
+| [`glosario.md`](glosario.md)                 | El vocabulario, una línea por término                         |
+| [`guias/instalar.md`](guias/instalar.md)     | Guía del agente para instalar                                 |
+| [`guias/actualizar.md`](guias/actualizar.md) | Guía del agente para actualizar un vault                      |
+| [`tutorial-pyme/`](tutorial-pyme/README.md)  | El tutorial vigente: tres días de Andrea dictados a un agente |
+| [`tutorial/`](tutorial/README.md)            | El tutorial simple: las primeras semanas de un vault nuevo    |

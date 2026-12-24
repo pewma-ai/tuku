@@ -14,7 +14,7 @@ Es la variante personal de MaC (Management as Code), de PEWMA.AI.
 
 ## Para quién
 
-Para quien tiene trabajo, emprendimientos, familia y compromisos técnicos o comunitarios, cada uno con su ritmo y su vocabulario. Sirve igual a un desarrollador que vive en la terminal y a Andrea, que vende insumos escolares y hoy lleva todo en la cabeza y en cuadernos (*vendí lápices hoy, ofrecer reposición en tres meses*).
+Para quien tiene trabajo, emprendimientos, familia y compromisos técnicos o comunitarios, cada uno con su ritmo y su vocabulario. Sirve igual a un desarrollador que vive en la terminal y a alguien que vende insumos escolares y hoy lleva todo en la cabeza y en cuadernos (*vendí lápices hoy, ofrecer reposición en tres meses*).
 
 Habla el idioma de quien escribe: primero español, y el vocabulario de cada uno entra solo.
 
@@ -35,9 +35,47 @@ La bitácora sirve al tiempo, los ámbitos a la estructura, las notas a la delib
 2. **Lo que trabaja solo.** Lo mecánico se resuelve sin mí. Lo que pide criterio me llega como propuesta, y decido yo.
 3. **Las herramientas.** Editores, visualizadores y chats son intercambiables.
 
-**La organización emerge.** El primer día hay una página en blanco y una pregunta: *¿qué anotaremos hoy?*. Cuando un nombre o un pago se repite, TUKU propone abrirle página o recordarlo solo.
+**La organización emerge.** Al primer saludo el agente propone una entrevista breve sobre quién soy y mi ritmo, y desde ahí anoto. Cuando un nombre o un pago se repite, TUKU propone abrirle página o recordarlo solo.
 
 **Las reglas están en prosa,** en un texto que leemos igual la máquina y yo.
+
+## Qué trae de fábrica
+
+El vault nuevo es la [plantilla `vanilla`](../template/vanilla/) más el código:
+
+| Trae | Para qué |
+| --- | --- |
+| `AHORA.md` y `PENDIENTES.md` | Lo que pasó, día a día, y lo que sigue abierto |
+| `ambitos/` con `personal` | Los frentes; los demás nacen con el uso |
+| `notas/` | Lo que vale más allá de un día |
+| `LIBRO-DE-ESTILO.md` | Cómo se escribe, con ejemplos. Dos capítulos esperan la entrevista: quién soy y qué puedo hacer |
+| `AGENTS.md` | Cómo trabajan los agentes y qué no pueden hacer |
+| `index.md` y `log.md` | Qué hay en el vault, en formato OKF |
+| `tuku/` | El equipo de agentes con sus skills, el código, los docs y los tests |
+
+Y un equipo de seis. Por defecto habla el asistente, y a los demás se los llama por su nombre ([guía de agentes](../template/vanilla/tuku/agents/GUIA_DE_AGENTES.md)):
+
+| Agente | Qué hace |
+| --- | --- |
+| ⚡️ Asistente | Registra, lleva mis pendientes y me trae lo que dejó el equipo |
+| 🧹 Conserje | Ronda del día, cadencias, limpieza y diagnóstico |
+| 📊 Contralor | El reporte de cada período e indicadores |
+| 🔭 Estratega | El plan, el foco, lo que no estoy viendo y lo que aprende de mí |
+| 🪶 Escriba | Notas, personas, ideas y búsquedas en la web |
+| 🛠️ Cuñado | Los favores que yo le enseñe |
+
+El equipo tiene sus [cadencias](../template/vanilla/tuku/agents/CADENCIAS_AGENTES.md) (ronda diaria, limpieza los viernes, radar los jueves), y las mías viven en cada ámbito. De fábrica los períodos son `semana laboral` y `fin de semana`, `AHORA.md` guarda dos semanas y muestra siete días de pendientes; todo se cambia en los `Valores` del libro.
+
+## Cómo se ve en uso
+
+Dos tutoriales cuentan el uso con Andrea, frase por frase, y dicen qué debe quedar escrito. Son la promesa y también la prueba:
+
+| Tutorial | Parte de | Recorre |
+| --- | --- | --- |
+| [Simple](tutorial/README.md) | La instalación | Entrevista, registros, pendientes, ámbitos, notas, conversar sin escribir, el paso de las semanas, cadencias, períodos y reporte |
+| [`tuku-pyme`](tutorial-pyme/README.md) | Un vault recién instalado | Tres días de negocio y casa, notas en red, `tuku doctor`, la ronda, las vacaciones, el reporte y lo aprendido |
+
+Un ejemplo: le digo «me llamó don Rodolfo, quieren cotización; se la mando mañana». Queda el hecho en `AHORA.md`, el agente propone el pendiente y, con mi sí, aparece en `PENDIENTES.md`.
 
 ## Qué ofrece
 

@@ -38,6 +38,3 @@ El vault es tuyo; el formato lo cuida `tuku`.
 ## Lo que hiciste
 
 Dictaste tres días y corriste un comando. Quedaron las señales y pagos, un cliente con ámbito, un pendiente cerrado, tres abiertos y tres notas: el vault de `tuku-pyme`.
-
-> [!danger] TESTS FUNCIONAN HASTA AQUÍ
-> `test-tui.py tutorial-pyme 1-8` cubre estos capítulos, «Hazlo enojar» incluido; el 9 es aparte. Con agy y `gemini-4-hydrogen-low` (2026-12-14) cumplen los capítulos 3, 5 y 8; el 6 sale PARCIAL (junta hecho y señal en un registro), y el 1, el 2, el 4 y el 7 fallan por conducta del modelo, el 7 porque escribía `--scope personal` en notas sin ámbito (corregido en `notas/AGENTS.md`). Falta repetirlo con un modelo más capaz.

@@ -12,7 +12,7 @@ Te equivocas, o el agente te entiende mal. Corregir también se dicta.
 > [!check] Qué debería pasar
 > - La fila de `PENDIENTES.md` dice «seis y media», y ya no dice «a las siete».
 
-Corrige el texto; `Vence` y `Creado` se quedan, porque ningún comando las cambia todavía.
+Corrige el texto. La fecha o el horizonte se cambian con `tuku todo update`.
 
 ## Renombrar un ámbito
 
