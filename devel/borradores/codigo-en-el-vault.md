@@ -3,11 +3,11 @@ type: "Design"
 title: "El código de TUKU dentro del vault"
 description: "Plan para que cada vault lleve su código, sus agentes, sus docs y sus tests en tuku/, con instalación y actualización hechas por un agente."
 status: "borrador"
-progress: 72
+progress: 82
 Created: "2026-12-24"
 Updated: "2026-12-24"
 origin: "conversación del autor del 2026-12-24"
-next: "fase 9: pasar el tutorial corto"
+next: "fase 10: actualizar tuku-jpgil"
 related: ["buenas-practicas-python.md", "agentes.md", "tuku-jpgil.md", "../../docs/principios.md", "../../src/tuku/init.py"]
 ---
 
@@ -205,11 +205,13 @@ La comparación la hace [`update.py`](../../src/tuku/update.py) (`python -m tuku
 
 ### Fase 9: pasar el tutorial corto
 
-- [ ] Adaptar [`docs/tutorial/`](../../docs/tutorial/README.md) y su motor a la instalación nueva y a `tuku/`. Es el más corto de los dos: 46 dictados contra 49 de `tutorial-pyme`.
-- [ ] Correrlo completo: `TUKU_AGENTE=claude TUKU_AGENTE_MODELO=claude-sonnet-5-6 TUKU_AGENTE_ESFUERZO=low uv run python tests/tutorial/scripts/test-tui.py tutorial`.
-- [ ] Listo cuando ningún capítulo queda en ERROR, con Sonnet en esfuerzo bajo.
+- [x] Adaptar [`docs/tutorial/`](../../docs/tutorial/README.md) y su motor a la instalación nueva y a `tuku/`. Es el más corto de los dos: 46 dictados contra 49 de `tutorial-pyme`.
+- [x] Correrlo completo: `TUKU_AGENTE=claude TUKU_AGENTE_MODELO=claude-sonnet-5-6 TUKU_AGENTE_ESFUERZO=low uv run python tests/tutorial/scripts/test-tui.py tutorial`.
+- [x] Listo cuando ningún capítulo queda en ERROR, con Sonnet en esfuerzo bajo.
 
 Corrida del 2026-12-24 (`eff9dde`): ERROR en los capítulos 1, 5, 8 y 12; PARCIAL en 4, 7, 9 y 10. El 1 sale de que el `AGENTS.md` del template manda anotar en `BITACORA.md` sin nombrar `tuku agents log`; el 5 es un error del juez sobre una edición a mano del propio guion; el 8 es conducta del agente (orden de los atrasados); en el 12 la ronda del conserje no fija el período de hoy si no hay tarea para hoy.
+
+El autor cierra la fase el 2026-12-24 sin repetir la corrida: las cuatro causas de ERROR quedan corregidas (`7663299`) y sin comprobar con agente.
 
 ### Fase 10: actualizar `tuku-jpgil`
 
