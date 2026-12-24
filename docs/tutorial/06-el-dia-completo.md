@@ -21,11 +21,11 @@ Dicta ahora seguido, como al final de una jornada. El agente atiende cada cosa e
 > Sí, ábrelos todos.
 
 > [!check] Qué debería pasar
-> `PENDIENTES.md` tiene cuatro filas nuevas y `AHORA.md` sus registros `**Pendiente:**`:
+> `PENDIENTES.md` tiene cuatro filas nuevas:
 >
 > | Frase | Hecho | Ámbito | Pendientes |
 > | --- | --- | --- | --- |
-> | Ximena | Mandaste los documentos del F29 y sale IVA, unos ciento ochenta mil | `personal` | Pagar el IVA, con `Vence` el día 20 |
+> | Ximena | Mandaste los documentos del F29 y sale IVA, unos ciento ochenta mil | `personal` | Pagar el IVA, con `Vence` el 19 o el 20 |
 > | Patricia | La llamada, con el motivo del cambio de proveedor | `liceo-andes`, por las keywords | Cotizarle de nuevo, y mandarle las muestras. Los dos en `esta semana` |
 > | Banco | La visita y lo que te pidió Felipe Correa | `personal` | Llevar al banco los tres F29 y el balance, en `esta semana` |
 > | Vicente | La fiebre y la mañana perdida | `personal` | Ninguno: ya pasó |

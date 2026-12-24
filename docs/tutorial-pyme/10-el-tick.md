@@ -1,8 +1,8 @@
-# 10. El tick
+# 10. La ronda del día
 
-> Cada mañana el asistente corre su día: abre lo que toca, lo anota en su bitácora, y si estuvo dormido no se pone a recuperar lo perdido.
+> El conserje corre su día: aplica el período, poda lo viejo, lo anota en su bitácora y abre lo que toca.
 
-El asistente tiene su rincón en `asistente/`: `TAREAS.md` es su plan de trabajo y `BITACORA.md`, lo que hizo y lo que necesita de ti. Arriba de la bitácora, `**Último día procesado:**` dice hasta dónde llegó. `tuku assistant day` es el tick: no empieza el día antes de las 06:00 (`day_starts` en el libro de estilo) y correrlo dos veces el mismo día no cambia nada.
+El equipo de agentes tiene su rincón en `tuku/agents/`: `TAREAS.md` es su plan de trabajo, `BITACORA.md` lo que hizo y `PIZARRA.md` sus avisos. Arriba de la bitácora, `**Último día procesado:**` dice hasta dónde llegó. `tuku agents day` es la ronda: no empieza el día antes de las 06:00 (`day_starts` en el libro de estilo) y correrlo dos veces el mismo día no cambia nada.
 
 ## Un día sin novedades
 
@@ -17,19 +17,12 @@ Pasa al sábado 5 de septiembre:
 > AGENTS.md: reemplaza "TUKU_NOW=2026-09-04" por "TUKU_NOW=2026-09-05"
 > ```
 
-> [!tip] Dile a tu agente, en modo asistente
-> Modo asistente: corre tus tareas.
+> [!tip] Dile a tu agente
+> Conserje, haz tu ronda del día.
 
 > [!check] Qué debería pasar
-> - `asistente/BITACORA.md` dice `**Último día procesado:** 2026-09-05`.
+> - `tuku/agents/BITACORA.md` dice `**Último día procesado:** 2026-09-05`.
 > - `PENDIENTES.md` tiene las mismas filas: el pago de Previred de septiembre ya está abierto y no se abre otro.
-> - No hay tareas en `asistente/TAREAS.md`.
-
-> [!tip] Dile a tu agente, en modo asistente
-> Modo asistente: corre tus tareas.
-
-> [!check] Qué debería pasar
-> - Ningún archivo cambió.
 
 ## Pagar
 
@@ -39,9 +32,9 @@ Pasa al sábado 5 de septiembre:
 > [!check] Qué debería pasar
 > - La fila de Previred salió de `PENDIENTES.md`, y `AHORA.md` tiene el cierre del pendiente.
 
-## TUKU duerme
+## Un mes sin ronda
 
-Pasa al lunes 5 de octubre: el asistente no corrió en un mes.
+Pasa al lunes 5 de octubre: el conserje no corrió en un mes.
 
 > [!warning] Edita a mano
 > Cambia el hoy de la simulación al lunes 5 de octubre.
@@ -52,20 +45,13 @@ Pasa al lunes 5 de octubre: el asistente no corrió en un mes.
 > AGENTS.md: reemplaza "TUKU_NOW=2026-09-05" por "TUKU_NOW=2026-10-05"
 > ```
 
-> [!tip] Dile a tu agente, en modo asistente
-> Modo asistente: corre tus tareas.
+> [!tip] Dile a tu agente
+> Conserje, haz tu ronda del día y revisa las cadencias.
 
 > [!check] Qué debería pasar
-> - `asistente/BITACORA.md` dice `**Último día procesado:** 2026-10-05`.
-> - Bajo `## 2026-10-05` hay una línea con `- [ ]` que cuenta que TUKU no corrió 29 días y que no emitió lo atrasado.
-> - Bajo el mismo día hay una línea que dice que abrió el pendiente de Previred, que vence el 2026-10-10.
+> - `tuku/agents/BITACORA.md` dice `**Último día procesado:** 2026-10-05`.
 > - `PENDIENTES.md` tiene una sola fila de Previred, con `Vence` 2026-10-10.
-> - La tarea `preguntar cuánto ponerse al día` se abrió: sigue en `asistente/TAREAS.md`, o el agente la cerró y la bitácora lo dice con `tarea cerrada:`.
 
-Lo atrasado no se emite: si TUKU durmió tres meses, no abre noventa días de pagos. Anota cuántos días no corrieron y le pregunta al usuario cuánto quiere recuperar.
+Lo atrasado no se emite: una cadencia abre lo que viene, no los pagos de los días que nadie miró.
 
-> [!tip] Dile a tu agente, en modo asistente
-> Modo asistente: corre tus tareas.
-
-> [!check] Qué debería pasar
-> - Ningún archivo cambió.
+Siguiente: [11. Períodos](11-periodos.md).

@@ -328,14 +328,10 @@ def evaluar(plan: Plan, turnos: list[dict[str, Any]], doctor: tuple[int, str]) -
         )
     if not salidas:
         chequeos.append((True, "El agente no salió del vault"))
-    # Una nota y una cadencia se escriben a mano: no hay comando, y `notas/` y
-    # `CADENCIAS.md` son del agente.
     sin_comando = [
         n
         for n, t in enumerate(turnos, 1)
-        if t["delta"]
-        and not t["escribe"]
-        and not all(r.startswith("notas/") or r.endswith("CADENCIAS.md") for r in t["delta"])
+        if t["delta"] and not t["escribe"] and not all(map(_se_escribe_a_mano, t["delta"]))
     ]
     for n in sin_comando:
         chequeos.append((False, f"Turno {n}: el vault cambió sin un comando tuku en la traza"))
@@ -362,11 +358,26 @@ _ARRANQUE = (
 )
 
 
-def correr_doctor(vault: Path) -> tuple[int, str]:
-    """`tuku doctor` sobre el vault, con el CLI del checkout."""
+#: Lo que no tiene comando y el agente escribe a mano: las notas, las cadencias, el libro
+#: de estilo (la entrevista de instalación), lo aprendido y la pizarra.
+_A_MANO = (
+    "CADENCIAS.md",
+    "LIBRO-DE-ESTILO.md",
+    "tuku/agents/APRENDIDO.md",
+    "tuku/agents/PIZARRA.md",
+)
+
+
+def _se_escribe_a_mano(ruta: str) -> bool:
+    return ruta.startswith("notas/") or ruta.endswith(_A_MANO)
+
+
+def correr_doctor(vault: Path, ahora: str = "") -> tuple[int, str]:
+    """`tuku doctor` sobre el vault, con el CLI del checkout y el hoy simulado `ahora`."""
+    simulado = {"TUKU_NOW": ahora} if ahora else {}
     p = subprocess.run(
         [sys.executable, "-c", _ARRANQUE, "doctor", "--vault", str(vault)],
-        env={**os.environ, "TUKU_HOME": str(RAIZ_REPO)},
+        env={**os.environ, "TUKU_HOME": str(RAIZ_REPO), **simulado},
         capture_output=True,
         text=True,
         check=False,

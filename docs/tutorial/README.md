@@ -2,7 +2,7 @@
 
 > Las primeras semanas de trabajo de Andrea, dictadas a un agente. Cada paso dice qué decirle, qué debería pasar y por qué.
 
-Vas a instalar TUKU, abrir un agente sobre una carpeta y hablarle como le hablarías a un secretario. Tú hablas. El agente decide qué comando `tuku` corresponde. El comando escribe los archivos. Al final, el agente también trabaja solo cada mañana, como asistente.
+Vas a instalar TUKU, abrir un agente sobre una carpeta y hablarle como le hablarías a un secretario. Tú hablas. El agente decide qué comando `tuku` corresponde. El comando escribe los archivos. Al final, el equipo de agentes del vault abre lo que vuelve cada mes y escribe tus reportes.
 
 Toma menos de una hora. Puedes pausar en cualquier capítulo: lo que lleves escrito queda utilizable.
 
@@ -36,11 +36,11 @@ Cuando te pido tocar un archivo tú, lo ves así. El bloque `edit` dice la edici
 
 ## Sobre el comando `tuku`
 
-Tu agente lo usa por debajo y tú casi nunca lo escribes. Tú corres solo dos: instalar (`tuku init`) y revisar (`tuku doctor`). Los capítulos 11 a 13 simulan el paso de los días con `TUKU_NOW=AAAA-MM-DD` delante de un comando; en tu vault basta esperar.
+Tu agente lo usa por debajo y tú casi nunca lo escribes. Tú corres solo dos: instalar (`python -m tuku.install`) y revisar (`tuku doctor`). Los capítulos 11 a 13 simulan el paso de los días; en tu vault basta esperar.
 
 ## Quién es Andrea
 
-Vende insumos escolares a colegios y trabaja sola. Sus clientes son Los Robles y el Liceo Andes, compra a la Importadora Andina y tiene una hija, la Emilia. Es el lunes 17 de agosto de 2026. Su lunes te da las frases para dictar, y cada capítulo sigue en el vault del anterior. El tutorial de [`tuku-pyme`](../tutorial-pyme/README.md) cuenta sus tres primeros días partiendo de un vault ya instalado; este parte de `tuku init` y sigue unas semanas.
+Vende insumos escolares a colegios y trabaja sola. Sus clientes son Los Robles y el Liceo Andes, compra a la Importadora Andina y tiene una hija, la Emilia. Es el lunes 17 de agosto de 2026. Su lunes te da las frases para dictar, y cada capítulo sigue en el vault del anterior. El tutorial de [`tuku-pyme`](../tutorial-pyme/README.md) cuenta sus tres primeros días partiendo de un vault ya instalado; este parte de la instalación y sigue unas semanas.
 
 ## Capítulos
 
@@ -56,9 +56,9 @@ Vende insumos escolares a colegios y trabaja sola. Sus clientes son Los Robles y
 | 8 | [Una semana después](08-una-semana-despues.md) | El agente entiende de qué hablas con el historial |
 | 9 | [Pasar de semana](09-pasar-de-semana.md) | Cómo `AHORA.md` se archiva solo sin perder nada |
 | 10 | [Lo que nadie pidió](10-lo-que-nadie-pidio.md) | Lo que el agente te trae sin que lo pidas, y rechazos sin rastro |
-| 11 | [Cadencias](11-cadencias.md) | Lo que vuelve cada mes se dicta una vez y el asistente abre su pendiente |
-| 12 | [Períodos](12-periodos.md) | El asistente marca el período en curso y deja preparado el de mañana |
-| 13 | [El reporte](13-el-reporte.md) | Al cambiar de período el asistente escribe el reporte del que terminó y el plan del que empieza, y te deja un pendiente para revisarlos |
+| 11 | [Cadencias](11-cadencias.md) | Lo que vuelve cada mes se dicta una vez y el conserje abre su pendiente |
+| 12 | [Períodos](12-periodos.md) | El equipo marca el período en curso y deja preparado el que sigue |
+| 13 | [El reporte](13-el-reporte.md) | Al cambiar de período el contralor redacta el reporte del que terminó y el estratega el plan del que empieza, y te dejan un pendiente para revisarlos |
 | | [Conclusión](99-conclusion.md) | Lo que hiciste y por qué funciona |
 
 Este tutorial es también el test de integración de TUKU: `tests/tutorial/scripts/test-tui.py tutorial` lo corre entero con un agente, y `tutorial-pyme` corre el otro con el mismo motor. La medición de cada chequeo y de cada capítulo es CUMPLE, PARCIAL o ERROR.

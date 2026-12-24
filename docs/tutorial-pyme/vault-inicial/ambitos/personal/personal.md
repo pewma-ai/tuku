@@ -17,9 +17,13 @@ Este texto y la descripción de "Personal" puedes cambiarlos cuando quieras, as�
 Ninguno por ahora.
 
 ## Resumen reciente
-### Agosto, 2026
-- Tuku instalado
+- Nada por ahora
 
 ## Histórico
-*(previo a Mayo, 2026)*
 - Nada por ahora
+
+## Esta semana
+### Lunes 10 de agosto
+- Instalé Tuku.
+
+## Actividad reciente

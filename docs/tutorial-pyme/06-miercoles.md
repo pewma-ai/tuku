@@ -51,7 +51,6 @@ Cierra el agente y ábrelo de nuevo, para que lea el `AGENTS.md` nuevo.
 
 > [!check] Qué debería pasar
 > - `PENDIENTES.md` tiene la fila, con `Vence` 2026-08-14.
-> - `AHORA.md` tiene su `**Pendiente:**` con el mismo texto.
 
 El Liceo Andes aparece una sola vez: todavía no es un frente. Si el agente te propone un ámbito, dile que por ahora no.
 

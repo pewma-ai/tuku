@@ -2,7 +2,7 @@
 
 > Abrir, fechar y cerrar un compromiso.
 
-Un **pendiente** es un compromiso abierto. Vive en una fila de `PENDIENTES.md`, la única fuente de lo que está por hacer, y deja además un registro `**Pendiente:**` en `AHORA.md`. La fila y el registro dicen lo mismo, palabra por palabra.
+Un **pendiente** es un compromiso abierto. Vive en una fila de `PENDIENTES.md`, la única fuente de lo que está por hacer, y arriba de `AHORA.md` se ve lo que vence pronto. Cuando lo cierras, queda un registro `**Pendiente:**` en `AHORA.md` con el mismo texto.
 
 ## Un compromiso dicho al pasar
 
@@ -17,10 +17,10 @@ Un **pendiente** es un compromiso abierto. Vive en una fila de `PENDIENTES.md`, 
 > Sí.
 
 > [!check] Qué debería pasar
-> - `AHORA.md` tiene `**Pendiente:** enviar la cotización a Colegio Los Robles`, y el «se la mando» no quedó como otro registro.
-> - `PENDIENTES.md` tiene su fila, con el mismo texto y `Vence` 2026-08-18.
+> - `PENDIENTES.md` tiene la fila «enviar la cotización a Colegio Los Robles», con `Vence` 2026-08-18.
+> - El «se la mando» no quedó como registro en `AHORA.md`.
 
-Una frase puede traer un hecho y un compromiso, y el agente los separa. El compromiso en prosa se propone y nace con tu sí. Que el texto de la fila sea idéntico al del registro importa: cerrar un pendiente es repetir su texto.
+Una frase puede traer un hecho y un compromiso, y el agente los separa. El compromiso en prosa se propone y nace con tu sí. El texto de la fila importa: cerrar un pendiente es repetirlo.
 
 ## Con día y hora
 
@@ -54,9 +54,8 @@ Un pendiente sin fecha cuelga de un **horizonte**, un escalón de la escalera qu
 > - `AHORA.md` tiene el cierre `**Pendiente:** ~~enviar la cotización a Colegio Los Robles~~` con la explicación al lado, y el monto quedó escrito.
 > - No hay otro registro que cuente el envío: el cierre ya lo dice.
 > - La fila ya no está en `PENDIENTES.md`.
-> - El registro que abrió el compromiso sigue ahí, porque es historia de otro momento.
 
-Un mismo comando retira la fila y escribe el cierre. Si abres y cierras el mismo día, queda solo el cierre.
+Un mismo comando retira la fila y escribe el cierre.
 
 ## Lo que ya estaba hecho
 

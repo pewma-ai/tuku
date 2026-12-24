@@ -32,7 +32,7 @@ Un nombre que se repite en pocos días sugiere un frente. El agente lo propone, 
 > [!check] Qué debería pasar
 > - Existe `ambitos/colegio-los-robles/colegio-los-robles.md`, con `keywords: [don-rodolfo, los-robles]`.
 > - Bajo el martes 11 hay un registro `**Decisión:** abrí el ámbito`, con el enlace al ámbito nuevo.
-> - El agente te muestra los dos registros del lunes que nombran a Los Robles, el pedido y el pendiente, y te pregunta si los mueve.
+> - El agente te muestra el registro del lunes que nombra a Los Robles y el pendiente de la cotización, y te pregunta si los mueve.
 
 Las **keywords** son las palabras que delatan el ámbito sin nombrarlo: «hablé con don Rodolfo» cae en Los Robles. Abrir un ámbito no cambia lo ya escrito; moverlo lo decides tú.
 
@@ -40,7 +40,7 @@ Las **keywords** son las palabras que delatan el ámbito sin nombrarlo: «hablé
 > Sí, muévelos.
 
 > [!check] Qué debería pasar
-> - Los dos registros del lunes apuntan a `colegio-los-robles`, con su hora y su texto intactos.
+> - El registro del lunes apunta a `colegio-los-robles`, con su hora y su texto intactos.
 > - La fila del pendiente en `PENDIENTES.md` también cambió de ámbito.
 > - La página del ámbito muestra el pendiente, traído de `ambitos/RESUMEN-AMBITOS.md`.
 

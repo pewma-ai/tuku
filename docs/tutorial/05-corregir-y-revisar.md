@@ -4,15 +4,15 @@
 
 Te equivocas, o el agente te entiende mal. Corregir también se dicta.
 
-## Corregir un registro y su pendiente
+## Corregir un pendiente
 
 > [!tip] Dile a tu agente
 > La reunión de apoderados de la Emilia no era a las siete, es a las seis y media.
 
 > [!check] Qué debería pasar
-> - El registro y la fila de `PENDIENTES.md` dicen «seis y media», los dos.
+> - La fila de `PENDIENTES.md` dice «seis y media», y ya no dice «a las siete».
 
-Si uno cambiara y el otro no, el pendiente ya no se podría cerrar, porque cerrar es repetir su texto. Por eso corregir es un solo comando. Corrige el texto: las columnas `Vence` y `Creado` se quedan como estaban, porque todavía no hay un comando que las cambie.
+Corregir es un comando, y corrige el texto: las columnas `Vence` y `Creado` se quedan como estaban, porque todavía no hay un comando que las cambie.
 
 ## Renombrar un ámbito
 
@@ -79,8 +79,8 @@ El vault es tuyo y lo puedes editar con cualquier programa. Lo que el agente no 
 > ```
 
 > [!check] Qué debería pasar
-> - Reporta que un registro `**Pendiente:**` de `AHORA.md` no tiene su fila, y la corrección.
+> - Reporta que una vista de pendientes no coincide con `PENDIENTES.md`, y la corrección.
 
-`doctor` cruza `AHORA.md` con `PENDIENTES.md` y avisa cuando dejan de coincidir.
+`doctor` cruza las vistas con `PENDIENTES.md` y avisa cuando dejan de coincidir.
 
 Siguiente: [6. El día completo](06-el-dia-completo.md).

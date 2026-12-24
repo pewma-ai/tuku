@@ -13,3 +13,4 @@ command: tuku regenerate todo
 ## Personal
 
 > [!todo] Pendientes en **Personal** ^personal
+> <!-- Autogenerado desde PENDIENTES.md -->

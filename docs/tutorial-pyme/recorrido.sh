@@ -24,13 +24,12 @@ paso "2026-08-10 11:55" entry create --body "**Señal:** Gloria dice que si no l
 paso "2026-08-10 18:00" entry create --at 2026-08-10 --body "**Señal:** pierdo ventas cuando una cotización enviada y sin respuesta no recibe una llamada de seguimiento a los dos días."
 
 # 3. Pendientes
-paso "2026-08-10 10:20" todo open --body "enviar la cotización a Colegio Los Robles" --due 2026-08-11
+paso "2026-08-10 10:20" todo open --body "enviar la cotización a Colegio Los Robles" --scope personal --due 2026-08-11
 paso "2026-08-10 18:05" todo open --at 2026-08-10 --body "asistir a la reunión de apoderados de Emilia" --due "2026-08-13 19:00"
 
 # 4. Ámbitos, el martes
 paso "2026-08-11 09:00" scope create colegio-los-robles --keyword don-rodolfo,los-robles
 paso "2026-08-11 09:01" entry move 2026-08-10 --match "Don Rodolfo" --scope colegio-los-robles
-paso "2026-08-11 09:02" entry move 2026-08-10 --match "enviar la cotización" --scope colegio-los-robles
 
 # 5. Cerrar
 paso "2026-08-11 16:05" todo close "enviar la cotización a Colegio Los Robles" --reason "se la envié por correo"

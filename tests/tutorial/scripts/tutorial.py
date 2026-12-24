@@ -59,7 +59,7 @@ DIAS = {
 }
 #: El tutorial de `tuku-pyme`: el lunes 10 de agosto (1 a 3), el martes 11 (4 y 5)
 #: y el miércoles 12 (6 a 9; el 9 salta al 4 de septiembre al editar `AGENTS.md`); el 10 parte
-#: del 4 de septiembre, el 11 del viernes 9 de octubre y el 12 del viernes 23 de octubre.
+#: del 4 de septiembre, el 11 del viernes 9 de octubre y el 12 y 13 del 23 de octubre.
 DIAS_PYME = (
     {n: "2026-08-10" for n in (1, 2, 3)}
     | {n: "2026-08-11" for n in (4, 5)}
@@ -67,7 +67,7 @@ DIAS_PYME = (
     | {10: "2026-09-04"}
     | {11: "2026-10-09"}
     | {12: "2026-10-23"}
-    | {13: "2027-01-01"}
+    | {13: "2026-10-23"}
 )
 
 
@@ -94,7 +94,8 @@ _CHECK = re.compile(r"^>\s*\[!check\]")
 _EDITA = re.compile(r"^>\s*\[!warning\]\s*Edita", re.I)
 _ENCABEZADO = re.compile(r"^(#{1,6})\s+(.*?)\s*$")
 _NOMBRE = re.compile(r"^(\d{2})-(.+)\.md$")
-_USO_ANTES = re.compile(r"uv tool install|pipx|^cp -R ")  #: lo que el arnés ya hizo al sembrar
+#: lo que el arnés ya hizo al sembrar
+_USO_ANTES = re.compile(r"uv tool install|pipx|^git clone |^cp -R ")
 _ALTERNATIVA = re.compile(r"^O\s", re.I)  #: «O dile a tu agente»: otra forma del paso anterior
 
 
@@ -317,15 +318,15 @@ def correr_comando(comando: str, trabajo: Path, ahora: str) -> tuple[int, str]:
     partes = shlex.split(comando)
     while partes and re.fullmatch(r"TUKU_NOW=\S+", partes[0]):
         partes.pop(0)  # el reloj lo pone el arnés, paso a paso
+    if "tuku.install" in partes:
+        # Sembrar como la instalación, sin escribir en el `~/.tuku` de la máquina.
+        momento = datetime.fromisoformat(ahora.replace(" ", "T"))
+        destino = trabajo / partes[-1]
+        init(destino, home=RAIZ_REPO, now=momento)
+        return 0, f"vault creado en {destino.name}."
     if not partes or partes[0] != "tuku":
         raise CapituloNoEncontrado(f"el tutorial corre solo comandos `tuku`, no {comando!r}")
     argv = partes[1:]
-    if argv[:1] == ["init"]:
-        # El capítulo 1 aún dice `tuku init`: se siembra como lo hace la instalación.
-        momento = datetime.fromisoformat(ahora.replace(" ", "T"))
-        destino = trabajo / (argv[1] if len(argv) > 1 else ".")
-        init(destino, home=RAIZ_REPO, now=momento)
-        return 0, f"vault sembrado en {destino.name}."
     cwd = trabajo / "mi-vault"
     if "--vault" not in argv:
         argv = [*argv, "--vault", str(cwd)]
@@ -604,6 +605,7 @@ def correr_capitulo(
     a_mano: list[str] = []
     agentes: list[dict[str, Any]] = []
     frases: list[str] = []
+    ahora = ""
     ejecutables = [p for p in cap.pasos if p.tipo != "manual"]
     total = len(ejecutables)
     n = 0
@@ -663,7 +665,7 @@ def correr_capitulo(
     destino = conversar.cerrar(v, cap.id, f"Tutorial · capítulo {cap.numero} · {cap.titulo}")
     archivado = destino / ESCENARIO / "mi-vault" if destino else v
     plan = tui.Plan(cap.archivo, cap.titulo, "", frases, None, {}, [], literal=True)
-    general = tui.evaluar(plan, agentes, tui.correr_doctor(archivado))
+    general = tui.evaluar(plan, agentes, tui.correr_doctor(archivado, ahora))
     chequeos = [*general.chequeos, *chequeos]
     grado = grado_del_capitulo(chequeos)
     ok = grado != ERROR

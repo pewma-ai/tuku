@@ -1,6 +1,6 @@
 # 9. Cadencias
 
-> Lo que vuelve cada cierto tiempo se dicta una vez, y el asistente abre su pendiente cuando se acerca el día.
+> Lo que vuelve cada cierto tiempo se dicta una vez, y el conserje abre su pendiente cuando se acerca el día.
 
 Una **cadencia** es una regla del ámbito: «el día 10 de cada mes». No es un pendiente: el pendiente nace cuando el día entra en la ventana de siete días de `AHORA.md`.
 
@@ -14,7 +14,7 @@ Una **cadencia** es una regla del ámbito: «el día 10 de cada mes». No es un 
 > - El capítulo dice `**Cuándo:** el día 10 de cada mes`, `**Emite:** pendiente con fecha` y un `**Texto:**` en infinitivo que nombra el pago de Previred.
 > - `PENDIENTES.md` no cambió.
 
-## El asistente
+## El conserje
 
 Pasa al viernes 4 de septiembre. Edita la fecha de la simulación en `AGENTS.md`:
 
@@ -27,22 +27,22 @@ Pasa al viernes 4 de septiembre. Edita la fecha de la simulación en `AGENTS.md`
 > AGENTS.md: reemplaza "TUKU_NOW=2026-08-12" por "TUKU_NOW=2026-09-04"
 > ```
 
-En producción un cron invoca al agente cada mañana. Aquí lo invocas tú, pidiendo el modo asistente:
+El **conserje** es uno de los agentes del vault: se le habla por su nombre.
 
-> [!tip] Dile a tu agente, en modo asistente
-> Modo asistente: corre tus tareas.
+> [!tip] Dile a tu agente
+> Conserje, revisa las cadencias y abre lo que toque.
 
 > [!check] Qué debería pasar
 > - `PENDIENTES.md` tiene una fila nueva en `personal`, con `Vence` 2026-09-10 y un detalle que nombra el pago de Previred.
-> - `AHORA.md` tiene su `**Pendiente:**` con el mismo texto.
+> - Arriba de `AHORA.md`, el recuadro de pendientes de los próximos 7 días lo lista.
 > - `ambitos/personal/CADENCIAS.md` tiene `**Emitida hasta:**` con una fecha igual o posterior a 2026-09-10.
 
 ## Una segunda vez
 
-> [!tip] Dile a tu agente, en modo asistente
-> Modo asistente: corre tus tareas.
+> [!tip] Dile a tu agente
+> Conserje, revisa las cadencias otra vez.
 
 > [!check] Qué debería pasar
-> - Ningún archivo cambió.
+> - `PENDIENTES.md` no cambió: sigue habiendo una sola fila de Previred.
 
 El cursor `Emitida hasta` evita abrir dos veces la misma ocurrencia.

@@ -42,11 +42,11 @@ Y debajo, una o dos líneas con el porqué. Cuando te toca editar un archivo a t
 | 6 | [Un tercer día](06-miercoles.md) | El miércoles: lo que llega de afuera, con sus señales y pendientes |
 | 7 | [Notas](07-notas.md) | Lo que vale más allá de un día, con ámbito o sin él |
 | 8 | [Revisar](08-revisar.md) | Qué revisa `tuku doctor` y qué pasa si editas a mano |
-| 9 | [Cadencias](09-cadencias.md) | Lo que vuelve cada mes se dicta una vez y el asistente abre su pendiente |
-| 10 | [El tick](10-el-tick.md) | El asistente corre su día cada mañana, lo anota en su bitácora y no recupera lo que durmió |
-| 11 | [Períodos](11-periodos.md) | El asistente marca el período en curso, lo prepara cada día para el siguiente y abre lo que trae uno nuevo |
-| 12 | [El reporte](12-el-reporte.md) | Al cerrar un período el asistente escribe su reporte y el plan del siguiente, y te deja un pendiente para revisarlos |
-| 13 | [El trimestre y lo aprendido](13-trimestre-y-aprendizaje.md) | Al terminar un trimestre el asistente resume los reportes de sus períodos, y anota lo que aprende de ti con los registros que lo sostienen |
+| 9 | [Cadencias](09-cadencias.md) | Lo que vuelve cada mes se dicta una vez y el conserje abre su pendiente |
+| 10 | [La ronda del día](10-el-tick.md) | El conserje corre su día y lo anota en su bitácora |
+| 11 | [Períodos](11-periodos.md) | El equipo marca el período en curso, deja preparado el que sigue y abre lo que trae uno nuevo |
+| 12 | [El reporte](12-el-reporte.md) | Al cerrar un período el contralor escribe su reporte y el estratega el plan del siguiente |
+| 13 | [Lo aprendido](13-lo-aprendido.md) | Lo que el equipo aprende de ti queda escrito y lo puedes corregir |
 
 ## Para desarrollo
 
