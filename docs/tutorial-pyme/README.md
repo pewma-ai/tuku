@@ -2,11 +2,11 @@
 
 > Tres días de trabajo de Andrea, dictados a un agente. Cada paso dice qué decirle, qué debería pasar y por qué.
 
-Vas a abrir un agente sobre el vault de Andrea y hablarle como le hablarías a un secretario. Tú hablas, el agente decide qué hacer y `tuku` escribe los archivos. Al final tienes el vault de `tuku-pyme` rehecho desde cero.
+Le hablas a un agente sobre el vault de Andrea como a un secretario, y al final tienes `tuku-pyme` rehecho desde cero.
 
 ## Quién es Andrea
 
-Tiene una pyme de distribución de material educacional y trabaja sola. Su cliente es el Colegio Los Robles, donde la atiende don Rodolfo; le compra a la Importadora Andina, donde habla con Gloria; y tiene una hija, la Emilia. Es el lunes 10 de agosto de 2026, y acaba de instalar TUKU.
+Andrea distribuye material educacional y trabaja sola: su cliente es el Colegio Los Robles (don Rodolfo), le compra a la Importadora Andina (Gloria) y tiene una hija, la Emilia. Es el lunes 10 de agosto de 2026 y acaba de instalar TUKU.
 
 ## Cómo se lee cada capítulo
 
@@ -28,7 +28,7 @@ Y debajo, una o dos líneas con el porqué. Cuando te toca editar un archivo a t
 
 `deshacer` devuelve el archivo a como estaba cuando termina el paso.
 
-**Este tutorial describe cómo debe funcionar TUKU con este vault.** Si algo de un `check` no pasa, es un defecto del vault, de `tuku` o del tutorial: anótalo.
+**Este tutorial describe cómo debe funcionar TUKU con este vault.** Un `check` que no pasa es un defecto: anótalo.
 
 ## Capítulos
 
@@ -50,7 +50,7 @@ Y debajo, una o dos líneas con el porqué. Cuando te toca editar un archivo a t
 
 ## Para desarrollo
 
-[`recorrido.sh`](recorrido.sh) hace lo mismo sin agente: instala un vault en una carpeta nueva, le pone encima el [vault inicial](vault-inicial/), corre los comandos que el agente debería correr y termina con `tuku doctor`. Sirve para ver qué escribe `tuku` cuando el agente acierta.
+[`recorrido.sh`](recorrido.sh) hace lo mismo sin agente, con los comandos que el agente debería correr, y termina con `tuku doctor`.
 
 ```bash
 docs/tutorial-pyme/recorrido.sh ../pyme-replica

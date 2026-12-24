@@ -2,9 +2,9 @@
 
 > Las primeras semanas de trabajo de Andrea, dictadas a un agente. Cada paso dice qué decirle, qué debería pasar y por qué.
 
-Vas a instalar TUKU, abrir un agente sobre una carpeta y hablarle como le hablarías a un secretario. Tú hablas. El agente decide qué comando `tuku` corresponde. El comando escribe los archivos. Al final, el equipo de agentes del vault abre lo que vuelve cada mes y escribe tus reportes.
+Instalas TUKU y le hablas a un agente como a un secretario: él decide el comando y el comando escribe.
 
-Toma menos de una hora. Puedes pausar en cualquier capítulo: lo que lleves escrito queda utilizable.
+Toma menos de una hora y puedes pausar en cualquier capítulo.
 
 ## Cómo se lee cada capítulo
 
@@ -32,15 +32,15 @@ Cuando te pido tocar un archivo tú, lo ves así. El bloque `edit` dice la edici
 
 `deshacer` devuelve el archivo a como estaba cuando termina el paso.
 
-**Este tutorial describe cómo debe funcionar TUKU.** Si algo de un `check` no pasa, es un defecto del sistema o del tutorial: anótalo. Por eso sirve también de prueba.
+**Este tutorial describe cómo debe funcionar TUKU.** Un `check` que no pasa es un defecto: anótalo.
 
 ## Sobre el comando `tuku`
 
-Tu agente lo usa por debajo y tú casi nunca lo escribes. Tú corres solo dos: instalar (`python -m tuku.install`) y revisar (`tuku doctor`). Los capítulos 11 a 13 simulan el paso de los días; en tu vault basta esperar.
+Tú corres solo dos comandos: instalar (`python -m tuku.install`) y revisar (`tuku doctor`). Los capítulos 11 a 13 simulan el paso de los días.
 
 ## Quién es Andrea
 
-Vende insumos escolares a colegios y trabaja sola. Sus clientes son Los Robles y el Liceo Andes, compra a la Importadora Andina y tiene una hija, la Emilia. Es el lunes 17 de agosto de 2026. Su lunes te da las frases para dictar, y cada capítulo sigue en el vault del anterior. El tutorial de [`tuku-pyme`](../tutorial-pyme/README.md) cuenta sus tres primeros días partiendo de un vault ya instalado; este parte de la instalación y sigue unas semanas.
+Andrea vende insumos escolares y trabaja sola: sus clientes son Los Robles y el Liceo Andes, compra a la Importadora Andina y tiene una hija, la Emilia. Es el lunes 17 de agosto de 2026. Cada capítulo sigue en el vault del anterior. [`tuku-pyme`](../tutorial-pyme/README.md) parte de un vault ya instalado; este parte de la instalación.
 
 ## Capítulos
 
@@ -61,4 +61,4 @@ Vende insumos escolares a colegios y trabaja sola. Sus clientes son Los Robles y
 | 13 | [El reporte](13-el-reporte.md) | Al cambiar de período el contralor redacta el reporte del que terminó y el estratega el plan del que empieza, y te dejan un pendiente para revisarlos |
 | | [Conclusión](99-conclusion.md) | Lo que hiciste y por qué funciona |
 
-Este tutorial es también el test de integración de TUKU: `tests/tutorial/scripts/test-tui.py tutorial` lo corre entero con un agente, y `tutorial-pyme` corre el otro con el mismo motor. La medición de cada chequeo y de cada capítulo es CUMPLE, PARCIAL o ERROR.
+Es además el test de integración: `tests/tutorial/scripts/test-tui.py tutorial` lo corre con un agente y mide cada chequeo como CUMPLE, PARCIAL o ERROR.

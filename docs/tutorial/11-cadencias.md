@@ -2,7 +2,7 @@
 
 > Lo que vuelve cada mes se dicta una vez, y el conserje abre su pendiente cuando se acerca el día.
 
-Una **cadencia** es una regla de un ámbito: «el día 10 de cada mes». No es un pendiente: el pendiente nace cuando ese día entra en la ventana de siete días de `AHORA.md`, y lo abre el **conserje**, uno de los agentes del vault. Se le habla por su nombre.
+Una **cadencia** es una regla de un ámbito: «el día 10 de cada mes». Su pendiente lo abre el **conserje** cuando el día entra en la ventana de siete días. A los agentes se les habla por su nombre.
 
 Es el viernes 4 de septiembre.
 
@@ -16,7 +16,7 @@ Es el viernes 4 de septiembre.
 > - El capítulo dice `**Cuándo:** el día 10 de cada mes`, `**Emite:** pendiente con fecha` y un `**Texto:**` en infinitivo que nombra el pago del arriendo.
 > - `PENDIENTES.md` no cambió.
 
-La cadencia es un archivo tuyo, sin comando. Todavía no hay pendiente.
+La cadencia es un archivo tuyo y todavía no hay pendiente.
 
 ## El conserje
 
@@ -28,7 +28,7 @@ La cadencia es un archivo tuyo, sin comando. Todavía no hay pendiente.
 > - Arriba de `AHORA.md`, el recuadro de pendientes de los próximos 7 días lo lista.
 > - `ambitos/personal/CADENCIAS.md` tiene `**Emitida hasta:**` con una fecha igual o posterior a 2026-09-10.
 
-El conserje corre `tuku agents cadences`: abre lo que toca. El cursor `Emitida hasta` evita abrir dos veces la misma ocurrencia.
+`tuku agents cadences` abre lo que toca, y `Emitida hasta` evita abrirlo dos veces.
 
 ## Una segunda vez
 

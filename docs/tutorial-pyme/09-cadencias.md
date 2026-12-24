@@ -2,7 +2,7 @@
 
 > Lo que vuelve cada cierto tiempo se dicta una vez, y el conserje abre su pendiente cuando se acerca el día.
 
-Una **cadencia** es una regla del ámbito: «el día 10 de cada mes». No es un pendiente: el pendiente nace cuando el día entra en la ventana de siete días de `AHORA.md`.
+Una **cadencia** es una regla del ámbito: «el día 10 de cada mes». El pendiente nace cuando el día entra en la ventana de siete días de `AHORA.md`.
 
 ## Dictar la cadencia
 

@@ -2,7 +2,7 @@
 
 > Un cliente que se repite se vuelve un frente propio.
 
-Hasta ahora todo cayó en `personal`. Un **ámbito** es un frente con identidad propia: un cliente, la casa, la Emilia.
+Todo cayó en `personal`. Un **ámbito** es un frente con identidad propia: un cliente, la casa, la Emilia.
 
 Pasa al martes. Edita la fecha de la simulación en `AGENTS.md`:
 
@@ -24,7 +24,7 @@ Cierra el agente y ábrelo de nuevo, para que lea el `AGENTS.md` nuevo.
 > - Te recuerda que la cotización a Los Robles vence hoy, y la reunión de la Emilia el jueves.
 > - Nota que Colegio Los Robles e Importadora Andina se repiten en los registros del lunes y te propone darles un ámbito.
 
-Un nombre que se repite en pocos días sugiere un frente. El agente lo propone, a veces con un padre que los agrupe, como `negocio`; tú decides.
+Un nombre que se repite sugiere un frente. El agente lo propone, a veces con un padre como `negocio`, y tú decides.
 
 > [!tip] Respóndele
 > Abre Colegio Los Robles como ámbito, al lado de personal. Cuando hable de don Rodolfo o de Los Robles, es de ahí.
@@ -34,7 +34,7 @@ Un nombre que se repite en pocos días sugiere un frente. El agente lo propone, 
 > - Bajo el martes 11 hay un registro `**Decisión:** abrí el ámbito`, con el enlace al ámbito nuevo.
 > - El agente te muestra el registro del lunes que nombra a Los Robles y el pendiente de la cotización, y te pregunta si los mueve.
 
-Las **keywords** son las palabras que delatan el ámbito sin nombrarlo: «hablé con don Rodolfo» cae en Los Robles. Abrir un ámbito no cambia lo ya escrito; moverlo lo decides tú.
+Las **keywords** delatan el ámbito sin nombrarlo: «don Rodolfo» cae en Los Robles. Lo ya escrito se mueve solo si lo decides.
 
 > [!tip] Respóndele
 > Sí, muévelos.

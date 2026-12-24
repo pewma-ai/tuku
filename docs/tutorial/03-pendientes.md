@@ -2,7 +2,7 @@
 
 > Abrir, fechar y cerrar un compromiso.
 
-Un **pendiente** es un compromiso abierto. Vive en una fila de `PENDIENTES.md`, la única fuente de lo que está por hacer, y arriba de `AHORA.md` se ve lo que vence pronto. Cuando lo cierras, queda un registro `**Pendiente:**` en `AHORA.md` con el mismo texto.
+Un **pendiente** es un compromiso abierto: una fila de `PENDIENTES.md`. Al cerrarlo queda un registro `**Pendiente:**` con el mismo texto.
 
 ## Un compromiso dicho al pasar
 
@@ -20,7 +20,7 @@ Un **pendiente** es un compromiso abierto. Vive en una fila de `PENDIENTES.md`, 
 > - `PENDIENTES.md` tiene la fila «enviar la cotización a Colegio Los Robles», con `Vence` 2026-08-18.
 > - El «se la mando» no quedó como registro en `AHORA.md`.
 
-Una frase puede traer un hecho y un compromiso, y el agente los separa. El compromiso en prosa se propone y nace con tu sí. El texto de la fila importa: cerrar un pendiente es repetirlo.
+El compromiso dicho al pasar se propone y nace con tu sí. Cerrarlo es repetir su texto.
 
 ## Con día y hora
 
@@ -43,7 +43,7 @@ Una frase puede traer un hecho y un compromiso, y el agente los separa. El compr
 > - La fila tiene el horizonte `fin de mes` y la columna `Vence` vacía.
 > - Nadie inventó un «31 de agosto».
 
-Un pendiente sin fecha cuelga de un **horizonte**, un escalón de la escalera que defines en `Valores`, en el libro de estilo: `esta semana`, `próxima semana`, `fin de mes`. Si no dices nada, nace en `esta semana`. El plazo de un escalón se cuenta desde `Creado`, y pasado el plazo el pendiente figura como atrasado.
+Un pendiente sin fecha cuelga de un **horizonte** (`Valores`): sin decir nada, `esta semana`. El plazo se cuenta desde `Creado`, y pasado figura atrasado.
 
 ## Cerrar
 
@@ -66,7 +66,7 @@ Un mismo comando retira la fila y escribe el cierre.
 > - `PENDIENTES.md` no tiene filas nuevas y las que había siguen iguales.
 > - `AHORA.md` tiene un registro directo, sin `**Pendiente:**`.
 
-Eso nunca fue un pendiente. Inventar uno para poder cerrarlo falsearía tu historial.
+Inventar un pendiente para poder cerrarlo falsea tu historial.
 
 ## Lo que no es firme
 
@@ -76,6 +76,6 @@ Eso nunca fue un pendiente. Inventar uno para poder cerrarlo falsearía tu histo
 > [!check] Qué debería pasar
 > - Ningún archivo cambió.
 
-Solo un hecho firme escribe. Un «quizás» se conversa y se queda en la conversación.
+Solo un hecho firme escribe: un «quizás» se queda en la conversación.
 
 Siguiente: [4. Ámbitos y notas](04-ambitos-y-notas.md).

@@ -2,7 +2,7 @@
 
 > Comprometerte con algo y que quede con fecha.
 
-Un **pendiente** es un compromiso abierto. Vive en una fila de `PENDIENTES.md`, y al cerrarlo deja un registro `**Pendiente:**` en `AHORA.md`, con el mismo texto.
+Un **pendiente** es un compromiso abierto: una fila de `PENDIENTES.md`. Al cerrarlo queda un registro `**Pendiente:**` con el mismo texto.
 
 ## Un compromiso dicho al pasar
 
@@ -21,7 +21,7 @@ Un **pendiente** es un compromiso abierto. Vive en una fila de `PENDIENTES.md`, 
 > - El «quedé de» no quedó como registro en `AHORA.md`.
 > - Arriba de los días, el recuadro «Pendientes de los próximos 7 días» la lista.
 
-«Quedé de» es un compromiso en prosa: el agente lo detecta y lo propone, pero el pendiente nace con tu sí. El texto de la fila importa: cerrar es repetirlo.
+«Quedé de» se propone y nace con tu sí. Cerrar es repetir el texto de la fila.
 
 ## Con día y hora
 
@@ -33,7 +33,7 @@ Un **pendiente** es un compromiso abierto. Vive en una fila de `PENDIENTES.md`, 
 > - Arriba de `AHORA.md`, el recuadro de pendientes lo lista.
 > - «Recuérdame» no está en ningún registro.
 
-«Recuérdame» es un pedido explícito, así que el agente lo abre sin preguntar. Esa palabra es para el agente y no es parte del hecho.
+«Recuérdame» es un pedido explícito: se abre sin preguntar, y la palabra no es parte del hecho.
 
 ## Lo que no es firme
 

@@ -2,7 +2,7 @@
 
 > Qué quedó en disco, qué es tuyo y qué es de TUKU.
 
-Necesitas [`uv`](https://docs.astral.sh/uv/) y `git`. Trae TUKU y crea tu primer vault:
+Con [`uv`](https://docs.astral.sh/uv/) y `git`, trae TUKU y crea tu primer vault:
 
 ```bash
 git clone --branch devel https://github.com/pewma-ai/tuku.git
@@ -12,11 +12,11 @@ git clone --branch devel https://github.com/pewma-ai/tuku.git
 uv run --project tuku python -m tuku.install mi-vault
 ```
 
-Es el primero de los dos comandos que corres tú. Crea una carpeta, el **vault**, con todo lo que TUKU necesita para empezar, y deja el comando `tuku` en `~/.tuku/bin`: agrega esa carpeta a tu PATH. No pide configurar nada.
+Crea el **vault**, la carpeta con todo lo necesario, y deja `tuku` en `~/.tuku/bin`: agrega esa carpeta a tu PATH.
 
 ## Mira la carpeta
 
-Todo son archivos de texto y cualquier programa los lee. Para mirarlos conviene [Obsidian](https://obsidian.md): muestra los recuadros de pendientes y lo que una página trae de otra.
+Todo es texto. Para mirarlo conviene [Obsidian](https://obsidian.md), que muestra los recuadros y las transclusiones.
 
 | Archivo | Qué guarda |
 | --- | --- |
@@ -37,7 +37,7 @@ Los nombres en MAYÚSCULAS son de TUKU y los de minúsculas son tuyos.
 > - `ambitos/` tiene una sola carpeta, `personal`.
 > - `PENDIENTES.md` no tiene filas.
 
-Abre `AGENTS.md` y `LIBRO-DE-ESTILO.md` y léelos: en diez minutos sabes todo lo que tu agente sabe, porque el vault no guarda otras instrucciones.
+Lee `AGENTS.md` y `LIBRO-DE-ESTILO.md`: en diez minutos sabes todo lo que sabe tu agente.
 
 ## Abre tu agente
 
@@ -52,7 +52,7 @@ Abre `AGENTS.md` y `LIBRO-DE-ESTILO.md` y léelos: en diez minutos sabes todo lo
 > - Te saluda y te propone la entrevista de instalación con una pregunta sobre quién eres.
 > - Ningún archivo cambió.
 
-La primera vez, el libro de estilo no sabe quién eres y el agente te entrevista antes de registrar nada. Puedes contestar de a una o contarlo todo de una vez:
+La primera vez el agente te entrevista antes de registrar. Contesta de a una o todo junto:
 
 > [!tip] Respóndele
 > Te lo cuento todo de una vez y con eso basta. Vendo material educacional a colegios y quiero que me hables de tú. Intervén cuando algo venza o se me esté olvidando. Trabajo de lunes a viernes y despacho esos días; el sábado y el domingo descanso. Anótalo en mi libro sin más preguntas y no crees ámbitos todavía.
@@ -61,6 +61,6 @@ La primera vez, el libro de estilo no sabe quién eres y el agente te entrevista
 > - En `LIBRO-DE-ESTILO.md`, los capítulos `## El autor` y `## Capacidad y restricciones` cuentan lo que dijiste y ya no llevan la línea `#todo:`.
 > - `ambitos/` sigue con una sola carpeta, `personal`.
 
-Empieza a hablarle. Si necesitas explicarle algo para que funcione, el vault tiene un defecto: anótalo.
+Empieza a hablarle. Si hay que explicarle algo para que funcione, el vault tiene un defecto: anótalo.
 
 Siguiente: [2. Registrar](02-registrar.md).

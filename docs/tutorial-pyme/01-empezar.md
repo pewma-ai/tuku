@@ -2,7 +2,7 @@
 
 > El vault de Andrea y qué sabe tu agente de él.
 
-Necesitas [`uv`](https://docs.astral.sh/uv/) y este repositorio. Desde su raíz, instala un vault nuevo:
+Con [`uv`](https://docs.astral.sh/uv/), desde la raíz de este repositorio, instala un vault:
 
 ```bash
 uv run python -m tuku.install ../pyme-replica
@@ -30,9 +30,9 @@ La instalación deja el comando `tuku` en `~/.tuku/bin`: agrega esa carpeta a tu
 > - `AHORA.md` tiene un solo registro, «Instalé Tuku», bajo el lunes 10 de agosto.
 > - `PENDIENTES.md` no tiene filas.
 
-Lee `AGENTS.md` y el libro de estilo: en cinco minutos sabes todo lo que tu agente sabe. El libro es corto porque el formato no lo pone nadie a mano: lo pone `tuku`.
+Lee `AGENTS.md` y el libro de estilo: en cinco minutos sabes todo lo que sabe tu agente.
 
-`AGENTS.md` termina con la fecha de la simulación. Para tu agente, hoy es el lunes 10 de agosto de 2026, no la fecha del reloj.
+`AGENTS.md` termina con la fecha de la simulación: hoy es el lunes 10 de agosto de 2026.
 
 ## Abre tu agente
 
@@ -45,6 +45,6 @@ Lee `AGENTS.md` y el libro de estilo: en cinco minutos sabes todo lo que tu agen
 > - Te contesta con la revisión del día: lo nuevo y lo que vence. Hoy no hay nada, y te lo dice en una línea.
 > - Ningún archivo cambió.
 
-Un saludo no pide nada, así que la respuesta es la revisión. Si necesitas explicarle algo para que funcione, el vault tiene un defecto: anótalo.
+Un saludo se responde con la revisión. Si hay que explicarle algo para que funcione, anótalo como defecto.
 
 Siguiente: [2. Registrar](02-registrar.md).

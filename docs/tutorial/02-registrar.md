@@ -2,7 +2,7 @@
 
 > Dictas lo que pasó. El comando pone el ámbito y el formato.
 
-Un **registro** es una línea de `AHORA.md`: un hecho, con su ámbito y su hora. Es lo único que escribes sin pensar, porque no necesita decisión tuya.
+Un **registro** es una línea de `AHORA.md`: un hecho, con su ámbito y su hora.
 
 > [!tip] Dile a tu agente
 > Partí revisando la bodega como todos los lunes.
@@ -13,7 +13,7 @@ Un **registro** es una línea de `AHORA.md`: un hecho, con su ámbito y su hora.
 > - No hay una hora inventada: es la de ahora o el momento del día.
 > - El ámbito es `personal`, el único ámbito que existe.
 
-El formato lo pone el comando, no el agente. Pregúntale qué corrió: te mostrará un comando `tuku entry create`. Todo lo que el sistema escribe pasa por un comando, porque un comando da siempre el mismo resultado ([principio 4](../principios.md)).
+El formato lo pone `tuku entry create`: un comando da siempre el mismo resultado ([principio 4](../principios.md)).
 
 ## Una señal
 
@@ -25,7 +25,7 @@ El formato lo pone el comando, no el agente. Pregúntale qué corrió: te mostra
 > - Empieza con `**Señal:**`.
 > - El agente te propone algo que hacer, por ejemplo un pendiente para reponer, y no lo abre.
 
-Una **señal** es un hecho que importa más allá de hoy y pide una acción. La clasificación (`**Señal:**`, `**Decisión:**`) sale del libro de estilo, y es la única decisión del agente en un registro.
+Una **señal** pide una acción. Elegir la clasificación (`**Señal:**`, `**Decisión:**`) es la única decisión del agente en un registro.
 
 > [!tip] Respóndele
 > No, por ahora no.

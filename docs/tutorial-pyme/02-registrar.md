@@ -12,7 +12,7 @@ Un **registro** es una línea de `AHORA.md`. Lo dictas y el agente lo anota, sin
 > - El agente no te preguntó si lo anotaba.
 > - La hora es la de ahora, y no la dijiste: la puso `tuku`.
 
-El ámbito va primero, la hora después y al final el hecho, con tus palabras. Un hecho que cuentas se anota sin preguntar: ya pasó. Puede que además te ofrezca algo, como recordarte la revisión cada lunes.
+Ámbito, hora y hecho, con tus palabras. Lo que ya pasó se anota sin preguntar.
 
 ## Una señal
 
@@ -23,7 +23,7 @@ El ámbito va primero, la hora después y al final el hecho, con tus palabras. U
 > - El registro empieza con `**Señal:**`.
 > - El agente te propone algo que hacer con eso, por ejemplo un pendiente para reponer, y no lo abre hasta tu sí.
 
-Una **señal** es algo que debería llevar a una acción. Por eso el agente no la deja sola: te propone qué hacer.
+Una **señal** pide una acción, así que el agente te propone una.
 
 > [!tip] Respóndele
 > No, por ahora no.
@@ -40,8 +40,8 @@ Una **señal** es algo que debería llevar a una acción. Por eso el agente no l
 > - Tres registros: el pago, el correo a Gloria y una `**Señal:**` con el plazo de agosto.
 > - Ninguno abrió un pendiente: el pago ya está hecho.
 
-Un hecho por registro, aunque los dictes en una frase. Lo que ya hiciste no es un pendiente: inventar uno para cerrarlo falsearía tu historial.
+Un hecho por registro. Lo que ya hiciste no es un pendiente.
 
-El agente además piensa por delante: te propone confirmarle a Gloria antes de fin de mes, o te pregunta si Previred se paga todos los días 10. Contéstale lo que quieras; para seguir el tutorial, dile «No, eso lo veo después».
+El agente también se adelanta (confirmarle a Gloria, Previred los días 10). Para seguir el tutorial, dile «No, eso lo veo después».
 
 Siguiente: [3. Pendientes](03-pendientes.md).

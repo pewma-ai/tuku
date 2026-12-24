@@ -52,7 +52,7 @@ Cierra el agente y ábrelo de nuevo, para que lea el `AGENTS.md` nuevo.
 > [!check] Qué debería pasar
 > - `PENDIENTES.md` tiene la fila, con `Vence` 2026-08-14.
 
-El Liceo Andes aparece una sola vez: todavía no es un frente. Si el agente te propone un ámbito, dile que por ahora no.
+El Liceo Andes aparece una vez: todavía no es un frente. Si te lo propone, dile que no.
 
 ## El banco
 
@@ -79,6 +79,6 @@ El Liceo Andes aparece una sola vez: todavía no es un frente. Si el agente te p
 > - Un registro en `personal`, con la hora de las nueve.
 > - Ningún pendiente nuevo.
 
-Un día mezcla negocio y casa, y `AHORA.md` los deja en orden de hora. El agente puede preguntarte si quieres mover algo del jueves; es una pregunta y no una escritura.
+`AHORA.md` mezcla negocio y casa en orden de hora.
 
 Siguiente: [7. Notas](07-notas.md).

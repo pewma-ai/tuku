@@ -2,7 +2,7 @@
 
 > Lo que el equipo aprende de ti queda escrito en el vault, y puedes leerlo y corregirlo.
 
-Lo que un agente infiere de cómo trabajas vive en `tuku/agents/APRENDIDO.md`, una sección por inferencia. Es un archivo tuyo: lo lees, lo corriges o lo borras.
+Lo que un agente infiere de cómo trabajas va a `tuku/agents/APRENDIDO.md`. Es tuyo: lo corriges o lo borras.
 
 ## Enseñarle algo
 

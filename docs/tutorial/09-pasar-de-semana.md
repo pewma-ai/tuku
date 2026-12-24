@@ -2,7 +2,7 @@
 
 > `AHORA.md` se copia solo al histórico: lo reciente queda a la vista y lo viejo sale, ya guardado en `bitacoras/`.
 
-No hay nada que abrir ni cerrar. `AHORA.md` conserva la semana anterior completa y la actual hasta hoy (`archive_weeks` en los `Valores` del libro de estilo). Cada comando que escribe copia el día que cambió a la bitácora de su año, `bitacoras/AAAA.md`, y el primero que escribe después de esa ventana quita de `AHORA.md` lo más viejo, que ya está allí. Un comando que solo lee no copia ni quita.
+No hay nada que abrir ni cerrar. `AHORA.md` conserva `archive_weeks` semanas; cada comando que escribe copia el día a `bitacoras/AAAA.md`, y el primero fuera de la ventana quita lo más viejo. Leer no copia ni quita.
 
 ## Un lunes cualquiera
 
@@ -26,7 +26,7 @@ No hay nada que abrir ni cerrar. `AHORA.md` conserva la semana anterior completa
 > - `PENDIENTES.md` conserva las filas abiertas, cada una una sola vez.
 > - El recuadro «Pendientes de los próximos 7 días» marca como atrasados los que pasaron de plazo.
 
-Nada se perdió ni se movió por tu mano. Lo que archivó TUKU es lo que escribiste, con sus links recalculados, y los pendientes siguen donde estaban porque no pertenecen a una semana.
+`tuku` archiva lo que escribiste con sus links recalculados. Los pendientes se quedan: no son de una semana.
 
 ## Leer lo archivado
 
@@ -37,6 +37,6 @@ Nada se perdió ni se movió por tu mano. Lo que archivó TUKU es lo que escribi
 > - El agente cuenta la llamada de don Rodolfo y el envío de la cotización, aunque ya estén en `bitacoras/`.
 > - Ningún archivo cambió.
 
-La página de cada ámbito lista su actividad de los últimos doce meses, también la archivada, y enlaza a la bitácora donde está.
+La página de cada ámbito lista su actividad de los últimos `scope_days` días, con enlace a la bitácora.
 
 Siguiente: [10. Lo que nadie pidió](10-lo-que-nadie-pidio.md).

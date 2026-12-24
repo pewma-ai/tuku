@@ -31,7 +31,7 @@ Pregunta dónde quiere su vault. Es una carpeta nueva o vacía, fuera de `tuku-i
 uv run --project tuku-instalador python -m tuku.install RUTA-DEL-VAULT
 ```
 
-Deja el original en `~/.tuku/originales/<versión>/` y el lanzador en `~/.tuku/bin/`.
+Deja el original en `~/.tuku/originales/` y el lanzador en `~/.tuku/bin/`.
 
 ## 3. Dejar `tuku` en el PATH
 
@@ -57,4 +57,4 @@ Si hay un error, muéstralo tal cual y no sigas.
 
 ## 5. Cerrar
 
-Ofrece borrar `tuku-instalador/`: el original ya quedó guardado en `~/.tuku/`. Luego indica a la persona que abra su agente en la carpeta del vault y salude: el vault nuevo parte con una entrevista.
+Ofrece borrar `tuku-instalador/`. Pide a la persona que abra su agente en la carpeta del vault y salude: parte con una entrevista.

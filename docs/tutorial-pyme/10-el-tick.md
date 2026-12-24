@@ -2,7 +2,7 @@
 
 > El conserje corre su día: aplica el período, poda lo viejo, lo anota en su bitácora y abre lo que toca.
 
-El equipo de agentes tiene su rincón en `tuku/agents/`: `TAREAS.md` es su plan de trabajo, `BITACORA.md` lo que hizo y `PIZARRA.md` sus avisos. Arriba de la bitácora, `**Último día procesado:**` dice hasta dónde llegó. `tuku agents day` es la ronda: no empieza el día antes de las 06:00 (`day_starts` en el libro de estilo) y correrlo dos veces el mismo día no cambia nada.
+El equipo tiene su rincón en `tuku/agents/`: `TAREAS.md`, `BITACORA.md` y `PIZARRA.md`. `tuku agents day` es la ronda: parte desde `day_starts` y repetirla no cambia nada.
 
 ## Un día sin novedades
 
@@ -52,6 +52,6 @@ Pasa al lunes 5 de octubre: el conserje no corrió en un mes.
 > - `tuku/agents/BITACORA.md` dice `**Último día procesado:** 2026-10-05`.
 > - `PENDIENTES.md` tiene una sola fila de Previred, con `Vence` 2026-10-10.
 
-Lo atrasado no se emite: una cadencia abre lo que viene, no los pagos de los días que nadie miró.
+Lo atrasado no se emite: una cadencia abre lo que viene.
 
 Siguiente: [11. Períodos](11-periodos.md).

@@ -2,7 +2,7 @@
 
 > Separar tu vida en ámbitos y guardar lo que sabes de una persona.
 
-El **día** guarda lo que pasó. Un **ámbito** dice de qué trata cada cosa, y una **nota** guarda lo que sabes. Son tres ejes distintos ([principio 6](../principios.md)).
+El día guarda lo que pasó, el **ámbito** dice de qué trata y la **nota** guarda lo que sabes ([principio 6](../principios.md)).
 
 ## Un ámbito nuevo
 
@@ -22,7 +22,7 @@ El agente te va a preguntar qué palabras, al mencionarlas, indican que algo es 
 > - `AHORA.md` tiene un registro `**Decisión:** abrí el ámbito`, con el enlace al ámbito nuevo.
 > - El agente te muestra los registros anteriores que nombran a Los Robles y te pregunta si los mueve.
 
-Las **keywords** son las palabras que delatan un ámbito sin nombrarlo. Deciden el ámbito de lo que dictes de ahí en adelante. Lo que ya está escrito se queda donde está, salvo que lo muevas.
+Las **keywords** delatan un ámbito sin nombrarlo. Valen desde ahora: lo escrito se queda donde está salvo que lo muevas.
 
 > [!tip] Respóndele
 > Sí, muévelos.
@@ -47,6 +47,6 @@ Las **keywords** son las palabras que delatan un ámbito sin nombrarlo. Deciden 
 > - La nota termina con `## Ver además`, que enlaza al ámbito `colegio-los-robles` con su motivo.
 > - `AHORA.md` tiene un registro `Escribí la nota` con el enlace a la nota.
 
-La nota guarda lo que sabes de Rodolfo, y el registro, que la escribiste hoy. Consultas la nota en marzo sin releer agosto.
+La nota guarda lo que sabes de Rodolfo y el registro, que la escribiste hoy. En marzo la consultas sin releer agosto.
 
 Siguiente: [5. Corregir y revisar](05-corregir-y-revisar.md).

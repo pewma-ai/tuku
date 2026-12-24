@@ -12,7 +12,7 @@ Esta guía la sigues tú, el agente, con la persona presente. Lee la que viene e
 
 - Pide que cierren Obsidian, otros editores y los demás agentes del vault: nadie más escribe mientras actualizas.
 - Corre `tuku doctor` en el vault y anota los hallazgos, para distinguir los que ya estaban.
-- Ofrece una copia completa del vault junto a él. El respaldo del paso 4 guarda solo lo que cambia.
+- Ofrece una copia completa del vault: el respaldo del paso 4 guarda solo lo que cambia.
 
 Este camino sirve para un vault que ya trae `tuku/`. Sin esa carpeta, `tuku.update` lo rechaza: avisa y detente.
 
@@ -23,7 +23,7 @@ En una carpeta fuera del vault:
 - macOS y Linux: `curl -fsSL https://raw.githubusercontent.com/pewma-ai/tuku/devel/instalar/instalar.sh | sh`
 - Windows: `irm https://raw.githubusercontent.com/pewma-ai/tuku/devel/instalar/instalar.ps1 | iex`
 
-Deja `tuku-instalador/` con el canal `unstable`: el estado actual de TUKU, que puede tener fallas. Dilo antes de seguir.
+Trae el canal `unstable`, que puede tener fallas. Dilo antes de seguir.
 
 ## 3. Comparar
 
@@ -95,6 +95,6 @@ Informa en breve, con las palabras de la persona:
 
 - la versión anterior, la nueva y dónde quedó el respaldo;
 - lo que se fusionó y los archivos que dicen `conserva`, por si alguna mejora conviene proponerla a TUKU;
-- dónde dudaste, qué comando falló y qué hiciste a mano que un comando podría hacer. Con eso se mejora esta guía.
+- dónde dudaste, qué falló y qué hiciste a mano: con eso se mejora esta guía.
 
 Ofrece borrar `tuku-instalador/`.

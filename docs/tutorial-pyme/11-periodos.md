@@ -2,7 +2,7 @@
 
 > El equipo marca en qué período vives, deja preparado el que sigue y abre lo que trae uno nuevo.
 
-Un **período** es el tipo de tiempo que vives: `semana laboral`, `fin de semana`, `vacaciones`. Los nombres los declara el libro de estilo (`periods` en `Valores`) y el ritmo de Andrea está en su capítulo «Capacidad y restricciones». El período en curso es `period` en el frontmatter de `AHORA.md`. Lo cambia una **tarea de período**: una fila de `tuku/agents/TAREAS.md` con `(período: …)` al final, que vence el día en que ese período empieza y que la ronda del conserje aplica esa mañana.
+Un **período** es el tipo de tiempo que vives (`periods` en `Valores`), y va en `period`, en el frontmatter de `AHORA.md`. Lo cambia una **tarea de período** de `tuku/agents/TAREAS.md`, que la ronda del conserje aplica ese día. El ritmo de Andrea está en «Capacidad y restricciones».
 
 ## El viernes
 

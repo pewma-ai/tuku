@@ -2,7 +2,7 @@
 
 > Al terminar un período el contralor deja escrito su reporte, y al empezar otro el estratega deja su plan. Tú los revisas después.
 
-Cada período tiene un archivo, `reportes/AAAA-MM-DD_AAAA-MM-DD_<período>.md`, con las fechas en que empezó y terminó. El plan lo abre `tuku agents plan` sin modelo, con lo que el vault sabe, y el agente redacta lo que pide juicio. El reporte lo redacta el contralor. Los cierres van al revés: primero queda escrito el reporte y después un pendiente para que lo revises tú.
+Cada período tiene su archivo en `reportes/`. `tuku agents plan` abre el plan, el agente redacta lo que pide juicio y el contralor, el reporte. Primero queda escrito y después un pendiente para que lo revises.
 
 ## El día en que vuelve la semana laboral
 

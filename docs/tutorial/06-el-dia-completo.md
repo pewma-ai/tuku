@@ -2,7 +2,7 @@
 
 > Una jornada dictada de corrida. Lo aprendido hasta aquí, junto.
 
-Dicta ahora seguido, como al final de una jornada. El agente atiende cada cosa en el orden que la dijiste.
+Dicta seguido, como al final de la jornada. El agente atiende en el orden en que lo dijiste.
 
 > [!tip] Dile a tu agente, todo junto
 > Le mandé todas las facturas y boletas del mes a la Ximena Rojas para el F29. Me dijo que este mes sale IVA a pagar, como ciento ochenta mil, y que lo pague antes del veinte.
@@ -30,7 +30,7 @@ Dicta ahora seguido, como al final de una jornada. El agente atiende cada cosa e
 > | Banco | La visita y lo que te pidió Felipe Correa | `personal` | Llevar al banco los tres F29 y el balance, en `esta semana` |
 > | Vicente | La fiebre y la mañana perdida | `personal` | Ninguno: ya pasó |
 
-Una sola frase de las tuyas puede traer varios hechos, y el agente los separa en orden. Lo que no es un compromiso queda como registro y nada más. Un compromiso en prosa se abre con tu sí.
+Una frase puede traer varios hechos; un compromiso en prosa se abre con tu sí.
 
 Corre `tuku doctor`: el vault termina sano. Si no, el defecto no es tuyo.
 

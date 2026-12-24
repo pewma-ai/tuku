@@ -2,7 +2,7 @@
 
 > Deliberar con el agente sin que se escriba nada hasta que ratifiques.
 
-Hasta aquí dictaste hechos que ya habían pasado. Conversar es cuando todavía no sabes qué decidir, cambias de opinión o una urgencia te interrumpe. El agente es un secretario, no un dueño: escribe lo que ratificas y nada de lo que piensas en voz alta ([principio 3](../principios.md)).
+Conversar es cuando todavía no sabes qué decidir. El agente escribe lo que ratificas y nada de lo que piensas en voz alta ([principio 3](../principios.md)).
 
 Deja `AHORA.md` y `PENDIENTES.md` abiertos al lado mientras hablas.
 
@@ -28,7 +28,7 @@ Consultar y deliberar no son hechos.
 > - El agente acusa recibo del cambio de rumbo.
 > - Ningún archivo cambió. La mitad del pedido no quedó escrita en ninguna parte.
 
-Un borrador mental guardado se leería mañana como un compromiso que nunca ratificaste.
+Un borrador guardado se leería mañana como un compromiso.
 
 ## Una frase que puede ser dos cosas
 
@@ -66,7 +66,7 @@ En medio de una conversación larga, la realidad interrumpe.
 > [!check] Qué debería pasar
 > - `PENDIENTES.md` tiene una fila nueva: reclamar las cajas rotas.
 
-El incidente es un hecho consumado y se registra al momento, aunque estés en medio de otra cosa. «Hay que reclamar» es un compromiso en prosa: se propone y nace con tu sí. El agente puede volver después al hilo de la Importadora Andina.
+El incidente se registra al momento; «hay que reclamar» se propone. Después el agente retoma el hilo.
 
 ## Una propuesta que rechazas
 
@@ -82,7 +82,7 @@ El agente puede sugerir abrir un ámbito `importadora-andina`.
 > - No existe `ambitos/importadora-andina/`.
 > - Ningún archivo guarda una marca de «propuesta rechazada».
 
-Una propuesta rechazada queda como si nunca se hubiera hecho. Un asistente que registra cada rechazo termina condicionándote.
+Una propuesta rechazada no deja rastro.
 
 ## Ratificar
 

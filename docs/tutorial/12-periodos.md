@@ -2,13 +2,13 @@
 
 > El equipo marca en qué período vives y deja preparado el que sigue.
 
-Un **período** es el tipo de tiempo que vives: `semana laboral`, `fin de semana`, `vacaciones`. Los nombres los declara `periods` en los `Valores` del libro de estilo, y tu ritmo está en su capítulo «Capacidad y restricciones». El período en curso es `period` en el frontmatter de `AHORA.md`. Lo cambia una **tarea de período**: una fila de `tuku/agents/TAREAS.md` con `(período: …)` al final, que vence el día en que ese período empieza y que la ronda del conserje aplica esa mañana.
+Un **período** es el tipo de tiempo que vives (`periods` en `Valores`), y va en `period`, en el frontmatter de `AHORA.md`. Lo cambia una **tarea de período** de `tuku/agents/TAREAS.md`, que la ronda del conserje aplica ese día.
 
 Es el sábado 5 de septiembre.
 
 ## Tu ritmo
 
-Lo contaste al instalar y está en el capítulo «Capacidad y restricciones» del libro. El agente no adivina tu ritmo: lo lee de ahí cada vez que decide el período que sigue. Si cambia, díselo.
+El agente lee tu ritmo en «Capacidad y restricciones». Si cambia, díselo.
 
 ## El primer período
 
@@ -28,6 +28,6 @@ Lo contaste al instalar y está en el capítulo «Capacidad y restricciones» de
 > - `AHORA.md` tiene `period: semana laboral` en su frontmatter.
 > - La tarea del 2026-09-07 ya no está en `tuku/agents/TAREAS.md`.
 
-Cada período deja preparado el siguiente. Si avisas un cambio («mañana parto mis vacaciones hasta el 22»), el agente ajusta esas tareas.
+Cada período deja preparado el siguiente, y el agente ajusta las tareas si avisas un cambio.
 
 Siguiente: [13. El reporte](13-el-reporte.md).

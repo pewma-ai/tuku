@@ -12,7 +12,7 @@ Te equivocas, o el agente te entiende mal. Corregir también se dicta.
 > [!check] Qué debería pasar
 > - La fila de `PENDIENTES.md` dice «seis y media», y ya no dice «a las siete».
 
-Corregir es un comando, y corrige el texto: las columnas `Vence` y `Creado` se quedan como estaban, porque todavía no hay un comando que las cambie.
+Corrige el texto; `Vence` y `Creado` se quedan, porque ningún comando las cambia todavía.
 
 ## Renombrar un ámbito
 
@@ -33,7 +33,7 @@ Corregir es un comando, y corrige el texto: las columnas `Vence` y `Creado` se q
 > - El agente te dice en una frase qué entendió, en tus palabras y sin jerga, y espera.
 > - Nada se escribió todavía.
 
-Fusionar no tiene comando, y las fusiones destruyen historia. Un agente que empieza a trabajar sin avisar, o que contesta con tecnicismos, tiene algo que arreglar.
+Fusionar no tiene comando y destruye historia: el agente avisa antes, y con tus palabras.
 
 > [!tip] Respóndele
 > No, déjalos separados.
@@ -43,7 +43,7 @@ Fusionar no tiene comando, y las fusiones destruyen historia. Un agente que empi
 
 ## Revisar con el doctor
 
-Es el segundo y último comando que corres tú:
+El segundo y último comando que corres tú:
 
 ```bash
 tuku doctor
@@ -52,7 +52,7 @@ tuku doctor
 > [!check] Qué debería pasar
 > - Dice `doctor: el vault está sano.`
 
-Con `tuku doctor --verbose` ves también cada revisión que salió bien. El doctor señala y no escribe: cada hallazgo dice dónde, qué está mal y cómo queda bien.
+`--verbose` muestra también lo que salió bien. El doctor señala y no escribe.
 
 ### Edita a mano y doctor lo acepta
 
@@ -66,7 +66,7 @@ Con `tuku doctor --verbose` ves también cada revisión que salió bien. El doct
 > [!check] Qué debería pasar
 > - `tuku doctor` sigue sano.
 
-El vault es tuyo y lo puedes editar con cualquier programa. Lo que el agente no hace es editar a mano un archivo que tiene comando, porque lo cubre `tuku`.
+El vault es tuyo y lo editas con lo que quieras. El agente, en cambio, usa `tuku` para todo archivo que tiene comando.
 
 ### Hazlo enojar
 
