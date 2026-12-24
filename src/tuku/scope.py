@@ -1216,7 +1216,7 @@ def actualizar(
             archivo.escribir(
                 pagina,
                 KEYWORDS_LINE.sub(
-                    lambda _m: f"keywords: [{', '.join(f'\"{k}\"' for k in todas)}]",
+                    lambda _m: f"keywords: [{', '.join(f'"{k}"' for k in todas)}]",
                     texto,
                     count=1,
                 ),

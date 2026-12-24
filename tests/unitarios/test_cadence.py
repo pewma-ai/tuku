@@ -169,8 +169,7 @@ def test_the_next_occurrence_waits_while_the_previous_pending_is_open(vault: Pat
     # On the due day itself, an upcoming occurrence waits quietly without flagging overdue.
     weekly = vault / "ambitos" / "personal" / "CADENCIAS.md"
     weekly.write_text(
-        CADENCES
-        + "\n## Martes\n\n**Cuándo:** cada martes\n**Emite:** pendiente con fecha\n"
+        CADENCES + "\n## Martes\n\n**Cuándo:** cada martes\n**Emite:** pendiente con fecha\n"
         "**Texto:** cambiar de turno\n",
         encoding="utf-8",
     )
@@ -209,8 +208,7 @@ def test_non_deterministic_cadences_output_prompt_and_hasta_ends_temporary(vault
     assert "si alguna vez voy a Garching, Múnich" in result.mensaje
     # Without **Hasta:** calendar cadences emit while non-deterministic ones stay in the prompt.
     cadences_file.write_text(
-        CADENCES
-        + "\n## Viaje a Garching\n\n**Cuándo:** si alguna vez voy a Garching, Múnich\n"
+        CADENCES + "\n## Viaje a Garching\n\n**Cuándo:** si alguna vez voy a Garching, Múnich\n"
         "**Emite:** pendiente con fecha\n**Texto:** llevar adaptador europeo\n",
         encoding="utf-8",
     )

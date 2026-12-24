@@ -461,9 +461,7 @@ def with_focus_scope(ahora: str, nombre: str, present: bool) -> str:
         nuevos = [*actuales, nombre] if nombre not in actuales else actuales
     if nuevos == actuales:
         return ahora
-    linea = (
-        f"{FOCUS_SCOPES}: [{', '.join(f'\"{n}\"' for n in nuevos)}]" if nuevos else None
-    )
+    linea = f"{FOCUS_SCOPES}: [{', '.join(f'"{n}"' for n in nuevos)}]" if nuevos else None
     salida: list[str] = []
     puesta = False
     i = 0

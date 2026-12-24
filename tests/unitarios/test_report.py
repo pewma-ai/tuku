@@ -110,7 +110,7 @@ def test_plan_chapter_and_build_write_the_plan_and_keep_what_the_agent_wrote() -
         title=core.title_of("vacaciones", date(2026, 10, 10), None),
         fresh={core.PLAN: body},
     )
-    assert text.startswith("---\ntype: Report\ndescription: \"Plan del período vacaciones")
+    assert text.startswith('---\ntype: Report\ndescription: "Plan del período vacaciones')
     assert "to:" not in text
     assert [c.nombre for c in capitulos.separar(text)] == [core.PLAN]
     assert core.pending_chapters(text) == [core.PLAN]

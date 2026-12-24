@@ -154,4 +154,3 @@ def main(argv: list[str] | None = None, *, now: datetime | None = None) -> int:
     ) as e:
         print(f"tuku {args.noun}: {e}", file=sys.stderr)
         return RECHAZO
-

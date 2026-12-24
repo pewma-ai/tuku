@@ -626,9 +626,7 @@ def release(tasks: str, *, level: str) -> tuple[str, int]:
     return _with_state(tasks, rows, "abierta")
 
 
-def diagnose_tasks(
-    tasks: str, *, now: datetime, periods: tuple[str, ...] = ()
-) -> list[str]:
+def diagnose_tasks(tasks: str, *, now: datetime, periods: tuple[str, ...] = ()) -> list[str]:
     """Deterministic checks over `TAREAS.md` for the CONSERJE."""
     rows = parse_tasks(tasks)
     findings: list[str] = []

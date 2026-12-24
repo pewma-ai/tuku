@@ -37,6 +37,7 @@ MESES = [
     "diciembre",
 ]
 
+
 class DestinoNoVacio(Exception):
     """El directorio destino ya tiene contenido y no se pidió `force`."""
 
@@ -193,9 +194,7 @@ def init(
 
     if destino.exists() and any(destino.iterdir()):
         if not force:
-            raise DestinoNoVacio(
-                f"{destino} ya tiene contenido. Elige una carpeta vacía."
-            )
+            raise DestinoNoVacio(f"{destino} ya tiene contenido. Elige una carpeta vacía.")
         shutil.rmtree(destino)
 
     shutil.copytree(origen, destino, dirs_exist_ok=True)

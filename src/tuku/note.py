@@ -514,9 +514,7 @@ def archive_in_vault(
     viejo_rel, nuevo_rel = rel(origen), rel(destino)
     note_text = archivo.leer(origen)
     textos = {
-        p: archivo.leer(p)
-        for p in archivo.vault_markdown(vault)
-        if rel(p) != "notas/index.md"
+        p: archivo.leer(p) for p in archivo.vault_markdown(vault) if rel(p) != "notas/index.md"
     }
 
     destino.parent.mkdir(parents=True, exist_ok=True)

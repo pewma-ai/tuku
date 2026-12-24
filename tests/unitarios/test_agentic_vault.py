@@ -91,9 +91,7 @@ def test_the_tick_works_in_a_vault_without_the_corner_and_creates_it(vault: Path
 def test_the_tick_reads_day_starts_from_the_book(vault: Path) -> None:
     book = vault / "LIBRO-DE-ESTILO.md"
     book.write_text(book.read_text("utf-8").replace('"06:00"', '"08:00"'), encoding="utf-8")
-    assert (
-        "no empieza" in agentic.day_in_vault(vault, now=datetime(2026, 9, 5, 7, 59)).mensaje
-    )
+    assert "no empieza" in agentic.day_in_vault(vault, now=datetime(2026, 9, 5, 7, 59)).mensaje
     assert "procesado" in agentic.day_in_vault(vault, now=datetime(2026, 9, 5, 8, 0)).mensaje
 
 

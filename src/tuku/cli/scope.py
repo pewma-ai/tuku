@@ -137,11 +137,11 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
             "palabra va en kebab-case: minúsculas y guiones en lugar de espacios. Con "
             "`--keyword` solo escribe la página del ámbito, y los registros no cambian. Lo que "
             "ya estaba no se repite, y si nada es nuevo no escribe nada. Con `--focus` fija el "
-            "foco del ámbito: escribe `x-tuku-focus: \"frase\"` en el frontmatter de su "
+            'foco del ámbito: escribe `x-tuku-focus: "frase"` en el frontmatter de su '
             "página, agrega el ámbito a `x-tuku-focus-scopes` en el frontmatter de "
             "`AHORA.md` si falta y rehace el recuadro `Estoy en <período>. Foco:` de "
             "`AHORA.md` y el resumen de ámbitos. La frase es de una línea y de 30 palabras "
-            "como máximo; `--focus \"\"` borra el foco y saca el ámbito de la lista. "
+            'como máximo; `--focus ""` borra el foco y saca el ámbito de la lista. '
             "Repetirlo con la misma frase no escribe nada. Hace falta `--keyword`, "
             "`--focus` o ambos."
         ),

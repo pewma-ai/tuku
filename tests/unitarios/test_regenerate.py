@@ -139,8 +139,7 @@ def test_regenerate_index_genera_indices_preserva_frontmatter_y_es_idempotente(
     )
     assert (
         "- `tuku/agents/<AGENTE>/skills/*`: procedimientos y comandos específicos "
-        "de cada agente."
-        in raiz
+        "de cada agente." in raiz
     )
     assert (
         "- `tuku/agents/<AGENTE>/bitacora/*`: registro de tareas agénticas ejecutadas "
