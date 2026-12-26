@@ -17,6 +17,8 @@ Lo que entra desde fuera del vault pasa por filtro: cruza solo un hito completad
 
 ## Tus skills
 
+Antes de ejecutar una skill, lee su `SKILL.md` completo: ahí están los comandos exactos, formatos y reglas operativas.
+
 Cada skill vive en `skills/<nombre>/SKILL.md` y declara sus permisos explícitos (`reads`, `web`, `writes`), que el CONSERJE verifica:
 
 ```markdown

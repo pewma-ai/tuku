@@ -225,10 +225,11 @@ def test_con_un_todo_en_el_libro_context_trae_la_entrevista_y_no_el_contexto(
     assert sin_tema.startswith("# Antes de trabajar: entrevista de instalación")
     assert "ENTREVISTA" in sin_tema and "UNA pregunta por vez" in sin_tema
     assert "métodos nativos" in sin_tema
-    assert "## El autor\n\n#todo: personalizar este capítulo" in sin_tema
+    assert "## El autor\n\n> [!info] Sección de usuario" in sin_tema
+    assert "#todo: personalizar este capítulo" in sin_tema
     assert "quién es y a qué se dedica" in sin_tema, "las preguntas vienen del libro"
     assert "tuku scope create" in sin_tema, "la entrevista propone los primeros ámbitos"
-    assert "## Capacidad y restricciones\n\n#todo: personalizar este capítulo" in sin_tema
+    assert "## Capacidad y restricciones\n\n> [!info] Sección de usuario" in sin_tema
     assert "tuku agents stylebook set-periods" in sin_tema
     assert "# AHORA.md" not in sin_tema
     assert "#todo:" in context.del_vault(v, "style", now=AHORA).mensaje

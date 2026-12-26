@@ -3,6 +3,7 @@ type: "Agent Log"
 description: "Qué hizo el equipo de agentes, cuándo, y lo que falló o lo sorprendió."
 ---
 
-**Último día procesado:** nunca
+> [!note] Cómo se escribe
+> Una sección `## AAAA-MM-DD` por día (últimos 30 días). Entrada: `- (HH:MM) 🛠️ texto condensado` (solo emoji del agente).
 
-Una sección `## AAAA-MM-DD` por día. Conserva los últimos 30 días.
+**Último día procesado:** nunca

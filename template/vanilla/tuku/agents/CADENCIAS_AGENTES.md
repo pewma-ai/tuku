@@ -5,7 +5,8 @@ description: "Cadencias operativas del equipo de agentes, agrupadas por agente y
 
 # Cadencias de agentes
 
-Cada sección agrupa las tareas periódicas de un agente. El CONSERJE las revisa en su ronda y abre las filas correspondientes en [TAREAS.md](TAREAS.md) cuando entran en ventana. El procedimiento de cada una vive en su skill.
+> [!note] Cómo funciona
+> Agrupadas bajo `## 🧹 AGENTE`, tareas numeradas (`### 1. …`). 🧹 las revisa en su ronda y abre filas en [TAREAS.md](TAREAS.md); el procedimiento vive en cada skill.
 
 ## 🧹 CONSERJE
 
@@ -17,7 +18,7 @@ Cada sección agrupa las tareas periódicas de un agente. El CONSERJE las revisa
 
 ### 2. Revisión de cadencias de agentes
 
-**Cuándo:** cada día
+**Cuándo:** cada día, cada hora entre las 08:00 y las 20:00
 **Emite:** tarea
 **Texto:** ejecutar skill [`revisar-cadencias`](conserje/skills/revisar-cadencias/SKILL.md)
 
@@ -66,3 +67,8 @@ Cada sección agrupa las tareas periódicas de un agente. El CONSERJE las revisa
 **Cuándo:** al abrir cada período productivo (sin considerar vacaciones, descanso, fin de semana, feriados, etc.)
 **Emite:** tarea
 **Texto:** ejecutar skill [`reporte`](contralor/skills/reporte/SKILL.md)
+
+## 🛠️ CUÑADO
+
+> [!info] Sección de usuario
+> Cadencias propias de las skills a medida del cuñado.

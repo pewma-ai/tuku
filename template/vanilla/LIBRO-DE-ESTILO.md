@@ -5,10 +5,13 @@ description: "Cómo se escribe en el vault, con ejemplos."
 
 # Libro de estilo
 
-> [!info] Cómo leer este libro
-> Dice cómo se escribe este vault, y cada regla trae su ejemplo. Los dos primeros capítulos son del usuario: quién es y qué puede hacer. Siguen los capítulos de lo que se escribe (registro, pendiente, cadencia, nota, ámbito y reporte), `Sin decidir` guarda lo que aún no se resuelve y `Valores` fija lo que usan `tuku` y el agente. El formato lo pone `tuku`, que escribe el vault, y `tuku doctor` corrige lo que no calce.
+> [!note] Cómo leer este libro
+> Reglas y ejemplos de este vault. Los dos primeros capítulos describen al autor, los demás son las reglas generales de escritura. `tuku` escribe el formato; `tuku doctor` corrige discrepancias.
 
 ## El autor
+
+> [!info] Sección de usuario
+> Quién es el autor, ocupaciones principales, intereses, breve historia
 
 #todo: personalizar este capítulo
 
@@ -21,9 +24,12 @@ Entrevista al usuario para escribir este capítulo, que dice quién es y cuánto
 
 ## Capacidad y restricciones
 
+> [!info] Sección de usuario
+> Ritmo, horas disponibles, bloques intocables, recursos y entorno de trabajo
+
 #todo: personalizar este capítulo
 
-Entrevista al usuario para escribir este capítulo, que dice qué puede hacer y qué le limita: es lo que el agente consulta para planificar. Escribe sus respuestas aquí, con sus palabras, en lugar de este texto guía, y borra la línea `#todo:`. Pregunta, una cosa por vez:
+Entrevista al usuario para escribir este capítulo, que dice qué puede hacer y qué le limita: es lo que el agente consulta para planificar. Escribe sus respuestas aquí, con sus palabras y en su voz, en lugar de este texto guía, y borra la línea `#todo:`. Pregunta, una cosa por vez:
 
 - su ritmo: qué períodos vive (como turno y descanso), cuándo empiezan y terminan, y si hay variaciones. Si cambian los `periods` de `Valores`, se ajustan con `tuku agents stylebook set-periods`;
 - cuántas horas reales tiene en cada período, en qué horario y en qué días no;

@@ -54,33 +54,34 @@ LEVELS = ("asistente", "conserje", "contralor", "estratega", "escriba", "cuñado
 HEADER = "| Estado | Vence | Agente | Intentos | Skill (opcional) | Detalle (opcional) |"
 
 #: The files as a new vault has them; `template/vanilla/tuku/agents/` holds the same text.
-_STATES_LINE = (
-    "Estados: abierta, en curso, bloqueada. "
-    "Agentes: asistente, conserje, contralor, estratega, escriba, cuñado. "
-    "Vence: AAAA-MM-DD HH:MM (06:00 por defecto)."
-)
-
 EMPTY_TASKS = f"""\
 ---
 type: Tasks
 description: "El trabajo del equipo de agentes: tareas, no pendientes."
 ---
 
-{_STATES_LINE}
+> [!note] Formato
+> Estados: `abierta`, `en curso`, `bloqueada`. Vence: `AAAA-MM-DD HH:MM` (06:00 por defecto).
 
 {HEADER}
 | ------ | ----- | ------ | -------- | ---------------- | ------------------ |
 """
 
-EMPTY_LOG = """\
+_LOG_NOTE = (
+    "> [!note] Cómo se escribe\n"
+    "> Una sección `## AAAA-MM-DD` por día (últimos 30 días). "
+    "Entrada: `- (HH:MM) 🛠️ texto condensado` (solo emoji del agente)."
+)
+
+EMPTY_LOG = f"""\
 ---
 type: "Agent Log"
 description: "Qué hizo el equipo de agentes, cuándo, y lo que falló o lo sorprendió."
 ---
 
-**Último día procesado:** nunca
+{_LOG_NOTE}
 
-Una sección `## AAAA-MM-DD` por día. Conserva los últimos 30 días.
+**Último día procesado:** nunca
 """
 
 CATCH_UP_TASK = "preguntar cuánto ponerse al día"

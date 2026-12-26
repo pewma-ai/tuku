@@ -70,15 +70,22 @@ _TODO = re.compile(r"^#todo:\s*(?P<texto>.*\S)\s*$")
 
 
 def por_resolver(texto: str) -> list[tuple[Capitulo, str]]:
-    """The chapters whose first line of text is `#todo: ...`, each with that to-do's text.
+    """The chapters whose first line of text (ignoring leading callouts) is `#todo: ...`.
 
-    The marker sits right under the heading and says what the chapter still needs
-    (`personalizar este capítulo`, `el usuario debe revisar este capítulo`). Whoever
-    resolves the chapter with the user deletes the line.
+    The marker sits right under the heading (or its leading callout) and says what the
+    chapter still needs (`personalizar este capítulo`, `el usuario debe revisar este
+    capítulo`). Whoever resolves the chapter with the user deletes the line.
     """
     resultado = []
     for cap in separar(texto):
-        primera = next((linea.strip() for linea in cap.cuerpo if linea.strip()), "")
+        primera = next(
+            (
+                linea.strip()
+                for linea in cap.cuerpo
+                if linea.strip() and not linea.lstrip().startswith(">")
+            ),
+            "",
+        )
         if marca := _TODO.match(primera):
             resultado.append((cap, marca.group("texto")))
     return resultado
