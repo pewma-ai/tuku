@@ -126,7 +126,7 @@ PRIMER_REGISTRO = "Instalé Tuku."
 
 
 def _sembrar_primer_registro(destino: Path, now: datetime) -> None:
-    """Writes «Instalé Tuku» in `AHORA.md` and the initialization in `log.md`."""
+    """Writes «Instalé Tuku» in `AHORA.md`."""
     from tuku import entry
     from tuku.config import ambito_por_defecto
 
@@ -135,18 +135,6 @@ def _sembrar_primer_registro(destino: Path, now: datetime) -> None:
     )
     if not resultado.ok:
         raise TukuHomeInvalido(f"el template no acepta el primer registro: {resultado.mensaje}")
-    log = destino / "log.md"
-    if log.is_file():
-        previo = log.read_text(encoding="utf-8").rstrip()
-        log.write_text(
-            f"{previo}\n\n## {now.date().isoformat()}\n\n"
-            "* **Initialization**: la instalación sembró el vault con el ámbito "
-            "[personal](ambitos/personal/personal.md), "
-            "el [libro de estilo](LIBRO-DE-ESTILO.md), "
-            "un [PENDIENTES.md](PENDIENTES.md) vacío y el primer registro de "
-            "[AHORA.md](AHORA.md), «Instalé Tuku».\n",
-            encoding="utf-8",
-        )
 
 
 def _exigir_destino_permitido(destino: Path) -> None:
