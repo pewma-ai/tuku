@@ -51,7 +51,7 @@ Tu agente es en realidad un equipo de seis. Hablas casi siempre con el asistente
 > - `PENDIENTES.md` tiene el pago del arriendo, con la fecha del próximo día 10.
 > - Hay una sola fila del arriendo.
 
-Las cadencias se revisan mientras conversas con tu agente. Si pasas una semana sin abrirlo, los avisos te esperan.
+De ahí en adelante no tienes que pedirlo: con tu primer mensaje de cada día se abre lo que toque. Si pasas una semana sin escribirle, los avisos te esperan.
 
 ## Pregunta por algo antiguo
 

@@ -9,7 +9,9 @@ from pathlib import Path
 
 import pytest
 
-from tuku import agentic_core, auto, auto_core
+from tuku import agentic_core, auto, auto_core, cadence, todo
+from tuku.cli import main
+from tuku.init import init
 
 NOW = datetime(2026, 8, 12, 9, 0, 30)
 BOARD = """---
@@ -421,3 +423,75 @@ criterio = { model = "b", effort = "medium" }
 """
     config = auto_core.parse_config(old)
     assert (config.model, config.effort) == ("b", "medium")
+
+
+# ------------------------------------------------------- the cadences of the user
+
+
+def _hook(vault: Path, now: datetime) -> str:
+    return auto.hook(vault, harness="claude", payload="", now=now)
+
+
+def _rent(vault: Path) -> list[str]:
+    text = (vault / "PENDIENTES.md").read_text("utf-8")
+    return [row.vence for row in todo.filas(text) if row.cuerpo == "pagar el arriendo"]
+
+
+@pytest.fixture
+def installed(tmp_path: Path) -> Path:
+    """A vault as the user receives it: nothing turned on, nothing written by hand."""
+    repo = Path(__file__).resolve().parents[2]
+    vault = init(tmp_path / "v", home=repo, now=datetime(2026, 9, 4, 9))
+    assert not auto.load_config(vault).enabled
+    created = cadence.create_in_vault(
+        vault,
+        name="Arriendo",
+        when="el día 10 de cada mes",
+        body="pagar el arriendo",
+        scope="personal",
+        until=None,
+        now=datetime(2026, 9, 4, 9),
+    )
+    assert created.ok, created.mensaje
+    return vault
+
+
+def test_a_cadence_opens_every_month_by_just_talking(installed: Path) -> None:
+    opened = []
+    day = datetime(2026, 9, 4, 9)
+    while day < datetime(2026, 11, 12):
+        if said := _hook(installed, day):
+            assert (
+                "pagar el arriendo"
+                in json.loads(said)["hookSpecificOutput"]["additionalContext"]
+            )
+            opened.append(day.date().isoformat())
+        if any(due <= day.date().isoformat() for due in _rent(installed)):
+            assert todo.cerrar_en_vault(installed, body="pagar el arriendo", now=day).ok
+        day += timedelta(days=1)
+    assert opened == ["2026-10-03", "2026-11-03"] and _rent(installed) == []
+
+
+def test_the_cadences_are_looked_at_once_a_day_and_never_in_a_session(
+    installed: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    now = datetime(2026, 10, 5, 9)
+    assert todo.cerrar_en_vault(installed, body="pagar el arriendo", now=now).ok
+    monkeypatch.setenv(auto.RUN_VAR, "x")
+    assert auto.open_cadences(installed, now=now) == "" and _rent(installed) == []
+    monkeypatch.delenv(auto.RUN_VAR)
+    assert "2026-10-10" in auto.open_cadences(installed, now=now)
+    before = (installed / "PENDIENTES.md").read_text("utf-8")
+    assert auto.open_cadences(installed, now=now) == ""
+    assert (installed / "PENDIENTES.md").read_text("utf-8") == before
+
+
+def test_without_a_hook_the_first_take_opens_them(
+    installed: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("TUKU_NOW", "2026-10-05 09:00")
+    assert todo.cerrar_en_vault(
+        installed, body="pagar el arriendo", now=datetime(2026, 10, 5, 9)
+    ).ok
+    assert main(["agents", "take", "asistente", "--vault", str(installed)]) == 0
+    assert "pagar el arriendo (2026-10-10)" in capsys.readouterr().out

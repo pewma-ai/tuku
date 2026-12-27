@@ -296,6 +296,18 @@ def chat_notice(messages: list[Message]) -> str:
     )
 
 
+def cadence_notice(opened: Iterable[object]) -> str:
+    if not (lines := [f"- {item}" for item in opened]):
+        return ""
+    return "\n".join(
+        [
+            "`tuku` abrió hoy estos pendientes por las cadencias del usuario; ya están en "
+            "`PENDIENTES.md`. Atiende primero lo que pidió y después cuéntaselos en una línea:",
+            *lines,
+        ]
+    )
+
+
 def hook_output(harness: str, text: str) -> str:
     """What the hook of `harness` prints so `text` reaches the model; without text, nothing."""
     if harness == "antigravity":

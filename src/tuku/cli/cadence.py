@@ -43,8 +43,9 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
             "`## N. NOMBRE` con `**Cuándo:**`, `**Emite:** pendiente con fecha`, `**Texto:**` "
             "y, con `--until`, `**Hasta:**`. Si la próxima vez cae dentro de `window_days` "
             "días, abre su pendiente en `PENDIENTES.md`, y deja en `**Emitida hasta:**` el "
-            "último día revisado. Las demás veces las abre `tuku agents cadences`. No toca "
-            "las otras cadencias. Rechaza un nombre repetido y un `--when` que no entiende."
+            "último día revisado. Las demás veces se abren solas con el primer mensaje de "
+            "cada día. No toca las otras cadencias. Rechaza un nombre repetido y un `--when` "
+            "que no entiende."
         ),
     )
     create_p.add_argument("name", metavar="NOMBRE", help="cómo se llama la cadencia")

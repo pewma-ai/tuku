@@ -1,16 +1,18 @@
 """The automatic work of the agents: the hook, the background worker and its state.
 
-`pulse` runs in a hook of the harness, on every message of the user. It uses no model: if
-an agent has a due task or a new message, it leaves `work` running and returns. `work`
-passes each task through its gate, without a model, and opens one session for whatever is
-left of every agent. The session does it in order, one thing at a time: `tuku agents next`
-hands it a task and `tuku agents done` closes it, so a session that dies only costs the
-task it was doing.
+`pulse` runs in a hook of the harness, on every message of the user. It uses no model. The
+first one of each day opens the pendings of the user's cadences (`open_cadences`), even with
+the automatic work off: that is a rule and costs nothing. Then, if it is on and an agent has
+a due task or a new message, it leaves `work` running and returns. `work` passes each task
+through its gate, without a model, and opens one session for whatever is left of every
+agent. The session does it in order, one thing at a time: `tuku agents next` hands it a task
+and `tuku agents done` closes it, so a session that dies only costs the task it was doing.
 
 **What it reads and writes:** `tuku/agents/auto.toml` (reads), `TAREAS.md`, `PIZARRA.md`,
-and `tuku/.runs/`: the lock, the state, one log per session, kept 7 days, and the tokens of
-each one in `usage.jsonl`, kept for good. The lock is
-held by the operating system for the life of the process, so a dead worker never leaves it.
+and `tuku/.runs/`: the lock, the state, one log per session, kept 7 days, the tokens of each
+one in `usage.jsonl`, kept for good, and in `cadences` the last day they were opened. What
+`open_cadences` opens is written by `agentic.emission_in_vault`. The lock is held by the
+operating system for the life of the process, so a dead worker never leaves it.
 
 **Gates.** A `SKILL.md` may declare `x-tuku-gate`, a command that prints what needs a model;
 if it prints nothing, or the same as the last time the skill was done, the task is closed
@@ -42,7 +44,7 @@ from typing import Any
 
 import yaml
 
-from tuku import agent_schedule, agentic, agentic_core, archivo, auto_core
+from tuku import agent_schedule, agentic, agentic_core, archivo, auto_core, cadence
 from tuku.agentic_core import BOARD_FILE, MAX_ATTEMPTS, TASKS_FILE, Task
 from tuku.auto_core import FRONT, Config, Job, Key, Usage
 from tuku.cadence import ASSISTANT_FILE
@@ -300,6 +302,24 @@ def _has_work(vault: Path, now: datetime) -> bool:
     return auto_core.fresh_minute(board, now) or bool(auto_core.jobs_of(tasks, board, now))
 
 
+def open_cadences(vault: Path, *, now: datetime) -> str:
+    """Once a day, opens what the cadences of the user bring. Returns what the chat has to know.
+
+    Every agent calls it when it starts (`tuku agents take`), for the harnesses without a hook.
+    The day is noted after it works, so a failure is tried again on the next message.
+    """
+    mark, today = _runs(vault) / "cadences", now.date().isoformat()
+    if in_session() or not cadence.files(vault):
+        return ""
+    if mark.is_file() and mark.read_text(encoding="utf-8").strip() == today:
+        return ""
+    result, emission = agentic.emission_in_vault(vault, now=now)
+    if not result.ok:
+        return result.mensaje
+    archivo.escribir(mark, today + "\n")
+    return auto_core.cadence_notice(emission.opened)
+
+
 def pulse(
     vault: Path,
     *,
@@ -312,8 +332,11 @@ def pulse(
     `chat` delivers the notices for the user, which moves the mark of the front agent.
     Inside a background session it does nothing: its own hooks must not open another.
     """
-    if os.environ.get(RUN_VAR) or not load_config(vault).enabled:
+    if in_session():
         return ""
+    opened = open_cadences(vault, now=now)
+    if not load_config(vault).enabled:
+        return opened
     _change(vault, BOARD_FILE, lambda board: auto_core.stamp(board, now))
     text = ""
     if chat and (news := auto_core.unread(_text(vault, BOARD_FILE), FRONT, now)):
@@ -325,7 +348,7 @@ def pulse(
             pass
         if free:
             spawn(vault)
-    return text
+    return "\n\n".join(filter(None, (opened, text)))
 
 
 def hook(vault: Path, *, harness: str, payload: str, now: datetime) -> str:

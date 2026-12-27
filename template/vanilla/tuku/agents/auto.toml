@@ -1,7 +1,7 @@
 # Trabajo automático de los agentes mientras el usuario conversa.
 # Lo lee `tuku agents pulse`. Probar un cambio: `tuku agents pulse --check`.
 
-# Con false, los hooks no hacen nada. Cambia a true tras probar `tuku agents pulse --check`.
+# Con false, los hooks solo abren las cadencias del usuario, sin LLM. Cambia a true tras probar `tuku agents pulse --check`.
 enabled = false
 
 # Quién hace el trabajo de fondo, sin importar desde dónde se converse:

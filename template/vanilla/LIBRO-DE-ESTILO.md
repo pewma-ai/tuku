@@ -77,7 +77,7 @@ Un compromiso abierto, en infinitivo. Al cerrarlo queda tachado en `AHORA.md` co
 
 ## Cadencias
 
-Lo que vuelve cada cierto tiempo: el pago del día 10, la reunión de cada jueves. Se escribe como un capítulo de `CADENCIAS.md`, en la carpeta del ámbito al que pertenece (`ambitos/personal/CADENCIAS.md`), y cuando ese ámbito se archiva sus cadencias dejan de existir. Se crea con `tuku cadence create`. El conserje abre su pendiente con fecha cuando el día entra en la ventana de próximos días, y anota en `Emitida hasta` hasta dónde ya lo hizo (ese campo lo actualiza solo él; no abre nada hacia atrás).
+Lo que vuelve cada cierto tiempo: el pago del día 10, la reunión de cada jueves. Se escribe como un capítulo de `CADENCIAS.md`, en la carpeta del ámbito al que pertenece (`ambitos/personal/CADENCIAS.md`), y cuando ese ámbito se archiva sus cadencias dejan de existir. Se crea con `tuku cadence create`. Su pendiente se abre solo, con tu primer mensaje del día en que entra en la ventana de próximos días. `Emitida hasta` dice hasta dónde ya se hizo: lo escribe `tuku`, que no abre nada hacia atrás.
 
 > [!example] Ejemplo
 > ```markdown

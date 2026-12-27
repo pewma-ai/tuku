@@ -28,6 +28,8 @@ def _cmd_agents_take(args: argparse.Namespace) -> int:
     if auto.in_session():
         rejected = Resultado.rechazo("en una sesión automática usa `tuku agents next`.")
         return traducir(rejected, "tuku agents take")
+    if opened := auto.open_cadences(args.vault, now=args.now):
+        print(opened + "\n")
     return traducir(
         agentic.take_in_vault(args.vault, level=args.agente, now=args.now),
         "tuku agents take",
@@ -209,7 +211,9 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         description=(
             "Lee `tuku/agents/TAREAS.md` y cambia a `en curso` las filas `abierta` de AGENTE "
             "cuyo `Vence` ya llegó. Una fecha sin hora vence a las 06:00. Las filas ya "
-            "`en curso` no se vuelven a tomar. Si no hay ninguna, no escribe nada."
+            "`en curso` no se vuelven a tomar. Si es lo primero que corre en el día, antes "
+            "abre lo que toca de los `CADENCIAS.md`, como `tuku agents cadences`, y lo anota "
+            "en `tuku/.runs/cadences`."
         ),
     )
     take_p.add_argument(
@@ -287,8 +291,10 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         help="trabajo automático de los agentes: estado, prueba y hook",
         description=(
             "Sin opciones muestra si el trabajo automático está activado y qué espera, sin "
-            "escribir nada. Con `--hook ARNÉS` es lo que corre en cada mensaje del usuario: "
-            "sin LLM, busca tareas vencidas en `tuku/agents/TAREAS.md` y mensajes nuevos en "
+            "escribir nada. Con `--hook ARNÉS` es lo que corre en cada mensaje del usuario, "
+            "sin LLM. El primero de cada día abre lo que toca de los `CADENCIAS.md`, como "
+            "`tuku agents cadences`, aunque el trabajo automático esté desactivado. Si está "
+            "activado, busca tareas vencidas en `tuku/agents/TAREAS.md` y mensajes nuevos en "
             "`tuku/agents/PIZARRA.md` y, si hay, deja `tuku agents work` en segundo plano. "
             "Agrega la hora a los mensajes que no la tienen y guarda en `x-tuku-reviewed` "
             "hasta dónde leyó cada agente. Se configura en `tuku/agents/auto.toml`."

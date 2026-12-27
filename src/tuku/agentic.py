@@ -217,6 +217,10 @@ def day_in_vault(vault: Path, *, now: datetime) -> Resultado:
 
 
 def emit_in_vault(vault: Path, *, now: datetime) -> Resultado:
+    return emission_in_vault(vault, now=now)[0]
+
+
+def emission_in_vault(vault: Path, *, now: datetime) -> tuple[Resultado, cadence.Emission]:
     """`cadence.emit_in_vault`, and what it opens or leaves waiting goes to the log.
 
     By hand the corner is not created: a vault without `BITACORA.md` or `TAREAS.md`
@@ -240,4 +244,4 @@ def emit_in_vault(vault: Path, *, now: datetime) -> Resultado:
         files[agentic_core.TASKS_FILE] = new_tasks
     if new_log is not None:
         files[agentic_core.LOG_FILE] = new_log
-    return apply(vault, replace(plan, files=files), today=now.date())
+    return apply(vault, replace(plan, files=files), today=now.date()), emission
