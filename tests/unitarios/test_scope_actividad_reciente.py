@@ -21,9 +21,11 @@ def test_agrupa_por_mes_del_mas_reciente_al_mas_antiguo_y_deja_fuera_lo_anterior
     v = init.init(tmp_path / "v", home=RAIZ_REPO)
     scope.crear(v, "colegio-los-robles")
     (v / "reportes" / "bitacoras").mkdir(parents=True, exist_ok=True)
+    tope = "".join(f"- {ENLACE}: (08:{i:02d}) registro {i}\n" for i in range(18))
     reciente = _bitacora(
         "2026-09-28",
         "2026-10-04",
+        f"## Viernes 2 de octubre\n\n{tope}\n"
         f"## Jueves 1 de octubre\n\n- {ENLACE}: (10:00) entregué 40 cuadernos\n\n"
         f"## Martes 29 de septiembre\n\n- {ENLACE}: (09:00) cotizé la reposición\n\n"
         f"## Lunes 28 de septiembre\n\n- {ENLACE}: (09:00) pedí la factura\n",
@@ -44,13 +46,14 @@ def test_agrupa_por_mes_del_mas_reciente_al_mas_antiguo_y_deja_fuera_lo_anterior
     pagina = (v / "ambitos/colegio-los-robles/colegio-los-robles.md").read_text(
         encoding="utf-8"
     )
-    recientes = pagina.split("## Actividad reciente", 1)[1]
-    assert recientes.index("### Octubre 2026") < recientes.index("### Septiembre 2026")
-    assert "- 1 - entregué 40 cuadernos" in recientes
-    assert "- 29 - cotizé la reposición" in recientes
-    assert recientes.index("- 29 - ") < recientes.index("- 28 - "), (
-        "dentro del mes, el día más nuevo arriba"
-    )
+    ultimas, recientes = pagina.split("## Actividad reciente", 1)
+    assert "- **2026-10-02:** registro 0" in ultimas
+    assert "- **2026-10-01:** entregué 40 cuadernos" in ultimas
+    assert "- **2026-09-29:** cotizé la reposición" in ultimas
+    assert "pedí la factura" not in ultimas
+    assert "- 28 - pedí la factura" in recientes
+    assert "entregué 40 cuadernos" not in recientes
+    assert "cotizé la reposición" not in recientes
     assert "esto ya no cuenta" not in recientes
 
 
@@ -76,9 +79,11 @@ def test_la_ventana_de_la_pagina_es_scope_days_y_se_cambia_en_el_libro(tmp_path:
     pagina = (v / "ambitos/colegio-los-robles/colegio-los-robles.md").read_text(
         encoding="utf-8"
     )
-    recientes = pagina.split("## Actividad reciente", 1)[1]
-    assert "- 1 - entregué 40 cuadernos" in recientes
-    assert "pedí la factura" not in recientes
+    ultimas = pagina.split("## Últimas 20 actividades", 1)[1].split(
+        "## Actividad reciente", 1
+    )[0]
+    assert "- **2026-10-01:** entregué 40 cuadernos" in ultimas
+    assert "pedí la factura" not in ultimas
 
 
 def test_update_pages_matches_single_page_update_and_is_idempotent(tmp_path: Path) -> None:

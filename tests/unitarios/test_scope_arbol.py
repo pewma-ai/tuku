@@ -317,8 +317,8 @@ def test_regenerate_scope_recrea_la_lista_de_hijos_de_cada_padre(vault: Path) ->
     hoja = vault / "ambitos" / "faena" / "faena-dos" / "faena-dos.md"
     hoja.write_text(
         hoja.read_text(encoding="utf-8").replace(
-            "## Esta semana",
-            "> [!abstract]+ En **faena-dos**:\n> - [x](x/x.md)\n\n## Esta semana",
+            "## Últimas 20 actividades",
+            "> [!abstract]+ En **faena-dos**:\n> - [x](x/x.md)\n\n## Últimas 20 actividades",
         ),
         encoding="utf-8",
     )

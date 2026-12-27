@@ -239,8 +239,9 @@ def test_un_comando_que_escribe_archiva_primero_y_repetirlo_no_cambia_nada(vault
     assert "status: stable" in semana
     pagina = _leer(vault, "ambitos/personal/personal.md")
     antes, reciente = pagina.rsplit("## Actividad reciente", 1)
-    assert "- 28 - reunión del miércoles" in reciente, "sale de la bitácora"
+    assert "- **2026-10-28:** reunión del miércoles" in antes, "sale de la bitácora"
     assert "reunión del lunes siguiente" in antes
+    assert "reunión del miércoles" not in reciente
 
     foto = _foto(vault)
     assert _tuku(vault, LUNES_2, "regenerate", "todo") == EXITO

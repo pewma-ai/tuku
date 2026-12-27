@@ -493,18 +493,46 @@ def extraer_actividad_ambito(
     return salida
 
 
+_LATEST_HEADING = "## Últimas 20 actividades"
+_LATEST_LIMIT = 20
+
+
+def _split_generated_sections(text: str) -> tuple[str, str]:
+    """Split a scope page into user content and generated activity sections."""
+    for marker in (_LATEST_HEADING, "## Esta semana"):
+        if marker in text:
+            head, tail = text.split(marker, 1)
+            return head.rstrip(), tail
+    return text.rstrip(), ""
+
+
+def _format_latest_activities(
+    items: Sequence[tuple[date | None, str, str]],
+    *,
+    limit: int = _LATEST_LIMIT,
+) -> str:
+    """Format up to `limit` latest activities as `- **YYYY-MM-DD:** entry`."""
+    if not items:
+        return _LATEST_HEADING
+
+    lines = [_LATEST_HEADING]
+    for day, heading, line in items[:limit]:
+        body = line.removeprefix("- ")
+        label = day.isoformat() if day is not None else heading.removeprefix("## ").strip()
+        lines.append(f"- **{label}:** {body}")
+    return "\n".join(lines)
+
+
 def formatear_esta_semana(actividad: dict[str, list[str]]) -> str:
-    """Formatea la sección `## Esta semana` con los días y líneas sin hora."""
+    """Formatea la sección `## Últimas 20 actividades` con los días y líneas sin hora."""
     if not actividad:
-        return "## Esta semana"
+        return _LATEST_HEADING
 
-    bloques = ["## Esta semana"]
+    items: list[tuple[date | None, str, str]] = []
     for encabezado, lineas in actividad.items():
-        sub = "### " + encabezado.removeprefix("## ").strip()
-        bloques.append(sub)
-        bloques.extend(lineas)
-
-    return "\n".join(bloques)
+        for linea in lineas:
+            items.append((None, encabezado, linea))
+    return _format_latest_activities(items)
 
 
 def actividad_reciente(
@@ -564,41 +592,66 @@ def actualizar_contenido_pagina(
     hoy: date | None = None,
     dias: int = DIAS_DE_AMBITO_POR_DEFECTO,
 ) -> str:
-    """Actualiza o incorpora `## Esta semana` y `## Actividad reciente` en el ámbito.
-
-    Con `cerradas` (las bitácoras de `reportes/bitacoras/`), `## Actividad reciente` se rehace
-    desde ellas, contando los últimos `dias` hasta `hoy`. Sin `cerradas` se conserva lo
-    que la página ya trae.
-    """
+    """Actualiza o incorpora `## Últimas 20 actividades` y `## Actividad reciente`."""
+    from tuku.ahora import dias as dias_de
     from tuku.init import MESES
 
-    actividad = extraer_actividad_ambito(ahora_texto, nombre_ambito, pagina=pagina)
-    seccion_semana = formatear_esta_semana(actividad).strip()
+    destino = pagina or f"ambitos/{nombre_ambito}/{nombre_ambito}.md"
+    ahora_idx = _index_activity_by_scope(ahora_texto, hoy=hoy)
+    latest_items: list[tuple[date | None, str, str]] = [
+        (rec.day, rec.heading, _format_activity_line(nombre_ambito, rec, "AHORA.md", destino))
+        for rec in ahora_idx.get(nombre_ambito, ())
+    ]
 
     fecha_ref = hoy
     vacia = "## Actividad reciente"
     if fecha_ref is not None:
         vacia += f"\n### {MESES[fecha_ref.month - 1].capitalize()} {fecha_ref.year}"
 
-    partes_semana = contenido_actual.split("## Esta semana", 1)
-    base = partes_semana[0].rstrip()
-    # Lo generado va tras `## Esta semana`: una página con secciones propias antes
-    # (el template trae `## Actividad reciente`) no se confunde con él.
-    generado = partes_semana[1] if len(partes_semana) > 1 else ""
+    base, generado = _split_generated_sections(contenido_actual)
 
     if cerradas is not None and fecha_ref is not None:
-        destino = pagina or f"ambitos/{nombre_ambito}/{nombre_ambito}.md"
-        from tuku.ahora import dias as dias_de
+        from tuku.ahora import rango
 
         en_ahora = frozenset(f for _, _, f in dias_de(ahora_texto, fecha_ref) if f is not None)
-        seccion_reciente = actividad_reciente(
-            cerradas,
-            nombre_ambito,
-            pagina=destino,
-            hoy=hoy or fecha_ref,
-            dias=dias,
-            salvo=en_ahora,
-        )
+        desde = fecha_ref - timedelta(days=dias)
+        closed_entries: list[tuple[date, str, str]] = []
+        for ruta, texto in cerradas:
+            limites = rango(texto)
+            if limites is None or limites[1] < desde:
+                continue
+            idx_map = _index_activity_by_scope(
+                texto, min_date=desde, exclude=en_ahora, limits=limites
+            )
+            for rec in idx_map.get(nombre_ambito, ()):
+                if rec.day is None:
+                    continue
+                closed_entries.append(
+                    (
+                        rec.day,
+                        rec.heading,
+                        _format_activity_line(nombre_ambito, rec, ruta, destino),
+                    )
+                )
+        closed_entries.sort(key=lambda x: x[0], reverse=True)
+        needed = max(0, _LATEST_LIMIT - len(latest_items))
+        latest_items.extend((d, h, line) for d, h, line in closed_entries[:needed])
+        remaining = closed_entries[needed:]
+
+        por_mes: dict[tuple[int, int], list[tuple[date, str]]] = {}
+        for day, _, line in remaining:
+            cuerpo = line.removeprefix("- ")
+            por_mes.setdefault((day.year, day.month), []).append(
+                (day, f"- {day.day} - {cuerpo}")
+            )
+        bloques = ["## Actividad reciente"]
+        for anio, mes in sorted(por_mes, reverse=True):
+            bloques.append(f"### {MESES[mes - 1].capitalize()} {anio}")
+            bloques.extend(
+                linea
+                for _, linea in sorted(por_mes[(anio, mes)], key=lambda x: x[0], reverse=True)
+            )
+        seccion_reciente = "\n".join(bloques)
     elif "## Actividad reciente" in generado:
         parte_reciente = generado.split("## Actividad reciente", 1)[1].rstrip()
         seccion_reciente = (
@@ -607,6 +660,7 @@ def actualizar_contenido_pagina(
     else:
         seccion_reciente = vacia
 
+    seccion_semana = _format_latest_activities(latest_items).strip()
     return f"{base}\n\n{seccion_semana}\n\n{seccion_reciente}\n"
 
 
@@ -631,15 +685,16 @@ def _index_activity_by_scope(
     min_date: date | None = None,
     exclude: frozenset[date] = frozenset(),
     limits: tuple[date, date] | None = None,
+    hoy: date | None = None,
 ) -> dict[str, list[_ActivityRecord]]:
     """Index logbook records by referenced scope name in a single pass."""
     from tuku.ahora import dias, fecha_del_dia
 
     by_scope: dict[str, list[_ActivityRecord]] = {}
     lines = text.splitlines()
-    day_list = dias(text)
-    for idx, (ini, heading, _) in enumerate(day_list):
-        day = fecha_del_dia(heading, *limits) if limits is not None else None
+    day_list = dias(text, hoy)
+    for idx, (ini, heading, parsed_day) in enumerate(day_list):
+        day = fecha_del_dia(heading, *limits) if limits is not None else parsed_day
         if min_date is not None and (day is None or day < min_date or day in exclude):
             continue
         fin = day_list[idx + 1][0] if idx + 1 < len(day_list) else len(lines)
@@ -689,7 +744,7 @@ def update_pages(vault: Path, routes: Mapping[str, str], hoy: date | None = None
     if not ahora_path.is_file():
         return []
     ahora_text = archivo.leer(ahora_path)
-    ahora_idx = _index_activity_by_scope(ahora_text)
+    ahora_idx = _index_activity_by_scope(ahora_text, hoy=hoy)
 
     closed_idx: list[tuple[str, dict[str, list[_ActivityRecord]]]] = []
     if hoy is not None:
@@ -712,27 +767,33 @@ def update_pages(vault: Path, routes: Mapping[str, str], hoy: date | None = None
         if not pagina.is_file():
             continue
         actual = archivo.leer(pagina)
-        act: dict[str, list[str]] = {}
-        for rec in ahora_idx.get(name, ()):
-            act.setdefault(rec.heading, []).append(
-                _format_activity_line(name, rec, "AHORA.md", rel)
-            )
-        seccion_semana = formatear_esta_semana(act).strip()
+        latest_items: list[tuple[date | None, str, str]] = [
+            (rec.day, rec.heading, _format_activity_line(name, rec, "AHORA.md", rel))
+            for rec in ahora_idx.get(name, ())
+        ]
 
-        partes_semana = actual.split("## Esta semana", 1)
-        base = partes_semana[0].rstrip()
-        generado = partes_semana[1] if len(partes_semana) > 1 else ""
+        base, generado = _split_generated_sections(actual)
 
         if hoy is not None:
-            por_mes: dict[tuple[int, int], list[tuple[date, str]]] = {}
+            closed_entries: list[tuple[date, str, str]] = []
             for ruta, idx_map in closed_idx:
                 for rec in idx_map.get(name, ()):
                     if rec.day is None:
                         continue
-                    cuerpo = _format_activity_line(name, rec, ruta, rel).removeprefix("- ")
-                    por_mes.setdefault((rec.day.year, rec.day.month), []).append(
-                        (rec.day, f"- {rec.day.day} - {cuerpo}")
+                    closed_entries.append(
+                        (rec.day, rec.heading, _format_activity_line(name, rec, ruta, rel))
                     )
+            closed_entries.sort(key=lambda x: x[0], reverse=True)
+            needed = max(0, _LATEST_LIMIT - len(latest_items))
+            latest_items.extend((d, h, line) for d, h, line in closed_entries[:needed])
+            remaining = closed_entries[needed:]
+
+            por_mes: dict[tuple[int, int], list[tuple[date, str]]] = {}
+            for day, _, line in remaining:
+                cuerpo = line.removeprefix("- ")
+                por_mes.setdefault((day.year, day.month), []).append(
+                    (day, f"- {day.day} - {cuerpo}")
+                )
             bloques = ["## Actividad reciente"]
             for anio, mes in sorted(por_mes, reverse=True):
                 bloques.append(f"### {MESES[mes - 1].capitalize()} {anio}")
@@ -749,6 +810,7 @@ def update_pages(vault: Path, routes: Mapping[str, str], hoy: date | None = None
         else:
             seccion_reciente = "## Actividad reciente"
 
+        seccion_semana = _format_latest_activities(latest_items).strip()
         nuevo = f"{base}\n\n{seccion_semana}\n\n{seccion_reciente}\n"
         if nuevo != actual:
             archivo.escribir(pagina, nuevo, conservar_fecha=True)
@@ -1454,11 +1516,13 @@ def renombrar_en_vault(
     # El callout de `RESUMEN-AMBITOS.md` lleva el nombre legible del ámbito,
     # y quien sabe componerlo es la propagación: se regenera en vez de parchear.
     if (vault / "PENDIENTES.md").is_file():
-        regenerate.rehacer(vault, ["ambitos/", "AHORA.md", f"{archive.LOGBOOK_DIR}/"])
+        regenerate.rehacer(
+            vault, ["ambitos/", "AHORA.md", f"{archive.LOGBOOK_DIR}/"], hoy=today
+        )
     retitular_hijos(destino)
     refrescar_hijos(destino.parent)
     regenerar_parent(vault)
-    actualizar_pagina(vault, nuevo)
+    actualizar_pagina(vault, nuevo, hoy=today)
 
     detalle = f" ({enlaces} enlace(s) actualizado(s))" if enlaces else ""
     return Resultado.hecho(f"ámbito {viejo!r} renombrado a {nuevo!r}{detalle}.")
@@ -1538,7 +1602,9 @@ def mover_en_vault(
     refrescar_hijos(padre)
     regenerar_parent(vault)
     if pendientes.is_file():
-        regenerate.rehacer(vault, ["ambitos/", "AHORA.md", f"{archive.LOGBOOK_DIR}/"])
+        regenerate.rehacer(
+            vault, ["ambitos/", "AHORA.md", f"{archive.LOGBOOK_DIR}/"], hoy=today
+        )
     detalle = f" ({cambiados} archivo(s) con links actualizados)" if cambiados else ""
     return Resultado.hecho(f"ámbito {nombre!r} movido a {nuevo_dir}{detalle}.")
 

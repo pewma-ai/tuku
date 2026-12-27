@@ -128,7 +128,7 @@ Una idea o un dato que vale más allá de un día, en su propio archivo de `nota
 
 ## Ámbito
 
-Un frente con identidad propia: una carpeta en `ambitos/` con su página, como `ambitos/personal/personal.md`. Todo cae en `personal` hasta que existan otros; los ámbitos nacen de forma orgánica a medida que un tema o proyecto se repite, por lo que tanto tú como el asistente están atentos para crear uno nuevo cuando hace falta. La página tiene arriba tu texto y resúmenes cerrados (`## Resumen reciente`, `## Histórico`), y abajo las secciones que se actualizan solas: `## Esta semana` (días aún en `AHORA.md`) y `## Actividad reciente` (últimos días del histórico).
+Un frente con identidad propia: una carpeta en `ambitos/` con su página, como `ambitos/personal/personal.md`. Todo cae en `personal` hasta que existan otros; los ámbitos nacen de forma orgánica a medida que un tema o proyecto se repite, por lo que tanto tú como el asistente están atentos para crear uno nuevo cuando hace falta. La página tiene arriba tu texto y resúmenes cerrados (`## Resumen reciente`, `## Histórico`), y abajo las secciones que se actualizan solas: `## Últimas 20 actividades` (las más recientes de `AHORA.md` y del histórico) y `## Actividad reciente` (el resto de los últimos días del histórico).
 
 En su frontmatter, cada ámbito puede llevar su **foco** (meta actual propia, en una frase breve; cambiarlo no altera las prioridades de [AHORA](#ahora)) y su **estado** (`activo`, `en espera` o `pausado`). Ambos se reflejan en `RESUMEN-AMBITOS.md`.
 
@@ -170,7 +170,7 @@ Archivos y bloques que `tuku` reconstruye solos a partir de tu contenido para da
 - [ambitos/RESUMEN-AMBITOS.md](ambitos/RESUMEN-AMBITOS.md): vista panorámica de cada ámbito con su estado, foco y pendientes abiertos.
 - `notas/index.md`: índice navegable de todas las notas del vault.
 - **Encabezado de [AHORA.md](AHORA.md):** junta el plan del período, tus prioridades y los pendientes inmediatos.
-- **Secciones inferiores de cada ámbito:** notas relacionadas, `## Esta semana` y `## Actividad reciente`.
+- **Secciones inferiores de cada ámbito:** notas relacionadas, `## Últimas 20 actividades` y `## Actividad reciente`.
 - `reportes/bitacoras/` (`AAAA.md`): histórico anual de solo lectura que respalda los días registrados en [AHORA.md](AHORA.md).
 
 ## Valores

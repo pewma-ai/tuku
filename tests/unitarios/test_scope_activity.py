@@ -55,9 +55,8 @@ def test_actualizar_contenido_pagina_crea_secciones_es_idempotente_y_preserva_el
         "# depto-centro\n\n![[../RESUMEN-AMBITOS.md#^depto-centro]]"
     )
     res1 = scope.actualizar_contenido_pagina(base, AHORA_EJEMPLO, "depto-centro", hoy=HOY)
-    assert "## Esta semana" in res1
-    assert "### Martes 11 de agosto" in res1
-    assert "- le mandé la boleta de gastos comunes del depto-centro" in res1
+    assert "## Últimas 20 actividades" in res1
+    assert "- **2026-08-11:** le mandé la boleta de gastos comunes del depto-centro" in res1
     assert "- 18:40 - " not in res1
     assert "## Actividad reciente" in res1
     otra = scope.actualizar_contenido_pagina(res1, AHORA_EJEMPLO, "depto-centro", hoy=HOY)
@@ -66,7 +65,7 @@ def test_actualizar_contenido_pagina_crea_secciones_es_idempotente_y_preserva_el
     con_resumen = (
         "---\ntype: Scope\nkeywords: [depto-centro]\n---\n# depto-centro\n\n"
         "![[../RESUMEN-AMBITOS.md#^depto-centro]]\n\n"
-        "## Esta semana\n\n"
+        "## Últimas 20 actividades\n\n"
         "## Actividad reciente\n"
         "### Julio 2026\n"
         "- Resumen generado por LLM que debe conservarse intacto.\n"
@@ -74,7 +73,7 @@ def test_actualizar_contenido_pagina_crea_secciones_es_idempotente_y_preserva_el
     res = scope.actualizar_contenido_pagina(con_resumen, AHORA_EJEMPLO, "depto-centro", hoy=HOY)
     assert "### Julio 2026" in res
     assert "- Resumen generado por LLM que debe conservarse intacto." in res
-    assert "### Martes 11 de agosto" in res
+    assert "- **2026-08-11:** le mandé la boleta de gastos comunes del depto-centro" in res
 
 
 def test_keywords_se_leen_del_frontmatter() -> None:
@@ -89,7 +88,7 @@ def test_keywords_se_leen_del_frontmatter() -> None:
 
 
 def test_esta_semana_vacia_y_categorias_en_memoria() -> None:
-    assert scope.formatear_esta_semana({}) == "## Esta semana"
+    assert scope.formatear_esta_semana({}) == "## Últimas 20 actividades"
 
     texto = "- 10:00 - [[clientes]] reunión con cliente\n- 11:00 - [[personal]] compras\n"
     [hallazgo] = scope.lint_categorias(texto, categorias=["clientes"])
