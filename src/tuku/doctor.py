@@ -417,6 +417,7 @@ class _Check:
     comandos: frozenset[str] | None
     nota: Path | None
     hoy: date | None = None
+    tema: str | None = None
 
     def read(self, relative: str) -> str | None:
         return archivo_opcional(self.vault, relative)
@@ -608,6 +609,23 @@ def _check_todo(c: _Check) -> list[Revision]:
     return [revisar_todo(c.vault, c.hoy)]
 
 
+def _check_cadence(c: _Check) -> list[Revision]:
+    """What `cadence.review` says of every living `CADENCIAS.md`."""
+    from tuku import cadence
+    from tuku.config import leer_preferencias
+
+    periods = leer_preferencias(c.vault).periods
+    errors: list[str] = []
+    warnings: list[str] = []
+    for path in cadence.files(c.vault):
+        rel = path.relative_to(c.vault).as_posix()
+        found = cadence.review(c.read(rel) or "", rel, periods)
+        errors += found[0]
+        warnings += found[1]
+    text = "\n".join([*errors, *warnings]) or "cadence: sin hallazgos."
+    return [Revision("cadence", text, not errors, aviso=not errors and bool(warnings))]
+
+
 def _check_scope(c: _Check) -> list[Revision]:
     from tuku import scope
 
@@ -732,8 +750,35 @@ def _check_src(c: _Check) -> list[Revision]:
     return [revisar_src(c.vault)] if _carries_code(c.vault) else []
 
 
+def _is_original(vault: Path) -> bool:
+    """Whether the code and the tests of the vault are those of its version, untouched."""
+    from tuku.init import original_dir, package_version
+
+    version = package_version(vault)
+    if version is None:
+        return False
+    original = original_dir(version)
+    return all(
+        (original / "tuku" / part).is_dir()
+        and _files_of(vault / "tuku" / part) == _files_of(original / "tuku" / part)
+        for part in ("src", "tests")
+    )
+
+
 def _check_tests(c: _Check) -> list[Revision]:
-    return [revisar_tests(c.vault)] if _carries_code(c.vault) else []
+    """Runs the tests if they were asked for, or if the code is not the delivered one."""
+    if not _carries_code(c.vault):
+        return []
+    if c.tema != "tests" and _is_original(c.vault):
+        return [
+            Revision(
+                "tests",
+                "tests: no los corrí, el código es el original. Para correrlos: "
+                "`tuku doctor tests`.",
+                True,
+            )
+        ]
+    return [revisar_tests(c.vault)]
 
 
 #: Each check with the topics that select it, in the order they run. The topic is
@@ -752,6 +797,7 @@ _CHECKS: tuple[tuple[tuple[str, ...], Callable[[_Check], list[Revision]]], ...] 
     (("period",), _check_period),
     (("learned",), _check_learned),
     (("todo",), _check_todo),
+    (("cadence",), _check_cadence),
     (("scope",), _check_scope),
     (("note",), _check_note),
 )
@@ -789,7 +835,7 @@ def revisar_vault(
 
     Sin `verbose` el reporte trae solo los hallazgos y los avisos; ver `formatear`.
     """
-    check = _Check(vault, comandos, nota, hoy)
+    check = _Check(vault, comandos, nota, hoy, tema)
     revisiones = [
         r for topics, run in _CHECKS if tema is None or tema in topics for r in run(check)
     ]

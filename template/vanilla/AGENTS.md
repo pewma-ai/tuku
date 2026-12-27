@@ -52,7 +52,7 @@ Sesión de `tuku agents work` (segundo plano): seguir sus instrucciones, no esta
 | Nivel | Regla |
 | --- | --- |
 | **Siempre** | Leer `AGENTS.md` (carpeta y ancestros) antes de leer o escribir en ella, y el capítulo correspondiente de [`LIBRO-DE-ESTILO.md`](LIBRO-DE-ESTILO.md) antes de escribir. |
-| **Siempre** | Usar comandos `tuku` cuando existan; no podar ni consultar a mano. |
+| **Siempre** | Usar comandos `tuku` cuando existan; no podar ni consultar a mano. Si `tuku` no está en el `PATH` (pasa en apps de escritorio), usar `~/.tuku/bin/tuku`; no buscar ni probar otro binario. |
 | **Siempre** | Conservar claves desconocidas del frontmatter. |
 | **Siempre** | Redactar archivos de consumo de agentes (`AGENTS.md`, [`tuku/agents/`](tuku/agents/)) en estilo telegráfico, con verbos concretos y enlaces Markdown a toda ruta existente. |
 | **Preguntar antes** | Cambios masivos en bloque (archivos, ámbitos, notas, pendientes): detener, avisar en [`PIZARRA.md`](tuku/agents/PIZARRA.md) (o directo si ⚡️). |

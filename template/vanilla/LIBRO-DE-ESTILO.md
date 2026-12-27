@@ -77,7 +77,7 @@ Un compromiso abierto, en infinitivo. Al cerrarlo queda tachado en `AHORA.md` co
 
 ## Cadencias
 
-Lo que vuelve cada cierto tiempo: el pago del día 10, la reunión de cada jueves. Se escribe como un capítulo de `CADENCIAS.md`, en la carpeta del ámbito al que pertenece (`ambitos/personal/CADENCIAS.md`), y cuando ese ámbito se archiva sus cadencias dejan de existir. El conserje abre su pendiente con fecha cuando el día entra en la ventana de próximos días, y anota en `Emitida hasta` hasta dónde ya lo hizo (ese campo lo actualiza solo él; no abre nada hacia atrás).
+Lo que vuelve cada cierto tiempo: el pago del día 10, la reunión de cada jueves. Se escribe como un capítulo de `CADENCIAS.md`, en la carpeta del ámbito al que pertenece (`ambitos/personal/CADENCIAS.md`), y cuando ese ámbito se archiva sus cadencias dejan de existir. Se crea con `tuku cadence create`. El conserje abre su pendiente con fecha cuando el día entra en la ventana de próximos días, y anota en `Emitida hasta` hasta dónde ya lo hizo (ese campo lo actualiza solo él; no abre nada hacia atrás).
 
 > [!example] Ejemplo
 > ```markdown
@@ -108,6 +108,8 @@ Lo que vuelve cada cierto tiempo: el pago del día 10, la reunión de cada jueve
 - `cada jueves`.
 - `del día 31 al día 4 de cada mes`: el pendiente se abre el 31 y vence el 4.
 - `al entrar en vacaciones`: cuando empieza ese período (uno de `periods` en `Valores`), vence el día en que empieza. Con `, el jueves del período` vence el primer jueves desde que empieza, el mismo día si empieza en jueves.
+
+Las que llevan fecha admiten la hora al final (`cada lunes a las 12:00`), y su pendiente vence a esa hora.
 
 Un día que el mes no tiene cae en su último día (el 31 en febrero es el 28).
 

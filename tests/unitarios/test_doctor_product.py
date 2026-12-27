@@ -75,3 +75,22 @@ def test_failing_tests_make_the_vault_unhealthy(
 def test_a_vault_without_code_skips_both(vault: Path, tmp_path: Path) -> None:
     assert doctor._check_src(doctor._Check(tmp_path, None, None)) == []
     assert doctor._check_tests(doctor._Check(tmp_path, None, None)) == []
+
+
+def test_the_whole_check_runs_the_tests_only_if_the_code_changed(
+    vault: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ran: list[Path] = []
+
+    def fake(v: Path) -> doctor.Revision:
+        ran.append(v)
+        return doctor.Revision("tests", "tests: en verde.", True)
+
+    monkeypatch.setattr(doctor, "revisar_tests", fake)
+    doctor.revisar_vault(vault)
+    assert ran == []
+    doctor.revisar_vault(vault, tema="tests")
+    assert len(ran) == 1
+    (vault / "tuku" / "tests" / "test_mine.py").write_text("x = 1\n", encoding="utf-8")
+    doctor.revisar_vault(vault)
+    assert len(ran) == 2

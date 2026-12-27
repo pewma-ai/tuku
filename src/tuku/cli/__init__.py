@@ -15,7 +15,7 @@ from datetime import datetime
 from pathlib import Path
 
 from tuku import archivo
-from tuku.cli import agentic, ejemplos, entry, note, scope, system, todo
+from tuku.cli import agentic, cadence, ejemplos, entry, note, scope, system, todo
 from tuku.cli.helpers import (
     ENTORNO,
     EXITO,
@@ -79,6 +79,7 @@ def _construir_parser() -> argparse.ArgumentParser:
     cmds.update(system.registrar(sub, comandos))
     cmds.update(entry.registrar(sub))
     cmds.update(todo.registrar(sub))
+    cmds.update(cadence.registrar(sub))
     cmds.update(scope.registrar(sub))
     cmds.update(note.registrar(sub))
     cmds.update(agentic.registrar(sub))

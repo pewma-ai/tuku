@@ -15,6 +15,7 @@ tuku entry create --at <AAAA-MM-DD> --table [<archivo>]
 tuku entry update --match "<fragmento>" --body "<texto nuevo>"
 tuku entry move --match "<fragmento>" --scope <ámbito>
 tuku entry merge --match "<fragmento>" --match "<fragmento>" ... --body "<texto combinado>"
+tuku cadence create "<nombre>" --when "<cada lunes [a las 12:00]|el día 10 de cada mes>" --body "<acción en infinitivo>" --scope <ámbito> [--until <AAAA-MM-DD>]
 tuku scope create|update|move|rename|archive ...
 ```
 
@@ -26,4 +27,4 @@ tuku scope create|update|move|rename|archive ...
 - **Corregir:** usar `tuku entry update` (actualiza también su fila de pendiente). Nunca corregir editando [`AHORA.md`](../../../../../AHORA.md) a mano ni cerrando/reabriendo (genera duplicados).
 - **Marcas:** `**Señal:**` = hecho que trasciende hoy y pide acción → proponer pendiente o cadencia; `**Decisión:**` = elección con su razón.
 - **Sugerir ámbito:** al alcanzar el umbral `scope_suggestion` de [`LIBRO-DE-ESTILO.md#valores`](../../../../../LIBRO-DE-ESTILO.md#valores), proponer crear el ámbito indicando ubicación (hijo o hermano) y, si sirve, un padre temático. Decide el usuario.
-- **Cadencias:** sin comando CLI; con el sí del usuario, agregar capítulo en `ambitos/<ámbito>/CADENCIAS.md` según [`LIBRO-DE-ESTILO.md#cadencias`](../../../../../LIBRO-DE-ESTILO.md#cadencias) con solo `Cuándo`, `Emite` y `Texto` (sin `Procedimiento`, `Historia` ni `Emitida hasta`). Los pendientes los emite el CONSERJE con `tuku agents cadences`.
+- **Cadencias:** lo que vuelve («cada lunes a las 12») se crea con `tuku cadence create`, que valida, escribe y abre el pendiente si ya toca: no hace falta leer el libro ni correr `tuku doctor`. Si el usuario la pidió, crearla de inmediato; si la propones tú, esperar su sí. Corregir o quitar una: editar `ambitos/<ámbito>/CADENCIAS.md` y correr `tuku doctor cadence`.

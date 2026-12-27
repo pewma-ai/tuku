@@ -9,6 +9,7 @@ import pytest
 
 from conftest import AHORA
 from tuku import cadence, context, init, todo
+from tuku.resultado import Resultado
 
 RAIZ_REPO = Path(__file__).resolve().parent.parent.parent
 HOY = AHORA.date()  # miércoles 2026-08-12
@@ -232,3 +233,108 @@ def test_context_cadence_lists_living_scopes_and_skips_archived_and_agents(vault
     assert "## Gastos comunes" in result.mensaje
     assert "Viejos" not in result.mensaje
     assert "Plan del período" not in result.mensaje
+
+
+def test_an_hour_is_read_in_every_calendar_form_and_reaches_the_pending(vault: Path) -> None:
+    weekly = schedule("cada lunes a las 9:30")
+    assert (weekly.kind, weekly.hour) == ("weekly", "09:30")
+    assert schedule("del día 31 al día 4 de cada mes, a las 18:00").hour == "18:00"
+    assert "no existe" in str(cadence.parse_when("cada lunes a las 25:00"))
+    assert "no entiendo" in str(cadence.parse_when("cada tanto a las 12:00"))
+    (vault / "ambitos/personal/CADENCIAS.md").write_text(
+        "## Caja\n\n**Cuándo:** cada lunes a las 12:00\n**Emite:** pendiente con fecha\n"
+        "**Texto:** cuadrar la caja\n",
+        encoding="utf-8",
+    )
+    assert cadence.emit_in_vault(vault, now=AHORA).ok
+    assert pending_bodies(vault) == [("cuadrar la caja", "2026-08-17 12:00")]
+    before = (vault / "PENDIENTES.md").read_text("utf-8")
+    cadence.emit_in_vault(vault, now=AHORA)
+    assert (vault / "PENDIENTES.md").read_text("utf-8") == before
+
+
+def create(
+    vault: Path,
+    name: str,
+    when: str,
+    now: datetime = AHORA,
+    *,
+    body: str = "cuadrar la caja",
+    scope: str = "personal",
+    until: date | None = None,
+) -> Resultado:
+    return cadence.create_in_vault(
+        vault, name=name, when=when, body=body, scope=scope, until=until, now=now
+    )
+
+
+def test_create_writes_the_chapter_and_opens_only_its_own_pending(vault: Path) -> None:
+    now = datetime(2026, 9, 4, 8, 0)  # the other cadence of the file would open today
+    result = create(vault, "Caja", "cada lunes a las 12:00", now)
+    assert result.ok and "cuadrar la caja (2026-09-07 12:00)" in result.mensaje
+    assert pending_bodies(vault) == [("cuadrar la caja", "2026-09-07 12:00")]
+    text = (vault / "ambitos/personal/CADENCIAS.md").read_text("utf-8")
+    assert "**Texto:** pagar los gastos comunes" in text
+    assert text.count("**Emitida hasta:**") == 1
+    assert "**Cuándo:** cada lunes a las 12:00" in text
+    assert "**Emitida hasta:** 2026-09-11" in text
+    after = {p: p.read_text("utf-8") for p in vault.rglob("*.md")}
+    again = create(vault, "caja", "cada martes", now)
+    assert not again.ok and "ya existe" in again.mensaje
+    assert {p: p.read_text("utf-8") for p in vault.rglob("*.md")} == after
+
+
+def test_create_starts_a_file_that_doctor_accepts_and_numbers_what_follows(
+    vault: Path,
+) -> None:
+    file = vault / "ambitos/personal/CADENCIAS.md"
+    file.unlink()
+    assert create(vault, "Patente", "el día 10 de abril").ok
+    until = date(2026, 8, 31)
+    assert create(vault, "Curso", "cada jueves", until=until, body="ir al curso").ok
+    text = file.read_text("utf-8")
+    assert text.startswith("---\ntype: Cadences\nscope: personal\n")
+    assert "\n## 1. Patente\n" in text and "\n## 2. Curso\n" in text
+    assert "**Hasta:** 2026-08-31" in text
+    assert ("ir al curso", "2026-08-13") in pending_bodies(vault)
+    assert cadence.review(text, "x", ()) == ([], [])
+
+
+def test_create_does_not_open_an_hour_that_already_passed_today(vault: Path) -> None:
+    monday = datetime(2026, 8, 17, 15, 0)
+    assert create(vault, "Caja", "cada lunes a las 12:00", monday).ok
+    assert pending_bodies(vault) == [("cuadrar la caja", "2026-08-24 12:00")]
+
+
+def test_create_rejects_what_it_cannot_schedule(vault: Path) -> None:
+    file = vault / "ambitos/personal/CADENCIAS.md"
+    before = file.read_text("utf-8")
+    for result, said in (
+        (create(vault, "Caja", "de vez en cuando"), "Las formas son"),
+        (create(vault, "Caja", "al entrar en órbita"), "órbita"),
+        (create(vault, "Caja", "cada lunes", scope="marte"), "marte"),
+        (create(vault, "Caja", "cada lunes", until=date(2026, 8, 1)), "ya pasó"),
+        (create(vault, " ", "cada lunes"), "nombre"),
+    ):
+        assert not result.ok and said in result.mensaje, result.mensaje
+    assert file.read_text("utf-8") == before
+
+
+def test_review_tells_errors_from_what_the_janitor_reads() -> None:
+    def chapter(name: str, when: str, emits: str = "pendiente con fecha") -> str:
+        return f"## {name}\n\n**Cuándo:** {when}\n**Emite:** {emits}\n**Texto:** x\n"
+
+    text = "\n".join(
+        (
+            chapter("1. A", "cada lunes") + "**Hasta:** pronto\n",
+            "## 2. a\n\n**Cuándo:** cada lunes\n",
+            chapter("3. B", "al entrar en órbita"),
+            chapter("4. C", "si llueve"),
+            chapter("5. D", "a veces", "ninguno"),
+        )
+    )
+    errors, warnings = cadence.review(text, "C.md", ("turno",))
+    assert [e.split(":")[1] for e in errors] == ["1", "8", "8", "12"]
+    assert "`Hasta`" in errors[0] and "repetida" in errors[1]
+    assert "`Emite`, `Texto`" in errors[2] and "órbita" in errors[3]
+    assert len(warnings) == 1 and "«4. C»" in warnings[0]

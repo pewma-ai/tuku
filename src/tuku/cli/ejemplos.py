@@ -37,6 +37,12 @@ EJEMPLOS: dict[str, tuple[str, ...]] = {
         'tuku todo open --body "renovar el seguro del local" --horizon "próxima semana"',
     ),
     "todo close": ('tuku todo close "pagar la patente"',),
+    "cadence create": (
+        'tuku cadence create "Arriendo" --when "el día 10 de cada mes" '
+        '--body "pagar el arriendo de la bodega" --scope personal',
+        'tuku cadence create "Caja" --when "cada lunes a las 12:00" '
+        '--body "cuadrar la caja" --scope negocio',
+    ),
     "scope create": (
         "tuku scope create colegio-los-robles --keyword don-rodolfo,lr",
         "tuku scope create clientes-nuevos --parent negocio --since 30",

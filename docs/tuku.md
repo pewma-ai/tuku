@@ -27,7 +27,7 @@ El detalle de cada opción está en `tuku … -h`, que dice qué archivos toca y
 
 `tuku SUSTANTIVO VERBO [POSICIONAL] [--opción]`, y cada pieza significa lo mismo en todos los comandos.
 
-- **Sustantivos:** `entry`, `todo`, `scope` y `note` son las cosas del vault, y `agents` es la operación del equipo de agentes. `process`, `context`, `doctor`, `regenerate` y `fix` actúan sobre el vault entero; los cuatro últimos aceptan un `TEMA`.
+- **Sustantivos:** `entry`, `todo`, `cadence`, `scope` y `note` son las cosas del vault, y `agents` es la operación del equipo de agentes. `process`, `context`, `doctor`, `regenerate` y `fix` actúan sobre el vault entero; los cuatro últimos aceptan un `TEMA`.
 - **Verbos:** `create` nace, `open` y `close` abren y cierran lo que tiene ciclo de vida, `update` cambia atributos, `merge` combina, `move` cambia de dónde cuelga, `rename` cambia la identidad y con ella cada link, `archive` saca de circulación sin borrar.
 - **Opciones:** un parámetro tiene un solo significado en todo el CLI, y un comando nuevo usa el que ya existe antes de inventar otro. `--at` es cuándo ocurrió, `--scope` y `--parent` dicen dónde va, `--body` es el contenido, `--match` ubica un registro, `--since` dice desde cuándo leer, `--no-X` omite un efecto colateral. Solo `-h` y `-v` tienen forma corta.
 - **`TEMA`** es el nombre de la cosa y significa lo mismo en `doctor`, `fix`, `regenerate` y `context`. Uno desconocido es un error de uso.
@@ -134,6 +134,14 @@ tuku todo delete TEXTO
 
 Abre, actualiza, cierra y borra pendientes. `todo open` escribe solo la fila en `PENDIENTES.md` (no escribe registro en la bitácora; cuándo se abrió queda en la columna `Creado`) y regenera las vistas. `todo close` escribe el registro de cierre `**Pendiente:** ~~cuerpo~~ explicación` en la bitácora y borra la fila. `todo update` posterga un pendiente y corrige su `Vence`. `todo delete` borra la fila de `PENDIENTES.md` y regenera las vistas sin escribir registro en `AHORA.md`. Capítulo Pendiente.
 
+## cadence
+
+```text
+tuku cadence create NOMBRE --when CUÁNDO --body TEXTO --scope ÁMBITO [--until]
+```
+
+Escribe una cadencia nueva en el `CADENCIAS.md` de su ámbito y abre su pendiente si la próxima vez cae en la ventana. `--when` admite las formas del capítulo Cadencias, con la hora al final si la tiene (`cada lunes a las 12:00`): queda en el vencimiento del pendiente, sin aviso sonoro. Las demás veces las abre `tuku agents cadences`. Corregir o quitar una se hace en el archivo, y `tuku doctor cadence` lo revisa.
+
 ## scope
 
 ```text
@@ -221,7 +229,7 @@ tuku fix [TEMA]
 tuku regenerate [TEMA]
 ```
 
-Se distinguen por lo que escriben. `doctor` no escribe nada y verifica el vault entero o un tema; en un vault que lleva su código, `doctor src` compara `tuku/src/` con el original de su versión (lo distinto es un aviso; que falte el original o que cambie el propio `doctor.py` es un error) y `doctor tests` corre `tuku/tests/`; `doctor archive` revisa que cada bitácora anual diga en `from` y `to` el año de su nombre y que su sello coincida con su texto, y avisa de los días de `AHORA.md` anteriores a la ventana y de lo que dejaron los ciclos de un vault anterior; `doctor stylebook` avisa los capítulos del libro del vault que llevan una línea `#todo:` justo bajo el título (`#todo: personalizar este capítulo` en el template, `#todo: el usuario debe revisar este capítulo` en un capítulo copiado del template; los resuelve el autor o la entrevista de instalación y borra la línea) y los capítulos y los valores del libro del template que le faltan (como `periods`), con su texto, y el agente del vault los incorpora; `doctor period` avisa si el `period` del frontmatter de `AHORA.md` no está en `periods` de los Valores; `doctor learned` revisa que `tuku/agents/APRENDIDO.md` tenga `type` y que cada inferencia tenga evidencia y un estado válido. `fix TEMA` repara solo lo determinista y devuelve lo demás como decisiones. `fix` sin tema es el ciclo para un cron: aplica todos los `fix`, corre `doctor` y deja la salida del doctor con lo que pide un agente; sano y sin cambios son una línea y código 0, y con hallazgos sale por `stdout` con código 1. El cron y el agente que recibe los hallazgos son del autor: `tuku` solo pone el comando y los códigos. `regenerate` rehace solo lo derivado: las vistas de pendientes (con el resumen por ámbito), la actividad de los ámbitos y los `index.md` (temas `todo`, `scope` e `index`).
+Se distinguen por lo que escriben. `doctor` no escribe nada y verifica el vault entero o un tema; en un vault que lleva su código, `doctor src` compara `tuku/src/` con el original de su versión (lo distinto es un aviso; que falte el original o que cambie el propio `doctor.py` es un error) y `doctor tests` corre `tuku/tests/`, que sin tema se corre solo si el código o las pruebas difieren del original; `doctor archive` revisa que cada bitácora anual diga en `from` y `to` el año de su nombre y que su sello coincida con su texto, y avisa de los días de `AHORA.md` anteriores a la ventana y de lo que dejaron los ciclos de un vault anterior; `doctor stylebook` avisa los capítulos del libro del vault que llevan una línea `#todo:` justo bajo el título (`#todo: personalizar este capítulo` en el template, `#todo: el usuario debe revisar este capítulo` en un capítulo copiado del template; los resuelve el autor o la entrevista de instalación y borra la línea) y los capítulos y los valores del libro del template que le faltan (como `periods`), con su texto, y el agente del vault los incorpora; `doctor period` avisa si el `period` del frontmatter de `AHORA.md` no está en `periods` de los Valores; `doctor learned` revisa que `tuku/agents/APRENDIDO.md` tenga `type` y que cada inferencia tenga evidencia y un estado válido. `fix TEMA` repara solo lo determinista y devuelve lo demás como decisiones. `fix` sin tema es el ciclo para un cron: aplica todos los `fix`, corre `doctor` y deja la salida del doctor con lo que pide un agente; sano y sin cambios son una línea y código 0, y con hallazgos sale por `stdout` con código 1. El cron y el agente que recibe los hallazgos son del autor: `tuku` solo pone el comando y los códigos. `regenerate` rehace solo lo derivado: las vistas de pendientes (con el resumen por ámbito), la actividad de los ámbitos y los `index.md` (temas `todo`, `scope` e `index`).
 
 ## La ayuda de cada comando
 
