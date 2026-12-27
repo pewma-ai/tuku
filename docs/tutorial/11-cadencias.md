@@ -9,7 +9,7 @@ Es el viernes 4 de septiembre.
 ## Dictar la cadencia
 
 > [!tip] Dile a tu agente
-> Todos los 10 pago el arriendo de la bodega.
+> Todos los 10 pago el arriendo de la bodega. Déjalo como cadencia.
 
 > [!check] Qué debería pasar
 > - `ambitos/personal/CADENCIAS.md` existe, con `type: Cadences`, una `description` y un capítulo del arriendo (`## Arriendo de la bodega` o parecido).

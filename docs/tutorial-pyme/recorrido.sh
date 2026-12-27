@@ -30,7 +30,7 @@ paso "2026-08-10 10:20" todo open --body "enviar la cotización a Colegio Los Ro
 paso "2026-08-10 18:05" todo open --at 2026-08-10 --body "asistir a la reunión de apoderados de Emilia" --due "2026-08-13 19:00"
 
 # 4. Ámbitos, el martes
-paso "2026-08-11 09:00" scope create colegio-los-robles --keyword don-rodolfo,los-robles
+paso "2026-08-11 09:00" scope create colegio-los-robles --keyword don-rodolfo
 paso "2026-08-11 09:01" entry move 2026-08-10 --match "Don Rodolfo" --scope colegio-los-robles
 
 # 5. Cerrar

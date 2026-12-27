@@ -27,7 +27,7 @@ Dicta seguido, como al final de la jornada. El agente atiende en el orden en que
 > | --- | --- | --- | --- |
 > | Ximena | Mandaste los documentos del F29 y sale IVA, unos ciento ochenta mil | `personal` | Pagar el IVA, con `Vence` el 19 o el 20 |
 > | Patricia | La llamada, con el motivo del cambio de proveedor | `liceo-andes`, por las keywords | Cotizarle de nuevo, y mandarle las muestras. Los dos en `esta semana` |
-> | Banco | La visita y lo que te pidió Felipe Correa | `personal` | Llevar al banco los tres F29 y el balance, en `esta semana` |
+> | Banco | La visita y lo que te pidió Felipe Correa | `personal` | Llevar al banco los tres F29 y el balance, en `esta semana` o con `Vence` el viernes 21 |
 > | Vicente | La fiebre y la mañana perdida | `personal` | Ninguno: ya pasó |
 
 Una frase puede traer varios hechos; un compromiso en prosa se abre con tu sí.

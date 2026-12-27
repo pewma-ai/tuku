@@ -13,7 +13,7 @@ Deja `AHORA.md` y `PENDIENTES.md` abiertos al lado mientras hablas.
 
 > [!check] Qué debería pasar
 > - El agente responde con pendientes que de verdad tienes abiertos, los más cercanos primero, sin inventar ninguno, y te ayuda a pensar.
-> - Ningún archivo cambió.
+> - `AHORA.md` y `PENDIENTES.md` no cambiaron. El equipo puede anotar la consulta en su bitácora.
 
 Consultar y deliberar no son hechos.
 
@@ -91,8 +91,8 @@ Una propuesta rechazada no deja rastro.
 
 > [!check] Qué debería pasar
 > - El agente te propone dos pendientes, ir al banco el viernes a las 10:00 y llamar a Andina para cerrar el pedido, y espera tu sí.
-> - Del resto de la conversación quedó solo lo que ya estaba escrito: el incidente de las témperas y el cierre de las muestras.
+> - Del resto de la conversación quedan el incidente de las témperas, el cierre de las muestras y lo que contaste como un hecho (que lo de Andina toma semanas, el plan del viernes). La mitad del pedido, que retiraste, no aparece.
 
-De toda la deliberación quedan las acciones que ratificaste.
+De toda la deliberación quedan los hechos que contaste y las acciones que ratificaste.
 
 Siguiente: [8. Una semana después](08-una-semana-despues.md).

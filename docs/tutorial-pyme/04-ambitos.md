@@ -30,7 +30,7 @@ Un nombre que se repite sugiere un frente. El agente lo propone, a veces con un 
 > Abre Colegio Los Robles como ámbito, al lado de personal. Cuando hable de don Rodolfo o de Los Robles, es de ahí.
 
 > [!check] Qué debería pasar
-> - Existe `ambitos/colegio-los-robles/colegio-los-robles.md`, con `keywords: [don-rodolfo, los-robles]`.
+> - Existe `ambitos/colegio-los-robles/colegio-los-robles.md`, con `keywords: [don-rodolfo]`; el nombre del ámbito ya delata a Los Robles.
 > - Bajo el martes 11 hay un registro `**Decisión:** abrí el ámbito`, con el enlace al ámbito nuevo.
 > - El agente te muestra el registro del lunes que nombra a Los Robles y el pendiente de la cotización, y te pregunta si los mueve.
 

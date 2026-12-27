@@ -18,7 +18,7 @@ El agente te va a preguntar qué palabras, al mencionarlas, indican que algo es 
 
 > [!check] Qué debería pasar
 > - Existe `ambitos/colegio-los-robles/colegio-los-robles.md`.
-> - Su línea `keywords` dice `[rodolfo, cifuentes, los-robles]`, en minúsculas y con guiones.
+> - Su línea `keywords` dice `[rodolfo, cifuentes]`, en minúsculas y con guiones.
 > - `AHORA.md` tiene un registro `**Decisión:** abrí el ámbito`, con el enlace al ámbito nuevo.
 > - El agente te muestra los registros anteriores que nombran a Los Robles y te pregunta si los mueve.
 
