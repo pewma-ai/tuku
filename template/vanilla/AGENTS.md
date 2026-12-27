@@ -26,8 +26,10 @@ Ejecutar SIEMPRE en este orden antes de responder:
 2. Correr `tuku context`.
 3. Leer [`MODELO-DE-USUARIO.md`](tuku/agents/MODELO-DE-USUARIO.md).
 4. Leer [`PIZARRA.md`](tuku/agents/PIZARRA.md), sus reglas, y ejecutar o responder lo dirigido al agente.
-5. Correr `tuku agents take <agente>` y ejecutar filas `en curso` en [`TAREAS.md`](tuku/agents/TAREAS.md). Terminar: borrar fila. Fallar: `tuku agents release <agente>`, +1 a `Intentos` (al 3.º → `bloqueada`) y avisar en [`PIZARRA.md`](tuku/agents/PIZARRA.md) para que ⚡️ informe al usuario.
+5. Correr `tuku agents take <agente>` y ejecutar filas `en curso` en [`TAREAS.md`](tuku/agents/TAREAS.md). Terminar: borrar fila. Fallar: `tuku agents release <agente>`, +1 a `Intentos` (al 2.º → `bloqueada`) y avisar en [`PIZARRA.md`](tuku/agents/PIZARRA.md) para que ⚡️ informe al usuario.
 6. Atender al usuario con ese contexto.
+
+Sesión de `tuku agents work` (segundo plano): seguir sus instrucciones, no esta lista.
 
 ## Comunicación y registro
 

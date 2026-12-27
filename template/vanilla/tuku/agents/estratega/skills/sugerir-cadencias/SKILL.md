@@ -1,6 +1,7 @@
 ---
 name: sugerir-cadencias
 description: "Revisar el último mes de bitácora para detectar rutinas o compromisos repetidos que convenga convertir en cadencias y sugerirlos en la pizarra."
+x-tuku-enabled: false
 ---
 
 SKILL deshabilitado por ahora, necesita refactor: no ejecutes sus pasos; solo anota la invocación omitida en BITACORA.md, cierra su fila en TAREAS.md si aplica, y termina. #Tuku-REFACTOR

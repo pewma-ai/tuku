@@ -6,7 +6,8 @@ description: "Cadencias operativas del equipo de agentes, agrupadas por agente y
 # Cadencias de agentes
 
 > [!note] Cómo funciona
-> Agrupadas bajo `## 🧹 AGENTE`, tareas numeradas (`### 1. …`). 🧹 las revisa en su ronda y abre filas en [TAREAS.md](TAREAS.md); el procedimiento vive en cada skill.
+> Agrupadas bajo `## 🧹 AGENTE`, tareas numeradas (`### 1. …`). Al cerrar una tarea, `tuku` agenda la próxima en [TAREAS.md](TAREAS.md); 🧹 revisa que no falte ninguna. El procedimiento vive en cada skill.
+> `Cuándo` con fecha: `cada día`, `cada 2 días`, `cada viernes`, `los días 1 y 15 de cada mes`, con `a las 07:00 y 13:00` si importa la hora. Entre paréntesis, comentarios.
 
 ## 🧹 CONSERJE
 
@@ -18,7 +19,7 @@ description: "Cadencias operativas del equipo de agentes, agrupadas por agente y
 
 ### 2. Revisión de cadencias de agentes
 
-**Cuándo:** cada día, cada hora entre las 08:00 y las 20:00
+**Cuándo:** cada día (junto con la ronda)
 **Emite:** tarea
 **Texto:** ejecutar skill [`revisar-cadencias`](conserje/skills/revisar-cadencias/SKILL.md)
 

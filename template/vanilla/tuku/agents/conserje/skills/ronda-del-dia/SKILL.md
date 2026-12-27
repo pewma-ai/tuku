@@ -1,6 +1,7 @@
 ---
 name: ronda-del-dia
 description: "Ejecutar la ronda diaria del vault con tuku agents day y atender el diagnóstico agéntico de TAREAS.md, próximo período y avisos en PIZARRA.md."
+x-tuku-gate: "tuku agents gate ronda-del-dia"
 ---
 
 # Ronda del día
@@ -12,6 +13,8 @@ tuku agents day
 ```
 
 El comando verifica `day_starts`, aplica el cambio de período si existe una tarea vencida en `TAREAS.md` (y borra esa tarea), poda `BITACORA.md` y `tuku/agents/<agente>/bitacora/` eliminando lo anterior a 30 días (una bitácora que aún se enlaza se queda), poda `PIZARRA.md` borrando avisos con más de 14 días sin atender (anotando lo borrado en `BITACORA.md`), actualiza el `cursor`, regenera las vistas (`AHORA.md`, `PENDIENTES.md`) y reporta en consola el diagnóstico de `TAREAS.md` (tareas sin agente válido, vencidas, bloqueadas o sin próximo período futuro). Si el comando indica que el día aún no empieza, terminas sin hacer nada más.
+
+En el trabajo automático, `tuku agents gate ronda-del-dia` ya lo ejecutó: no repitas la primera pasada y resuelve solo lo que encontró. Si no encontró nada, no hay sesión.
 
 ## Pasos agénticos
 

@@ -186,6 +186,9 @@ tuku agents release AGENTE [--delay MIN]
 tuku agents pulse [--hook ARNÉS] [--check] [--resume]
 tuku agents usage [--days N] [--sessions]
 tuku agents work
+tuku agents next
+tuku agents done
+tuku agents gate SKILL
 tuku agents plan [--period] [--agent]
 tuku agents log --body TEXTO
 tuku agents cadences
@@ -201,8 +204,10 @@ La operación del equipo de agentes: cada pieza es un comando que un agente corr
 - `plan` escribe el capítulo `Plan` del período en `reportes/periodos/AAAA-MM-DD_AAAA-MM-DD_<período>.md` (desde y hasta), donde el contralor escribe después el reporte a mano, según `template_reporte.md`. Lista lo atrasado del período anterior y deja `Por redactar.` donde va juicio. Sin `--period` planea el que está en curso, un `Plan` que ya existe no se toca y abre una vez el pendiente de revisarlo.
 - `due` lista las tareas abiertas cuyo `Vence` ya llegó; `take AGENTE` las marca `en curso` para que otro no las tome, y `release AGENTE` devuelve a `abierta` las que ese agente tenía `en curso` (con `--delay MIN` además mueve su `Vence` a `MIN` minutos después de ahora).
 - `pulse` muestra el estado del trabajo automático de los agentes sin escribir nada; con `--hook ARNÉS` (`claude`, `antigravity` o `hermes`) revisa `TAREAS.md` y `PIZARRA.md` (agrega hora a mensajes nuevos y actualiza `x-tuku-reviewed`) y deja `work` en segundo plano si hay trabajo; `--check` abre una sesión mínima para verificar el arnés y `--resume` quita la pausa tras un error. Se configura en `tuku/agents/auto.toml`.
-- `work` ejecuta en segundo plano, de a una sesión por vault, las tareas vencidas y mensajes nuevos de los agentes; registra sus corridas en `tuku/.runs/` por 7 días.
-- `usage` suma los tokens y costo estimado que informó el arnés en `tuku/.runs/usage.jsonl` (por agente o `--sessions` por sesión, últimos `--days` días).
+- `work` hace en segundo plano las tareas vencidas y los mensajes nuevos de los agentes. Primero pasa cada tarea por su filtro, sin LLM, y cierra las que no tienen nada que resolver. Para el resto abre una sola sesión, que las hace de a una, en el orden CONSERJE, CUÑADO, CONTRALOR, ESTRATEGA y ESCRIBA. Registra sus corridas en `tuku/.runs/` por 7 días.
+- `next` y `done` funcionan solo dentro de esa sesión: `next` entrega una tarea y la deja `en curso`; `done` borra su fila y, si tiene una cadencia de calendario en `CADENCIAS_AGENTES.md`, agrega la próxima. Si la sesión se cae, cuenta como intento solo la tarea que estaba en curso; al segundo queda `bloqueada`.
+- `gate` es el filtro de `ronda-del-dia`, `revisar-cadencias`, `consolidar` y `radar`: hace la parte fija de la skill e imprime lo que pide juicio, o nada. Una skill declara el suyo en su `SKILL.md` con `x-tuku-gate: "comando"`, que puede ser cualquiera que siga esa regla. Si imprime lo mismo que la última vez que se hizo la tarea, tampoco se abre sesión; si falla, se abre. Con `x-tuku-enabled: false` la skill nunca la abre.
+- `usage` suma los tokens y costo estimado que informó el arnés en `tuku/.runs/usage.jsonl` (por día o `--sessions` por sesión, últimos `--days` días).
 - `log` anota una línea en `tuku/agents/BITACORA.md` bajo el día de hoy, y no la repite.
 - `link` corrige un link roto de un archivo, también de `reportes/bitacoras/`, o lo marca como `(link roto)`.
 - `stylebook` agrupa los cambios que el asistente hace en el libro de estilo, para poder enganchar hooks.

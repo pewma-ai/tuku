@@ -88,7 +88,7 @@ CATCH_UP_TASK = "preguntar cuánto ponerse al día"
 DECIDE_PERIOD_TASK = "decidir el período de hoy"
 
 #: Failed attempts after which a task is blocked and waits for the author.
-MAX_ATTEMPTS = 3
+MAX_ATTEMPTS = 2
 
 
 def plan_task(period_name: str) -> str:

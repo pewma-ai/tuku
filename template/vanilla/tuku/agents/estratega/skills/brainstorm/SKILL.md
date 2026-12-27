@@ -1,6 +1,7 @@
 ---
 name: brainstorm
 description: "Conversación inquisitiva y desafiante para pensar en voz alta y guardar en notas/ solo las ideas aprobadas por el usuario."
+x-tuku-enabled: false
 ---
 
 SKILL deshabilitado por ahora, necesita refactor: no ejecutes sus pasos; solo anota la invocación omitida en BITACORA.md, cierra su fila en TAREAS.md si aplica, y termina. #Tuku-REFACTOR

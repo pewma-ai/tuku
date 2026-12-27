@@ -11,23 +11,21 @@ runner = "claude"
 # Tope de sesiones de fondo por día.
 max_runs_per_day = 24
 
-# Una sesión que dura más se cierra y cuenta como fallida.
+# Una sesión que pasa más tiempo en una sola tarea se cierra, y esa tarea cuenta como fallida.
 timeout_minutes = 20
 
 # El proceso de fondo espera, sin LLM, lo que venza dentro de estos minutos.
 wait_minutes = 30
 
-# Cada SKILL.md declara `x-tuku-level: criterio`; sin esa clave es rutina.
-# Un reintento usa siempre criterio.
+# Una sola sesión hace en orden el trabajo de todos los agentes, con un solo modelo.
 
-[levels.claude]
-rutina = { model = "claude-sonnet-5-6", effort = "low" }
-criterio = { model = "claude-sonnet-5-6", effort = "medium" }
+[models.claude]
+model = "claude-sonnet-5-6"
+effort = "medium"
 
-[levels.antigravity]
-rutina = { model = "gemini-helium-low" }
-criterio = { model = "gemini-helium-medium" }
+[models.antigravity]
+model = "gemini-helium-medium"
 
-[levels.hermes]
-rutina = { model = "deepseek-v4-flash", effort = "low" }
-criterio = { model = "deepseek-v4-flash", effort = "medium" }
+[models.hermes]
+model = "deepseek-v4-flash"
+effort = "medium"

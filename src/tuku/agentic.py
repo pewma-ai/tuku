@@ -117,23 +117,15 @@ def due_in_vault(
 
 def take_in_vault(vault: Path, *, level: str, now: datetime) -> Resultado:
     """Claim every due task of one agent."""
-    return take_rows_in_vault(vault, level=level, now=now)[0]
-
-
-def take_rows_in_vault(
-    vault: Path, *, level: str, now: datetime
-) -> tuple[Resultado, list[agentic_core.Task]]:
-    """`take_in_vault`, and the rows it claimed."""
     tasks = _read(vault, agentic_core.TASKS_FILE, agentic_core.EMPTY_TASKS) or ""
-    rows = [task for task in agentic_core.due_rows(tasks, now=now) if task.level == level]
     new_tasks, count = agentic_core.claim(tasks, level=level, now=now)
     if count == 0:
-        return Resultado.hecho("sin tareas vencidas que tomar."), []
+        return Resultado.hecho("sin tareas vencidas que tomar.")
     plan = Change(
         {agentic_core.TASKS_FILE: new_tasks},
         f"{level}: {count} tarea(s) en curso.",
     )
-    return apply(vault, plan), rows
+    return apply(vault, plan)
 
 
 def release_in_vault(vault: Path, *, level: str) -> Resultado:

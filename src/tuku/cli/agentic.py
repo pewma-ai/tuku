@@ -6,9 +6,10 @@ import argparse
 import sys
 from datetime import datetime
 
-from tuku import agentic, agentic_core, auto, auto_core, fix, report
+from tuku import agentic, agentic_core, auto, auto_core, fix, gates, report
 from tuku.cli.helpers import Handler, Subparsers, traducir
 from tuku.cli.opciones import Opciones
+from tuku.resultado import Resultado
 
 
 def _cmd_agents_cadences(args: argparse.Namespace) -> int:
@@ -16,7 +17,7 @@ def _cmd_agents_cadences(args: argparse.Namespace) -> int:
 
 
 def _cmd_agents_due(args: argparse.Namespace) -> int:
-    auto.mark_session()
+    auto.mark_open()
     return traducir(
         agentic.due_in_vault(args.vault, now=args.now, agente=args.agente, json=args.json),
         "tuku agents due",
@@ -24,9 +25,27 @@ def _cmd_agents_due(args: argparse.Namespace) -> int:
 
 
 def _cmd_agents_take(args: argparse.Namespace) -> int:
-    result, taken = agentic.take_rows_in_vault(args.vault, level=args.agente, now=args.now)
-    auto.mark_session(taken=[auto_core.key_of(task) for task in taken])
-    return traducir(result, "tuku agents take")
+    if auto.in_session():
+        rejected = Resultado.rechazo("en una sesión automática usa `tuku agents next`.")
+        return traducir(rejected, "tuku agents take")
+    return traducir(
+        agentic.take_in_vault(args.vault, level=args.agente, now=args.now),
+        "tuku agents take",
+    )
+
+
+def _cmd_agents_next(args: argparse.Namespace) -> int:
+    return traducir(auto.next_in_vault(args.vault), "tuku agents next")
+
+
+def _cmd_agents_done(args: argparse.Namespace) -> int:
+    return traducir(auto.done_in_vault(args.vault, now=args.now), "tuku agents done")
+
+
+def _cmd_agents_gate(args: argparse.Namespace) -> int:
+    return traducir(
+        gates.gate_in_vault(args.vault, skill=args.skill, now=args.now), "tuku agents gate"
+    )
 
 
 def _cmd_agents_release(args: argparse.Namespace) -> int:
@@ -36,7 +55,7 @@ def _cmd_agents_release(args: argparse.Namespace) -> int:
         )
         return traducir(result, "tuku agents release")
     return traducir(
-        agentic.release_in_vault(args.vault, level=args.agente),
+        auto.release_in_vault(args.vault, level=args.agente),
         "tuku agents release",
     )
 
@@ -225,6 +244,44 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
     )
     Opciones(release_p).vault()
 
+    next_p = verbs.add_parser(
+        "next",
+        help="entrega a la sesión automática su próxima tarea",
+        description=(
+            "Solo dentro de una sesión de `tuku agents work`. Marca `en curso` la próxima "
+            "tarea de su lista en `tuku/agents/TAREAS.md` y dice qué agente la hace, qué leer "
+            "y qué encontró su filtro. No entrega otra hasta cerrar la anterior."
+        ),
+    )
+    Opciones(next_p).vault()
+
+    done_p = verbs.add_parser(
+        "done",
+        help="cierra la tarea de `tuku agents next` y agenda la próxima",
+        description=(
+            "Solo dentro de una sesión de `tuku agents work`. Borra la fila de "
+            "`tuku/agents/TAREAS.md` y, si su skill tiene una cadencia de calendario en "
+            "`tuku/agents/CADENCIAS_AGENTES.md`, agrega la siguiente. Con mensajes, avanza "
+            "`x-tuku-reviewed` en `tuku/agents/PIZARRA.md`."
+        ),
+    )
+    Opciones(done_p).vault()
+
+    gate_p = verbs.add_parser(
+        "gate",
+        help="hace sin LLM la parte fija de una skill y dice si falta juicio",
+        description=(
+            "Es el filtro que corre antes de abrir una sesión; si no imprime nada, no hace "
+            "falta un LLM. `ronda-del-dia` ejecuta `tuku agents day`. `revisar-cadencias` "
+            "ejecuta `tuku agents cadences` y agrega a `tuku/agents/TAREAS.md` las filas que "
+            "le faltan a `CADENCIAS_AGENTES.md`. `consolidar` (registros de ayer) y `radar` "
+            "(lo ocurrido desde el último) solo leen. Cada `SKILL.md` declara el suyo en "
+            "`x-tuku-gate`: puede ser cualquier comando que siga esta regla."
+        ),
+    )
+    gate_p.add_argument("skill", choices=tuple(gates.GATES), metavar="SKILL", help="la skill")
+    Opciones(gate_p).vault()
+
     pulse_p = verbs.add_parser(
         "pulse",
         help="trabajo automático de los agentes: estado, prueba y hook",
@@ -257,7 +314,7 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
 
     usage_p = verbs.add_parser(
         "usage",
-        help="tokens que gastaron las sesiones automáticas, por agente",
+        help="tokens que gastaron las sesiones automáticas, por día",
         description=(
             "Sin LLM. Suma los tokens que informó el arnés al terminar cada sesión de "
             "`tuku agents work`: entrada nueva, entrada leída de la caché y salida. El costo "
@@ -274,7 +331,7 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         help="cuántos días sumar, con hoy (por defecto, 7)",
     )
     usage_p.add_argument(
-        "--sessions", action="store_true", help="una línea por sesión en vez de por agente"
+        "--sessions", action="store_true", help="una línea por sesión en vez de por día"
     )
     Opciones(usage_p).vault()
 
@@ -282,10 +339,11 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         "work",
         help="hace en segundo plano el trabajo pendiente de los agentes",
         description=(
-            "Lo lanza `tuku agents pulse --hook`. Abre una sesión por agente con tareas "
-            "vencidas o mensajes nuevos, de a una por vault, comprueba el resultado en "
-            "`tuku/agents/TAREAS.md` y termina cuando no queda nada cercano. Usa LLM. El "
-            "registro queda en `tuku/.runs/` por 7 días."
+            "Lo lanza `tuku agents pulse --hook`. Primero cierra sin LLM las tareas cuyo "
+            "filtro (`tuku agents gate`) no encuentra nada. Para el resto abre una sola "
+            "sesión, que hace en orden lo de todos los agentes con `tuku agents next` y "
+            "`tuku agents done`. Comprueba el resultado en `tuku/agents/TAREAS.md` y termina "
+            "cuando no queda nada cercano. El registro queda en `tuku/.runs/` por 7 días."
         ),
     )
     Opciones(work_p).vault()
@@ -398,6 +456,9 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         ("agents", "due"): _cmd_agents_due,
         ("agents", "take"): _cmd_agents_take,
         ("agents", "release"): _cmd_agents_release,
+        ("agents", "next"): _cmd_agents_next,
+        ("agents", "done"): _cmd_agents_done,
+        ("agents", "gate"): _cmd_agents_gate,
         ("agents", "pulse"): _cmd_agents_pulse,
         ("agents", "usage"): _cmd_agents_usage,
         ("agents", "work"): _cmd_agents_work,

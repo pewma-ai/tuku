@@ -2,22 +2,33 @@
 
 `pulse` runs in a hook of the harness, on every message of the user. It uses no model: if
 an agent has a due task or a new message, it leaves `work` running and returns. `work`
-opens one session at a time, waits for it and checks in the vault what it did.
+passes each task through its gate, without a model, and opens one session for whatever is
+left of every agent. The session does it in order, one thing at a time: `tuku agents next`
+hands it a task and `tuku agents done` closes it, so a session that dies only costs the
+task it was doing.
 
 **What it reads and writes:** `tuku/agents/auto.toml` (reads), `TAREAS.md`, `PIZARRA.md`,
 and `tuku/.runs/`: the lock, the state, one log per session, kept 7 days, and the tokens of
 each one in `usage.jsonl`, kept for good. The lock is
 held by the operating system for the life of the process, so a dead worker never leaves it.
 
-**Success is checked in the vault, not in the exit code.** `tuku agents take` leaves a mark
-in the file named by `TUKU_RUN`: without it, and with an error, the session never opened.
+**Gates.** A `SKILL.md` may declare `x-tuku-gate`, a command that prints what needs a model;
+if it prints nothing, or the same as the last time the skill was done, the task is closed
+without a session. A gate that fails lets the task through. With `x-tuku-enabled: false`
+the skill never opens one.
+
+**Success is checked in the vault, not in the exit code.** The file named by `TUKU_RUN`
+holds the queue of the session and what became of each task: if nothing was asked of it,
+and with an error, the session never opened.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
+import shlex
 import signal
 import subprocess
 import sys
@@ -31,9 +42,11 @@ from typing import Any
 
 import yaml
 
-from tuku import agentic_core, archivo, auto_core
-from tuku.agentic_core import BOARD_FILE, MAX_ATTEMPTS, TASKS_FILE
-from tuku.auto_core import FRONT, JUDGMENT, ROUTINE, Config, Job, Key, Usage
+from tuku import agent_schedule, agentic, agentic_core, archivo, auto_core
+from tuku.agentic_core import BOARD_FILE, MAX_ATTEMPTS, TASKS_FILE, Task
+from tuku.auto_core import FRONT, Config, Job, Key, Usage
+from tuku.cadence import ASSISTANT_FILE
+from tuku.config import inicio_del_dia
 from tuku.resultado import Resultado
 
 RUN_VAR = "TUKU_RUN"
@@ -45,6 +58,11 @@ OPEN_RETRIES = (5, 15, 60)
 FAILED_WAIT = 5
 #: Times a task may be put off because a file is being edited.
 MAX_DELAYS = 6
+#: Seconds a gate may take, and what of its output reaches the session.
+GATE_SECONDS = 60
+GATE_CHARS = 3000
+#: The skill whose gate also applies a change of period, which has no skill of its own.
+ROUND = "ronda-del-dia"
 
 Clock = Callable[[], datetime]
 
@@ -120,18 +138,119 @@ def _notify(vault: Path, text: str, now: datetime) -> None:
 # ------------------------------------------------------- the marks a session leaves
 
 
-def mark_session(*, taken: list[Key] = (), delayed: list[Key] = ()) -> None:  # type: ignore[assignment]
-    """Leaves in the file of `TUKU_RUN` that the session opened, and what it took or put off."""
+def _run_data() -> dict[str, Any] | None:
+    """What the session of this process knows of itself, or `None` outside of one."""
     if not (name := os.environ.get(RUN_VAR)):
-        return
-    path = Path(name)
+        return None
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        data = json.loads(Path(name).read_text(encoding="utf-8"))
     except FileNotFoundError, ValueError:
-        data = {"taken": [], "delayed": []}
-    data["taken"] += [list(k) for k in taken]
-    data["delayed"] += [list(k) for k in delayed]
-    path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        data = {}
+    empty: dict[str, Any] = {"queue": [], "closed": [], "failed": [], "delayed": []}
+    return {**empty, "opened": False, "current": None, **data}
+
+
+def _save_run(data: dict[str, Any]) -> None:
+    Path(os.environ[RUN_VAR]).write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+
+
+def mark_open() -> None:
+    """Leaves in the file of `TUKU_RUN` that the session opened and may run `tuku`."""
+    if (data := _run_data()) is not None:
+        _save_run({**data, "opened": True})
+
+
+def in_session() -> bool:
+    return bool(os.environ.get(RUN_VAR))
+
+
+def close_task(vault: Path, task: Task, now: datetime) -> datetime | None:
+    """Takes `task` out of `TAREAS.md` and writes its next row; returns when that is due."""
+    cadences, start = _text(vault, ASSISTANT_FILE), inicio_del_dia(vault)
+    at: datetime | None = None
+
+    def edit(tasks: str) -> str:
+        nonlocal at
+        tasks, at = agent_schedule.close(tasks, cadences, task, now=now, day_starts=start)
+        return tasks
+
+    _change(vault, TASKS_FILE, edit)
+    return at
+
+
+def _task_of_key(key: list[str]) -> Task:
+    level, due, skill, detail = key
+    return Task("en curso", due, level, 0, detail, skill)
+
+
+_ONLY_INSIDE = Resultado.rechazo(
+    "solo funciona dentro de una sesión de `tuku agents work`. En una conversación, toma tus "
+    "tareas con `tuku agents take AGENTE` y al terminar borra su fila de `TAREAS.md`."
+)
+
+
+def next_in_vault(vault: Path) -> Resultado:
+    """`tuku agents next`: hands the session its next task or messages, and nothing else."""
+    if (data := _run_data()) is None:
+        return _ONLY_INSIDE
+    data["opened"] = True
+    if data["current"]:
+        _save_run(data)
+        return Resultado.rechazo(
+            "queda una tarea sin cerrar. Ciérrala con `tuku agents done` o devuélvela con "
+            f"`tuku agents release {data['current']['agent']}`."
+        )
+    while data["queue"]:
+        item = data["queue"].pop(0)
+        if key := item["key"]:
+            rows = agentic_core.parse_tasks(_text(vault, TASKS_FILE))
+            row = next((t for t in rows if auto_core.key_of(t) == tuple(key)), None)
+            # Its own gate may have taken the row out: a change of period does.
+            if row.state != "abierta" if row else not item["gate"]:
+                continue
+            _change(
+                vault,
+                TASKS_FILE,
+                lambda tasks, k=tuple(key): auto_core.update_task(  # type: ignore[misc]
+                    tasks, k, state="en curso"
+                ),
+            )
+        data["current"] = item
+        _save_run(data)
+        left = f"\n\nDespués quedan {n}." if (n := len(data["queue"])) else ""
+        return Resultado.hecho(item["text"] + left)
+    _save_run(data)
+    return Resultado.hecho("no queda nada. Termina la sesión.")
+
+
+def done_in_vault(vault: Path, *, now: datetime) -> Resultado:
+    """`tuku agents done`: closes what `next` handed out."""
+    if (data := _run_data()) is None:
+        return _ONLY_INSIDE
+    if not (item := data["current"]):
+        return Resultado.rechazo("no hay una tarea en curso. Pide una con `tuku agents next`.")
+    said = "mensajes leídos."
+    if item["key"]:
+        at = close_task(vault, _task_of_key(item["key"]), now)
+        said = "tarea cerrada" + (f"; la próxima vence {at:%Y-%m-%d %H:%M}." if at else ".")
+    else:
+        until = datetime.strptime(item["until"], auto_core.MINUTE)
+        _change(vault, BOARD_FILE, lambda b: auto_core.advance(b, item["agent"], until))
+    data["closed"].append(item)
+    data["current"] = None
+    _save_run(data)
+    return Resultado.hecho(f"{said} Sigue con `tuku agents next`.")
+
+
+def release_in_vault(vault: Path, *, level: str) -> Resultado:
+    """`tuku agents release`; in a session, what it was doing counts as not done."""
+    result = agentic.release_in_vault(vault, level=level)
+    data = _run_data()
+    if data and data["current"] and data["current"]["agent"] == level:
+        data["failed"].append(data["current"])
+        data["current"] = None
+        _save_run(data)
+    return result
 
 
 def delay_in_vault(vault: Path, *, level: str, minutes: int, now: datetime) -> Resultado:
@@ -145,7 +264,11 @@ def delay_in_vault(vault: Path, *, level: str, minutes: int, now: datetime) -> R
     if not moved:
         return Resultado.hecho("sin tareas en curso que postergar.")
     archivo.escribir(path, text)
-    mark_session(delayed=moved)
+    if data := _run_data():
+        data["delayed"] += [list(key) for key in moved]
+        if data["current"] and data["current"]["agent"] == level:
+            data["current"] = None
+        _save_run(data)
     return Resultado.hecho(
         f"{level}: {len(moved)} tarea(s) para las {until.strftime('%H:%M')}."
     )
@@ -174,11 +297,7 @@ def _spawn(vault: Path) -> None:
 
 def _has_work(vault: Path, now: datetime) -> bool:
     tasks, board = _text(vault, TASKS_FILE), _text(vault, BOARD_FILE)
-    return auto_core.fresh_minute(board, now) or any(
-        auto_core.job_of(tasks, board, agent, now)
-        for agent in auto_core.EMOJI
-        if agent != FRONT
-    )
+    return auto_core.fresh_minute(board, now) or bool(auto_core.jobs_of(tasks, board, now))
 
 
 def pulse(
@@ -234,10 +353,12 @@ def hook(vault: Path, *, harness: str, payload: str, now: datetime) -> str:
 @dataclass(frozen=True)
 class Session:
     code: int | None  # None: it never started or was closed for taking too long
-    opened: bool
-    taken: tuple[Key, ...]
-    delayed: tuple[Key, ...]
+    run: dict[str, Any]  # its queue, and what became of each part
     error: str
+
+    @property
+    def opened(self) -> bool:
+        return bool(self.run.get("opened"))
 
 
 def _skill_meta(vault: Path, agent: str, skill: str) -> dict[str, Any]:
@@ -254,9 +375,26 @@ def _skill_meta(vault: Path, agent: str, skill: str) -> dict[str, Any]:
     return meta if isinstance(meta, dict) else {}
 
 
-def _claude(
-    vault: Path, text: str, model: str, effort: str, metas: list[dict[str, Any]]
-) -> list[str]:
+def run_gate(vault: Path, command: str) -> str | None:
+    """What the gate prints, or `None` if it could not say: then the task goes through."""
+    argv = shlex.split(command)
+    if argv[:1] == ["tuku"]:
+        argv = [sys.executable, "-m", "tuku.cli", *argv[1:]]
+    try:
+        done = subprocess.run(
+            argv,
+            cwd=vault,
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            timeout=GATE_SECONDS,
+            check=False,
+        )
+    except OSError, ValueError, subprocess.TimeoutExpired:
+        return None
+    return done.stdout.decode("utf-8", "replace").strip() if done.returncode == 0 else None
+
+
+def _claude(vault: Path, config: Config, metas: list[dict[str, Any]]) -> list[str]:
     """Only reads, edits the vault and runs `tuku`, plus what each skill declares."""
     root = f"/{vault.resolve().as_posix()}"
     allow = ["Bash(tuku *)", f"Read({root}/**)", f"Edit({root}/**)", "Glob", "Grep"]
@@ -276,38 +414,24 @@ def _claude(
         "reportes/bitacoras/**",
     )
     return [
-        "claude",
-        "-p",
-        text,
-        *("--model", model, "--effort", effort),
+        *("--model", config.model, "--effort", config.effort),
         *("--permission-mode", "dontAsk", "--setting-sources", "project"),
         *("--strict-mcp-config", "--no-session-persistence", "--output-format", "json"),
-        *("--allowedTools", *allow),
+        *("--allowedTools", *dict.fromkeys(allow)),
         *("--disallowedTools", *(f"Edit({root}/{path})" for path in protected)),
     ]
 
 
-def command(
-    vault: Path, config: Config, text: str, level: str, metas: list[dict[str, Any]]
-) -> list[str]:
-    model, effort = config.model(level)
+def command(vault: Path, config: Config, text: str, metas: list[dict[str, Any]]) -> list[str]:
+    model = config.model
     if config.runner == "claude":
-        return _claude(vault, text, model, effort, metas)
+        return ["claude", "-p", text, *_claude(vault, config, metas)]
     if config.runner == "antigravity":
-        return [
-            "agy",
-            "-p",
-            text,
-            "--model",
-            model,
-            "--mode",
-            "accept-edits",
-            "--output-format",
-            "json",
-        ]
+        options = ["--model", model, "--mode", "accept-edits", "--output-format", "json"]
+        return ["agy", "-p", text, *options]
     profile = re.sub(r"[^a-z0-9_-]+", "-", vault.resolve().name.lower())
     call = ["hermes", "-p", profile, "chat", "-q", text, "--oneshot", "-Q"]
-    return [*call, "--in", str(vault), "-m", model, "--reasoning", effort]
+    return [*call, "--in", str(vault), "-m", model, "--reasoning", config.effort]
 
 
 def _close(process: subprocess.Popen[bytes]) -> None:
@@ -335,9 +459,29 @@ def _why(log: str) -> str:
     return re.sub(r"[`|\[\]]", "", chosen)[:160] or "sin mensaje de error"
 
 
-def open_session(argv: list[str], vault: Path, *, name: str, minutes: float) -> Session:
+def _wait_for(process: subprocess.Popen[bytes], mark: Path, minutes: float) -> int | None:
+    """Its exit code, or `None` if `minutes` pass without it closing or taking a task."""
+    seen, since = mark.stat().st_mtime_ns, time.monotonic()
+    while (left := since + minutes * 60 - time.monotonic()) > 0:
+        try:
+            return process.wait(timeout=min(left, 5))
+        except subprocess.TimeoutExpired:
+            if (now := mark.stat().st_mtime_ns) != seen:
+                seen, since = now, time.monotonic()
+    return None
+
+
+def open_session(
+    argv: list[str],
+    vault: Path,
+    *,
+    name: str,
+    minutes: float,
+    queue: list[dict[str, Any]] | None = None,
+) -> Session:
     runs = _runs(vault)
     mark, log = runs / f"{name}.json", runs / f"{name}.log"
+    mark.write_text(json.dumps({"queue": queue or []}, ensure_ascii=False), encoding="utf-8")
     env = {**os.environ, RUN_VAR: str(mark)}
     code: int | None = None
     error = ""
@@ -355,26 +499,18 @@ def open_session(argv: list[str], vault: Path, *, name: str, minutes: float) -> 
         except OSError as e:
             error = f"no pude ejecutar {argv[0]}: {e.strerror}"
         else:
-            try:
-                code = process.wait(timeout=minutes * 60)
-            except subprocess.TimeoutExpired:
+            code = _wait_for(process, mark, minutes)
+            if code is None:
                 _close(process)
-                error = f"superó {minutes:g} minutos"
+                error = f"pasó {minutes:g} minutos en una tarea"
     if code:
         error = _why(log.read_text(encoding="utf-8", errors="replace"))
     try:
-        data = json.loads(mark.read_text(encoding="utf-8"))
-        opened = True
+        run = json.loads(mark.read_text(encoding="utf-8"))
     except FileNotFoundError, ValueError:
-        data, opened = {}, False
+        run = {}
     mark.unlink(missing_ok=True)
-    return Session(
-        code,
-        opened,
-        tuple(tuple(k) for k in data.get("taken", ())),
-        tuple(tuple(k) for k in data.get("delayed", ())),
-        error,
-    )
+    return Session(code, run, error)
 
 
 # ------------------------------------------------------------- what each session used
@@ -421,6 +557,19 @@ def usage_in_vault(vault: Path, *, days: int, by_session: bool, now: datetime) -
 # ----------------------------------------------------------------------- the worker
 
 
+def _digest(text: str) -> str:
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def _skill_of(task: Task) -> str:
+    return task.skill.strip("`") or (ROUND if task.period else "")
+
+
+def _name_of(task: Task) -> str:
+    """What names a task in the state: the same one, whatever its date."""
+    return json.dumps([task.level, task.skill, task.detail], ensure_ascii=False)
+
+
 class Worker:
     """Does the work of the vault, one session at a time, until there is none."""
 
@@ -453,12 +602,14 @@ class Worker:
             return False
         now = self.clock()
         _change(self.vault, BOARD_FILE, lambda board: auto_core.stamp(board, now))
-        job = self._next_job(now)
-        if job is None:
+        jobs = self._jobs(now)
+        if not jobs:
             return self._wait(now, config)
+        queue, metas = self._queue(jobs, now)
+        if not queue:
+            return True  # the gates closed everything: look again
         today = now.date().isoformat()
-        runs = self.state.get("runs", {})
-        done = runs.get(today, 0)
+        done = self.state.get("runs", {}).get(today, 0)
         if done >= config.max_runs_per_day:
             _notify(
                 self.vault,
@@ -468,25 +619,35 @@ class Worker:
             )
             return False
         self.state["runs"] = {today: done + 1}
-        self.state["current"] = [list(auto_core.key_of(t)) for t in job.tasks]
+        self.state["current"] = [item["key"] for item in queue if item["key"]]
         self._save()
-        name = f"{now.strftime('%Y-%m-%d-%H%M%S')}-{job.agent}"
-        session = self._open(config, job, name)
+        name = f"{now.strftime('%Y-%m-%d-%H%M%S')}-{auto_core.TEAM}"
+        session = open_session(
+            self.build(self.vault, config, auto_core.PROMPT, metas),
+            self.vault,
+            name=name,
+            minutes=config.timeout_minutes,
+            queue=queue,
+        )
         record_usage(self.vault, finished=name)
-        self._judge(config, job, session)
+        self._judge(config, queue, session)
         self.state.pop("current", None)
         self._save()
         return True
 
-    def _next_job(self, now: datetime) -> Job | None:
+    def _jobs(self, now: datetime) -> list[Job]:
         tasks, board = _text(self.vault, TASKS_FILE), _text(self.vault, BOARD_FILE)
         waits = self.state.get("waits", {})
-        for agent in auto_core.EMOJI:
-            if agent == FRONT or waits.get(agent, "") > now.isoformat():
+        early = now.time() < inicio_del_dia(self.vault)
+        jobs = []
+        for job in auto_core.jobs_of(tasks, board, now):
+            if waits.get(job.agent, "") > now.isoformat():
                 continue
-            if job := auto_core.job_of(tasks, board, agent, now):
-                return job
-        return None
+            # The day has not begun: its round and its change of period wait for it.
+            ready = tuple(t for t in job.tasks if not (early and _skill_of(t) == ROUND))
+            if ready or job.messages:
+                jobs.append(Job(job.agent, ready, job.messages))
+        return jobs
 
     def _wait(self, now: datetime, config: Config) -> bool:
         """Sleeps, without a model, until something close falls due; otherwise it ends."""
@@ -505,93 +666,164 @@ class Worker:
         self.sleep((min(times) - now).total_seconds())
         return True
 
-    def _open(self, config: Config, job: Job, name: str) -> Session:
-        metas = [_skill_meta(self.vault, job.agent, t.skill) for t in job.tasks]
-        hard = any(m.get("x-tuku-level") == JUDGMENT for m in metas)
-        retry = any(t.attempts for t in job.tasks) or job.agent in self.state.get("board", {})
-        argv = self.build(
-            self.vault,
-            config,
-            auto_core.prompt(job),
-            JUDGMENT if hard or retry else ROUTINE,
-            metas,
-        )
-        return open_session(argv, self.vault, name=name, minutes=config.timeout_minutes)
+    # -- the gates, without a model
+
+    def _queue(
+        self, jobs: list[Job], now: datetime
+    ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+        """What the session has to do, in order, and the front matter of its skills."""
+        queue: list[dict[str, Any]] = []
+        metas = []
+        for job in jobs:
+            seen: set[str] = set()
+            for task in job.tasks:
+                name, skill = _name_of(task), _skill_of(task)
+                if skill and name in seen:
+                    continue  # an older date of the same work: closing one closes both
+                seen.add(name)
+                meta = _skill_meta(self.vault, job.agent, skill)
+                through, found = self._gate(task, skill, meta)
+                if not through:
+                    close_task(self.vault, task, now)
+                    print(
+                        f"{now:%Y-%m-%d %H:%M} {job.agent}, {task.summary}: sin LLM", flush=True
+                    )
+                    continue
+                metas.append(meta)
+                queue.append(self._item(job.agent, task, skill, found))
+            if job.messages:
+                queue.append(self._messages(job))
+        self._save()
+        return queue, metas
+
+    def _gate(self, task: Task, skill: str, meta: dict[str, Any]) -> tuple[bool, str]:
+        """Whether the task needs a model, and what its gate found."""
+        if meta.get("x-tuku-enabled") is False:
+            return False, ""
+        gate = meta.get("x-tuku-gate")
+        if not gate or (task.detail and not task.period):
+            return True, ""
+        # A gate may write: what it found is kept until the task is done, for a retry.
+        found = self.state.setdefault("found", {})
+        name = _name_of(task)
+        if name not in found:
+            if (said := run_gate(self.vault, gate)) is None:
+                return True, ""
+            if not said or self.state.get("gates", {}).get(name) == _digest(said):
+                return False, ""
+            found[name] = said
+        return True, found[name]
+
+    def _item(self, agent: str, task: Task, skill: str, found: str) -> dict[str, Any]:
+        lines = [f"{agent.upper()}: {task.summary} (vencía {task.due})."]
+        lines.append(f"Lee: tuku/agents/{agent}/AGENTS.md")
+        if skill:
+            lines[-1] += f" y tuku/agents/{agent}/skills/{skill}/SKILL.md"
+        if found:
+            cut = found[:GATE_CHARS] + (" (recortado)" if len(found) > GATE_CHARS else "")
+            lines += ["Lo que ya revisó `tuku` sin LLM, y falta resolver:", cut]
+        return {
+            "agent": agent,
+            "key": list(auto_core.key_of(task)),
+            "text": "\n".join(lines),
+            "gate": bool(found),
+        }
+
+    def _messages(self, job: Job) -> dict[str, Any]:
+        lines = [
+            f"{job.agent.upper()}: mensajes nuevos en tuku/agents/PIZARRA.md.",
+            f"Lee: tuku/agents/{job.agent}/AGENTS.md y las reglas de la pizarra.",
+            *(m.text for m in job.messages),
+        ]
+        until = max(m.at for m in job.messages if m.at)
+        return {
+            "agent": job.agent,
+            "key": None,
+            "until": until.strftime(auto_core.MINUTE),
+            "count": len(job.messages),
+            "text": "\n".join(lines),
+            "gate": False,
+        }
 
     # -- what the session did
 
-    def _judge(self, config: Config, job: Job, session: Session) -> None:
-        now = self.clock()
+    def _judge(self, config: Config, queue: list[dict[str, Any]], session: Session) -> None:
+        now, run = self.clock(), session.run
         if not session.opened and session.code != 0:
-            self._not_opened(config, job, session, now)
+            self._not_opened(config, session, now)
             return
         self.state.pop("unopened", None)
-        failed = self._judge_tasks(job, session, now)
-        if session.code == 0:
-            self.state.get("board", {}).pop(job.agent, None)
-            self._read(job)
-        elif job.messages:
-            failed = True
+        waits = self.state.setdefault("waits", {})
+        closed, failed = run.get("closed", []), list(run.get("failed", []))
+        for item in closed:
+            waits.pop(item["agent"], None)
+            self._closed(item)
+        delayed = [tuple(key) for key in run.get("delayed", [])]
+        for key in delayed:
+            self._delayed(key, now)
+        if run.get("current"):
+            failed.append(run["current"])
+        if not (closed or failed or delayed) and len(run.get("queue", queue)) == len(queue):
+            failed = queue[:1]  # it opened and asked for nothing: do not open it forever
+        why = session.error or "la sesión terminó sin cerrarla"
+        for item in failed:
+            if self._failed(item, why, now):
+                waits[item["agent"]] = (now + timedelta(minutes=FAILED_WAIT)).isoformat()
+
+    def _closed(self, item: dict[str, Any]) -> None:
+        if not item["key"]:
+            self.state.get("board", {}).pop(item["agent"], None)
+            return
+        name = _name_of(_task_of_key(item["key"]))
+        self.state.get("delays", {}).pop(name, None)
+        if said := self.state.get("found", {}).pop(name, None):
+            self.state.setdefault("gates", {})[name] = _digest(said)
+
+    def _delayed(self, key: Key, now: datetime) -> None:
+        delays = self.state.setdefault("delays", {})
+        task = _task_of_key(list(key))
+        name = _name_of(task)
+        delays[name] = delays.get(name, 0) + 1
+        if delays[name] >= MAX_DELAYS:
+            del delays[name]
+            self._block(key, task.summary, "su archivo siguió en edición", now)
+
+    def _failed(self, item: dict[str, Any], why: str, now: datetime) -> bool:
+        """Counts an attempt. Returns whether it has to wait; a row that is gone does not."""
+        agent = item["agent"]
+        if not item["key"]:
             board = self.state.setdefault("board", {})
-            board[job.agent] = board.get(job.agent, 0) + 1
-            if board[job.agent] >= MAX_ATTEMPTS:
-                del board[job.agent]
-                self._read(job)
+            board[agent] = board.get(agent, 0) + 1
+            if board[agent] >= MAX_ATTEMPTS:
+                del board[agent]
+                until = datetime.strptime(item["until"], auto_core.MINUTE)
+                _change(self.vault, BOARD_FILE, lambda b: auto_core.advance(b, agent, until))
                 _notify(
                     self.vault,
-                    f"el {job.agent.upper()} no pudo atender {len(job.messages)} mensaje(s) de "
-                    f"la pizarra tras {MAX_ATTEMPTS} intentos: {session.error}",
+                    f"el {agent.upper()} no pudo atender {item['count']} mensaje(s) de "
+                    f"la pizarra tras {MAX_ATTEMPTS} intentos: {why}",
                     now,
                 )
-        waits = self.state.setdefault("waits", {})
-        waits.pop(job.agent, None)
-        if failed:
-            waits[job.agent] = (now + timedelta(minutes=FAILED_WAIT)).isoformat()
-
-    def _read(self, job: Job) -> None:
-        if times := [m.at for m in job.messages if m.at]:
-            _change(
-                self.vault,
-                BOARD_FILE,
-                lambda board: auto_core.advance(board, job.agent, max(times)),
-            )
-
-    def _judge_tasks(self, job: Job, session: Session, now: datetime) -> bool:
-        """Looks at each task in the table: gone is done, put off waits, the rest failed."""
-        rows = {
-            auto_core.key_of(t): t
-            for t in agentic_core.parse_tasks(_text(self.vault, TASKS_FILE))
-        }
-        delays = self.state.setdefault("delays", {})
-        moved = {key[2:] for key in session.delayed}
-        failed = False
-        for task in job.tasks:
-            key = auto_core.key_of(task)
-            name = json.dumps([task.level, task.skill, task.detail], ensure_ascii=False)
-            if key[2:] in moved:
-                delays[name] = delays.get(name, 0) + 1
-                if delays[name] >= MAX_DELAYS:
-                    del delays[name]
-                    late = next(k for k in session.delayed if k[2:] == key[2:])
-                    self._block(late, task.summary, "su archivo siguió en edición", now)
-                continue
-            row = rows.get(key)
-            if row is None or row.state == "bloqueada":
-                delays.pop(name, None)
-                continue
-            if row.state == "en curso" and session.opened and key not in session.taken:
-                continue  # another session took it
-            failed = True
-            attempts = task.attempts + 1
-            if attempts >= MAX_ATTEMPTS:
-                why = session.error or "la sesión terminó sin cerrarla"
-                self._block(key, task.summary, why, now, attempts=attempts)
-            else:
-                self._update(key, state="abierta", attempts=attempts)
-        return failed
+            return True
+        key: Key = tuple(item["key"])
+        rows = agentic_core.parse_tasks(_text(self.vault, TASKS_FILE))
+        row = next((t for t in rows if auto_core.key_of(t) == key), None)
+        if row is None:  # the agent took it out by hand: it is done
+            close_task(self.vault, _task_of_key(item["key"]), now)
+            self._closed(item)
+            return False
+        if row.state == "bloqueada":
+            return False
+        attempts = row.attempts + 1
+        if attempts >= MAX_ATTEMPTS:
+            self._block(key, row.summary, why, now, attempts=attempts)
+        else:
+            self._update(key, state="abierta", attempts=attempts)
+        return True
 
     def _block(self, key: Key, summary: str, why: str, now: datetime, **more: int) -> None:
         self._update(key, state="bloqueada", **more)
+        self.state.get("found", {}).pop(_name_of(_task_of_key(list(key))), None)
         _notify(
             self.vault,
             f"quedó bloqueada la tarea «{summary}» del {key[0].upper()}: {why}. Para "
@@ -604,7 +836,7 @@ class Worker:
             self.vault, TASKS_FILE, lambda tasks: auto_core.update_task(tasks, key, **changes)
         )
 
-    def _not_opened(self, config: Config, job: Job, session: Session, now: datetime) -> None:
+    def _not_opened(self, config: Config, session: Session, now: datetime) -> None:
         """The task is not to blame: no attempt is counted. It waits longer each time."""
         count = self.state.get("unopened", 0) + 1
         self.state["unopened"] = count
@@ -613,7 +845,7 @@ class Worker:
             self.state["paused"] = session.error
             _notify(
                 self.vault,
-                f"{config.runner} no pudo abrir la sesión del {job.agent.upper()}: "
+                f"{config.runner} no pudo abrir la sesión de los agentes: "
                 f"{session.error}. El trabajo automático quedó en pausa. Al corregirlo, "
                 "ejecuta `tuku agents pulse --resume`.",
                 now,
@@ -676,11 +908,10 @@ def status_in_vault(vault: Path, *, now: datetime) -> Resultado:
     record_usage(vault)
     if used := [u for u in load_usage(vault) if u.day == now.date().isoformat()]:
         lines.append(f"tokens de hoy: {auto_core.usage_line(used)}")
-    for agent in auto_core.EMOJI:
-        if agent != FRONT and (job := auto_core.job_of(tasks, board, agent, now)):
-            lines.append(
-                f"- {agent}: {len(job.tasks)} tarea(s), {len(job.messages)} mensaje(s)"
-            )
+    lines += [
+        f"- {job.agent}: {len(job.tasks)} tarea(s), {len(job.messages)} mensaje(s)"
+        for job in auto_core.jobs_of(tasks, board, now)
+    ]
     return Resultado.hecho("\n".join(lines))
 
 
@@ -688,7 +919,7 @@ def check_in_vault(vault: Path) -> Resultado:
     """Opens a tiny session: does the harness start, and may it run `tuku`?"""
     config = load_config(vault)
     text = "Ejecuta `tuku agents due` una vez, sin nada más, y responde solo: listo."
-    argv = command(vault, config, text, ROUTINE, [])
+    argv = command(vault, config, text, [])
     session = open_session(argv, vault, name="check", minutes=3)
     if session.code == 0 and session.opened:
         return Resultado.hecho(f"{config.runner} abre sesiones y puede ejecutar `tuku`.")

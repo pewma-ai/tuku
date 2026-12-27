@@ -1,11 +1,12 @@
 ---
 name: consolidar
 description: "Revisar diariamente los registros de ayer para sugerir consolidar múltiples entradas del mismo ámbito o proyecto."
+x-tuku-gate: "tuku agents gate consolidar"
 ---
 
 # Consolidar registros de ayer
 
-Se ejecuta a diario. Inspeccionas únicamente los registros de **ayer**:
+`tuku agents gate consolidar` cuenta a diario los registros de ayer y te llama solo si un ámbito tiene 3 o más, o dos iguales. Inspeccionas únicamente los registros de **ayer**, en los ámbitos que nombra:
 
 ```bash
 tuku context entry --day ayer

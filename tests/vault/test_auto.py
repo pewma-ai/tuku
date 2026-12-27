@@ -23,16 +23,21 @@ CONFIG = """enabled = true
 runner = "claude"
 max_runs_per_day = 8
 timeout_minutes = 0.05
-[levels.claude]
-rutina = { model = "m", effort = "low" }
-criterio = { model = "m", effort = "medium" }
+[models.claude]
+model = "m"
+effort = "medium"
 """
 ROW = "| abierta | 2026-08-12 06:00 | conserje | 0 | `limpiar` | |"
-TAKE = "from tuku.cli import main; main(['agents','take','conserje','--vault',V]);"
-DROP = (
-    "import pathlib; p=pathlib.Path(V)/'tuku/agents/TAREAS.md';"
-    "p.write_text(''.join(l for l in p.read_text().splitlines(True) if 'en curso' not in l));"
-)
+OTHER = "| abierta | 2026-08-12 07:00 | estratega | 0 | `radar` | |"
+DAILY = """# Cadencias
+## 🧹 CONSERJE
+### 1. Limpieza
+**Cuándo:** cada viernes temprano
+**Texto:** ejecutar skill [`limpiar`](x)
+"""
+T = "from tuku.cli import main; t=lambda *a: main(['agents',*a,'--vault',V]);"
+NEXT, DONE = "t('next');", "t('done');"
+ALL = T + (NEXT + DONE) * 4
 
 
 @pytest.fixture(autouse=True)
@@ -66,18 +71,28 @@ class Clock:
         self.now += timedelta(seconds=seconds)
 
 
-def work(vault: Path, *scripts: str) -> tuple[Clock, list[str]]:
+def work(vault: Path, *scripts: str) -> tuple[Clock, int]:
     """Runs the worker; session N runs `scripts[N]` (the last one repeats)."""
     clock = Clock()
-    levels: list[str] = []
+    opened: list[str] = []
 
-    def build(_v: Path, _c: object, _text: str, level: str, _m: object) -> list[str]:
-        script = scripts[min(len(levels), len(scripts) - 1)]
-        levels.append(level)
-        return [sys.executable, "-c", f"V={str(vault)!r};{script}"]
+    def build(_v: Path, _c: object, _text: str, _m: object) -> list[str]:
+        opened.append(scripts[min(len(opened), len(scripts) - 1)])
+        return [sys.executable, "-c", f"V={str(vault)!r};{opened[-1]}"]
 
     auto.Worker(vault, clock, sleep=clock.sleep, build=build).run()
-    return clock, levels
+    return clock, len(opened)
+
+
+def write_tasks(vault: Path, *rows: str) -> None:
+    text = agentic_core.EMPTY_TASKS + "".join(f"{row}\n" for row in rows)
+    (vault / "tuku/agents/TAREAS.md").write_text(text, "utf-8")
+
+
+def skill(vault: Path, agent: str, name: str, meta: str) -> None:
+    folder = vault / "tuku/agents" / agent / "skills" / name
+    folder.mkdir(parents=True)
+    (folder / "SKILL.md").write_text(f"---\nname: {name}\n{meta}\n---\n", "utf-8")
 
 
 def tasks(vault: Path) -> list[agentic_core.Task]:
@@ -95,21 +110,64 @@ def post(vault: Path, line: str) -> None:
 # ----------------------------------------------------------------------- the worker
 
 
-def test_a_done_task_ends_the_work_in_one_session(vault: Path) -> None:
-    clock, levels = work(vault, TAKE + DROP)
-    assert tasks(vault) == [] and levels == ["rutina"] and clock.slept == []
+def test_one_session_does_the_work_of_every_agent_in_order(vault: Path) -> None:
+    write_tasks(vault, OTHER, ROW)
+    post(vault, "- (2026-08-12 08:30, 🔭 → 🧹) revisa el radar")
+    said = f"import sys; sys.stdout=open(V+'/said','w');{ALL}"
+    clock, opened = work(vault, said)
+    assert (tasks(vault), opened, clock.slept) == ([], 1, [])
+    text = (vault / "said").read_text("utf-8")
+    parts = [
+        "CONSERJE: `limpiar`",
+        "CONSERJE: mensajes",
+        "revisa el radar",
+        "ESTRATEGA: `radar`",
+    ]
+    assert sorted(parts, key=text.index) == parts and "no queda nada" in text
+    assert 'conserje: "2026-08-12 08:30"' in board(vault)
+
+
+def test_done_writes_the_next_row_of_a_cadence(vault: Path) -> None:
+    (vault / "tuku/agents/CADENCIAS_AGENTES.md").write_text(DAILY, "utf-8")
+    write_tasks(vault, ROW, ROW.replace("06:00", "08:00"))
+    assert work(vault, ALL)[1] == 1
+    assert [(t.due, t.state) for t in tasks(vault)] == [("2026-08-14 06:00", "abierta")]
+
+
+def test_a_session_that_dies_only_blames_the_task_it_was_doing(vault: Path) -> None:
+    rows = [ROW, ROW.replace("limpiar", "consolidar"), OTHER]
+    write_tasks(vault, *rows)
+    clock, opened = work(vault, f"import sys;{T}{NEXT}{DONE}{NEXT}sys.exit(1)", "pass")
+    del clock
+    assert opened > 1
+    # The first is done; the second failed twice in the end; the third never lost a turn to it.
+    assert [t.skill for t in tasks(vault)] == ["`consolidar`", "`radar`"]
+
+
+def test_next_hands_nothing_until_the_last_one_is_closed(
+    vault: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert not auto.next_in_vault(vault).ok and not auto.done_in_vault(vault, now=NOW).ok
+    item = {"agent": "conserje", "key": list(auto_core.key_of(tasks(vault)[0]))}
+    run = vault / "run.json"
+    run.write_text(json.dumps({"queue": [{**item, "text": "uno", "gate": False}]}), "utf-8")
+    monkeypatch.setenv(auto.RUN_VAR, str(run))
+    assert auto.next_in_vault(vault).mensaje == "uno" and tasks(vault)[0].state == "en curso"
+    assert not auto.next_in_vault(vault).ok
+    assert auto.release_in_vault(vault, level="conserje").ok
+    assert "no queda nada" in auto.next_in_vault(vault).mensaje
 
 
 def test_a_session_that_does_not_open_waits_pauses_and_never_blames_the_task(
     vault: Path,
 ) -> None:
-    clock, levels = work(vault, "import sys; sys.exit('Error: sesión vencida')")
-    assert clock.slept == [5, 15, 60] and len(levels) == 4
+    clock, opened = work(vault, "import sys; sys.exit('Error: sesión vencida')")
+    assert clock.slept == [5, 15, 60] and opened == 4
     assert (tasks(vault)[0].state, tasks(vault)[0].attempts) == ("abierta", 0)
     assert board(vault).count("sesión vencida") == 1
-    assert work(vault, TAKE + DROP)[1] == []
+    assert work(vault, ALL)[1] == 0
     assert auto.resume_in_vault(vault).ok
-    assert work(vault, TAKE + DROP)[1] == ["rutina"]
+    assert work(vault, ALL)[1] == 1
 
 
 def test_a_missing_command_counts_as_not_opened(vault: Path) -> None:
@@ -117,12 +175,14 @@ def test_a_missing_command_counts_as_not_opened(vault: Path) -> None:
     assert not session.opened and session.code is None and "no-existe-xyz" in session.error
 
 
-@pytest.mark.parametrize("end", ["sys.exit('Error: falló a medias')", "pass"])
-def test_a_task_left_undone_is_blocked_at_the_third_attempt(vault: Path, end: str) -> None:
+@pytest.mark.parametrize(
+    "script", [f"import sys;{T}{NEXT}sys.exit('Error')", T + NEXT, "pass", T + "t('due')"]
+)
+def test_a_task_left_undone_is_blocked_at_the_second_attempt(vault: Path, script: str) -> None:
     """Whatever the exit code says: the row is still there."""
-    clock, levels = work(vault, f"import sys;{TAKE}{end}")
-    assert levels == ["rutina", "criterio", "criterio"] and clock.slept == [5, 5]
-    assert (tasks(vault)[0].state, tasks(vault)[0].attempts) == ("bloqueada", 3)
+    clock, opened = work(vault, script)
+    assert opened == 2 and clock.slept == [5]
+    assert (tasks(vault)[0].state, tasks(vault)[0].attempts) == ("bloqueada", 2)
     assert board(vault).count("quedó bloqueada") == 1
 
 
@@ -130,13 +190,21 @@ def test_a_session_that_hangs_is_closed(vault: Path) -> None:
     session = auto.open_session(
         [sys.executable, "-c", "import time; time.sleep(60)"], vault, name="x", minutes=0.01
     )
-    assert session.code is None and "superó" in session.error
+    assert session.code is None and "pasó" in session.error
 
 
 def test_a_task_put_off_is_picked_up_later_without_counting_an_attempt(vault: Path) -> None:
-    delay = "main(['agents','release','conserje','--delay','5','--vault',V]);"
-    clock, levels = work(vault, TAKE + delay, TAKE + DROP.replace("'en curso'", "'conserje'"))
-    assert levels == ["rutina", "rutina"] and clock.slept == [5] and tasks(vault) == []
+    clock, opened = work(vault, f"{T}{NEXT}t('release','conserje','--delay','5')", ALL)
+    assert opened == 2 and clock.slept == [5] and tasks(vault) == []
+
+
+def test_a_row_the_agent_took_out_by_hand_is_done(vault: Path) -> None:
+    drop = (
+        "import pathlib; p=pathlib.Path(V)/'tuku/agents/TAREAS.md';"
+        "p.write_text(''.join(l for l in p.read_text().splitlines(True) "
+        "if 'en curso' not in l))"
+    )
+    assert work(vault, T + NEXT + drop)[1] == 1 and tasks(vault) == []
 
 
 def test_a_dead_worker_leaves_its_tasks_to_the_next(vault: Path) -> None:
@@ -144,26 +212,65 @@ def test_a_dead_worker_leaves_its_tasks_to_the_next(vault: Path) -> None:
     key = auto_core.key_of(tasks(vault)[0])
     path.write_text(path.read_text("utf-8").replace("| abierta", "| en curso"), "utf-8")
     auto.save_state(vault, {"current": [list(key)]})
-    assert work(vault, TAKE + DROP)[1] == ["rutina"] and tasks(vault) == []
+    assert work(vault, ALL)[1] == 1 and tasks(vault) == []
 
 
 def test_the_daily_cap_stops_and_tells_once(vault: Path) -> None:
     auto.save_state(vault, {"runs": {"2026-08-12": 8}})
-    assert work(vault, "pass")[1] == [] and work(vault, "pass")[1] == []
+    assert work(vault, "pass")[1] == 0 and work(vault, "pass")[1] == 0
     assert board(vault).count("tope de 8") == 1
 
 
 def test_only_one_worker_at_a_time(vault: Path) -> None:
     with auto.lock(vault) as mine:
-        assert mine and work(vault, TAKE + DROP)[1] == []
+        assert mine and work(vault, ALL)[1] == 0
 
 
-def test_the_mark_of_the_board_moves_only_if_the_session_ended_well(vault: Path) -> None:
-    (vault / "tuku/agents/TAREAS.md").write_text(agentic_core.EMPTY_TASKS, "utf-8")
+def test_the_mark_of_the_board_moves_only_when_its_messages_are_done(vault: Path) -> None:
+    write_tasks(vault)
     post(vault, "- (2026-08-12 08:30, 🔭 → 🧹) revisa el radar")
-    _, levels = work(vault, f"import sys;{TAKE}sys.exit(1)", TAKE)
-    assert levels == ["rutina", "criterio"]
+    old = 'conserje: "2026-08-12 08:00"'
+    seen = f"assert {old!r} in open(V+'/tuku/agents/PIZARRA.md').read();"
+    assert work(vault, f"import sys;{T}{NEXT}sys.exit(1)", seen + ALL)[1] == 2
     assert 'conserje: "2026-08-12 08:30"' in board(vault)
+
+
+# ------------------------------------------------------------------------- the gates
+
+
+@pytest.mark.parametrize(
+    ("meta", "opened"),
+    [
+        ("x-tuku-enabled: false", 0),
+        ('x-tuku-gate: "true"', 0),
+        ('x-tuku-gate: "echo algo"', 1),
+        ('x-tuku-gate: "false"', 1),
+        ('x-tuku-gate: "no-existe-xyz"', 1),
+    ],
+)
+def test_a_gate_with_nothing_to_say_closes_the_task(
+    vault: Path, meta: str, opened: int
+) -> None:
+    (vault / "tuku/agents/CADENCIAS_AGENTES.md").write_text(DAILY, "utf-8")
+    skill(vault, "conserje", "limpiar", meta)
+    assert work(vault, ALL)[1] == opened
+    assert [t.due for t in tasks(vault)] == ["2026-08-14 06:00"]
+
+
+def test_the_same_finding_is_not_looked_at_twice(vault: Path) -> None:
+    skill(vault, "conserje", "limpiar", 'x-tuku-gate: "echo algo"')
+    assert work(vault, ALL)[1] == 1
+    write_tasks(vault, ROW)
+    assert work(vault, ALL)[1] == 0 and tasks(vault) == []
+
+
+def test_a_retry_keeps_what_the_gate_found(vault: Path) -> None:
+    """A gate may write, so a second run of it could find nothing."""
+    once = (
+        f"{sys.executable} -c \"import os;os.path.exists('x') or print(open('x','w') and 7)\""
+    )
+    skill(vault, "conserje", "limpiar", f"x-tuku-gate: {json.dumps(once)}")
+    assert work(vault, T + NEXT, ALL)[1] == 2 and tasks(vault) == []
 
 
 # ------------------------------------------------------------------------- the board
@@ -256,7 +363,7 @@ def test_the_session_uses_the_model_of_the_config_and_what_the_skill_declares(
 ) -> None:
     config = auto.load_config(vault)
     metas = [{"reads": ["/x"], "x-tuku-commands": ["hostname"]}]
-    argv = auto.command(vault, config, "hola", "criterio", metas)
+    argv = auto.command(vault, config, "hola", metas)
     assert argv[argv.index("--effort") + 1] == "medium"
     assert "Read(//x/**)" in argv and "Bash(hostname)" in argv and "dontAsk" in argv
 
@@ -275,19 +382,20 @@ def test_each_session_leaves_its_tokens_on_record_once(vault: Path) -> None:
         "modelUsage": {"claude-sonnet-5-6": {}},
         "total_cost_usd": 0.25,
     }
-    work(vault, TAKE + DROP + f"print({json.dumps(said)!r})")
+    work(vault, ALL + f"print({json.dumps(said)!r})")
     (used,) = auto.load_usage(vault)
-    assert (used.agent, used.fresh, used.cached, used.output) == ("conserje", 1020, 5000, 300)
+    assert (used.agent, used.fresh, used.cached, used.output) == ("equipo", 1020, 5000, 300)
     next((vault / auto.RUNS).glob("20*.log")).unlink()
     shown = auto.usage_in_vault(vault, days=1, by_session=False, now=NOW).mensaje
     assert "6.320" in shown and "0,25" in shown and len(auto.load_usage(vault)) == 1
 
 
 def test_a_session_without_figures_is_counted_and_said(vault: Path) -> None:
-    work(vault, TAKE + DROP)
-    assert "1 sesión(es) sin dato" in auto.usage_in_vault(
-        vault, days=1, by_session=True, now=NOW
-    ).mensaje
+    work(vault, ALL)
+    assert (
+        "1 sesión(es) sin dato"
+        in auto.usage_in_vault(vault, days=1, by_session=True, now=NOW).mensaje
+    )
 
 
 def test_the_tokens_antigravity_reports() -> None:
@@ -297,3 +405,12 @@ def test_the_tokens_antigravity_reports() -> None:
     )
     used = auto_core.usage_of("2026-08-12-090000-escriba", log)
     assert used is not None and (used.total, used.cost) == (19, None)
+
+
+def test_a_config_with_levels_keeps_the_model_for_judgment() -> None:
+    old = """[levels.claude]
+rutina = { model = "a", effort = "low" }
+criterio = { model = "b", effort = "medium" }
+"""
+    config = auto_core.parse_config(old)
+    assert (config.model, config.effort) == ("b", "medium")

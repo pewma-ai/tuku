@@ -36,8 +36,10 @@ EMOJI = {
     "escriba": "🪶",
     "cuñado": "🛠",
 }
-ROUTINE = "rutina"
-JUDGMENT = "criterio"
+#: The order of a background session: who brings and tidies goes before who judges.
+ORDER = ("conserje", "cuñado", "contralor", "estratega", "escriba")
+#: The name of the background session in the logs: it plays every agent.
+TEAM = "equipo"
 HARNESSES = ("claude", "antigravity", "hermes")
 
 _MESSAGE = re.compile(
@@ -140,9 +142,7 @@ def fresh_minute(board: str, now: datetime) -> bool:
     later = now + timedelta(minutes=1)
     minute = now.replace(second=0, microsecond=0)
     return any(
-        wakes(m for m in unread(board, a, later) if m.at == minute)
-        for a in EMOJI
-        if a != FRONT
+        wakes(m for m in unread(board, a, later) if m.at == minute) for a in EMOJI if a != FRONT
     )
 
 
@@ -194,7 +194,7 @@ def delay(tasks: str, *, level: str, until: datetime) -> tuple[str, list[Key]]:
 
 @dataclass(frozen=True)
 class Job:
-    """What one background session has to do: the due tasks and new messages of an agent."""
+    """What an agent has to do: its due tasks and its new messages."""
 
     agent: str
     tasks: tuple[Task, ...] = ()
@@ -205,6 +205,11 @@ def job_of(tasks: str, board: str, agent: str, now: datetime) -> Job | None:
     due = tuple(t for t in agentic_core.due_rows(tasks, now=now) if t.level == agent)
     messages = tuple(unread(board, agent, now))
     return Job(agent, due, messages) if due or wakes(messages) else None
+
+
+def jobs_of(tasks: str, board: str, now: datetime) -> list[Job]:
+    """The work of every background agent, in the order it is done."""
+    return [job for agent in ORDER if (job := job_of(tasks, board, agent, now))]
 
 
 def next_due(tasks: str, now: datetime) -> datetime | None:
@@ -231,54 +236,54 @@ class Config:
     max_runs_per_day: int = 24
     timeout_minutes: float = 20
     wait_minutes: float = 30
-    levels: dict[str, dict[str, dict[str, str]]] = field(default_factory=dict)
+    models: dict[str, dict[str, str]] = field(default_factory=dict)
 
-    def model(self, level: str) -> tuple[str, str]:
-        chosen = self.levels.get(self.runner, {}).get(level, {})
-        return chosen.get("model", ""), chosen.get("effort", "")
+    @property
+    def model(self) -> str:
+        return self.models.get(self.runner, {}).get("model", "")
+
+    @property
+    def effort(self) -> str:
+        return self.models.get(self.runner, {}).get("effort", "medium")
 
 
 def parse_config(text: str) -> Config:
     data = tomllib.loads(text)
     known = {"enabled", "runner", "max_runs_per_day", "timeout_minutes", "wait_minutes"}
+    # A file from before there was one model per harness: its level for judgment is that one.
+    old = {name: each.get("criterio", {}) for name, each in data.get("levels", {}).items()}
     config = Config(
-        **{k: v for k, v in data.items() if k in known}, levels=data.get("levels", {})
+        **{k: v for k, v in data.items() if k in known}, models=data.get("models", old)
     )
     if config.runner not in HARNESSES:
         raise ValueError(f"runner «{config.runner}» no es uno de {', '.join(HARNESSES)}")
-    if not all(config.model(level)[0] for level in (ROUTINE, JUDGMENT)):
-        raise ValueError(f"faltan los modelos de rutina y criterio para {config.runner}")
+    if not config.model:
+        raise ValueError(f"falta el modelo de {config.runner} en `[models.{config.runner}]`")
     return config
 
 
-def prompt(job: Job) -> str:
-    emoji = EMOJI[job.agent]
-    lines = [
-        f"{job.agent.upper()}: trabajas en segundo plano, sin nadie que responda.",
-        "",
-        f"1. Primero, siempre, ejecuta: tuku agents take {job.agent}",
-        f"2. Lee AGENTS.md, tuku/agents/{job.agent}/AGENTS.md y el SKILL.md de cada tarea.",
-        "3. Haz solo lo de la lista de abajo. Antes de cada cosa, revisa si un intento "
-        "anterior la dejó hecha a medias.",
-        "4. Al terminar una tarea, borra su fila de tuku/agents/TAREAS.md. Si es periódica, "
-        "agrega su próxima fila según tuku/agents/CADENCIAS_AGENTES.md. No cambies "
-        "`Intentos`: lo lleva Tuku.",
-        "5. Si necesitas una decisión o un permiso, no lo supongas: deja en "
-        f"tuku/agents/PIZARRA.md `- (AAAA-MM-DD, {emoji} → usuario) pregunta` y cierra la "
-        "tarea. Escribe los mensajes sin hora: Tuku la agrega.",
-        "6. No edites a mano un archivo modificado hace menos de 5 minutos, salvo los de "
-        f"tuku/agents/. Si lo necesitas, ejecuta: tuku agents release {job.agent} --delay 5. "
-        "Los comandos `tuku` que escriben, como `tuku entry create`, no esperan.",
-        "7. Ejecuta cada comando solo, sin `cd`, `export` ni tuberías. No lances otros "
-        "agentes ni corras `tuku agents due`.",
-    ]
-    if job.tasks:
-        lines += ["", "Tareas vencidas:"]
-        lines += [f"- {t.due}: {t.summary}" for t in job.tasks]
-    if job.messages:
-        lines += ["", "Mensajes nuevos en tuku/agents/PIZARRA.md:"]
-        lines += [m.text for m in job.messages]
-    return "\n".join(lines)
+PROMPT = """\
+Trabajas en segundo plano para el equipo de agentes de este vault, sin nadie que responda.
+Haces todo en esta sesión, de a una cosa y en orden, sin lanzar otros agentes.
+
+1. Ejecuta: tuku agents next. Te da una sola tarea, el agente que la hace y qué leer.
+2. Asume ese rol y haz solo esa tarea. Antes, revisa si un intento anterior la dejó a medias.
+3. Ejecuta: tuku agents done. Borra su fila de TAREAS.md y agenda la próxima si es periódica: \
+no lo hagas a mano, aunque la skill lo pida, ni cambies `Intentos`.
+4. Vuelve al paso 1 hasta que diga que no queda nada. Entonces responde solo: listo.
+
+Reglas:
+- No sigas «Al iniciar» de AGENTS.md. Lee lo que indica cada tarea y lo que pida su skill; \
+`tuku context` y MODELO-DE-USUARIO.md, una vez y solo si la skill los usa.
+- Lo que ya leíste en esta sesión no lo vuelvas a leer, salvo que haya cambiado.
+- Si no puedes hacer una tarea, ejecuta: tuku agents release AGENTE, y sigue con la próxima.
+- Si necesitas una decisión o un permiso, no lo supongas: deja en tuku/agents/PIZARRA.md \
+`- (AAAA-MM-DD, EMOJI → usuario) pregunta`, con el emoji del agente y sin hora, y \
+cierra la tarea.
+- No edites a mano un archivo modificado hace menos de 5 minutos, salvo los de tuku/agents/ y \
+los que cambiaste tú. Si lo necesitas, ejecuta: tuku agents release AGENTE --delay 5. Los \
+comandos `tuku` que escriben, como `tuku entry create`, no esperan.
+- Ejecuta cada comando solo, sin `cd`, `export` ni tuberías."""
 
 
 def chat_notice(messages: list[Message]) -> str:
@@ -374,14 +379,12 @@ def usage_line(rows: list[Usage]) -> str:
 
 
 def usage_table(rows: list[Usage], *, by_session: bool = False) -> str:
-    """The use by agent, or by session, with its total."""
+    """The use by day, or by session, with its total."""
     groups: dict[str, list[Usage]] = {}
     for u in rows:
-        groups.setdefault(u.session if by_session else u.agent, []).append(u)
-    if not by_session:
-        groups = dict(sorted(groups.items(), key=lambda g: -sum(u.total for u in g[1])))
+        groups.setdefault(u.session if by_session else u.day, []).append(u)
     groups["TOTAL"] = rows
-    first = "Sesión" if by_session else "Agente"
+    first = "Sesión" if by_session else "Día"
     table = [[first, "Sesiones", "Entrada nueva", "Entrada en caché", "Salida", "Total", "US$"]]
     fields = ("fresh", "cached", "output", "total")
     for name, group in groups.items():
