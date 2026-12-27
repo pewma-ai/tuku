@@ -1,8 +1,26 @@
 # Tuku
 
-Sistema de asistencia personal basado en archivos Markdown.
+**Le cuentas tu día a tu Agente. Tuku lo guarda en archivos de texto, lo ordena y te recuerda lo que prometiste.**
 
-**Tuku** proviene de *Tukulpan*, que en mapudungun significa recordar, traer a la memoria. Qué es y para quién, con tutoriales y guías, en el sitio: **[pewma-ai.github.io/tuku](https://pewma-ai.github.io/tuku/)**.
+El lunes le dices: «Me llamó don Rodolfo, del Colegio Los Robles. Quieren cotización; se la mando mañana». El agente anota la llamada, propone el pendiente y espera tu sí. El martes, al saludar, te avisa que la cotización vence hoy.
+
+Todo queda en una carpeta tuya, en Markdown, que puedes abrir con Obsidian o con cualquier editor. El nombre viene de *tukulpan*, que en mapudungun significa recordar, traer a la memoria.
+
+## Empezar
+
+| Página | Para qué |
+| --- | --- |
+| [Qué es Tuku](https://pewma-ai.github.io/tuku/brief/) | Saber si te sirve |
+| [Instalar](https://pewma-ai.github.io/tuku/instalar/) | Pegarle una frase a tu agente y responder sus preguntas |
+| [Tutorial](https://pewma-ai.github.io/tuku/tutorial/) | Aprender a usarlo con tus propias cosas |
+
+El resto de la documentación está en [pewma-ai.github.io/tuku](https://pewma-ai.github.io/tuku/). Necesitas Claude Code u otro agente que lea `AGENTS.md` y corra comandos.
+
+## Estado
+
+Versión 0.1.0, en desarrollo. Está probado en macOS; los comandos para Linux y Windows existen, pero siguen sin probar. Si algo falla, cuéntalo en [Issues](https://github.com/pewma-ai/tuku/issues).
+
+Para trabajar en el código, parte por [DEVEL.md](DEVEL.md).
 
 ---
 
