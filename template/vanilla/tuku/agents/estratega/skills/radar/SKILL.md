@@ -1,6 +1,7 @@
 ---
 name: "radar"
 description: "Detectar la señal más relevante pasada por alto en lo reciente y dejarla en PIZARRA.md como 🔭 → usuario."
+x-tuku-level: criterio
 ---
 
 # Radar

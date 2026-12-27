@@ -1,0 +1,400 @@
+"""The core of the automatic work of the agents, as text: board marks, jobs, prompts, config.
+
+Pure functions: they read no disk and no clock. `auto` holds the hook, the background
+worker and the state on disk.
+
+**The board.** `- (AAAA-MM-DD HH:MM, 🔭 → 🧹) text` is a message. `x-tuku-reviewed` in the
+frontmatter of `PIZARRA.md` keeps, for each agent, the time of the last message it was
+given. A message later than the mark of its receiver is work. A message without an hour
+was just written: `stamp` gives it one. Only messages of closed minutes are delivered, so
+one that arrives in the same minute as the mark is never skipped.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import tomllib
+from collections.abc import Iterable
+from dataclasses import dataclass, field, replace
+from datetime import datetime, timedelta
+
+from tuku import agentic_core
+from tuku.agentic_core import Task
+
+CONFIG_FILE = "tuku/agents/auto.toml"
+MARKS_KEY = "x-tuku-reviewed"
+MINUTE = "%Y-%m-%d %H:%M"
+
+#: The agent that talks with the user: its work stays in the chat.
+FRONT = "asistente"
+EMOJI = {
+    "asistente": "⚡",
+    "conserje": "🧹",
+    "contralor": "📊",
+    "estratega": "🔭",
+    "escriba": "🪶",
+    "cuñado": "🛠",
+}
+ROUTINE = "rutina"
+JUDGMENT = "criterio"
+HARNESSES = ("claude", "antigravity", "hermes")
+
+_MESSAGE = re.compile(
+    r"^- \((?P<day>\d{4}-\d{2}-\d{2})(?: (?P<hour>\d{2}:\d{2}))?(?P<rest>,(?P<who>[^)]*)\).*)$"
+)
+_RECEIPT = re.compile(r"^- \([^)]*\) \**hecho\b", re.I)
+_MARKS_LINE = re.compile(rf"^{MARKS_KEY}:.*$", re.M)
+_MARK = re.compile(r'([^\s{,:]+):\s*"(\d{4}-\d{2}-\d{2} \d{2}:\d{2})"')
+
+
+# --------------------------------------------------------------------- the board
+
+
+@dataclass(frozen=True)
+class Message:
+    at: datetime | None
+    sender: str
+    receiver: str
+    text: str
+
+
+def _message_of(line: str) -> Message | None:
+    m = _MESSAGE.match(line)
+    if m is None:
+        return None
+    sender, arrow, receiver = m["who"].replace("\ufe0f", "").partition("→")
+    try:
+        at = datetime.strptime(f"{m['day']} {m['hour']}", MINUTE) if m["hour"] else None
+    except ValueError:
+        return None
+    return Message(at, sender.strip(), receiver.strip() if arrow else "", line)
+
+
+def marks_of(board: str) -> dict[str, datetime] | None:
+    """The mark of each agent, or `None` if the board never had any."""
+    head = board.split("\n---", 1)[0] if board.startswith("---\n") else ""
+    m = _MARKS_LINE.search(head)
+    if m is None:
+        return None
+    return {name: datetime.strptime(at, MINUTE) for name, at in _MARK.findall(m[0])}
+
+
+def with_marks(board: str, marks: dict[str, datetime]) -> str:
+    """`board` with its line of marks replaced, or added at the end of the frontmatter."""
+    body = ", ".join(
+        f'{name}: "{marks[name].strftime(MINUTE)}"' for name in EMOJI if name in marks
+    )
+    line = f"{MARKS_KEY}: {{ {body} }}"
+    if marks_of(board) is not None:
+        return _MARKS_LINE.sub(lambda _: line, board, count=1)
+    if board.startswith("---\n") and (end := board.find("\n---", 3)) != -1:
+        return f"{board[:end]}\n{line}{board[end:]}"
+    return f"---\n{line}\n---\n\n{board}"
+
+
+def stamp(board: str, now: datetime) -> str:
+    """Gives an hour to every message without one.
+
+    The first time, when the board has no marks, what is already there counts as read:
+    those messages get 00:00 and every agent is marked at `now`.
+    """
+    first = marks_of(board) is None
+    lines = board.splitlines()
+    for i, line in enumerate(lines):
+        m = _MESSAGE.match(line)
+        if m is None or m["hour"]:
+            continue
+        at = f"{m['day']} 00:00" if first else now.strftime(MINUTE)
+        lines[i] = f"- ({at}{m['rest']}"
+    text = "\n".join(lines) + "\n"
+    return with_marks(text, dict.fromkeys(EMOJI, now)) if first else text
+
+
+def unread(board: str, agent: str, now: datetime) -> list[Message]:
+    """The messages for `agent` after its mark, of minutes already closed.
+
+    A message from an agent to itself is a note, not a request. The front agent also
+    receives what is for the user.
+    """
+    mark = (marks_of(board) or {}).get(agent, datetime.min)
+    minute = now.replace(second=0, microsecond=0)
+    mine = []
+    for line in board.splitlines():
+        msg = _message_of(line)
+        if msg is None or msg.at is None or not mark < msg.at < minute:
+            continue
+        to_user = agent == FRONT and "usuario" in msg.receiver
+        if to_user or (EMOJI[agent] in msg.receiver and EMOJI[agent] not in msg.sender):
+            mine.append(msg)
+    return mine
+
+
+def wakes(messages: Iterable[Message]) -> bool:
+    """Whether they are worth a session. A receipt (`hecho: …`) waits for the next one."""
+    return any(not _RECEIPT.search(m.text) for m in messages)
+
+
+def fresh_minute(board: str, now: datetime) -> bool:
+    """Whether some background agent has a message still in the current minute."""
+    later = now + timedelta(minutes=1)
+    minute = now.replace(second=0, microsecond=0)
+    return any(
+        wakes(m for m in unread(board, a, later) if m.at == minute)
+        for a in EMOJI
+        if a != FRONT
+    )
+
+
+def advance(board: str, agent: str, at: datetime) -> str:
+    marks = marks_of(board) or {}
+    return with_marks(board, {**marks, agent: max(at, marks.get(agent, at))})
+
+
+def notice(board: str, text: str, now: datetime) -> str:
+    """Adds a message for the user, unless the same text is already on the board."""
+    clean = " ".join(text.split())
+    if clean in board:
+        return board
+    return f"{board.rstrip()}\n- ({now.strftime(MINUTE)}, 🧹 → usuario) {clean}\n"
+
+
+# --------------------------------------------------------------------- the tasks
+
+#: What identifies a row across a run: the state and the attempts may change.
+Key = tuple[str, str, str, str]
+
+
+def key_of(task: Task) -> Key:
+    return (task.level, task.due, task.skill, task.detail)
+
+
+def update_task(tasks: str, key: Key, **changes: object) -> str:
+    """`tasks` with the first row of `key` changed."""
+    lines = tasks.splitlines()
+    cols = agentic_core._table_columns(tasks)
+    for i, line in enumerate(lines):
+        task = agentic_core._task_of(line)
+        if task is not None and key_of(task) == key:
+            lines[i] = replace(task, **changes).line(cols)  # type: ignore[arg-type]
+            break
+    return "\n".join(lines) + "\n"
+
+
+def delay(tasks: str, *, level: str, until: datetime) -> tuple[str, list[Key]]:
+    """Returns the rows `en curso` of `level` to `abierta`, due at `until`."""
+    moved: list[Key] = []
+    due = until.strftime(MINUTE)
+    for task in agentic_core.parse_tasks(tasks):
+        if task.level == level and task.state == "en curso":
+            tasks = update_task(tasks, key_of(task), state="abierta", due=due)
+            moved.append((task.level, due, task.skill, task.detail))
+    return tasks, moved
+
+
+@dataclass(frozen=True)
+class Job:
+    """What one background session has to do: the due tasks and new messages of an agent."""
+
+    agent: str
+    tasks: tuple[Task, ...] = ()
+    messages: tuple[Message, ...] = ()
+
+
+def job_of(tasks: str, board: str, agent: str, now: datetime) -> Job | None:
+    due = tuple(t for t in agentic_core.due_rows(tasks, now=now) if t.level == agent)
+    messages = tuple(unread(board, agent, now))
+    return Job(agent, due, messages) if due or wakes(messages) else None
+
+
+def next_due(tasks: str, now: datetime) -> datetime | None:
+    """When the next open task of a background agent falls due."""
+    times = [
+        at
+        for t in agentic_core.parse_tasks(tasks)
+        if t.state == "abierta"
+        and t.level in EMOJI
+        and t.level != FRONT
+        and (at := t.due_at())
+        and at > now
+    ]
+    return min(times, default=None)
+
+
+# ----------------------------------------------------------- config, model and prompt
+
+
+@dataclass(frozen=True)
+class Config:
+    enabled: bool = False
+    runner: str = "claude"
+    max_runs_per_day: int = 24
+    timeout_minutes: float = 20
+    wait_minutes: float = 30
+    levels: dict[str, dict[str, dict[str, str]]] = field(default_factory=dict)
+
+    def model(self, level: str) -> tuple[str, str]:
+        chosen = self.levels.get(self.runner, {}).get(level, {})
+        return chosen.get("model", ""), chosen.get("effort", "")
+
+
+def parse_config(text: str) -> Config:
+    data = tomllib.loads(text)
+    known = {"enabled", "runner", "max_runs_per_day", "timeout_minutes", "wait_minutes"}
+    config = Config(
+        **{k: v for k, v in data.items() if k in known}, levels=data.get("levels", {})
+    )
+    if config.runner not in HARNESSES:
+        raise ValueError(f"runner «{config.runner}» no es uno de {', '.join(HARNESSES)}")
+    if not all(config.model(level)[0] for level in (ROUTINE, JUDGMENT)):
+        raise ValueError(f"faltan los modelos de rutina y criterio para {config.runner}")
+    return config
+
+
+def prompt(job: Job) -> str:
+    emoji = EMOJI[job.agent]
+    lines = [
+        f"{job.agent.upper()}: trabajas en segundo plano, sin nadie que responda.",
+        "",
+        f"1. Primero, siempre, ejecuta: tuku agents take {job.agent}",
+        f"2. Lee AGENTS.md, tuku/agents/{job.agent}/AGENTS.md y el SKILL.md de cada tarea.",
+        "3. Haz solo lo de la lista de abajo. Antes de cada cosa, revisa si un intento "
+        "anterior la dejó hecha a medias.",
+        "4. Al terminar una tarea, borra su fila de tuku/agents/TAREAS.md. Si es periódica, "
+        "agrega su próxima fila según tuku/agents/CADENCIAS_AGENTES.md. No cambies "
+        "`Intentos`: lo lleva Tuku.",
+        "5. Si necesitas una decisión o un permiso, no lo supongas: deja en "
+        f"tuku/agents/PIZARRA.md `- (AAAA-MM-DD, {emoji} → usuario) pregunta` y cierra la "
+        "tarea. Escribe los mensajes sin hora: Tuku la agrega.",
+        "6. No edites a mano un archivo modificado hace menos de 5 minutos, salvo los de "
+        f"tuku/agents/. Si lo necesitas, ejecuta: tuku agents release {job.agent} --delay 5. "
+        "Los comandos `tuku` que escriben, como `tuku entry create`, no esperan.",
+        "7. Ejecuta cada comando solo, sin `cd`, `export` ni tuberías. No lances otros "
+        "agentes ni corras `tuku agents due`.",
+    ]
+    if job.tasks:
+        lines += ["", "Tareas vencidas:"]
+        lines += [f"- {t.due}: {t.summary}" for t in job.tasks]
+    if job.messages:
+        lines += ["", "Mensajes nuevos en tuku/agents/PIZARRA.md:"]
+        lines += [m.text for m in job.messages]
+    return "\n".join(lines)
+
+
+def chat_notice(messages: list[Message]) -> str:
+    return "\n".join(
+        [
+            "Avisos nuevos en tuku/agents/PIZARRA.md. Atiende primero lo que pidió el usuario; "
+            "después infórmale estos avisos en pocas líneas y sigue las reglas de la pizarra:",
+            *(m.text for m in messages),
+        ]
+    )
+
+
+def hook_output(harness: str, text: str) -> str:
+    """What the hook of `harness` prints so `text` reaches the model; without text, nothing."""
+    if harness == "antigravity":
+        steps = [{"systemMessage": {"systemMessage": text}}] if text else []
+        return json.dumps({"injectSteps": steps} if steps else {}, ensure_ascii=False)
+    if harness == "hermes":
+        return json.dumps({"context": text} if text else {}, ensure_ascii=False)
+    if not text:
+        return ""
+    output = {"hookEventName": "UserPromptSubmit", "additionalContext": text}
+    return json.dumps({"hookSpecificOutput": output}, ensure_ascii=False)
+
+
+# ------------------------------------------------------------- what each session used
+
+
+@dataclass(frozen=True)
+class Usage:
+    """The tokens of a session. `fresh` is new input, `cached` is input read from the cache."""
+
+    session: str
+    model: str = ""
+    fresh: int = 0
+    cached: int = 0
+    output: int = 0
+    cost: float | None = None
+    known: bool = True
+
+    @property
+    def day(self) -> str:
+        return self.session[:10]
+
+    @property
+    def agent(self) -> str:
+        return self.session.split("-", 4)[-1]
+
+    @property
+    def total(self) -> int:
+        return self.fresh + self.cached + self.output
+
+
+def last_json(log: str) -> dict[str, object]:
+    """The JSON object a session prints at the end, or an empty one."""
+    lines = log.strip().splitlines()
+    try:
+        data = json.loads(lines[-1]) if lines else {}
+    except ValueError:
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def usage_of(session: str, log: str) -> Usage | None:
+    """What Claude Code or Antigravity report in the output of `session`."""
+    data = last_json(log)
+    used = data.get("usage")
+    if not isinstance(used, dict):
+        return None
+    cost = data.get("total_cost_usd")
+    models = data.get("modelUsage")
+    return Usage(
+        session,
+        ", ".join(models) if isinstance(models, dict) else "",
+        int(used.get("input_tokens", 0)) + int(used.get("cache_creation_input_tokens", 0)),
+        int(used.get("cache_read_input_tokens", used.get("cache_read_tokens", 0)) or 0),
+        int(used.get("output_tokens", 0)),
+        float(cost) if isinstance(cost, int | float) else None,
+    )
+
+
+def _count(n: int) -> str:
+    return f"{n:,}".replace(",", ".")
+
+
+def _cost(rows: list[Usage]) -> str:
+    costs = [u.cost for u in rows if u.cost is not None]
+    return f"{sum(costs):.2f}".replace(".", ",") if costs else "sin dato"
+
+
+def usage_line(rows: list[Usage]) -> str:
+    return f"{_count(sum(u.total for u in rows))} (US$ {_cost(rows)} estimado)"
+
+
+def usage_table(rows: list[Usage], *, by_session: bool = False) -> str:
+    """The use by agent, or by session, with its total."""
+    groups: dict[str, list[Usage]] = {}
+    for u in rows:
+        groups.setdefault(u.session if by_session else u.agent, []).append(u)
+    if not by_session:
+        groups = dict(sorted(groups.items(), key=lambda g: -sum(u.total for u in g[1])))
+    groups["TOTAL"] = rows
+    first = "Sesión" if by_session else "Agente"
+    table = [[first, "Sesiones", "Entrada nueva", "Entrada en caché", "Salida", "Total", "US$"]]
+    fields = ("fresh", "cached", "output", "total")
+    for name, group in groups.items():
+        sums = [sum(getattr(u, f) for u in group) for f in fields]
+        table.append([name, str(len(group)), *map(_count, sums), _cost(group)])
+    widths = [max(len(row[i]) for row in table) for i in range(len(table[0]))]
+    lines = [
+        "  ".join(
+            c.ljust(w) if i == 0 else c.rjust(w)
+            for i, (c, w) in enumerate(zip(r, widths, strict=True))
+        )
+        for r in table
+    ]
+    if unknown := sum(not u.known for u in rows):
+        lines.append(f"{unknown} sesión(es) sin dato de consumo, contadas en 0.")
+    return "\n".join(lines)

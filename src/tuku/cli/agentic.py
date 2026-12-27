@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import argparse
+import sys
+from datetime import datetime
 
-from tuku import agentic, agentic_core, fix, report
+from tuku import agentic, agentic_core, auto, auto_core, fix, report
 from tuku.cli.helpers import Handler, Subparsers, traducir
 from tuku.cli.opciones import Opciones
 
@@ -14,6 +16,7 @@ def _cmd_agents_cadences(args: argparse.Namespace) -> int:
 
 
 def _cmd_agents_due(args: argparse.Namespace) -> int:
+    auto.mark_session()
     return traducir(
         agentic.due_in_vault(args.vault, now=args.now, agente=args.agente, json=args.json),
         "tuku agents due",
@@ -21,17 +24,48 @@ def _cmd_agents_due(args: argparse.Namespace) -> int:
 
 
 def _cmd_agents_take(args: argparse.Namespace) -> int:
-    return traducir(
-        agentic.take_in_vault(args.vault, level=args.agente, now=args.now),
-        "tuku agents take",
-    )
+    result, taken = agentic.take_rows_in_vault(args.vault, level=args.agente, now=args.now)
+    auto.mark_session(taken=[auto_core.key_of(task) for task in taken])
+    return traducir(result, "tuku agents take")
 
 
 def _cmd_agents_release(args: argparse.Namespace) -> int:
+    if args.delay is not None:
+        result = auto.delay_in_vault(
+            args.vault, level=args.agente, minutes=args.delay, now=args.now
+        )
+        return traducir(result, "tuku agents release")
     return traducir(
         agentic.release_in_vault(args.vault, level=args.agente),
         "tuku agents release",
     )
+
+
+def _cmd_agents_pulse(args: argparse.Namespace) -> int:
+    if args.hook:
+        payload = "" if sys.stdin.isatty() else sys.stdin.read()
+        if output := auto.hook(args.vault, harness=args.hook, payload=payload, now=args.now):
+            print(output)
+        return 0
+    if args.check:
+        return traducir(auto.check_in_vault(args.vault), "tuku agents pulse")
+    if args.resume:
+        return traducir(auto.resume_in_vault(args.vault), "tuku agents pulse")
+    return traducir(auto.status_in_vault(args.vault, now=args.now), "tuku agents pulse")
+
+
+def _cmd_agents_usage(args: argparse.Namespace) -> int:
+    result = auto.usage_in_vault(
+        args.vault, days=args.days, by_session=args.sessions, now=args.now
+    )
+    return traducir(result, "tuku agents usage")
+
+
+def _cmd_agents_work(args: argparse.Namespace) -> int:
+    # `args.now` is read once per command, and this one lasts: keep the clock moving.
+    offset = args.now - datetime.now()
+    auto.Worker(args.vault, lambda: datetime.now() + offset).run()
+    return 0
 
 
 def _cmd_agents_link(args: argparse.Namespace) -> int:
@@ -172,7 +206,8 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         help="devuelve a `abierta` las tareas `en curso` de un agente",
         description=(
             "Lee `tuku/agents/TAREAS.md` y devuelve a `abierta` todas las filas `en curso` de "
-            "AGENTE, estén vencidas o no. Si no hay ninguna, no escribe nada."
+            "AGENTE, estén vencidas o no. Si no hay ninguna, no escribe nada. Con "
+            "`--delay MIN` además mueve su `Vence` a MIN minutos después de ahora."
         ),
     )
     release_p.add_argument(
@@ -181,7 +216,79 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         metavar="AGENTE",
         help="agente cuyas tareas se liberan",
     )
+    release_p.add_argument(
+        "--delay",
+        type=int,
+        default=None,
+        metavar="MIN",
+        help="las devuelve para dentro de MIN minutos",
+    )
     Opciones(release_p).vault()
+
+    pulse_p = verbs.add_parser(
+        "pulse",
+        help="trabajo automático de los agentes: estado, prueba y hook",
+        description=(
+            "Sin opciones muestra si el trabajo automático está activado y qué espera, sin "
+            "escribir nada. Con `--hook ARNÉS` es lo que corre en cada mensaje del usuario: "
+            "sin LLM, busca tareas vencidas en `tuku/agents/TAREAS.md` y mensajes nuevos en "
+            "`tuku/agents/PIZARRA.md` y, si hay, deja `tuku agents work` en segundo plano. "
+            "Agrega la hora a los mensajes que no la tienen y guarda en `x-tuku-reviewed` "
+            "hasta dónde leyó cada agente. Se configura en `tuku/agents/auto.toml`."
+        ),
+    )
+    Opciones(pulse_p).vault()
+    pulse_mode = pulse_p.add_mutually_exclusive_group()
+    pulse_mode.add_argument(
+        "--hook",
+        choices=auto_core.HARNESSES,
+        default=None,
+        metavar="ARNÉS",
+        help="responde como hook de claude, antigravity o hermes",
+    )
+    pulse_mode.add_argument(
+        "--check",
+        action="store_true",
+        help="abre una sesión mínima (usa LLM) para comprobar que el arnés funciona",
+    )
+    pulse_mode.add_argument(
+        "--resume", action="store_true", help="quita la pausa que dejó un error al abrir"
+    )
+
+    usage_p = verbs.add_parser(
+        "usage",
+        help="tokens que gastaron las sesiones automáticas, por agente",
+        description=(
+            "Sin LLM. Suma los tokens que informó el arnés al terminar cada sesión de "
+            "`tuku agents work`: entrada nueva, entrada leída de la caché y salida. El costo "
+            "es la estimación de Claude Code a precio de lista, no un cobro. Guarda una "
+            "línea por sesión en `tuku/.runs/usage.jsonl`, que no se poda. No incluye lo que "
+            "gasta la conversación con el usuario."
+        ),
+    )
+    usage_p.add_argument(
+        "--days",
+        type=int,
+        default=7,
+        metavar="N",
+        help="cuántos días sumar, con hoy (por defecto, 7)",
+    )
+    usage_p.add_argument(
+        "--sessions", action="store_true", help="una línea por sesión en vez de por agente"
+    )
+    Opciones(usage_p).vault()
+
+    work_p = verbs.add_parser(
+        "work",
+        help="hace en segundo plano el trabajo pendiente de los agentes",
+        description=(
+            "Lo lanza `tuku agents pulse --hook`. Abre una sesión por agente con tareas "
+            "vencidas o mensajes nuevos, de a una por vault, comprueba el resultado en "
+            "`tuku/agents/TAREAS.md` y termina cuando no queda nada cercano. Usa LLM. El "
+            "registro queda en `tuku/.runs/` por 7 días."
+        ),
+    )
+    Opciones(work_p).vault()
 
     plan_p = verbs.add_parser(
         "plan",
@@ -291,6 +398,9 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         ("agents", "due"): _cmd_agents_due,
         ("agents", "take"): _cmd_agents_take,
         ("agents", "release"): _cmd_agents_release,
+        ("agents", "pulse"): _cmd_agents_pulse,
+        ("agents", "usage"): _cmd_agents_usage,
+        ("agents", "work"): _cmd_agents_work,
         ("agents", "link"): _cmd_agents_link,
         ("agents", "plan"): _cmd_assistant_plan,
         ("agents", "log"): _cmd_assistant_log,

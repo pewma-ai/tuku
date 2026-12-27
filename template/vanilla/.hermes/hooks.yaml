@@ -1,0 +1,7 @@
+# Fuente del hook de Hermes. Hermes no lee hooks desde la carpeta del proyecto: copia este
+# bloque en ~/.hermes/profiles/<nombre del vault>/config.yaml y cambia la ruta por la de
+# este vault. La primera vez, Hermes pide aprobar el comando.
+hooks:
+  pre_llm_call:
+    - command: "/ruta/al/vault/tuku/hooks/pulse.sh hermes"
+      timeout: 15

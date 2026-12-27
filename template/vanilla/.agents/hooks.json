@@ -1,0 +1,11 @@
+{
+  "tuku-pulse": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "../tuku/hooks/pulse.sh antigravity",
+        "timeout": 15
+      }
+    ]
+  }
+}

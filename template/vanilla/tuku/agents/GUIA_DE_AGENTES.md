@@ -119,7 +119,7 @@ El que sabe de todo un poco y al que se le piden favores. Sus skills no vienen c
 
 ## Cuándo trabajan solos
 
-Cada agente tiene sus propias cadencias, igual que las tuyas: el CONSERJE cada mañana, el CONTRALOR al cerrar cada período, el ESTRATEGA para el plan. Con la conversación abierta, el ASISTENTE revisa cada tanto si alguno tiene trabajo pendiente y lo pone a trabajar. Sin conversación nadie trabaja: las tareas esperan a la próxima.
+Cada agente tiene sus propias cadencias, igual que las tuyas: el CONSERJE cada mañana, el CONTRALOR al cerrar cada período, el ESTRATEGA para el plan. Cada vez que escribes, Tuku revisa si alguno tiene tareas vencidas o mensajes nuevos y lo pone a trabajar en una sesión aparte, sin interrumpir tu conversación. Si no escribes, las tareas esperan a tu próximo mensaje. Se configura en [`auto.toml`](auto.toml) y su estado se ve con `tuku agents pulse`.
 
 Para cambiar cuándo trabaja uno, díselo al ASISTENTE: él lo propone y queda con tu sí.
 

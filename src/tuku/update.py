@@ -15,6 +15,7 @@ producto, rehace `~/.tuku/bin/` y antes copia lo que cambia en
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 import tempfile
 from dataclasses import dataclass
@@ -33,11 +34,14 @@ ROOT_RULES = (
     "reportes/AGENTS.md",
 )
 AUTHOR_DATA = frozenset(
-    f"tuku/agents/{name}.md" for name in ("PIZARRA", "TAREAS", "APRENDIDO", "BITACORA")
+    {
+        *(f"tuku/agents/{name}.md" for name in ("PIZARRA", "TAREAS", "APRENDIDO", "BITACORA")),
+        "tuku/agents/auto.toml",
+    }
 )
 #: The doctor is never modified: it is restored even if the author changed it.
 DOCTOR = "tuku/src/tuku/doctor.py"
-_JUNK = frozenset({"__pycache__", ".venv", ".pytest_cache", ".DS_Store"})
+_JUNK = frozenset({"__pycache__", ".venv", ".pytest_cache", ".DS_Store", ".runs"})
 
 
 class Action(StrEnum):
@@ -124,7 +128,11 @@ def apply(steps: list[Step], old: Path | None, vault: Path, new: Path, backup: P
         elif theirs is None:
             (vault / step.path).unlink()
         else:
-            _write(vault / step.path, theirs)
+            target = vault / step.path
+            _write(target, theirs)
+            mode = (new / step.path).stat().st_mode
+            if mode & 0o111:
+                os.chmod(target, mode)
 
 
 def report(steps: list[Step]) -> str:

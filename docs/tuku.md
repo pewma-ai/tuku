@@ -182,7 +182,10 @@ Lo que el agente necesita para decidir, sin abrir archivos. Solo lee.
 tuku agents day
 tuku agents due [--agente AGENTE] [--json]
 tuku agents take AGENTE
-tuku agents release AGENTE
+tuku agents release AGENTE [--delay MIN]
+tuku agents pulse [--hook ARNÉS] [--check] [--resume]
+tuku agents usage [--days N] [--sessions]
+tuku agents work
 tuku agents plan [--period] [--agent]
 tuku agents log --body TEXTO
 tuku agents cadences
@@ -196,7 +199,10 @@ La operación del equipo de agentes: cada pieza es un comando que un agente corr
 - El período: una tarea de período termina su detalle en `(período: VALOR)` y vence el día en que ese período empieza. `day` toma la última que vence hoy o antes, escribe `period: VALOR` en el frontmatter de `AHORA.md`, lo anota en la bitácora y saca la tarea de la tabla. Sin tarea, el período se conserva. El vocabulario es `periods` en los Valores del libro.
 - `cadences` abre como `tuku todo open --due` los pendientes de las cadencias de calendario de `ambitos/` que caen en la ventana, y deja el cursor en `**Emitida hasta:**` de cada una. Las demás (`al entrar en …` y las que no calzan con la gramática) salen en el mensaje para que el agente las evalúe. Si existen `tuku/agents/BITACORA.md` y `tuku/agents/TAREAS.md`, anota lo que abre o deja esperando y abre la tarea de decidir qué hacer con el pendiente anterior.
 - `plan` escribe el capítulo `Plan` del período en `reportes/periodos/AAAA-MM-DD_AAAA-MM-DD_<período>.md` (desde y hasta), donde el contralor escribe después el reporte a mano, según `template_reporte.md`. Lista lo atrasado del período anterior y deja `Por redactar.` donde va juicio. Sin `--period` planea el que está en curso, un `Plan` que ya existe no se toca y abre una vez el pendiente de revisarlo.
-- `due` lista las tareas abiertas cuyo `Vence` ya llegó; `take AGENTE` las marca `en curso` para que otro no las tome, y `release AGENTE` devuelve a `abierta` las que ese agente tenía `en curso`.
+- `due` lista las tareas abiertas cuyo `Vence` ya llegó; `take AGENTE` las marca `en curso` para que otro no las tome, y `release AGENTE` devuelve a `abierta` las que ese agente tenía `en curso` (con `--delay MIN` además mueve su `Vence` a `MIN` minutos después de ahora).
+- `pulse` muestra el estado del trabajo automático de los agentes sin escribir nada; con `--hook ARNÉS` (`claude`, `antigravity` o `hermes`) revisa `TAREAS.md` y `PIZARRA.md` (agrega hora a mensajes nuevos y actualiza `x-tuku-reviewed`) y deja `work` en segundo plano si hay trabajo; `--check` abre una sesión mínima para verificar el arnés y `--resume` quita la pausa tras un error. Se configura en `tuku/agents/auto.toml`.
+- `work` ejecuta en segundo plano, de a una sesión por vault, las tareas vencidas y mensajes nuevos de los agentes; registra sus corridas en `tuku/.runs/` por 7 días.
+- `usage` suma los tokens y costo estimado que informó el arnés en `tuku/.runs/usage.jsonl` (por agente o `--sessions` por sesión, últimos `--days` días).
 - `log` anota una línea en `tuku/agents/BITACORA.md` bajo el día de hoy, y no la repite.
 - `link` corrige un link roto de un archivo, también de `reportes/bitacoras/`, o lo marca como `(link roto)`.
 - `stylebook` agrupa los cambios que el asistente hace en el libro de estilo, para poder enganchar hooks.

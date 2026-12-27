@@ -510,7 +510,7 @@ def plan_period(
 
 
 _LOG_DAY_HEADING = re.compile(r"^## (\d{4}-\d{2}-\d{2})\s*$")
-_BOARD_DATED_LINE = re.compile(r"^- \((\d{4}-\d{2}-\d{2})(?:,|\))")
+_BOARD_DATED_LINE = re.compile(r"^- \((\d{4}-\d{2}-\d{2})(?: \d{2}:\d{2})?(?:,|\))")
 
 
 def prune_log(log: str, *, today: date, keep_days: int = LOG_RETENTION_DAYS) -> tuple[str, int]:

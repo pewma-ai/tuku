@@ -74,3 +74,21 @@ def test_without_apply_the_vault_stays_as_it_is(tmp_path: Path) -> None:
 
     assert backup is None
     assert 'version = "1.0"' in (vault / "tuku" / "pyproject.toml").read_text("utf-8")
+
+
+def test_update_keeps_auto_toml_ignores_runs_and_preserves_exec_mode(tmp_path: Path) -> None:
+    vault = tmp_path / "v"
+    old = _dist.build(tmp_path / "old", version="1.0", lock=False)
+    new = _dist.build(tmp_path / "new", version="2.0", lock=False)
+    install.install(vault, package=old, now=NOW)
+    (vault / "tuku" / "agents" / "auto.toml").write_text("enabled = true\n", encoding="utf-8")
+    (vault / "tuku" / ".runs").mkdir()
+    (vault / "tuku" / ".runs" / "state.json").write_text("{}\n", encoding="utf-8")
+    (new / "tuku" / "hooks" / "pulse.sh").write_text("#!/bin/sh\necho v2\n", encoding="utf-8")
+    (new / "tuku" / "hooks" / "pulse.sh").chmod(0o755)
+
+    text, _ = update.update(vault, write=True, now=NOW, package=new)
+
+    assert ".runs" not in text
+    assert (vault / "tuku" / "agents" / "auto.toml").read_text("utf-8") == "enabled = true\n"
+    assert (vault / "tuku" / "hooks" / "pulse.sh").stat().st_mode & 0o111

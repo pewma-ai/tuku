@@ -11,8 +11,20 @@ from tuku import _dist
 def test_build_delivers_template_and_tuku(tmp_path: Path) -> None:
     out = _dist.build(tmp_path / "pkg", version="1.2.3", lock=False)
 
-    for rel in ("AGENTS.md", ".gitignore", "tuku/agents/TAREAS.md", "tuku/docs/brief.md"):
+    for rel in (
+        "AGENTS.md",
+        ".gitignore",
+        ".claude/settings.json",
+        ".agents/hooks.json",
+        ".hermes/hooks.yaml",
+        "tuku/agents/TAREAS.md",
+        "tuku/agents/auto.toml",
+        "tuku/hooks/pulse.sh",
+        "tuku/docs/brief.md",
+        "tuku/tests/test_auto.py",
+    ):
         assert (out / rel).is_file(), rel
+    assert (out / "tuku" / "hooks" / "pulse.sh").stat().st_mode & 0o111
     assert (out / "tuku" / "src" / "tuku" / "doctor.py").is_file()
     assert (out / "tuku" / "tests").is_dir()
     for absent in ("corpus", "devel"):

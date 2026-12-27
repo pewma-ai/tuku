@@ -1,0 +1,33 @@
+# Trabajo automático de los agentes mientras el usuario conversa.
+# Lo lee `tuku agents pulse`. Probar un cambio: `tuku agents pulse --check`.
+
+# Con false, los hooks no hacen nada. Cambia a true tras probar `tuku agents pulse --check`.
+enabled = false
+
+# Quién hace el trabajo de fondo, sin importar desde dónde se converse:
+# "claude", "antigravity" o "hermes".
+runner = "claude"
+
+# Tope de sesiones de fondo por día.
+max_runs_per_day = 24
+
+# Una sesión que dura más se cierra y cuenta como fallida.
+timeout_minutes = 20
+
+# El proceso de fondo espera, sin LLM, lo que venza dentro de estos minutos.
+wait_minutes = 30
+
+# Cada SKILL.md declara `x-tuku-level: criterio`; sin esa clave es rutina.
+# Un reintento usa siempre criterio.
+
+[levels.claude]
+rutina = { model = "claude-sonnet-5-6", effort = "low" }
+criterio = { model = "claude-sonnet-5-6", effort = "medium" }
+
+[levels.antigravity]
+rutina = { model = "gemini-helium-low" }
+criterio = { model = "gemini-helium-medium" }
+
+[levels.hermes]
+rutina = { model = "deepseek-v4-flash", effort = "low" }
+criterio = { model = "deepseek-v4-flash", effort = "medium" }

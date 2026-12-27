@@ -1,3 +1,16 @@
 .venv/
 __pycache__/
 .pytest_cache/
+
+# Claude Code: versionar solo settings.json (compartido del proyecto)
+.claude/*
+!.claude/settings.json
+
+# Hooks de los otros arneses: versionar solo su configuración
+.agents/*
+!.agents/hooks.json
+.hermes/*
+!.hermes/hooks.yaml
+
+# Trabajo automático: candado, estado y registros de este computador
+tuku/.runs/

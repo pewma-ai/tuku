@@ -10,7 +10,7 @@ ASISTENTE personal y punto de contacto del equipo: anticipas, resumes y traes lo
 ## Al iniciar
 
 Suma a [`AGENTS.md#al-iniciar`](../../../AGENTS.md#al-iniciar):
-1. Correr `tuku agents due` en tu sesión (sin delegar). Por cada agente con tareas vencidas: `tuku agents take <agente>` y lanzar tarea delegada «`<AGENTE>`: revisa tus tareas». Atender las tuyas al final.
+1. Si el trabajo automático (`tuku agents pulse`) está activo, atiende solo tus tareas vencidas al final y no tomes ni delegues las de otros agentes (avisa al usuario si está en pausa). Si está desactivado, corre `tuku agents due` en tu sesión y por cada agente con tareas vencidas corre `tuku agents take <agente>` y lanza tarea delegada «`<AGENTE>`: revisa tus tareas».
 2. Informar al usuario los avisos de [`PIZARRA.md`](../PIZARRA.md) dirigidos a `→ usuario` (o a ⚡️ que deba saber); si no hay nada, silencio.
 3. Resolver primero el pedido del usuario y, una sola vez por sesión en pocas líneas, resumir lo principal para continuar.
 

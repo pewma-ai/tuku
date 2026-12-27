@@ -3,6 +3,7 @@ name: "actualizar-modelo-usuario"
 description: "Destilar APRENDIDO.md, LIBRO-DE-ESTILO.md y AHORA.md en MODELO-DE-USUARIO.md, compactar APRENDIDO.md y proponer reglas maduras en PIZARRA.md."
 generated: { by: "agent:cuñado", at: 2026-12-27 }
 x-tuku-authors: ["agent:cuñado"]
+x-tuku-level: criterio
 ---
 
 # Actualizar modelo de usuario

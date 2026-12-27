@@ -1,6 +1,7 @@
 ---
 name: "plan"
 description: "Redactar el capítulo Plan del período con tuku agents plan, actualizar prioridades en AHORA.md y ajustar focos de ámbitos solo cuando haga falta."
+x-tuku-level: criterio
 ---
 
 # Plan del período
