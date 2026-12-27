@@ -19,9 +19,10 @@ log says how many did not run and a task asks how much to catch up. Without a cu
 
 **The periods.** A task whose `Detalle` ends with `(período: descanso)` is a period task,
 due the day the period starts. The tick applies the latest one due today or before: it
-sets `period` in the frontmatter of `AHORA.md`, logs which period and since when, fires
-the event cadences (`al entrar en descanso`) and closes it. Without a period task for
-today the tick keeps yesterday's period and opens `decidir el período de hoy`, unless a
+sets `period` in the frontmatter of `AHORA.md`, logs which period and since when, and
+closes it; the event cadences (`al entrar en descanso`) are left to an agent. Without a
+period task for today the tick keeps yesterday's period and opens `decidir el período de hoy`,
+unless a
 later period task already says when it changes: the worst case is a period one day
 late, never an empty one. Once per day: with the cursor on today only a task due since
 the last run is applied.

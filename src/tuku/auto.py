@@ -709,7 +709,11 @@ class Worker:
         if name not in found:
             if (said := run_gate(self.vault, gate)) is None:
                 return True, ""
-            if not said or self.state.get("gates", {}).get(name) == _digest(said):
+            seen = self.state.setdefault("gates", {})
+            if not said:
+                seen.pop(name, None)  # if the same finding comes back, it is a new one
+                return False, ""
+            if seen.get(name) == _digest(said):
                 return False, ""
             found[name] = said
         return True, found[name]

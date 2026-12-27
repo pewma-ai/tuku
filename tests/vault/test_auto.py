@@ -91,7 +91,7 @@ def write_tasks(vault: Path, *rows: str) -> None:
 
 def skill(vault: Path, agent: str, name: str, meta: str) -> None:
     folder = vault / "tuku/agents" / agent / "skills" / name
-    folder.mkdir(parents=True)
+    folder.mkdir(parents=True, exist_ok=True)
     (folder / "SKILL.md").write_text(f"---\nname: {name}\n{meta}\n---\n", "utf-8")
 
 
@@ -262,6 +262,13 @@ def test_the_same_finding_is_not_looked_at_twice(vault: Path) -> None:
     assert work(vault, ALL)[1] == 1
     write_tasks(vault, ROW)
     assert work(vault, ALL)[1] == 0 and tasks(vault) == []
+
+
+def test_a_finding_that_went_away_and_came_back_is_looked_at_again(vault: Path) -> None:
+    for gate, opened in (("echo algo", 1), ("true", 0), ("echo algo", 1)):
+        skill(vault, "conserje", "limpiar", f'x-tuku-gate: "{gate}"')
+        write_tasks(vault, ROW)
+        assert work(vault, ALL)[1] == opened
 
 
 def test_a_retry_keeps_what_the_gate_found(vault: Path) -> None:
