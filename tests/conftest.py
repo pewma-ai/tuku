@@ -55,13 +55,10 @@ AHORA = datetime(2026, 8, 12, 9, 0)
 
 
 def resolver_el_libro(vault: Path) -> None:
-    """Deletes the `#todo:` lines of the vault's stylebook, as the install interview does."""
+    """Postpones what the stylebook still asks the author, so `context` has no notice."""
     libro = vault / "LIBRO-DE-ESTILO.md"
     texto = libro.read_text(encoding="utf-8")
-    libro.write_text(
-        "\n".join(x for x in texto.splitlines() if not x.startswith("#todo:")) + "\n",
-        encoding="utf-8",
-    )
+    libro.write_text(texto.replace("(falta:", "(más adelante, 2026-08-12:"), encoding="utf-8")
 
 
 def tarea_de_periodo(vault: Path, nombre: str, vence: str, detalle: str | None = None) -> None:

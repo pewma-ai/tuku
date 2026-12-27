@@ -36,13 +36,13 @@ INICIO = {
 _AUTOR = """\
 ## El autor
 
-Soy Andrea Bustos. Vendo material escolar a colegios y trabajo sola.
-
-Háblame de tú y avísame cuando algo venza o se me esté olvidando.
+- **Quién soy:** Andrea Bustos. Vendo material escolar a colegios y trabajo sola.
+- **Cómo me hablan:** de tú.
+- **Cuánto intervienen:** avísenme cuando algo venza o se me esté olvidando.
 
 ## Capacidad y restricciones
 
-Trabajo de lunes a viernes. El fin de semana descanso.
+- **Mi ritmo:** trabajo de lunes a viernes. El fin de semana descanso.
 
 """
 

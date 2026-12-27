@@ -12,9 +12,8 @@ Solo lee. Sin tema van `style`, `entry` y `scope`, en ese orden:
 | `cadence` | Cadencias vivas y su origen (solo con el tema) | `tuku/agents/`, `ambitos/` |
 | `learned` | Inferencias del asistente con su evidencia (solo con el tema) | `tuku/agents/` |
 
-Sin tema, si el libro de estilo tiene capítulos con una línea `#todo:` bajo el título,
-`context` no trae el contexto: trae la entrevista que el agente debe hacerle al usuario
-para resolverlos, y después se vuelve a leer.
+Sin tema, mientras `Quién soy`, `Mi ritmo` o `Cuánto intervienen` sigan como `(falta: …)`
+en el libro, el contexto parte con un aviso que lleva a la skill `entrevista`.
 
 `--since` es un número de días o una fecha (`AAAA-MM-DD`); sin él, los
 `context_since_days` de `Valores` (2 por defecto).
@@ -326,47 +325,28 @@ def _note(vault: Path) -> str:
     return "sin tipos de nota: las notas todavía no están en el libro de estilo."
 
 
-def _entrevista(vault: Path) -> str | None:
-    """The install interview when the stylebook has `#todo:` chapters, or `None`."""
-    from tuku.config import LIBRO, archivo_vault
+#: What the first conversation asks. The rest is asked when some task needs it.
+_FIRST_QUESTIONS = re.compile(
+    r"^- \*\*(Quién soy|Mi ritmo|Cuánto intervienen):\*\* \(falta:", re.MULTILINE
+)
+INTERVIEW_SKILL = "tuku/agents/asistente/skills/entrevista/SKILL.md"
 
-    ruta = archivo_vault(vault, LIBRO)
-    if not ruta.is_file():
+
+def _interview(vault: Path) -> str | None:
+    """The notice of the first conversation, while one of its questions is `(falta: …)`.
+
+    A postponed answer is written `(más adelante, …)`, so it is not announced again.
+    """
+    missing = [m.group(1) for m in _FIRST_QUESTIONS.finditer(_style(vault))]
+    if not missing:
         return None
-    pendientes = capitulos.por_resolver(capitulos.sin_frontmatter(archivo.leer(ruta)))
-    if not pendientes:
-        return None
-    lista = "\n\n".join(
-        "\n".join([f"## {cap.nombre}", *cap.cuerpo]).strip("\n") for cap, _ in pendientes
-    )
     return "\n".join(
         [
-            "# Antes de trabajar: entrevista de instalación",
+            "# Primera conversación",
             "",
-            f"El libro de estilo (`{LIBRO}`) tiene capítulos con una línea `#todo:` bajo su",
-            "título. Esto es una ENTREVISTA al usuario: hazla ahora, antes de registrar o",
-            "abrir cualquier cosa, y no leas más contexto hasta terminarla. Abajo va el",
-            "texto completo de cada capítulo pendiente: sus instrucciones y sus preguntas",
-            "son las que manda el libro.",
-            "",
-            lista,
-            "",
-            "Cómo entrevistar:",
-            "1. Pregunta UNA pregunta por vez y espera la respuesta antes de hacer la",
-            "   siguiente. Nunca una lista de preguntas juntas.",
-            "2. Usa tus métodos nativos para preguntarle al usuario (la herramienta de",
-            "   preguntas o de entrevista de tu entorno, con opciones de respuesta cuando",
-            "   las haya), y si no tienes una, pregunta en el chat, de a una.",
-            "3. No inventes ni infieras lo que no dijo: escribe lo que responde, con sus",
-            f"   palabras y en su voz, en `{LIBRO}`, en lugar del texto guía del capítulo.",
-            "4. Si no quiere responder algo, déjalo fuera del capítulo y pregúntale si quita",
-            "   igualmente la línea `#todo:` o la deja para después.",
-            "5. Al terminar, borra la línea `#todo:` de cada capítulo resuelto y corre",
-            "   `tuku doctor stylebook`, que debe quedar sin avisos.",
-            "6. Vuelve a leer `tuku context`: con el libro resuelto trae el contexto de",
-            "   trabajo, y ahí empiezas. Si el usuario prefiere postergar la entrevista,",
-            "   puedes leer `tuku context entry`, `tuku context scope` y `tuku context todo`",
-            "   por separado.",
+            f"Falta conocer al usuario: {', '.join(missing)}. Si eres el ASISTENTE y conversas",
+            "con él, haz primero lo que pida y después sigue esta skill:",
+            f"`{INTERVIEW_SKILL}`.",
         ]
     )
 
@@ -418,8 +398,6 @@ def del_vault(
     }
     if tema == "style":
         return _libro(vault, chapter)
-    if tema is None and (entrevista := _entrevista(vault)) is not None:
-        return Resultado.hecho(entrevista)
     temas = [tema] if tema else list(EN_TODOS)
     if len(temas) == 1:
         return Resultado.hecho(secciones[temas[0]][1]())
@@ -435,6 +413,8 @@ def del_vault(
         f"# {titulo}\n\n{hacer()}" for titulo, hacer in (secciones[t] for t in temas)
     )
     if tema is None:
+        if (interview := _interview(vault)) is not None:
+            cuerpo = f"{interview}\n\n{cuerpo}"
         vuelta = (now + timedelta(hours=1)).strftime("%H:%M")
         cuerpo += (
             f"\n\nINSTRUCCIÓN AL AGENTE: si la sesión sigue activa pasadas las {vuelta}, "

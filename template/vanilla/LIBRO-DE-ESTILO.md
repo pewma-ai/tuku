@@ -11,33 +11,24 @@ description: "Cómo se escribe en el vault, con ejemplos."
 ## El autor
 
 > [!info] Sección de usuario
-> Quién es el autor, ocupaciones principales, intereses, breve historia
+> Quién soy y cómo quiero que me hablen. Cámbialo cuando quieras, aquí o contándoselo a tu agente.
 
-#todo: personalizar este capítulo
-
-Entrevista al usuario para escribir este capítulo, que dice quién es y cuánto quiere que intervenga el agente. Escribe sus respuestas aquí, con sus palabras y en su voz, en lugar de este texto guía, y borra la línea `#todo:`. Pregunta, una cosa por vez:
-
-- quién es y a qué se dedica;
-- cómo habla (tuteo, voseo o formal) y con qué voz se escribe su vault;
-- cuánto quiere que intervenga el agente y en qué temas;
-- sus frentes principales, los que ocupan su tiempo (por ejemplo un trabajo, un proyecto propio y su vida personal). De sus respuestas, propón los primeros ámbitos a crear, con un nombre corto en minúsculas cada uno, y con su sí créalos con `tuku scope create`. Los demás nacen después, cuando un nombre se repita en los registros.
+- **Quién soy:** (falta: mi nombre y a qué me dedico. Mientras tanto, el equipo no sabe de qué le hablo y las notas quedan sin firma.)
+- **Mis frentes:** (falta: en qué se me va el tiempo. Mientras tanto, todo se guarda junto en `personal`.)
+- **Cómo me hablan:** (falta: trato, largo y tecnicismos. Mientras tanto, de tú, breve y con palabras de todos los días.)
+- **Cuánto intervienen:** (falta: qué avisarme, qué proponerme y qué temas no tocar. Mientras tanto, me avisan lo que vence y preguntan antes de proponer cambios.)
+- **Mi gente:** (falta: a quiénes nombro seguido. Mientras tanto, preguntan quién es cuando un nombre se repite.)
 
 ## Capacidad y restricciones
 
 > [!info] Sección de usuario
-> Ritmo, horas disponibles, bloques intocables, recursos y entorno de trabajo
+> Cuánto puedo hacer y cuándo. Con esto se arma un plan que quepa en mi vida.
 
-#todo: personalizar este capítulo
-
-Entrevista al usuario para escribir este capítulo, que dice qué puede hacer y qué le limita: es lo que el agente consulta para planificar. Escribe sus respuestas aquí, con sus palabras y en su voz, en lugar de este texto guía, y borra la línea `#todo:`. Pregunta, una cosa por vez:
-
-- su ritmo: qué períodos vive (como turno y descanso), cuándo empiezan y terminan, y si hay variaciones. Si no es de lunes a viernes, `periods` y `period_starts` de `Valores` se ajustan con `tuku agents stylebook set-periods` (`"turno" "descanso"` si no tiene días fijos);
-- cuántas horas reales tiene en cada período, en qué horario y en qué días no;
-- qué le consume tiempo fijo (un rol, un traslado, los hijos) y cuánto;
-- qué días o bloques son intocables y para qué tipo de tareas;
-- qué recursos tiene (equipo, herramientas, suscripciones) y qué le falta.
-
-Lo que el usuario corrige después se agrega como una línea con su fecha, por ejemplo `(regla 2026-11-13)`.
+- **Mi ritmo:** (falta: qué días trabajo y cuáles descanso, o mis turnos y cuándo es el próximo cambio. Mientras tanto, suponen lunes a viernes.)
+- **Mis horas:** (falta: cuántas tengo de verdad y a qué hora rindo. Mientras tanto, el plan no sabe si cabe.)
+- **Lo que ya está tomado:** (falta: traslados, hijos, reuniones fijas. Mientras tanto, el plan cuenta esas horas como libres.)
+- **Lo intocable:** (falta: días u horas en que no quiero que me propongan nada. Mientras tanto, respetan solo mis días de descanso.)
+- **Con qué cuento:** (falta: equipos, programas y ayuda de otros. Mientras tanto, preguntan antes de suponer que tengo algo.)
 
 ## AHORA
 

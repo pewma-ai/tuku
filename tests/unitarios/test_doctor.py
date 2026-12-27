@@ -126,11 +126,6 @@ def test_cada_tema_de_doctor_es_el_nombre_de_una_revision(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     vault = init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
-    libro = vault / "LIBRO-DE-ESTILO.md"
-    libro.write_text(
-        libro.read_text(encoding="utf-8").replace("#todo: personalizar este capítulo\n\n", ""),
-        encoding="utf-8",
-    )
     for tema in doctor.TEMAS:
         assert main(["doctor", tema, "--vault", str(vault)], now=AHORA) == EXITO, tema
         assert capsys.readouterr().out.strip() == f"doctor {tema}: sin hallazgos."
@@ -168,7 +163,7 @@ def test_el_bloque_de_pendientes_atrasado_por_el_calendario_es_un_aviso(tmp_path
 def test_agent_skills_follow_convention_and_dispatch_checks_skill_files(tmp_path: Path) -> None:
     vault = init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
     expected = {
-        "asistente": {"registrar", "pendientes", "libro", "ritmo"},
+        "asistente": {"registrar", "pendientes", "libro", "ritmo", "entrevista"},
         "conserje": {
             "ronda-del-dia",
             "revisar-cadencias",

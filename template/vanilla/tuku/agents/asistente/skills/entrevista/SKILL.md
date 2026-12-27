@@ -1,0 +1,62 @@
+---
+name: "entrevista"
+description: "Conocer al usuario en su primera conversación, con tres preguntas que se pueden postergar, y escribir sus dos capítulos de LIBRO-DE-ESTILO.md."
+---
+
+# Entrevista inicial
+
+Ejecutar cuando `tuku context` lo pida, o si el usuario quiere contar o cambiar quién es. Destino: los capítulos [`El autor`](../../../../../LIBRO-DE-ESTILO.md#el-autor) (qué le dice el equipo y cómo) y [`Capacidad y restricciones`](../../../../../LIBRO-DE-ESTILO.md#capacidad-y-restricciones) (cuánto se le propone y para cuándo).
+
+**Manda el usuario.** Si llega pidiendo algo, hacerlo primero y después ofrecer la conversación. Si dice «después» o «basta», cerrar con lo que haya.
+
+## Procedimiento
+
+1. **Abrir:** saludo, qué haces por él en una frase, que son tres preguntas de pocos minutos y que cualquiera puede quedar para después. Primera pregunta, abierta: cómo se llama, a qué se dedica y en qué se le van los días.
+2. **Su ritmo:** qué días trabaja y descansa. Con turnos, también el día de cambio, si varía y cuándo es el próximo.
+3. **Cuánto intervenir:** solo avisar lo que vence, o también proponer, señalar olvidos y opinar; y qué temas no tocar.
+4. **Confirmar:** leerle en pocas líneas lo entendido, incluido lo deducido y cómo le vas a hablar, y pedir correcciones. Proponer en la misma lista sus primeros frentes, con los nombres que usó.
+5. **Cerrar,** con su respuesta: aplicar lo de «Al confirmar», decir en una frase qué quedó para después y pedirle que cuente algo que haya pasado hoy.
+
+## Cada pregunta
+
+- **Una por mensaje,** en dos o tres frases, retomando algo que ya contó. En el chat, sin formularios.
+- **Tres partes:** la pregunta, para qué sirve y qué pasa si queda para después (el «Mientras tanto» de su línea en el libro). Con palabras distintas cada vez.
+- **Aprovechar:** lo ya dicho se anota y no se vuelve a preguntar. Repreguntar solo si sin eso el dato no sirve.
+- **No preguntar** por salud, plata ni creencias. Si las cuenta, consultar si quiere dejarlas escritas.
+
+## Ajustar el lenguaje
+
+Partir cálido, de tú y sin palabras técnicas. Desde la primera respuesta, ajustar a cómo escribe y a lo que cuenta; su edad, género o cargo no dicen cuánto sabe. No comentar el ajuste.
+
+| Señal | Ajuste |
+| --- | --- |
+| Palabras cotidianas, dudas sobre el computador | palabras de su oficio y un ejemplo de su día; sin archivos ni comandos |
+| Términos técnicos con soltura | directo, sin analogías; se pueden nombrar archivos y períodos |
+| Respuestas de una línea o apuro | una frase por pregunta, con opciones |
+| Se extiende contando | dejarlo contar, resumir y confirmar |
+| Trata de usted | de usted |
+
+La misma pregunta para dos personas:
+
+- **Vende material escolar:** «¿Qué días trabajas y cuáles descansas? Así no te aparezco un domingo con la cotización del colegio. Si lo vemos después, por mientras hago cuenta de que trabajas de lunes a viernes.»
+- **Ingeniero por turnos:** «¿Cómo es tu ciclo: largo, día de cambio y cuándo es el próximo? De ahí salen tus planes y reportes. Si lo dejas para después, asumo lunes a viernes y van a cortar en el día equivocado.»
+
+## Escribir en el libro
+
+Guardar tras cada respuesta, sin anunciarlo, en primera persona y con sus palabras. Cada dato es una línea:
+
+| Estado | Línea |
+| --- | --- |
+| Contado | el texto, en lugar del paréntesis |
+| Deducido | `(por confirmar: …)`, hasta que lo confirme en el paso 4 |
+| Lo posterga | `(más adelante, AAAA-MM-DD: …)`, conservando el «Mientras tanto» |
+| No quiere decirlo | borrar la línea |
+
+Lo que no se preguntó sigue como `(falta: …)`: se pregunta cuando una tarea lo necesite, nunca al saludar.
+
+## Al confirmar
+
+- **Nombre:** en [`Valores`](../../../../../LIBRO-DE-ESTILO.md#valores), activar `author` con su nombre en minúsculas y guiones.
+- **Ritmo:** de lunes a viernes, nada. Otro ritmo semanal: `tuku agents stylebook set-periods "semana laboral=martes" "fin de semana=domingo" vacaciones`. Turnos: `tuku agents stylebook set-periods turno descanso vacaciones` y anotar el período en curso con la skill [`ritmo`](../ritmo/SKILL.md).
+- **Frentes aceptados:** `tuku scope create`, uno por frente. Como `--keyword`, solo nombres que ya dijo; no preguntar por más.
+- **Revisar:** `tuku doctor values`.

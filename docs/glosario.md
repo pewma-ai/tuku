@@ -84,7 +84,7 @@ Los términos de Tuku, con una línea para cada uno. El formato de cada cosa est
 | **Tareas, pizarra, bitácora** | El trabajo del equipo, sus avisos y lo que hizo, en `tuku/agents/`. No son los pendientes del autor. |
 | **Aprendido** | Lo que los agentes infieren del autor, con su evidencia, en `APRENDIDO.md`. |
 | **Doctor** | `tuku doctor`: revisa el vault, señala y no escribe. |
-| **Entrevista** | Las preguntas que hace el agente mientras un capítulo del libro tenga `#todo:`. |
+| **Entrevista** | La primera conversación con tu agente: tres preguntas para conocerte. Cualquiera puede quedar para después. |
 | **Conjunto canónico** | Lo que nunca se regenera: `AHORA.md`, `PENDIENTES.md`, `ambitos/` y `notas/`. |
 | **Derivado** | Lo que se puede borrar y regenerar sin perder nada. |
 | **Idempotencia** | Correr una operación dos veces da el mismo resultado. |

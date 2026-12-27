@@ -12,14 +12,8 @@ AHORA = datetime(2026, 8, 10, 9, 0)
 
 
 def _vault(tmp_path: Path) -> Path:
-    """A fresh vault whose author already wrote `El autor`."""
-    v = init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
-    libro = v / "LIBRO-DE-ESTILO.md"
-    libro.write_text(
-        libro.read_text(encoding="utf-8").replace("#todo: personalizar este capítulo\n\n", ""),
-        encoding="utf-8",
-    )
-    return v
+    """A fresh vault: what is missing about its author does not make it unhealthy."""
+    return init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
 
 
 def test_un_vault_sano_es_una_linea_y_exito(tmp_path: Path) -> None:

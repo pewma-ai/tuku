@@ -49,6 +49,7 @@ Tu jefe de gabinete. Recuerda lo que dijiste, lleva tus pendientes y te trae lo 
 | `registrar` | registra hechos firmes, gestiona ámbitos y anota cadencias |
 | `pendientes` | abre, actualiza y cierra pendientes, y resuelve tareas de cadencias |
 | `libro` | cambia el libro de estilo cuando le dices que sí a un cambio |
+| `entrevista` | te conoce en la primera conversación: tres preguntas, y cualquiera puede quedar para después |
 | `ritmo` | anota los cambios de período que avisas (vacaciones, viajes, turnos); la semana y el fin de semana cambian solos |
 
 ### 🧹 CONSERJE

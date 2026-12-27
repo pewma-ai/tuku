@@ -217,27 +217,27 @@ def test_style_entrega_un_capitulo_del_libro_o_lista_los_que_hay(vault: Path) ->
     assert not r.ok and "Registro" in r.mensaje, "el rechazo lista los capítulos que hay"
 
 
-def test_con_un_todo_en_el_libro_context_trae_la_entrevista_y_no_el_contexto(
+def test_a_new_vault_brings_the_first_conversation_and_the_whole_context(
     tmp_path: Path,
 ) -> None:
     v = init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
-    sin_tema = context.del_vault(v, now=AHORA).mensaje
-    assert sin_tema.startswith("# Antes de trabajar: entrevista de instalación")
-    assert "ENTREVISTA" in sin_tema and "UNA pregunta por vez" in sin_tema
-    assert "métodos nativos" in sin_tema
-    assert "## El autor\n\n> [!info] Sección de usuario" in sin_tema
-    assert "#todo: personalizar este capítulo" in sin_tema
-    assert "quién es y a qué se dedica" in sin_tema, "las preguntas vienen del libro"
-    assert "tuku scope create" in sin_tema, "la entrevista propone los primeros ámbitos"
-    assert "## Capacidad y restricciones\n\n> [!info] Sección de usuario" in sin_tema
-    assert "tuku agents stylebook set-periods" in sin_tema
-    assert "# AHORA.md" not in sin_tema
-    assert "#todo:" in context.del_vault(v, "style", now=AHORA).mensaje
+    text = context.del_vault(v, now=AHORA).mensaje
+    assert text.startswith("# Primera conversación")
+    assert "Quién soy, Cuánto intervienen, Mi ritmo" in text
+    assert "## Capacidad y restricciones" in text and "# AHORA.md" in text
+    assert (v / context.INTERVIEW_SKILL).is_file()
 
-    resolver_el_libro(v)
-    resuelto = context.del_vault(v, now=AHORA).mensaje
-    assert "# El autor" in resuelto
-    assert "## Capacidad y restricciones" in resuelto, "el contexto trae ambos capítulos"
+
+def test_what_is_answered_or_postponed_is_not_announced_again(tmp_path: Path) -> None:
+    v = init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
+    book = v / "LIBRO-DE-ESTILO.md"
+    text = book.read_text(encoding="utf-8")
+    for name in ("Quién soy", "Cuánto intervienen", "Mi ritmo"):
+        text = text.replace(f"**{name}:** (falta:", f"**{name}:** (más adelante, 2026-08-12:")
+    book.write_text(text, encoding="utf-8")
+    said = context.del_vault(v, now=AHORA).mensaje
+    assert "Primera conversación" not in said
+    assert "**Mis horas:** (falta:" in said, "lo demás se pregunta cuando haga falta"
 
 
 def test_entry_day_returns_only_that_day_and_validates_usage(vault: Path) -> None:

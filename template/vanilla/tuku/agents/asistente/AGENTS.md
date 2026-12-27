@@ -31,6 +31,7 @@ Leer el `SKILL.md` completo antes de ejecutar una skill:
 | `registrar` | registrar hechos firmes, gestionar ámbitos y anotar cadencias | [`skills/registrar/SKILL.md`](skills/registrar/SKILL.md) |
 | `pendientes` | abrir, actualizar, cerrar y borrar pendientes; resolver tareas de cadencias | [`skills/pendientes/SKILL.md`](skills/pendientes/SKILL.md) |
 | `libro` | modificar el libro de estilo con aprobación del usuario | [`skills/libro/SKILL.md`](skills/libro/SKILL.md) |
+| `entrevista` | conocer al usuario en la primera conversación | [`skills/entrevista/SKILL.md`](skills/entrevista/SKILL.md) |
 | `ritmo` | anotar cambios de período avisados por el usuario | [`skills/ritmo/SKILL.md`](skills/ritmo/SKILL.md) |
 
 ## Límites

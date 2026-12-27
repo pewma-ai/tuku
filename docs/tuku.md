@@ -180,7 +180,7 @@ tuku context [TEMA] [--since] [--day] [--late] [--chapter]
 
 Lo que el agente necesita para decidir, sin abrir archivos. Solo lee.
 
-- **Entrevista de instalación:** sin tema, si el libro de estilo tiene capítulos con `#todo:` bajo el título, trae en vez del contexto el capítulo completo de cada uno (las instrucciones y las preguntas son del template, no del código) y le pide al agente entrevistar al usuario, escribir cada capítulo con sus palabras, borrar el `#todo:`, correr `tuku doctor stylebook` y volver a leer `tuku context`. Así el `AGENTS.md` del vault no cambia: la entrevista llega por el comando.
+- **Primera conversación:** sin tema, mientras `Quién soy`, `Mi ritmo` o `Cuánto intervienen` sigan como `(falta: …)` en el libro de estilo, el contexto parte con un aviso que lleva al ASISTENTE a la skill `entrevista`. Lo postergado se escribe `(más adelante, …)` y no se vuelve a avisar.
 - **Sin tema:** los capítulos `El autor` y `Capacidad y restricciones` del libro y el período en curso; lo que `AHORA.md` lleva arriba (entre otras cosas, la ventana de pendientes) y los registros desde `context_since_days`; todos los ámbitos con sus `keywords`; y la instrucción de volver a correrlo pasada una hora.
 - **Con tema:** `entry`, `scope`, `todo` y `style` (el libro entero, o un capítulo con `--chapter`) traen solo eso. `cadence` (las cadencias de `ambitos/` con su origen) y `learned` (las inferencias de `tuku/agents/APRENDIDO.md`) solo entran si se piden. `note` todavía no trae nada.
 

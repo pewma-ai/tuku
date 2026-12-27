@@ -426,14 +426,13 @@ class _Check:
 def capitulos_por_resolver(libro: str) -> list[str]:
     """Warnings for the chapters of `libro` with a `#todo:` line right under the heading.
 
-    The line is `#todo: personalizar este capítulo` (the template's default) or
-    `#todo: el usuario debe revisar este capítulo` (a chapter copied from the template).
-    The install interview, or the author, writes the chapter and deletes the line.
+    The line is `#todo: el usuario debe revisar este capítulo` (a chapter copied from the
+    template). Whoever resolves the chapter with the author deletes the line.
     """
     return [
         f"LIBRO-DE-ESTILO.md:{cap.linea}: aviso: el capítulo `## {cap.nombre}` tiene "
         f"pendiente «{texto}». Resuélvelo con el usuario, con sus palabras, y borra la "
-        "línea `#todo:` al terminar. `tuku context` trae la entrevista para hacerlo."
+        "línea `#todo:` al terminar."
         for cap, texto in capitulos.por_resolver(libro)
     ]
 
