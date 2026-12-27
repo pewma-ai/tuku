@@ -2,9 +2,7 @@
 
 Sistema de asistencia personal basado en archivos Markdown.
 
-**Tuku** proviene de *Tukulpan*, que en mapudungun significa recordar, traer a la memoria.
-
-Qué es y para quién, con tutoriales y guías, en el sitio: **[pewma-ai.github.io/tuku](https://pewma-ai.github.io/tuku/)**.
+**Tuku** proviene de *Tukulpan*, que en mapudungun significa recordar, traer a la memoria. Qué es y para quién, con tutoriales y guías, en el sitio: **[pewma-ai.github.io/tuku](https://pewma-ai.github.io/tuku/)**.
 
 ---
 
