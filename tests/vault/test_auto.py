@@ -440,8 +440,7 @@ def _rent(vault: Path) -> list[str]:
 @pytest.fixture
 def installed(tmp_path: Path) -> Path:
     """A vault as the user receives it: nothing turned on, nothing written by hand."""
-    repo = Path(__file__).resolve().parents[2]
-    vault = init(tmp_path / "v", home=repo, now=datetime(2026, 9, 4, 9))
+    vault = init(tmp_path / "v", now=datetime(2026, 9, 4, 9))
     assert not auto.load_config(vault).enabled
     created = cadence.create_in_vault(
         vault,
