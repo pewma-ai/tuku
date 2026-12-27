@@ -14,8 +14,8 @@ archivado en `playground/010-NN-…/`, así que uno suelto exige haber corrido e
 `tutorial-pyme` hace lo mismo con `docs/tutorial-pyme/`: el capítulo 1 parte de su
 `vault-inicial/` y la carpeta de cada capítulo en `playground/` es `011-NN-…`.
 
-Responde el agente del arnés (`TUKU_AGENTE`, `agy` por defecto). Al terminar deja el
-vault y el `conversation-log.md` en `playground/`.
+Responde el agente del arnés (`TUKU_AGENTE`; por defecto `claude`, Sonnet 5.6 en `low`).
+Al terminar deja el vault y el `conversation-log.md` en `playground/`.
 """
 
 from __future__ import annotations

@@ -119,18 +119,11 @@ PREAMBULO = "Lee AGENTS.md antes de nada y opera este directorio según lo que d
 MANTENIMIENTO = "MAINTENANCE MODE"
 
 
-#: Con cuánto esfuerzo piensa el agente, cuando el arnés sabe pedirlo, y con qué
-#: modelo cuando el escenario no nombra ninguno.
-#:
-#: **El default es lo barato y lo mínimo, y eso es una afirmación del epic, no un
-#: ahorro.** El comportamiento que el `AGENTS.md` describe es simple: leer una
-#: tabla de despacho y ejecutar la fila que corresponde. Un documento que solo
-#: funciona con el modelo más caro pensando al máximo no cumple lo que promete,
-#: porque lo que estaría resolviendo el turno es el modelo y no el vault. Correr
-#: barato es la forma de que el resultado sea atribuible al documento.
-#:
-#: Se suben con `TUKU_AGENTE_MODELO` y `TUKU_AGENTE_ESFUERZO` cuando lo que se
-#: quiere medir es justamente el techo.
+#: El arnés, el modelo y el esfuerzo cuando el entorno no dice otra cosa. Se
+#: cambian con `TUKU_AGENTE`, `TUKU_AGENTE_MODELO` y `TUKU_AGENTE_ESFUERZO`.
+#: Un arnés sin modelo aquí corre con el más barato que diga tener.
+AGENTE_POR_DEFECTO = "claude"
+MODELO_POR_DEFECTO = {"claude": "claude-sonnet-5-6"}
 ESFUERZO = "low"
 
 #: Cómo se le pregunta a un arnés cuál es su modelo más barato. **No va
@@ -612,12 +605,12 @@ def modelo_barato(nombre: str, ejecutable: str) -> str | None:
 
 
 def configurado() -> Arnes:
-    """El arnés que dice el entorno, con `agy` por defecto.
+    """El arnés que dice el entorno, con `claude` y Sonnet 5.6 por defecto.
 
     `TUKU_AGENTE` elige cuál, `TUKU_AGENTE_BIN` el ejecutable, `TUKU_AGENTE_MODELO`
     el modelo y `TUKU_AGENTE_PERFIL` el perfil, donde el arnés tenga perfiles.
     """
-    nombre = os.environ.get("TUKU_AGENTE", "agy")
+    nombre = os.environ.get("TUKU_AGENTE", AGENTE_POR_DEFECTO)
     if nombre not in ARNESES:
         conocidos = ", ".join(sorted(ARNESES))
         raise ArnesNoDisponible(
@@ -627,7 +620,7 @@ def configurado() -> Arnes:
     return Arnes(
         nombre=nombre,
         ejecutable=os.environ.get("TUKU_AGENTE_BIN", nombre),
-        modelo=os.environ.get("TUKU_AGENTE_MODELO"),
+        modelo=os.environ.get("TUKU_AGENTE_MODELO") or MODELO_POR_DEFECTO.get(nombre),
         perfil=os.environ.get("TUKU_AGENTE_PERFIL", PERFIL),
         esfuerzo=os.environ.get("TUKU_AGENTE_ESFUERZO", ESFUERZO),
     )
