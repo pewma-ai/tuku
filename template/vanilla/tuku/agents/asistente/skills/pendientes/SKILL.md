@@ -13,6 +13,7 @@ Un pendiente nace de un pedido o de un compromiso. Un pedido («anota», «recu�
 tuku todo open --body "<texto>" --scope <ámbito> [--due <fecha> | --horizon <horizonte>]
 tuku todo update "<texto o fragmento>" [--due <fecha> | --horizon <horizonte>] [--scope <ámbito>]
 tuku todo close "<texto del pendiente>" [--reason "<qué pasó>"]
+tuku todo delete "<texto o fragmento>"
 ```
 
 ## Reglas de pendientes
@@ -22,6 +23,7 @@ tuku todo close "<texto del pendiente>" [--reason "<qué pasó>"]
 3. **Al cerrar, el texto se repite tal cual** el del pendiente abierto. Si el usuario cuenta cómo terminó («lo hizo Carmen», «se la envié por correo»), va como explicación en `--reason`, y el cierre es su único registro.
 4. **Cuándo se prometió.** Si el usuario dice cuándo adquirió el compromiso («hoy en la mañana quedé de…»), va en `--at`; sin él, el registro queda con la hora de ahora.
 5. **El texto es la acción, en infinitivo:** «asistir a la reunión de apoderados de Emilia», y no «Reunión de apoderados de Emilia». El día y la hora van en `--due` (`--due "2026-08-13 19:00"`), nunca en el texto.
+6. **Borrar vs cerrar:** usa `tuku todo delete` cuando el usuario pide borrar o descartar un pendiente sin dejar registro en la bitácora (por ejemplo un duplicado o algo ya reportado antes). Usa `tuku todo close` cuando quiere dejar constancia del cierre en `AHORA.md`.
 
 ## Tareas del equipo sobre pendientes
 

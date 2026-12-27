@@ -68,6 +68,9 @@ from tuku.todo_core import (
     ConsecuenciaPendiente as ConsecuenciaPendiente,
 )
 from tuku.todo_core import (
+    DeleteResult as DeleteResult,
+)
+from tuku.todo_core import (
     Fila as Fila,
 )
 from tuku.todo_core import (
@@ -111,6 +114,9 @@ from tuku.todo_core import (
 )
 from tuku.todo_core import (
     cuerpos as cuerpos,
+)
+from tuku.todo_core import (
+    delete_row as delete_row,
 )
 from tuku.todo_core import (
     duplicados as duplicados,
@@ -484,6 +490,43 @@ def actualizar_en_vault(
         due=due,
         now=now,
     )
+    return apply(vault, plan, skip=() if regenerar else ("todo",), today=now.date())
+
+
+def plan_delete(state: State, *, texto: str) -> Change | Resultado:
+    """The change of `tuku todo delete`: remove one row from `PENDIENTES.md` without logging."""
+    res = delete_row(state.todo, texto)
+    if res.row is None:
+        if not res.matches:
+            return Resultado.rechazo(
+                f"no encontré ningún pendiente que coincida con {texto!r}. "
+                "Revisa los pendientes abiertos con `tuku context todo`."
+            )
+        candidatos = "; ".join(repr(f.cuerpo) for f in res.matches)
+        return Resultado.rechazo(
+            f"{texto!r} coincide con {len(res.matches)} pendientes ({candidatos}). "
+            "Pasa un fragmento más específico o el texto completo."
+        )
+    return Change(
+        {"PENDIENTES.md": res.text},
+        f"pendiente eliminado: {res.row.cuerpo}",
+        regenerate=("PENDIENTES.md",),
+    )
+
+
+def delete_in_vault(
+    vault: Path,
+    *,
+    texto: str,
+    regenerar: bool = True,
+    now: datetime,
+) -> Resultado:
+    """Delete a pending item from `PENDIENTES.md` without writing to `AHORA.md`."""
+    state = State(
+        ambitos.read_tree(vault),
+        todo=archivo.leer(archivo_vault(vault, "PENDIENTES.md")),
+    )
+    plan = plan_delete(state, texto=texto)
     return apply(vault, plan, skip=() if regenerar else ("todo",), today=now.date())
 
 

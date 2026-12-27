@@ -59,6 +59,18 @@ def _cmd_todo_update(args: argparse.Namespace) -> int:
     )
 
 
+def _cmd_todo_delete(args: argparse.Namespace) -> int:
+    return traducir(
+        core_todo.delete_in_vault(
+            args.vault,
+            texto=args.texto,
+            regenerar=not args.no_regenerate,
+            now=args.now,
+        ),
+        "todo delete",
+    )
+
+
 def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
     todo_p = sub.add_parser(
         "todo",
@@ -67,7 +79,8 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
             "Un pendiente es un compromiso abierto: una fila de `PENDIENTES.md`, la única "
             "fuente de lo que está por hacer. `tuku todo open` escribe la fila; "
             "`tuku todo close` escribe en `AHORA.md` el registro de cierre "
-            "`**Pendiente:** ~~cuerpo~~ explicación` y borra la fila. Sus vistas las "
+            "`**Pendiente:** ~~cuerpo~~ explicación` y borra la fila; `tuku todo delete` "
+            "borra la fila sin dejar registro en `AHORA.md`. Sus vistas las "
             "regenera `tuku regenerate todo`."
         ),
     )
@@ -179,8 +192,31 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         help="no regenera las vistas de pendientes; para el lote, que regenera al final",
     )
 
+    p_delete = todo_v.add_parser(
+        "delete",
+        help="borra un pendiente de PENDIENTES.md sin dejar registro en AHORA.md",
+        description=(
+            "Borra de `PENDIENTES.md` la fila que coincide con `TEXTO` (coincidencia "
+            "exacta o subcadena única sin distinguir mayúsculas) y regenera las vistas "
+            "como `tuku regenerate todo`. No escribe ningún registro en `AHORA.md`."
+        ),
+    )
+    p_delete.add_argument(
+        "texto",
+        metavar="TEXTO",
+        type=cuerpo_de_registro,
+        help="el texto del pendiente o un fragmento único para ubicarlo",
+    )
+    Opciones(p_delete).vault()
+    p_delete.add_argument(
+        "--no-regenerate",
+        action="store_true",
+        help="no regenera las vistas de pendientes; para el lote, que regenera al final",
+    )
+
     return {
         ("todo", "open"): _cmd_todo_open,
         ("todo", "close"): _cmd_todo_close,
         ("todo", "update"): _cmd_todo_update,
+        ("todo", "delete"): _cmd_todo_delete,
     }

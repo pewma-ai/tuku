@@ -133,9 +133,10 @@ Escribe y corrige registros de la bitácora, en orden de hora. `--match` ubica e
 tuku todo open --body [--scope] [--at] [--due | --horizon]
 tuku todo close TEXTO [--scope] [--at]
 tuku todo update TEXTO [--due | --horizon] [--scope]
+tuku todo delete TEXTO
 ```
 
-Abre y cierra pendientes. `todo open` escribe solo la fila en `PENDIENTES.md` (no escribe registro en la bitácora; cuándo se abrió queda en la columna `Creado`) y regenera las vistas. `todo close` escribe el registro de cierre `**Pendiente:** ~~cuerpo~~ explicación` en la bitácora y borra la fila. `todo update` posterga un pendiente y corrige su `Vence`. Capítulo Pendiente.
+Abre, actualiza, cierra y borra pendientes. `todo open` escribe solo la fila en `PENDIENTES.md` (no escribe registro en la bitácora; cuándo se abrió queda en la columna `Creado`) y regenera las vistas. `todo close` escribe el registro de cierre `**Pendiente:** ~~cuerpo~~ explicación` en la bitácora y borra la fila. `todo update` posterga un pendiente y corrige su `Vence`. `todo delete` borra la fila de `PENDIENTES.md` y regenera las vistas sin escribir registro en `AHORA.md`. Capítulo Pendiente.
 
 ## scope
 

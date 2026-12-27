@@ -465,3 +465,22 @@ def test_update_moves_one_row_and_rejects_what_it_cannot_resolve() -> None:
         f"| próxima semana |  | 2026-08-11 | jpgil | {PERSONAL} | pagar la luz |"
         in sin_fecha.files["PENDIENTES.md"]
     )
+
+
+def test_delete_removes_one_row_without_logging_and_rejects_ambiguous_or_missing() -> None:
+    st = state(
+        rows=TODO
+        + f"| esta semana |  | 2026-08-11 | jpgil | {PERSONAL} | pagar la patente |\n"
+        + f"| con fecha | 2026-08-20 | 2026-08-11 | jpgil | {PERSONAL} | pagar la luz |\n"
+    )
+
+    assert "coincide con 2 pendientes" in rejection(todo.plan_delete(st, texto="pagar la"))
+    assert "no encontré" in rejection(todo.plan_delete(st, texto="no existe"))
+
+    borrado = change(todo.plan_delete(st, texto="patente"))
+    assert borrado.regenerate == ("PENDIENTES.md",)
+    assert "AHORA.md" not in borrado.files
+    assert rows(borrado.files["PENDIENTES.md"]) == [
+        f"| con fecha | 2026-08-20 | 2026-08-11 | jpgil | {PERSONAL} | pagar la luz |",
+    ]
+    assert borrado.message == "pendiente eliminado: pagar la patente"

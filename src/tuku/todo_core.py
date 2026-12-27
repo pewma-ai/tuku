@@ -588,6 +588,45 @@ def actualizar(
     return UpdateResult(salida, actualizada, (original,))
 
 
+@dataclass(frozen=True)
+class DeleteResult:
+    """Outcome of `delete_row`: updated table text, removed row, and all matched rows."""
+
+    text: str
+    row: Fila | None
+    matches: tuple[Fila, ...] = ()
+
+
+def delete_row(pendientes: str, texto: str) -> DeleteResult:
+    """Delete a row from `PENDIENTES.md` by exact body or unique case-insensitive substring.
+
+    If 0 or more than 1 rows match, returns the table unchanged with `row=None`
+    and `matches` listing the candidates.
+    """
+    lineas = pendientes.splitlines()
+    ini, fin = _rango_tabla(lineas)
+    existentes = [f for linea in lineas[ini:fin] if (f := _parsear_fila(linea))]
+
+    buscado = clave(texto)
+    encontradas = [(i, f) for i, f in enumerate(existentes) if clave(f.cuerpo) == buscado]
+    if not encontradas:
+        needle = buscado.casefold()
+        encontradas = [
+            (i, f)
+            for i, f in enumerate(existentes)
+            if needle and needle in clave(f.cuerpo).casefold()
+        ]
+    if len(encontradas) != 1:
+        return DeleteResult(pendientes, None, tuple(f for _, f in encontradas))
+
+    idx, removed = encontradas[0]
+    nuevas = [*lineas[: ini + idx], *lineas[ini + idx + 1 :]]
+    salida = "\n".join(nuevas)
+    if pendientes.endswith("\n"):
+        salida += "\n"
+    return DeleteResult(salida, removed, (removed,))
+
+
 def cerrar(pendientes: str, marca: Marca) -> tuple[str, bool]:
     """Borra la fila cuyo detalle coincide. Devuelve el texto y si hubo pareja.
 
