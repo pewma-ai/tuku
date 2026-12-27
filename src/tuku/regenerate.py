@@ -421,9 +421,7 @@ def renombrar_focus_legado(ahora: str) -> str:
     if legacy is None:
         return ahora
     lineas = [
-        FOCUS_SCOPES + linea[len(legacy) :]
-        if linea.split(":", 1)[0] == legacy
-        else linea
+        FOCUS_SCOPES + linea[len(legacy) :] if linea.split(":", 1)[0] == legacy else linea
         for linea in fm[0]
     ]
     return "---\n" + "\n".join(lineas) + "\n---\n" + fm[1]
@@ -446,45 +444,6 @@ def _period_focus_scopes(ahora: str) -> list[str]:
     if isinstance(raw, str) and raw.strip():
         return [raw.strip()]
     return []
-
-
-def with_focus_scope(ahora: str, nombre: str, present: bool) -> str:
-    """`ahora` with `nombre` added to (or removed from) the `x-tuku-priorities` list.
-
-    The list is rewritten as one inline line, `x-tuku-priorities: ["a", "b"]`, in the
-    place the key had (or at the end of the frontmatter when it had none); an empty
-    list drops the key. Legacy keys (`x-tuku-focus-scopes`, `x-tuku-focus`) are renamed
-    first. Idempotent.
-    """
-    ahora = renombrar_focus_legado(ahora)
-    fm = _frontmatter(ahora)
-    if fm is None:
-        return ahora
-    lineas, resto = fm
-    actuales = _period_focus_scopes(ahora)
-    nuevos = [n for n in actuales if n != nombre]
-    if present:
-        nuevos = [*actuales, nombre] if nombre not in actuales else actuales
-    if nuevos == actuales:
-        return ahora
-    linea = f"{FOCUS_SCOPES}: [{', '.join(f'"{n}"' for n in nuevos)}]" if nuevos else None
-    salida: list[str] = []
-    puesta = False
-    i = 0
-    while i < len(lineas):
-        if lineas[i].split(":", 1)[0] == FOCUS_SCOPES:
-            i += 1
-            while i < len(lineas) and (lineas[i][:1] in (" ", "\t", "-")):
-                i += 1
-            if linea is not None:
-                salida.append(linea)
-            puesta = True
-            continue
-        salida.append(lineas[i])
-        i += 1
-    if not puesta and linea is not None:
-        salida.append(linea)
-    return "---\n" + "\n".join(salida) + "\n---\n" + resto
 
 
 def _period_focus_lines(

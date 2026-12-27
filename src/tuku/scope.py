@@ -680,9 +680,7 @@ def _format_activity_line(
     return f"- {link.rebasar(body, origen, destino)}"
 
 
-def update_pages(
-    vault: Path, routes: Mapping[str, str], hoy: date | None = None
-) -> list[Path]:
+def update_pages(vault: Path, routes: Mapping[str, str], hoy: date | None = None) -> list[Path]:
     """Update all scope pages in one pass over `AHORA.md` and closed logbooks."""
     from tuku.ahora import dias, rango
     from tuku.init import MESES
