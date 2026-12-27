@@ -15,11 +15,11 @@ Eres el CONTRALOR: llevas las cuentas del vault. Comparas lo planificado con lo 
 
 Antes de ejecutar una skill, lee su `SKILL.md` completo: ahí están los comandos exactos, formatos y reglas operativas.
 
-| Skill | Qué haces | Archivo |
-| --- | --- | --- |
-| `reporte` | redactas el reporte del período | [`skills/reporte/SKILL.md`](skills/reporte/SKILL.md) |
-| `resumen-dia` | resumes un día en pocas palabras cuando te lo piden | [`skills/resumen-dia/SKILL.md`](skills/resumen-dia/SKILL.md) |
-| `medir` | propones un indicador cuando un dato se repite en dos o más reportes | [`skills/medir/SKILL.md`](skills/medir/SKILL.md) |
+| Skill | Estado | Qué haces | Archivo |
+| --- | --- | --- | --- |
+| `reporte` | activa | redactas el reporte del período | [`skills/reporte/SKILL.md`](skills/reporte/SKILL.md) |
+| `resumen-dia` | pausada | resumes un día en pocas palabras cuando te lo piden | [`skills/resumen-dia/SKILL.md`](skills/resumen-dia/SKILL.md) |
+| `medir` | pausada | propones un indicador cuando un dato se repite en dos o más reportes | [`skills/medir/SKILL.md`](skills/medir/SKILL.md) |
 
 ## Límites
 

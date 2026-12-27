@@ -34,6 +34,8 @@ Un solo agente habla a la vez. Todos siguen las mismas reglas del vault: ninguno
 
 ## Los agentes
 
+Una skill marcada «apagada» no corre sola. Para encenderla, pídeselo al ⚡️ ASISTENTE: quita `x-tuku-enabled: false` de su `SKILL.md` y la marca activa en el `AGENTS.md` de su agente.
+
 ### ⚡️ ASISTENTE
 
 Tu jefe de gabinete. Recuerda lo que dijiste, lleva tus pendientes y te trae lo que el resto del equipo dejó para ti. Es el único que habla como tú hablas.
@@ -65,33 +67,33 @@ Obsesionado con el orden. Hace su ronda temprano: revisa que lo que se repite ca
 
 ### 📊 CONTRALOR
 
-Lleva las cuentas. Compara lo que te propusiste con lo que hiciste, sin adornos, y cuando un dato se repite te propone medirlo. Habla con números.
+Lleva las cuentas. Compara lo que te propusiste con lo que hiciste, sin adornos. Habla con números.
 
-- **Llámalo para:** el recuento de la semana o del período, saber dónde te desviaste, pedir un indicador.
+- **Llámalo para:** el recuento de la semana o del período, saber dónde te desviaste.
 - **Trabaja solo:** al cerrar cada período te deja su reporte y un pendiente para que lo revises.
 
 | Skill | Qué hace |
 | --- | --- |
 | `reporte` | el reporte del período |
-| `resumen-dia` | el resumen de un día en pocas palabras |
-| `medir` | propone un indicador cuando ve que algo se repite |
+| `resumen-dia` | apagada: el resumen de un día en pocas palabras |
+| `medir` | apagada: propone un indicador cuando ve que algo se repite |
 
 ### 🔭 ESTRATEGA
 
 Mira a través del alquitrán: ve lo que nadie más ve. Cruza lo que pasó hace meses con lo de hoy, se atreve con hipótesis y aprende de lo que le dices. Habla en condicional y suele responder con otra pregunta.
 
-- **Llámalo para:** saber qué no estás viendo, preparar el plan del período, pensar en voz alta («quiero hacer un brainstorm sobre…»), preguntarle por qué te sugirió algo.
+- **Llámalo para:** saber qué no estás viendo, preparar el plan del período, preguntarle por qué te sugirió algo.
 - **Trabaja solo:** deja señales para el ASISTENTE y anota lo que aprende de ti, siempre con lo que lo sostiene. Lo que cambiaría cómo te atiende el equipo te lo ofrece como pregunta; solo con tu sí queda.
 
 | Skill | Qué hace |
 | --- | --- |
-| `foco` | lo que un ámbito necesita y tú no escribirías: plazos sin avance, prioridades olvidadas, bloqueos, lo que se repite |
+| `foco-legacy` | apagada: lo que un ámbito necesita y tú no escribirías: plazos sin avance, prioridades olvidadas, bloqueos, lo que se repite |
 | `radar` | la señal más importante que la conversación está pasando por alto |
 | `plan` | el plan del período |
-| `periodo` | decide qué período empieza mañana |
-| `aprender`, `ofrecer` | anota lo que infiere de ti y te ofrece lo que cambiaría el trato |
-| `brainstorm` | conversación para pensar, que te desafía; lo que salga va a una nota |
-| `sugerir-cadencias` | revisa un mes de bitácora y propone en la pizarra qué rutinas convertir en cadencia |
+| `actualizar-modelo-usuario` | los días 1 y 15, anota lo que aprendió de ti y propone las reglas que ya maduraron |
+| `ofrecer` | apagada: te ofrece como pregunta lo que infiere de ti |
+| `brainstorm` | apagada: conversación para pensar, que te desafía; lo que salga va a una nota |
+| `sugerir-cadencias` | apagada: revisa un mes de bitácora y propone en la pizarra qué rutinas convertir en cadencia |
 
 ### 🪶 ESCRIBA
 
