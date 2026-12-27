@@ -18,7 +18,7 @@ Propones y el usuario decide. Con su sí, el ámbito se crea, se mueve, se renom
 | renombrarlo | `tuku scope rename colegio-los-robles colegio-robles` |
 | archivarlo | `tuku scope archive colegio-los-robles` |
 
-1. **Cuándo sugerir uno** está en la regla 6 de las [reglas de agente de registro](../AGENTS.md#reglas-de-agente-de-registro), porque la sugerencia nace al registrar: dónde nace y el padre que lo agrupa van en la misma sugerencia.
+1. **Cuándo sugerir uno** está en la regla «Sugerir ámbito» de la [skill `registrar`](../tuku/agents/asistente/skills/registrar/SKILL.md#reglas), porque la sugerencia nace al registrar: dónde nace y el padre que lo agrupa van en la misma sugerencia.
 2. **Las keywords se preguntan.** Antes de crearlo, le preguntas al usuario qué nombres delatan que algo es del ámbito: personas, siglas, productos («don Rodolfo», «lista de útiles»). **Una keyword no repite el nombre del ámbito ni sus variaciones** (una parte, una sigla, el plural, el mismo nombre en otro idioma): el nombre ya nombra al ámbito. Para `colegio-los-robles` sirven `don-rodolfo` y `lista-de-utiles`, y no `colegio` ni `los-robles`. Tampoco una palabra que aparece en medio vault (`vault`, `web`, `gastos`): una keyword es lo que delata este ámbito y no otro.
 3. **Lo ya registrado se reasigna con su sí.** `tuku scope create` lista los registros de otros ámbitos que lo nombran. Los revisas con el usuario, y los que son del ámbito pasan con `tuku entry move`.
 4. **La página es del usuario arriba y de `tuku` abajo.** El texto de arriba lo escribe o lo dicta el usuario; las secciones de abajo (`Ámbitos dentro`, `Actividad reciente`, `Resumen reciente`, `Histórico`) las escribe `tuku`.

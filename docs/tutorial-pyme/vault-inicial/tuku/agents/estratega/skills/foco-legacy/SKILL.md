@@ -1,5 +1,5 @@
 ---
-name: foco
+name: "foco-legacy"
 description: "Identificar por ámbito, en 30 palabras o menos, lo que el usuario no escribiría aplicando las 9 heurísticas de prioridad."
 ---
 

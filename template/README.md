@@ -21,7 +21,7 @@ Lo que trae `vanilla/` y nada más: el vault de simulación `tuku-pyme` recién 
 | Archivo | Qué trae |
 | --- | --- |
 | `AGENTS.md` | El rol del agente, cómo conversa, la tabla de qué comando `tuku` escribe cada cosa, la revisión al iniciar y las reglas de registro y de pendientes |
-| `LIBRO-DE-ESTILO.md` | Autocontenido: arriba, `El autor`; en medio, cómo se ve cada cosa con ejemplos (registro, pendientes, ámbito); al final, lo que falta decidir y los `Valores`, un bloque YAML que leen `tuku` y el agente. El formato lo pone `tuku` y `tuku doctor` señala lo que no calza |
+| `LIBRO-DE-ESTILO.md` | Autocontenido: arriba, `El autor`; en medio, cómo se ve cada cosa con ejemplos (registro, pendientes, ámbito); al final, las vistas derivadas y los `Valores`, un bloque YAML que leen `tuku` y el agente. El formato lo pone `tuku` y `tuku doctor` señala lo que no calza |
 | `index.md`, `log.md` | El índice y el registro de cambios de OKF 0.3, sin `type` |
 | `AHORA.md` | El encabezado, sin días: la instalación escribe el primer registro, «Instalé Tuku» |
 | `PENDIENTES.md` | La tabla de pendientes, vacía |

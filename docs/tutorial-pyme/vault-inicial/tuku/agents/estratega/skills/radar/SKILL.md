@@ -1,33 +1,23 @@
 ---
-name: radar
-description: "Detectar la señal más relevante que lo reciente está pasando por alto y dejarla en la pizarra para el ASISTENTE."
+name: "radar"
+description: "Detectar la señal más relevante pasada por alto en lo reciente y dejarla en PIZARRA.md como 🔭 → usuario."
 ---
 
 # Radar
 
-Una señal es lo que el usuario y el equipo están pasando por alto: un pendiente vencido, un riesgo, una incoherencia o un compromiso sin pendiente.
+Señal = riesgo, incoherencia, pendiente crítico vencido, compromiso sin pendiente o frente estratégico/personal postergado que el usuario y el equipo están pasando por alto.
 
-## Qué revisas
+## Fuentes a cruzar (leer en paralelo en 1-2 turnos)
 
-1. **Pendientes atrasados:** `tuku context todo`.
-2. **Compromisos en prosa sin pendiente** y hechos que se contradicen: `tuku context entry --since 7`.
-3. **Cierre de período:** el período en curso o el que acaba de cerrar sin reporte o sin plan en `reportes/periodos/`, o con `Por redactar.` pendiente.
-4. **Equipo:** tareas bloqueadas o vencidas en `TAREAS.md` y avisos sin atender en `PIZARRA.md`.
+1. **Contexto base:** usar el `tuku context` ya cargado al iniciar (trae prioridades, pendientes atrasados y próximos días) + `tuku context entry --since 7` para actividad reciente y compromisos sin pendiente.
+2. **Reportes y equipo:** solo el período en curso y el último cerrado en `reportes/periodos/` (buscar `Por redactar.` o señales a vigilar); [`TAREAS.md`](../../../TAREAS.md) y [`PIZARRA.md`](../../../PIZARRA.md).
+3. **Sin repeticiones:** solo los **últimos 2** archivos de `reportes/radar/`.
+- **No leer:** [`AHORA.md`](../../../../../AHORA.md), [`RESUMEN-AMBITOS.md`](../../../../../ambitos/RESUMEN-AMBITOS.md), `tuku context todo`, [`BITACORA.md`](../../../BITACORA.md) ni [`APRENDIDO.md`](../../../APRENDIDO.md).
 
 ## Reglas
 
-- Dejas a lo más **una señal por vez**, la más relevante, en `PIZARRA.md`, dirigida al ASISTENTE y enlazando tu bitácora:
-
-```markdown
-- (2026-12-15, 🔭 → ⚡️) decirle que lo de finanzas lleva tres turnos postergado ([bitácora](estratega/bitacora/2026-12-15-radar.md))
-```
-
-- Nunca repites una señal que el usuario ya descartó: revisa tus radares anteriores en `tuku/agents/estratega/bitacora/` y la pizarra antes de elegir.
-- Callas mientras hay un [`brainstorm`](../brainstorm/SKILL.md) en curso.
-- Una señal es una observación: no abres pendientes ni tareas por tu cuenta.
-
-## Al cerrar
-
-1. Escribe tu bitácora en `tuku/agents/estratega/bitacora/AAAA-MM-DD-radar.md` con [template_bitacora.md](../../../template_bitacora.md): qué leíste, qué patrón viste y qué dato cambiaría esa conclusión. Si no hubo señal, dilo.
-2. Anota una línea con `tuku agents log --body "🔭 radar: <la señal, o sin señal> ([bitácora](estratega/bitacora/AAAA-MM-DD-radar.md))"`.
-3. Borra la fila de la tarea en `TAREAS.md`.
+- **Máximo una señal por corrida (solo si vale la pena):** elegir la de mayor impacto y publicarla en [`PIZARRA.md`](../../../PIZARRA.md) como `🔭 → usuario` enlazando el reporte (si no hay señal valiosa, no escribir en `PIZARRA.md`):
+  `- (AAAA-MM-DD, 🔭 → usuario) <señal concreta con evidencia> ([radar](../../reportes/radar/AAAA-MM-DD-radar.md))`
+- **Silencio en brainstorm:** no emitir radar mientras hay un [`brainstorm`](../brainstorm/SKILL.md) en curso.
+- **Reporte telegráfico (`reportes/radar/AAAA-MM-DD-radar.md`, máx. ~25 líneas):** `type: "Report"` (reglas en [`reportes/AGENTS.md`](../../../../../reportes/AGENTS.md)); incluir solo: señal principal (o «sin señal»), 3-4 bullets de evidencia, 2-3 opciones en una línea con recomendación, y qué dato cambiaría la conclusión. Omitir sección larga de fuentes.
+- **Cierre ligero:** un solo `tuku agents log` al terminar; no correr `tuku doctor`.
