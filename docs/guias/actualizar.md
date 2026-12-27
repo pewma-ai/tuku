@@ -39,7 +39,7 @@ Compara cada archivo de producto en tres versiones (el original que se instaló,
 | `conserva` | Cambió el autor y Tuku no: queda como está |
 | `fusionar` | Cambiaron los dos: lo resuelves con el autor |
 
-Los archivos que creó el autor, `PIZARRA.md`, `TAREAS.md`, `APRENDIDO.md` y las bitácoras quedan fuera. `doctor.py` siempre vuelve al de Tuku.
+Los archivos que creó el autor, `PIZARRA.md`, `TAREAS.md`, `APRENDIDO.md` y las bitácoras quedan fuera. Las skills con `x-tuku-origin: "user"` siempre se conservan. `doctor.py` siempre vuelve al de Tuku.
 
 Cuéntale a la persona el resumen con sus palabras.
 

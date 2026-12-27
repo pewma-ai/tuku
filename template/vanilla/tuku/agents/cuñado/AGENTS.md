@@ -25,6 +25,7 @@ Cada skill vive en `skills/<nombre>/SKILL.md` y declara sus permisos explícitos
 ---
 name: work-sessions
 description: "Trae las work sessions de ayer a la bitácora, una línea por repositorio."
+x-tuku-origin: "user"
 reads: ["/ruta/a/work_sessions"]
 web: false
 writes: ["tuku entry create --table"]

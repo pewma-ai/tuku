@@ -1,6 +1,7 @@
 ---
 name: "registrar"
 description: "Registrar hechos firmes en AHORA.md (uno a uno o por lote), corregir, mover o fusionar registros, gestionar ámbitos y anotar cadencias."
+x-tuku-origin: "tuku"
 ---
 
 # Registrar

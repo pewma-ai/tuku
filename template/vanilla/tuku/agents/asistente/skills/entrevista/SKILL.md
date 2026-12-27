@@ -1,6 +1,7 @@
 ---
 name: "entrevista"
 description: "Conocer al usuario en su primera conversación, con tres preguntas que se pueden postergar, y escribir sus dos capítulos de LIBRO-DE-ESTILO.md."
+x-tuku-origin: "tuku"
 ---
 
 # Entrevista inicial

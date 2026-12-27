@@ -2,6 +2,7 @@
 name: ronda-del-dia
 description: "Ejecutar la ronda diaria del vault con tuku agents day y atender el diagnóstico agéntico de TAREAS.md, próximo período y avisos en PIZARRA.md."
 x-tuku-gate: "tuku agents gate ronda-del-dia"
+x-tuku-origin: "tuku"
 ---
 
 # Ronda del día

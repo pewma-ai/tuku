@@ -1,6 +1,7 @@
 ---
 name: "pendientes"
 description: "Abrir, actualizar, cerrar y borrar pendientes del usuario con tuku todo, y resolver tareas del equipo sobre pendientes de cadencias."
+x-tuku-origin: "tuku"
 ---
 
 # Pendientes

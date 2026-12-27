@@ -1,6 +1,7 @@
 ---
 name: buscar
 description: "Buscar información en la web usando solo temas generales, nunca datos personales del usuario, citando cada fuente con su fecha."
+x-tuku-origin: "tuku"
 ---
 
 # Buscar en la web

@@ -1,6 +1,7 @@
 ---
 name: reporte
 description: "Redactar con juicio el reporte de un período terminado, siguiendo template_reporte.md."
+x-tuku-origin: "tuku"
 ---
 
 # Reporte

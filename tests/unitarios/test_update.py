@@ -37,6 +37,34 @@ def test_a_modified_doctor_is_restored() -> None:
     assert update.classify(update.DOCTOR, b"a", b"mio", b"a") is Action.REPLACE
 
 
+def test_user_origin_skill_is_always_kept(tmp_path: Path) -> None:
+    skill = "tuku/agents/asistente/skills/registrar/SKILL.md"
+    user_skill = b'---\nname: "registrar"\nx-tuku-origin: "user"\n---\n# Mia\n'
+    tuku_v1 = b'---\nname: "registrar"\nx-tuku-origin: "tuku"\n---\n# v1\n'
+    tuku_v2 = b'---\nname: "registrar"\nx-tuku-origin: "tuku"\n---\n# v2\n'
+
+    assert update.classify(skill, user_skill, user_skill, tuku_v2) is Action.KEEP
+    assert update.classify(skill, tuku_v1, user_skill, None) is Action.KEEP
+    assert update.classify(skill, tuku_v1, user_skill, tuku_v2) is Action.KEEP
+    assert update.classify(skill, None, user_skill, tuku_v2) is Action.KEEP
+    assert update.classify(skill, user_skill, user_skill, user_skill) is None
+    assert update.classify(skill, tuku_v1, tuku_v1, tuku_v2) is Action.REPLACE
+
+    vault = tmp_path / "v"
+    old = _dist.build(tmp_path / "old", version="1.0", lock=False)
+    new = _dist.build(tmp_path / "new", version="2.0", lock=False)
+    install.install(vault, package=old, now=NOW)
+    (vault / skill).write_bytes(user_skill)
+    (new / skill).write_bytes(tuku_v2)
+
+    text, backup = update.update(vault, write=True, now=NOW, package=new)
+
+    assert backup is not None
+    assert f"conserva   {skill}" in text
+    assert "0 por fusionar" in text
+    assert (vault / skill).read_bytes() == user_skill
+
+
 def _append(path: Path, line: str) -> None:
     path.write_text(path.read_text("utf-8") + line, encoding="utf-8")
 

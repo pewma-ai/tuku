@@ -1,6 +1,7 @@
 ---
 name: limpiar
 description: "Revisar y limpiar el vault con tuku fix y tuku doctor, delegando links rotos al ESCRIBA y dejando avisos en la pizarra."
+x-tuku-origin: "tuku"
 ---
 
 # Revisar y limpiar el vault

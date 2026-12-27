@@ -1,6 +1,7 @@
 ---
 name: persona
 description: "Armar la nota de una persona con los registros del último mes, ámbitos y lo dicho por el usuario, separando hechos de perfil inferido."
+x-tuku-origin: "tuku"
 ---
 
 # Nota de una persona

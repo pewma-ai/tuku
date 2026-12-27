@@ -29,6 +29,8 @@ from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
+import yaml
+
 from tuku import archivo, capitulos
 from tuku.resultado import Resultado
 
@@ -57,6 +59,9 @@ ARCHIVOS_REQUERIDOS = (
 #: Sin `type` a propósito: reglas de operación (`AGENTS.md`, `SKILL.md`) y los
 #: archivos reservados de OKF 0.3 (`index.md`, `log.md`), que nunca son conceptos.
 SIN_FRONTMATTER = ("AGENTS.md", "SKILL.md", "index.md", "log.md")
+
+#: Allowed values for `x-tuku-origin` in a `SKILL.md` frontmatter.
+SKILL_ORIGINS = frozenset({"tuku", "user"})
 
 
 @dataclass(frozen=True)
@@ -222,6 +227,30 @@ def revisar_archivos(vault: Path) -> Revision:
     return Revision("files", salida, True)
 
 
+def _skill_origin_error(path: str, text: str) -> str | None:
+    """Return an error message if a `SKILL.md` declares an invalid `x-tuku-origin`."""
+    normalized = text.replace("\r\n", "\n")
+    if not normalized.startswith("---\n"):
+        return None
+    end = normalized.find("\n---", 4)
+    if end == -1:
+        return None
+    try:
+        meta = yaml.safe_load(normalized[4:end])
+    except yaml.YAMLError:
+        return None
+    if not isinstance(meta, dict) or "x-tuku-origin" not in meta:
+        return None
+    origin = meta["x-tuku-origin"]
+    if isinstance(origin, str) and origin in SKILL_ORIGINS:
+        return None
+    shown = '""' if origin is None else origin
+    return (
+        f"{path}: error: `x-tuku-origin: {shown}` no es válido en una skill. "
+        'Usa `"tuku"` (de plantilla) o `"user"` (propia del vault).'
+    )
+
+
 def revisar_frontmatter(vault: Path, *, tipos_validos: list[str]) -> Revision:
     """Revisa que cada archivo del vault declare un `type` que la tabla conozca.
 
@@ -229,13 +258,19 @@ def revisar_frontmatter(vault: Path, *, tipos_validos: list[str]) -> Revision:
     exista y, si el libro declara una tabla de tipos, que esté en ella. Es lo que
     hace legible el archivo para cualquier cosa que hable OKF.
 
-    Los `AGENTS.md` y los `SKILL.md` quedan fuera: son reglas de operación, no conocimiento.
+    Los `AGENTS.md` y los `SKILL.md` quedan fuera del chequeo de `type`: son reglas
+    de operación, no conocimiento. En `SKILL.md`, si declara `x-tuku-origin`, se
+    valida que sea `"tuku"` o `"user"`.
     """
     problemas: list[str] = []
     revisados = 0
 
     for ruta in archivos_md(vault):
         md = vault / ruta
+        if md.name == "SKILL.md":
+            if err := _skill_origin_error(ruta, archivo.leer(md)):
+                problemas.append(err)
+            continue
         if md.name in SIN_FRONTMATTER:
             continue
         revisados += 1

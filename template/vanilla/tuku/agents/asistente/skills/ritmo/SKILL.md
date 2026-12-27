@@ -1,6 +1,7 @@
 ---
 name: "ritmo"
 description: "Registrar avisos del usuario sobre cambios de período (vacaciones, viajes, turnos) con tuku agents period."
+x-tuku-origin: "tuku"
 ---
 
 # El dictado del ritmo

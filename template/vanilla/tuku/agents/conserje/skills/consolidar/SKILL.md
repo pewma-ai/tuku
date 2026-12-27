@@ -2,6 +2,7 @@
 name: consolidar
 description: "Revisar diariamente los registros de ayer para sugerir consolidar múltiples entradas del mismo ámbito o proyecto."
 x-tuku-gate: "tuku agents gate consolidar"
+x-tuku-origin: "tuku"
 ---
 
 # Consolidar registros de ayer

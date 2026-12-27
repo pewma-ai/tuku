@@ -1,6 +1,7 @@
 ---
 name: reparar-links
 description: "Buscar páginas de links rotos o wikilinks sin resolver y corregirlos o marcarlos como link roto mediante tuku agents link."
+x-tuku-origin: "tuku"
 ---
 
 #tuku-todo pasar este skill al conserje

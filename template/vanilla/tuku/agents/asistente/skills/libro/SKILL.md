@@ -1,6 +1,7 @@
 ---
 name: "libro"
 description: "Cambiar LIBRO-DE-ESTILO.md tras aprobación del usuario: períodos con tuku agents stylebook, el resto por edición directa."
+x-tuku-origin: "tuku"
 ---
 
 # Libro de estilo

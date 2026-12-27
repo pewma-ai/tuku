@@ -1,6 +1,7 @@
 ---
 name: nota
 description: "Escribir o mejorar una nota en notas/ con tuku note create, separando lo dicho por el usuario de lo encontrado con fuentes fechadas."
+x-tuku-origin: "tuku"
 ---
 
 # Escribir o mejorar una nota

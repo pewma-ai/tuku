@@ -2,6 +2,7 @@
 name: revisar-cadencias
 description: "Verificar que las cadencias de agentes tengan su próxima tarea futura en TAREAS.md y que las cadencias del usuario estén emitidas."
 x-tuku-gate: "tuku agents gate revisar-cadencias"
+x-tuku-origin: "tuku"
 ---
 
 # Revisar cadencias

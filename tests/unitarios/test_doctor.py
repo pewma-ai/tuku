@@ -192,6 +192,7 @@ def test_agent_skills_follow_convention_and_dispatch_checks_skill_files(tmp_path
             text = (skills_dir / skill / "SKILL.md").read_text(encoding="utf-8")
             assert f"name: {skill}\n" in text or f'name: "{skill}"\n' in text
             assert "description:" in text
+            assert 'x-tuku-origin: "tuku"\n' in text
 
     bad_skill = vault / "tuku" / "agents" / "asistente" / "skills" / "registrar" / "SKILL.md"
     bad_skill.write_text(
@@ -202,3 +203,36 @@ def test_agent_skills_follow_convention_and_dispatch_checks_skill_files(tmp_path
     assert not res.ok
     assert "tuku/agents/asistente/skills/registrar/SKILL.md" in res.mensaje
     assert "`tuku inventado foo`" in res.mensaje
+
+
+def test_skill_origin_validation_in_frontmatter(tmp_path: Path) -> None:
+    ok_vault = _vault(
+        tmp_path / "ok",
+        {
+            **COMPLETO,
+            "tuku/agents/asistente/skills/a/SKILL.md": (
+                '---\nname: "a"\nx-tuku-origin: "tuku"\n---\n'
+            ),
+            "tuku/agents/cuñado/skills/b/SKILL.md": (
+                '---\nname: "b"\nx-tuku-origin: "user"\n---\n'
+            ),
+            "tuku/agents/cuñado/skills/c/SKILL.md": '---\nname: "c"\n---\n',
+        },
+    )
+    assert revisar_frontmatter(ok_vault, tipos_validos=VALIDOS).sano
+
+    bad_vault = _vault(
+        tmp_path / "bad",
+        {
+            **COMPLETO,
+            "tuku/agents/cuñado/skills/x/SKILL.md": (
+                '---\nname: "x"\nx-tuku-origin: "otro"\n---\n'
+            ),
+            "tuku/agents/cuñado/skills/y/SKILL.md": '---\nname: "y"\nx-tuku-origin:\n---\n',
+        },
+    )
+    rev = revisar_frontmatter(bad_vault, tipos_validos=VALIDOS)
+    assert not rev.sano
+    assert "tuku/agents/cuñado/skills/x/SKILL.md: error: `x-tuku-origin: otro`" in rev.salida
+    assert '"tuku"' in rev.salida and '"user"' in rev.salida
+    assert "tuku/agents/cuñado/skills/y/SKILL.md: error: `x-tuku-origin: \"\"`" in rev.salida

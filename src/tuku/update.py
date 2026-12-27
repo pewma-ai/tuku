@@ -23,6 +23,8 @@ from datetime import datetime
 from enum import StrEnum
 from pathlib import Path
 
+import yaml
+
 from tuku.init import original_dir, package_version, tuku_home
 from tuku.install import PaqueteInvalido, delivered_package, keep_original, write_launcher
 
@@ -62,6 +64,27 @@ class NoEsVault(Exception):
     """The folder does not carry Tuku's code."""
 
 
+def _skill_origin(content: bytes) -> str | None:
+    """Return the `x-tuku-origin` frontmatter value of a `SKILL.md`, or `None`."""
+    try:
+        text = content.decode("utf-8").replace("\r\n", "\n")
+    except UnicodeDecodeError:
+        return None
+    if not text.startswith("---\n"):
+        return None
+    end = text.find("\n---", 4)
+    if end == -1:
+        return None
+    try:
+        meta = yaml.safe_load(text[4:end])
+    except yaml.YAMLError:
+        return None
+    if not isinstance(meta, dict):
+        return None
+    origin = meta.get("x-tuku-origin")
+    return origin if isinstance(origin, str) else None
+
+
 def classify(
     path: str, old: bytes | None, mine: bytes | None, new: bytes | None
 ) -> Action | None:
@@ -70,6 +93,8 @@ def classify(
         return None
     if path == DOCTOR and new is not None:
         return Action.REPLACE
+    if Path(path).name == "SKILL.md" and mine is not None and _skill_origin(mine) == "user":
+        return Action.KEEP
     if old == new:
         return Action.KEEP
     if mine == old:

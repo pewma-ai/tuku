@@ -1,6 +1,7 @@
 ---
 name: idea
 description: "Guardar una idea al vuelo en una nota con IDEA en el título y confirmarlo en una línea."
+x-tuku-origin: "tuku"
 ---
 
 # Guardar una idea al vuelo
