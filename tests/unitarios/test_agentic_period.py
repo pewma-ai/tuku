@@ -159,7 +159,8 @@ def test_calendar_emission_routes_events_and_free_text_to_agent_prompt() -> None
     assert not emit.warnings
     assert "Cadencias para evaluar con criterio" in emit.message
     assert "Avisar al colegio" in emit.message and "al volver de vacaciones" in emit.message
-    assert "Pasaje" in emit.message
+    # What a period opens is not left to judgment: the tick opens it on entering.
+    assert "Pasaje" not in emit.message
 
 
 # --------------------------------------------------------------- tareas de período

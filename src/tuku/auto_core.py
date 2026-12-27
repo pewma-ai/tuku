@@ -296,15 +296,19 @@ def chat_notice(messages: list[Message]) -> str:
     )
 
 
-def cadence_notice(opened: Iterable[object]) -> str:
-    if not (lines := [f"- {item}" for item in opened]):
-        return ""
-    return "\n".join(
-        [
+def day_notice(entered: str | None, opened: Iterable[object]) -> str:
+    lines = [f"- {item}" for item in opened]
+    said = [f"Empezó el período «{entered}»."] if entered else []
+    if lines:
+        said += [
             "`tuku` abrió hoy estos pendientes por las cadencias del usuario; ya están en "
-            "`PENDIENTES.md`. Atiende primero lo que pidió y después cuéntaselos en una línea:",
+            "`PENDIENTES.md`.",
             *lines,
         ]
+    if not said:
+        return ""
+    return "\n".join(
+        ["Atiende primero lo que pidió el usuario y después cuéntale esto en una línea.", *said]
     )
 
 

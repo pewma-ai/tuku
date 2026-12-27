@@ -64,7 +64,8 @@ def test_ronda_reports_the_new_period_once(vault: Path) -> None:
         "| abierta | 2026-08-12 06:00 | estratega | 0 | `radar` | |",
     )
     assert "empezó el período «turno»" in gate(vault, "ronda-del-dia")
-    assert gate(vault, "ronda-del-dia") == ""
+    # Said again the same day: the worker does not repeat the same finding.
+    assert "empezó el período «turno»" in gate(vault, "ronda-del-dia")
 
 
 def test_revisar_cadencias_writes_the_rows_and_leaves_what_has_no_date(vault: Path) -> None:

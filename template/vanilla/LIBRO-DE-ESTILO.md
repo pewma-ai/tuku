@@ -31,7 +31,7 @@ Entrevista al usuario para escribir este capítulo, que dice quién es y cuánto
 
 Entrevista al usuario para escribir este capítulo, que dice qué puede hacer y qué le limita: es lo que el agente consulta para planificar. Escribe sus respuestas aquí, con sus palabras y en su voz, en lugar de este texto guía, y borra la línea `#todo:`. Pregunta, una cosa por vez:
 
-- su ritmo: qué períodos vive (como turno y descanso), cuándo empiezan y terminan, y si hay variaciones. Si cambian los `periods` de `Valores`, se ajustan con `tuku agents stylebook set-periods`;
+- su ritmo: qué períodos vive (como turno y descanso), cuándo empiezan y terminan, y si hay variaciones. Si no es de lunes a viernes, `periods` y `period_starts` de `Valores` se ajustan con `tuku agents stylebook set-periods` (`"turno" "descanso"` si no tiene días fijos);
 - cuántas horas reales tiene en cada período, en qué horario y en qué días no;
 - qué le consume tiempo fijo (un rol, un traslado, los hijos) y cuánto;
 - qué días o bloques son intocables y para qué tipo de tareas;
@@ -197,5 +197,6 @@ date_format: MMM/DD              # cómo se ven las fechas en las vistas
 horizons: [esta semana, próxima semana, fin de mes, más adelante]
 scope_suggestion: {mentions: 2, days: 7}   # cuándo sugerir un ámbito nuevo
 day_starts: "06:00"                # desde qué hora cuenta el día nuevo para el equipo de agentes
-periods: [semana laboral, fin de semana]   # los períodos que el estratega marca en AHORA.md; el ritmo va en Capacidad y restricciones
+periods: [semana laboral, fin de semana, vacaciones]   # los períodos que vives; AHORA.md dice en cuál estás
+period_starts: {semana laboral: lunes, fin de semana: sábado}   # qué día empieza cada uno, si el ritmo es semanal
 ```

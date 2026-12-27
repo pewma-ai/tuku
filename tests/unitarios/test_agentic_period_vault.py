@@ -79,7 +79,7 @@ def test_the_period_survives_archiving_and_other_commands(vault: Path) -> None:
     assert ahora_period(vault) == "fin de semana"
     run(vault, FRI, "entry", "create", "--body", "Armé los pedidos.", "--scope", "personal")
     # tres semanas después: el día de arriba ya salió de la ventana y se archivó
-    later = datetime(2026, 11, 2, 8, 30)
+    later = datetime(2026, 10, 31, 8, 30)  # a Saturday
     agentic.day_in_vault(vault, now=later)
     assert any((vault / "reportes" / "bitacoras").glob("*.md"))
     assert ahora_period(vault) == "fin de semana"

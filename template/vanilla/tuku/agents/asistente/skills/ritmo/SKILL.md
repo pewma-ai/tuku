@@ -1,19 +1,22 @@
 ---
 name: "ritmo"
-description: "Registrar avisos del usuario sobre cambios de período (vacaciones, viajes, turnos) como tareas de período en TAREAS.md."
+description: "Registrar avisos del usuario sobre cambios de período (vacaciones, viajes, turnos) con tuku agents period."
 ---
 
 # El dictado del ritmo
 
-Ante aviso de cambio de ritmo («mañana parto vacaciones hasta el 22»), agregar en [`TAREAS.md`](../../../TAREAS.md) una fila por cambio (inicio y regreso al día siguiente de volver), venciendo a las `06:00` del día correspondiente. El CONSERJE las aplica con `tuku agents day`.
+El ritmo semanal (`period_starts` en [`Valores`](../../../../../LIBRO-DE-ESTILO.md#valores)) cambia solo. Ante un aviso que lo rompe («mañana parto mis vacaciones hasta el 22»), anotarlo:
 
-```markdown
-| abierta | <AAAA-MM-DD> 06:00 | conserje | 0 | | iniciar <período> (período: <período>) |
+```bash
+tuku agents period vacaciones --from <AAAA-MM-DD> --until <último día>
 ```
+
+`tuku` agenda la vuelta, reemplaza lo que había en esos días y abre lo que traen las cadencias `al entrar en …`. Sin `--from` empieza hoy.
 
 ## Reglas
 
 - **Precedencia:** lo dicho por el usuario prevalece sobre [`Capacidad y restricciones`](../../../../../LIBRO-DE-ESTILO.md#capacidad-y-restricciones).
-- **Regreso:** usar el período indicado por el usuario o, por defecto, el vigente antes del aviso (siempre dentro de `periods` en [`Valores`](../../../../../LIBRO-DE-ESTILO.md#valores)); si no consta, preguntar. Sin fecha de vuelta, preguntar antes de crear la fila de regreso.
-- **Colisiones:** una fila nueva reemplaza la de ese mismo día. Borrar filas de período que queden entre inicio y regreso e informarlo en una frase al usuario.
-- **Período nuevo:** si no existe en `periods`, proponer agregarlo y, con el sí, ejecutar skill [`libro`](../libro/SKILL.md).
+- **Vuelta:** sin fecha de vuelta, preguntarla; si el usuario aún no sabe, anotar sin `--until`. Si vuelve a un período distinto del habitual, `--then <período>`.
+- **Turnos sin días fijos:** un `tuku agents period` por turno, con `--until` y `--then`.
+- **Período o ritmo nuevo:** proponer el cambio de `periods` y `period_starts` y, con el sí, correr `tuku agents stylebook set-periods` (`"semana laboral=lunes" "fin de semana=sábado" vacaciones`).
+- Confirmar al usuario en una frase, con las fechas.

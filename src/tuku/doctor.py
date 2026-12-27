@@ -464,7 +464,9 @@ def revisar_stylebook(libro: str | None, del_template: str | None) -> Revision:
             f"## {cap.nombre}\n{texto}"
         )
     try:
-        faltan = sorted(set(valores_del_libro(del_template)) - set(valores_del_libro(libro)))
+        # The weekly rhythm names the periods of each vault: it is not copied.
+        missing = set(valores_del_libro(del_template)) - set(valores_del_libro(libro))
+        faltan = sorted(missing - {"period_starts"})
     except ValoresInvalidos:
         faltan = []
     if faltan:

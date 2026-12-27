@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from tuku import agentic_core, auto, auto_core, cadence, todo
+from tuku import agentic_core, auto, auto_core, cadence, period, todo
 from tuku.cli import main
 from tuku.init import init
 
@@ -478,11 +478,11 @@ def test_the_cadences_are_looked_at_once_a_day_and_never_in_a_session(
     now = datetime(2026, 10, 5, 9)
     assert todo.cerrar_en_vault(installed, body="pagar el arriendo", now=now).ok
     monkeypatch.setenv(auto.RUN_VAR, "x")
-    assert auto.open_cadences(installed, now=now) == "" and _rent(installed) == []
+    assert auto.start_day(installed, now=now) == "" and _rent(installed) == []
     monkeypatch.delenv(auto.RUN_VAR)
-    assert "2026-10-10" in auto.open_cadences(installed, now=now)
+    assert "2026-10-10" in auto.start_day(installed, now=now)
     before = (installed / "PENDIENTES.md").read_text("utf-8")
-    assert auto.open_cadences(installed, now=now) == ""
+    assert auto.start_day(installed, now=now) == ""
     assert (installed / "PENDIENTES.md").read_text("utf-8") == before
 
 
@@ -495,3 +495,83 @@ def test_without_a_hook_the_first_take_opens_them(
     ).ok
     assert main(["agents", "take", "asistente", "--vault", str(installed)]) == 0
     assert "pagar el arriendo (2026-10-10)" in capsys.readouterr().out
+
+
+# ------------------------------------------------------------- the period of the user
+
+
+def _period(vault: Path) -> str | None:
+    return period.read((vault / "AHORA.md").read_text("utf-8"))
+
+
+def _cli(vault: Path, now: datetime, *args: str) -> int:
+    return main([*args, "--vault", str(vault)], now=now)
+
+
+def test_the_week_and_the_weekend_change_by_just_talking(installed: Path) -> None:
+    seen = []
+    for day in (4, 5, 6, 7, 14):  # friday, saturday, sunday, monday, a week later
+        _hook(installed, datetime(2026, 9, day, 9))
+        seen.append(_period(installed))
+    assert seen == [
+        "semana laboral",
+        "fin de semana",
+        "fin de semana",
+        "semana laboral",
+        "semana laboral",
+    ]
+    log = (installed / agentic_core.LOG_FILE).read_text("utf-8")
+    # The week nobody opened the vault leaves its weekend in the log.
+    assert "período: fin de semana desde 2026-09-12" in log
+    assert "período: semana laboral desde 2026-09-14" in log
+
+
+def test_vacations_hold_until_the_day_after_their_last_one(installed: Path) -> None:
+    friday = datetime(2026, 9, 4, 9)
+    _hook(installed, friday)
+    assert cadence.create_in_vault(
+        installed,
+        name="Regar",
+        when="al entrar en vacaciones",
+        body="encargar las plantas",
+        scope="personal",
+        until=None,
+        now=friday,
+    ).ok
+    args = ("agents", "period", "vacaciones", "--from", "2026-09-05", "--until", "2026-09-22")
+    assert _cli(installed, friday, *args) == 0
+    assert _period(installed) == "semana laboral"
+    said = _hook(installed, datetime(2026, 9, 5, 9))
+    assert "vacaciones" in said and "encargar las plantas" in said
+    _hook(installed, datetime(2026, 9, 14, 9))
+    assert _period(installed) == "vacaciones"
+    back = _hook(installed, datetime(2026, 9, 23, 9))
+    assert _period(installed) == "semana laboral" and "semana laboral" in back
+    _hook(installed, datetime(2026, 9, 26, 9))
+    assert _period(installed) == "fin de semana"
+
+
+def test_a_period_that_starts_today_applies_at_once_and_replaces_what_was_noted(
+    installed: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    now = datetime(2026, 9, 9, 9)
+    assert _cli(installed, now, "agents", "period", "vacaciones", "--from", "2026-09-10") == 0
+    assert _cli(installed, now, "agents", "period", "vacaciones", "--until", "2026-09-11") == 0
+    assert _period(installed) == "vacaciones"
+    assert [(t.due[:10], t.period) for t in tasks(installed)] == [
+        ("2026-09-12", "fin de semana")
+    ]
+    assert "Reemplaza lo que estaba anotado" in capsys.readouterr().out
+
+
+def test_shifts_without_fixed_days_ask_what_follows(installed: Path) -> None:
+    now = datetime(2026, 9, 9, 9)
+    book = ("agents", "stylebook", "set-periods", "turno", "descanso")
+    assert _cli(installed, now, *book) == 0
+    shift = ("agents", "period", "turno", "--until", "2026-09-15")
+    assert _cli(installed, now, *shift) != 0
+    assert _cli(installed, now, *shift, "--then", "descanso") == 0
+    _hook(installed, datetime(2026, 9, 16, 9))
+    assert _period(installed) == "descanso"
+    _hook(installed, datetime(2026, 9, 30, 9))
+    assert _period(installed) == "descanso"

@@ -1,18 +1,19 @@
 """The automatic work of the agents: the hook, the background worker and its state.
 
 `pulse` runs in a hook of the harness, on every message of the user. It uses no model. The
-first one of each day opens the pendings of the user's cadences (`open_cadences`), even with
-the automatic work off: that is a rule and costs nothing. Then, if it is on and an agent has
-a due task or a new message, it leaves `work` running and returns. `work` passes each task
-through its gate, without a model, and opens one session for whatever is left of every
-agent. The session does it in order, one thing at a time: `tuku agents next` hands it a task
-and `tuku agents done` closes it, so a session that dies only costs the task it was doing.
+first one of each day changes the period and opens the pendings of the user's cadences
+(`start_day`), even with the automatic work off: those are rules and cost nothing. Then, if
+it is on and an agent has a due task or a new message, it leaves `work` running and returns.
+`work` passes each task through its gate, without a model, and opens one session for whatever
+is left of every agent. The session does it in order, one thing at a time: `tuku agents next`
+hands it a task and `tuku agents done` closes it, so a session that dies only costs the task
+it was doing.
 
 **What it reads and writes:** `tuku/agents/auto.toml` (reads), `TAREAS.md`, `PIZARRA.md`,
 and `tuku/.runs/`: the lock, the state, one log per session, kept 7 days, the tokens of each
-one in `usage.jsonl`, kept for good, and in `cadences` the last day they were opened. What
-`open_cadences` opens is written by `agentic.emission_in_vault`. The lock is held by the
-operating system for the life of the process, so a dead worker never leaves it.
+one in `usage.jsonl`, kept for good, and in `day` the last day started. What
+`start_day` does is written by `agentic.tick_in_vault` and `emission_in_vault`. The lock is
+held by the operating system for the life of the process, so a dead worker never leaves it.
 
 **Gates.** A `SKILL.md` may declare `x-tuku-gate`, a command that prints what needs a model;
 if it prints nothing, or the same as the last time the skill was done, the task is closed
@@ -44,11 +45,11 @@ from typing import Any
 
 import yaml
 
-from tuku import agent_schedule, agentic, agentic_core, archivo, auto_core, cadence
+from tuku import agent_schedule, agentic, agentic_core, archivo, auto_core, cadence, period
 from tuku.agentic_core import BOARD_FILE, MAX_ATTEMPTS, TASKS_FILE, Task
 from tuku.auto_core import FRONT, Config, Job, Key, Usage
 from tuku.cadence import ASSISTANT_FILE
-from tuku.config import inicio_del_dia
+from tuku.config import inicio_del_dia, periodos, ritmo
 from tuku.resultado import Resultado
 
 RUN_VAR = "TUKU_RUN"
@@ -302,22 +303,37 @@ def _has_work(vault: Path, now: datetime) -> bool:
     return auto_core.fresh_minute(board, now) or bool(auto_core.jobs_of(tasks, board, now))
 
 
-def open_cadences(vault: Path, *, now: datetime) -> str:
-    """Once a day, opens what the cadences of the user bring. Returns what the chat has to know.
+def start_day(vault: Path, *, now: datetime) -> str:
+    """Once a day, the period and the cadences of the user. Returns what the chat has to know.
 
     Every agent calls it when it starts (`tuku agents take`), for the harnesses without a hook.
-    The day is noted after it works, so a failure is tried again on the next message.
+    The day begins at `day_starts`, and is noted after it works, so a failure is tried again on
+    the next message.
     """
-    mark, today = _runs(vault) / "cadences", now.date().isoformat()
-    if in_session() or not cadence.files(vault):
+    mark, today = _runs(vault) / "day", now.date().isoformat()
+    if in_session() or now.time() < inicio_del_dia(vault):
         return ""
     if mark.is_file() and mark.read_text(encoding="utf-8").strip() == today:
         return ""
-    result, emission = agentic.emission_in_vault(vault, now=now)
+    if not (periodos(vault) or cadence.files(vault)):
+        return ""
+    before = period.read(_text(vault, "AHORA.md"))
+    result, entered = agentic.tick_in_vault(vault, now=now)
     if not result.ok:
         return result.mensaje
+    opened = entered.opened
+    if cadence.files(vault):
+        result, emission = agentic.emission_in_vault(vault, now=now)
+        if not result.ok:
+            return result.mensaje
+        opened += emission.opened
     archivo.escribir(mark, today + "\n")
-    return auto_core.cadence_notice(emission.opened)
+    current = period.read(_text(vault, "AHORA.md"))
+    starts = ritmo(vault)
+    # The weekly round goes without saying: only what breaks it is news.
+    weekly = period.governs(starts, before) and period.governs(starts, current)
+    news = current if current != before and not weekly else None
+    return auto_core.day_notice(news, opened)
 
 
 def pulse(
@@ -334,9 +350,9 @@ def pulse(
     """
     if in_session():
         return ""
-    opened = open_cadences(vault, now=now)
+    news_of_day = start_day(vault, now=now)
     if not load_config(vault).enabled:
-        return opened
+        return news_of_day
     _change(vault, BOARD_FILE, lambda board: auto_core.stamp(board, now))
     text = ""
     if chat and (news := auto_core.unread(_text(vault, BOARD_FILE), FRONT, now)):
@@ -348,7 +364,7 @@ def pulse(
             pass
         if free:
             spawn(vault)
-    return "\n\n".join(filter(None, (opened, text)))
+    return "\n\n".join(filter(None, (news_of_day, text)))
 
 
 def hook(vault: Path, *, harness: str, payload: str, now: datetime) -> str:

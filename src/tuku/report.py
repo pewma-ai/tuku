@@ -25,7 +25,7 @@ from tuku import archive, archivo, cadence, capitulos, todo, todo_core
 from tuku import period as period_mod
 from tuku import report_core as core
 from tuku.agentic_core import LOG_FILE, TASKS_FILE, LogLine, add_log_lines, parse_tasks
-from tuku.config import ambito_por_defecto, periodos, ventana_de_dias
+from tuku.config import ambito_por_defecto, periodos, ritmo, ventana_de_dias
 from tuku.plan import Change, State, apply
 from tuku.resultado import Resultado
 
@@ -175,7 +175,7 @@ def plan_in_vault(
     """`tuku agents plan`: the draft of the plan of the period that begins, and its review.
 
     Without a period it is the one in course. Where it ends comes from the period task that
-    follows it in `tuku/agents/TAREAS.md`, if there is one.
+    follows it in `tuku/agents/TAREAS.md` or from the weekly rhythm, if there is one.
     """
     archive.archivar_en_vault(vault, now.date())
     state, _, _ = cadence.read_inputs(vault)
@@ -192,12 +192,14 @@ def plan_in_vault(
         return span
     name, start, end = span
     if end is None:
-        later = sorted(
-            d - timedelta(days=1)
+        later = [
+            d
             for t in parse_tasks(_read(vault, TASKS_FILE) or "")
             if t.period is not None and (d := t.due_day()) is not None and d > start
-        )
-        end = later[0] if later else None
+        ]
+        if period_mod.governs(starts := ritmo(vault), name):
+            later.append(period_mod.next_start(starts, start))
+        end = min(later) - timedelta(days=1) if later else None
     window_days = ventana_de_dias(vault)
     high = end if end is not None else start + timedelta(days=window_days - 1)
     plan = plan_plan(

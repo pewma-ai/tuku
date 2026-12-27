@@ -225,6 +225,10 @@ def reach_the_end_of_a_period(vault: Path) -> None:
     """The weekend becomes a work week: `fin de semana` from the 10th to the 22nd."""
     book = ["agents", "stylebook", "set-periods", "semana laboral", "fin de semana"]
     assert run(vault, SAT, *book) == EXITO
+    # Periods by date only: the weekly rhythm would end the work week on Friday.
+    path = vault / "LIBRO-DE-ESTILO.md"
+    lines = path.read_text("utf-8").splitlines(keepends=True)
+    path.write_text("".join(x for x in lines if not x.startswith("period_starts:")), "utf-8")
     enter(vault, "fin de semana", "2026-10-10", SAT)
     tuesday = datetime(2026, 10, 13, 10, 0)
     run(vault, tuesday, "entry", "create", "--body", "Armé los pedidos.", "--scope", "personal")

@@ -7,7 +7,7 @@ import sys
 from datetime import datetime
 
 from tuku import agentic, agentic_core, auto, auto_core, fix, gates, report
-from tuku.cli.helpers import Handler, Subparsers, traducir
+from tuku.cli.helpers import Handler, Subparsers, fecha, traducir
 from tuku.cli.opciones import Opciones
 from tuku.resultado import Resultado
 
@@ -28,7 +28,7 @@ def _cmd_agents_take(args: argparse.Namespace) -> int:
     if auto.in_session():
         rejected = Resultado.rechazo("en una sesión automática usa `tuku agents next`.")
         return traducir(rejected, "tuku agents take")
-    if opened := auto.open_cadences(args.vault, now=args.now):
+    if opened := auto.start_day(args.vault, now=args.now):
         print(opened + "\n")
     return traducir(
         agentic.take_in_vault(args.vault, level=args.agente, now=args.now),
@@ -122,6 +122,20 @@ def _cmd_assistant_plan(args: argparse.Namespace) -> int:
     )
 
 
+def _cmd_agents_period(args: argparse.Namespace) -> int:
+    return traducir(
+        agentic.switch_in_vault(
+            args.vault,
+            name=args.periodo,
+            start=args.start,
+            until=args.until,
+            then=args.then,
+            now=args.now,
+        ),
+        "tuku agents period",
+    )
+
+
 def _cmd_assistant_stylebook_set_periods(args: argparse.Namespace) -> int:
     return traducir(
         agentic.set_periods_in_vault(args.vault, names=args.valores, now=args.now),
@@ -212,8 +226,8 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
             "Lee `tuku/agents/TAREAS.md` y cambia a `en curso` las filas `abierta` de AGENTE "
             "cuyo `Vence` ya llegó. Una fecha sin hora vence a las 06:00. Las filas ya "
             "`en curso` no se vuelven a tomar. Si es lo primero que corre en el día, antes "
-            "abre lo que toca de los `CADENCIAS.md`, como `tuku agents cadences`, y lo anota "
-            "en `tuku/.runs/cadences`."
+            "hace como `tuku agents day` y `tuku agents cadences`, y lo anota en "
+            "`tuku/.runs/day`."
         ),
     )
     take_p.add_argument(
@@ -292,9 +306,10 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         description=(
             "Sin opciones muestra si el trabajo automático está activado y qué espera, sin "
             "escribir nada. Con `--hook ARNÉS` es lo que corre en cada mensaje del usuario, "
-            "sin LLM. El primero de cada día abre lo que toca de los `CADENCIAS.md`, como "
-            "`tuku agents cadences`, aunque el trabajo automático esté desactivado. Si está "
-            "activado, busca tareas vencidas en `tuku/agents/TAREAS.md` y mensajes nuevos en "
+            "sin LLM. El primero de cada día cambia el período si toca y abre lo que traen "
+            "los `CADENCIAS.md`, como `tuku agents day` y `tuku agents cadences`, aunque el "
+            "trabajo automático esté desactivado. Si está activado, busca "
+            "tareas vencidas en `tuku/agents/TAREAS.md` y mensajes nuevos en "
             "`tuku/agents/PIZARRA.md` y, si hay, deja `tuku agents work` en segundo plano. "
             "Agrega la hora a los mensajes que no la tienen y guarda en `x-tuku-reviewed` "
             "hasta dónde leyó cada agente. Se configura en `tuku/agents/auto.toml`."
@@ -404,6 +419,29 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
     o.body("lo que corrió, falló o sorprendió")
     o.vault()
 
+    period_p = verbs.add_parser(
+        "period",
+        help="anota un cambio de período: vacaciones, turno, descanso",
+        description=(
+            "Escribe en `tuku/agents/TAREAS.md` la tarea que inicia PERÍODO el día `--from` "
+            "(hoy por defecto) y, con `--until`, su último día, la que abre el que sigue al "
+            "día siguiente: `--then`, o el que toca según las tareas ya escritas, el ritmo "
+            "semanal (`period_starts`) o el período en curso. Reemplaza las tareas de "
+            "período que caían en esos días. Si empieza hoy o antes, además hace como "
+            "`tuku agents day`: cambia el `period` de `AHORA.md` y abre lo que traen las "
+            "cadencias `al entrar en …`."
+        ),
+    )
+    period_p.add_argument("periodo", metavar="PERÍODO", help="uno de `periods` del libro")
+    period_p.add_argument(
+        "--from", dest="start", type=fecha, default=None, metavar="FECHA", help="AAAA-MM-DD"
+    )
+    period_p.add_argument(
+        "--until", type=fecha, default=None, metavar="FECHA", help="último día: AAAA-MM-DD"
+    )
+    period_p.add_argument("--then", default=None, metavar="PERÍODO", help="el que sigue")
+    Opciones(period_p).vault()
+
     stylebook_p = verbs.add_parser(
         "stylebook",
         help="cambios del libro de estilo que hace el asistente",
@@ -421,7 +459,10 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
             "Escribe `periods: [VALOR, …]` en el bloque YAML de `## Valores` de "
             "`LIBRO-DE-ESTILO.md`: reemplaza la línea si existe (con su comentario) y si no la "
             "agrega al final del bloque. Los demás valores quedan como estaban. Rechaza "
-            "vacíos, repetidos y un bloque que no quede legible. Avisa si el período en curso "
+            "vacíos, repetidos y un bloque que no quede legible. Con `NOMBRE=DÍA` "
+            '(`"semana laboral=lunes"`) escribe además `period_starts`, el ritmo semanal; '
+            "sin ningún día, el ritmo se queda si sus períodos siguen. Avisa si el "
+            "período en curso "
             "de `AHORA.md` o una tarea de período abierta ya no están en la lista."
         ),
     )
@@ -429,7 +470,8 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         "valores",
         metavar="VALOR",
         nargs="+",
-        help='los períodos, uno por argumento (`"fin de semana"` va entre comillas)',
+        help="un período por argumento, con `=DÍA` si empieza un día fijo "
+        '(`"fin de semana=sábado"`)',
     )
     Opciones(periods_p).vault()
 
@@ -465,6 +507,7 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         ("agents", "next"): _cmd_agents_next,
         ("agents", "done"): _cmd_agents_done,
         ("agents", "gate"): _cmd_agents_gate,
+        ("agents", "period"): _cmd_agents_period,
         ("agents", "pulse"): _cmd_agents_pulse,
         ("agents", "usage"): _cmd_agents_usage,
         ("agents", "work"): _cmd_agents_work,

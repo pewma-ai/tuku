@@ -69,12 +69,6 @@ def _registro(cuerpo: str, ambito: str = "personal") -> list[str]:
     return ["entry", "create", "--body", cuerpo, "--scope", ambito]
 
 
-def _tarea(periodo: str, dia: str) -> str:
-    return (
-        f"| abierta | {dia} 06:00 | conserje | 0 | | iniciar {periodo} (período: {periodo}) |\n"
-    )
-
-
 #: What happens during each chapter and until the next one: `(when, command)`. A command that
 #: starts with `+` or `libro` is a file that the agent writes by hand.
 PASOS: dict[int, list[tuple[str, list[str]]]] = {
@@ -152,11 +146,6 @@ PASOS: dict[int, list[tuple[str, list[str]]]] = {
             ],
         ),
         ("2026-08-25 11:00", _registro("Entregué la primera tanda.", "colegio-los-robles")),
-        (
-            "2026-08-31 06:10",
-            ["+tuku/agents/TAREAS.md", _tarea("semana laboral", "2026-08-31")],
-        ),
-        ("2026-08-31 06:10", ["+tuku/agents/TAREAS.md", _tarea("fin de semana", "2026-09-05")]),
         ("2026-08-31 06:15", ["agents", "day"]),
         ("2026-09-02 15:20", _registro("Entregué la segunda tanda.", "colegio-los-robles")),
         (
@@ -170,12 +159,7 @@ PASOS: dict[int, list[tuple[str, list[str]]]] = {
     7: [
         ("2026-09-04 09:10", ["+ambitos/personal/CADENCIAS.md", _CADENCIAS]),
         ("2026-09-04 09:15", ["agents", "cadences"]),
-        (
-            "2026-09-05 06:10",
-            ["+tuku/agents/TAREAS.md", _tarea("semana laboral", "2026-09-07")],
-        ),
         ("2026-09-05 06:15", ["agents", "day"]),
-        ("2026-09-07 06:10", ["+tuku/agents/TAREAS.md", _tarea("fin de semana", "2026-09-12")]),
         ("2026-09-07 06:15", ["agents", "day"]),
     ],
 }

@@ -16,7 +16,7 @@ from typing import Any
 
 import yaml
 
-from tuku import archivo
+from tuku import archivo, period
 from tuku.init import MESES
 
 #: The style book, the one normative file of a vault.
@@ -167,6 +167,8 @@ class Preferencias:
     sugerencia: tuple[int, int] = SUGERENCIA_POR_DEFECTO
     day_starts: str = INICIO_DEL_DIA_POR_DEFECTO
     periods: tuple[str, ...] = PERIODOS_POR_DEFECTO
+    #: The weekly rhythm: the weekday (0 is Monday) each period starts. Empty, there is none.
+    period_starts: dict[int, str] = field(default_factory=dict)
     datos: dict[str, Any] = field(default_factory=dict)
 
 
@@ -212,8 +214,26 @@ CLAVES_DE_VALORES = (
     "scope_suggestion",
     "day_starts",
     "periods",
+    "period_starts",
     "reports",  # obsoleta: ya no se usa; se acepta para no romper libros que la traen
 )
+
+
+def _ritmo(datos: dict[str, Any]) -> dict[int, str] | None:
+    """`period_starts` as weekday to period, or `None` if it cannot be read."""
+    valor = datos.get("period_starts")
+    if valor is None:
+        return {}
+    periodos_ = [p.strip() for p in datos.get("periods") or [] if isinstance(p, str)]
+    if not isinstance(valor, dict) or len(valor) < 2:
+        return None
+    ritmo: dict[int, str] = {}
+    for nombre, dia in valor.items():
+        n = period.weekday_of(dia) if isinstance(dia, str) else None
+        if n is None or n in ritmo or nombre not in periodos_:
+            return None
+        ritmo[n] = nombre
+    return ritmo
 
 
 def problemas_de_valores(datos: dict[str, Any]) -> list[str]:
@@ -237,6 +257,13 @@ def problemas_de_valores(datos: dict[str, Any]) -> list[str]:
     if "periods" in datos and not _es_lista_de_textos(datos["periods"]):
         problemas.append(
             "`periods` debe ser una lista de textos, como `periods: [turno, descanso]`."
+        )
+    if _ritmo(datos) is None:
+        problemas.append(
+            "`period_starts` debe decir qué día empieza cada período, con dos o más de "
+            "`periods` en días distintos, como "
+            "`period_starts: {semana laboral: lunes, fin de semana: sábado}`. Sin ritmo "
+            "semanal, borra la línea."
         )
     horizontes = datos.get("horizons", ["esta semana"])
     if not (
@@ -272,7 +299,11 @@ def leer_preferencias(vault: Path | None = None, *, texto: str | None = None) ->
     except ValoresInvalidos:
         datos = {}
     if problemas_de_valores(datos):
-        datos = {k: v for k, v in datos.items() if not problemas_de_valores({k: v})}
+        solos = {k: v for k, v in datos.items() if k != "period_starts"}
+        buenos = {k: v for k, v in solos.items() if not problemas_de_valores({k: v})}
+        if "period_starts" in datos:
+            buenos["period_starts"] = datos["period_starts"]
+        datos = buenos
     horizontes = datos.get("horizons")
     sugerencia = datos.get("scope_suggestion") or {}
     return Preferencias(
@@ -288,6 +319,7 @@ def leer_preferencias(vault: Path | None = None, *, texto: str | None = None) ->
         periods=tuple(v.strip() for v in datos["periods"])
         if "periods" in datos
         else PERIODOS_POR_DEFECTO,
+        period_starts=_ritmo(datos) or {},
         sugerencia=(
             _entero(sugerencia.get("mentions"), SUGERENCIA_POR_DEFECTO[0]),
             _entero(sugerencia.get("days"), SUGERENCIA_POR_DEFECTO[1]),
@@ -309,6 +341,11 @@ def inicio_del_dia(vault: Path) -> time:
 def periodos(vault: Path) -> tuple[str, ...]:
     """El vocabulario `periods` del libro, o ninguno si no lo declara."""
     return leer_preferencias(vault).periods
+
+
+def ritmo(vault: Path) -> dict[int, str]:
+    """Qué período empieza cada día de la semana, o nada si el libro no declara ritmo."""
+    return leer_preferencias(vault).period_starts
 
 
 def semanas_de_archivo(vault: Path) -> int:

@@ -17,7 +17,7 @@ El lunes siguiente, supongamos que ya tienes esto:
 >
 > - colegio-los-robles: (15:20) Entregué la segunda tanda.
 
-Andrea dijo el primer día que trabaja de lunes a viernes. Con ese dato Tuku separa sus semanas laborales de sus fines de semana.
+Tuku separa por su cuenta las semanas laborales, de lunes a viernes, de los fines de semana. Así trabaja Andrea; si tu ritmo es otro, como turnos, díselo a tu agente.
 
 ## Mira lo que pasó
 

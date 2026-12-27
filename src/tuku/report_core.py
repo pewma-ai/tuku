@@ -95,6 +95,12 @@ def spans(log: str) -> list[Span]:
     ]
 
 
+def since(log: str, name: str | None) -> date | None:
+    """When the period in course, `name`, began; `None` if the log ends in another."""
+    found = spans(log)
+    return found[-1].start if found and found[-1].name == name else None
+
+
 def declared(name: str, periods: tuple[str, ...]) -> str | Resultado:
     """`name` as `periods` writes it; any name is valid if the book declares none."""
     wanted = name.strip().lower()

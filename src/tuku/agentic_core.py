@@ -20,12 +20,10 @@ log says how many did not run and a task asks how much to catch up. Without a cu
 **The periods.** A task whose `Detalle` ends with `(período: descanso)` is a period task,
 due the day the period starts. The tick applies the latest one due today or before: it
 sets `period` in the frontmatter of `AHORA.md`, logs which period and since when, and
-closes it; the event cadences (`al entrar en descanso`) are left to an agent. Without a
-period task for today the tick keeps yesterday's period and opens `decidir el período de hoy`,
-unless a
-later period task already says when it changes: the worst case is a period one day
-late, never an empty one. Once per day: with the cursor on today only a task due since
-the last run is applied.
+closes it. What entering it opens (`al entrar en descanso`) is up to `agentic`. Without a
+period task the weekly rhythm of the book rules (`period_starts`: `semana laboral` starts on
+Monday); a vault without one keeps yesterday's period. The days nobody opened the vault are
+replayed, so the log says when each period began. `plan_switch` writes the period tasks.
 
 **What it reads and writes:** `tuku/agents/TAREAS.md` and `tuku/agents/BITACORA.md`, `AHORA.md`
 (its `period`) and what the cadence emission touches. **By hand:** add or delete a row of
@@ -35,10 +33,11 @@ the table, write the line of the log under its day, and set the cursor.
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from datetime import date, datetime, time, timedelta
 
-from tuku import cadence, todo_core
+from tuku import cadence, report_core, todo_core
 from tuku import period as period_mod
 from tuku.plan import Change
 from tuku.resultado import Resultado
@@ -453,17 +452,16 @@ def plan_period(
     ahora: str,
     *,
     periods: tuple[str, ...],
-    cursor: date | None,
+    starts: Mapping[int, str] | None = None,
     now: datetime,
 ) -> PeriodStep:
-    """The period step of the tick: apply the period task due, or keep the period.
+    """The period step of the tick: apply the period tasks due and the rhythm of the book.
 
     The latest period task due today or before wins (the last row of the table among the
     same day); every other one due is closed as superseded. A task whose period the book no
-    longer declares is blocked and logged. Without a task due, the current period stays as
-    is and nothing is opened in `TAREAS.md`.
+    longer declares is blocked and logged. Between tasks the rhythm (`starts`) rules
+    (`period.changes`); without one, the current period stays as is.
     """
-    del cursor
     today = now.date()
     current = period_mod.read(ahora)
     rows = [t for t in parse_tasks(tasks) if t.period is not None and t.state != "bloqueada"]
@@ -484,13 +482,14 @@ def plan_period(
             notes.append(f"período «{t.period}» no declarado")
             continue
         due.append(t)
+    marks: dict[date, str] = {}
     if due:
         ordered = sorted(enumerate(due), key=lambda p: (p[1].due_day() or today, p[0]))
         winner = ordered[-1][1]
-        declared = _declared(winner.period or "", periods)
-        assert isinstance(declared, str)
-        since = winner.due_day() or today
         for _, t in ordered:
+            name = _declared(t.period or "", periods)
+            assert isinstance(name, str)
+            marks[t.due_day() or today] = name
             tasks = _drop(tasks, t)
             reason = "aplicada" if t is winner else f"reemplazada por «{winner.period}»"
             log = add_log_lines(
@@ -499,15 +498,90 @@ def plan_period(
                 [LogLine(f"tarea cerrada: {t.detail}. {reason}")],
                 at=now.time(),
             )
-        entered = None
-        if declared != current:
-            before = f" (antes: {current})" if current else ""
-            body = f"período: {declared} desde {since.isoformat()}{before}"
-            log = add_log_lines(log, today, [LogLine(body)], at=now.time())
-            notes.append(f"período {declared} desde {since.isoformat()}")
-            entered = (declared, since, current)
-        return PeriodStep(tasks, log, entered, tuple(notes))
-    return PeriodStep(tasks, log, None, tuple(notes))
+    entered = None
+    for name, day in period_mod.changes(
+        current, report_core.since(log, current), marks, starts or {}, today
+    ):
+        before = f" (antes: {current})" if current else ""
+        body = f"período: {name} desde {day.isoformat()}{before}"
+        log = add_log_lines(log, today, [LogLine(body)], at=now.time())
+        notes.append(f"período {name} desde {day.isoformat()}")
+        entered = (name, day, current)
+        current = name
+    return PeriodStep(tasks, log, entered, tuple(notes))
+
+
+def plan_switch(
+    tasks: str,
+    *,
+    name: str,
+    start: date,
+    until: date | None,
+    then: str | None,
+    current: str | None,
+    periods: tuple[str, ...],
+    starts: Mapping[int, str],
+) -> Change | Resultado:
+    """The change of `tuku agents period`: the task that starts `name` and the one that ends it.
+
+    `until` is its last day, so the way back starts the day after. Which period that is comes
+    from `then`; without it, from the period tasks already written, the rhythm or `current`.
+    The tasks they replace, from `start` to the way back, are dropped.
+    """
+    chosen = _declared(name, periods)
+    if isinstance(chosen, Resultado):
+        return chosen
+    if until is not None and until < start:
+        return Resultado.rechazo(f"--until: el {until} es antes de que empiece ({start}).")
+    if then is not None and until is None:
+        return Resultado.rechazo("--then dice qué período sigue: indica el último con --until.")
+    back = until + timedelta(days=1) if until else start
+    rows = [
+        (day, t)
+        for t in parse_tasks(tasks)
+        if t.period and t.state != "bloqueada" and (day := t.due_day())
+    ]
+    new = [(start, chosen)]
+    if until is not None:
+        if then is not None:
+            following = _declared(then, periods)
+            if isinstance(following, Resultado):
+                return following
+        else:
+            written = sorted((r for r in rows if r[0] <= back), key=lambda r: r[0])
+            before = written[-1][1].period if written else current
+            if period_mod.governs(starts, before) or (starts and before == chosen):
+                following = starts[period_mod.last_start(starts, back).weekday()]
+            elif before is None or before == chosen:
+                return Resultado.rechazo(
+                    f"no sé qué período sigue a «{chosen}» el {back}: indícalo con --then."
+                )
+            else:
+                following = before
+        new.append((back, following))
+    dropped = [(day, t) for day, t in rows if start <= day <= back]
+    for _, t in dropped:
+        tasks = _drop(tasks, t)
+    lines = tasks.splitlines()
+    end = _table_end(lines)
+    if end is None:
+        return Resultado.rechazo(f"{TASKS_FILE} no tiene su tabla: revísalo.")
+    cols = _table_columns(tasks)
+    added = [
+        Task(
+            "abierta",
+            f"{day.isoformat()} 06:00",
+            "conserje",
+            0,
+            period_mod.with_field(f"iniciar {p}", p),
+        ).line(cols)
+        for day, p in new
+    ]
+    message = "; después, ".join(f"{p} desde el {day.isoformat()}" for day, p in new) + "."
+    replaced = [f"{t.period} ({day})" for day, t in dropped if (day, t.period) not in new]
+    if replaced:
+        message += f" Reemplaza lo que estaba anotado: {', '.join(replaced)}."
+    return Change({TASKS_FILE: _joined([*lines[:end], *added, *lines[end:]])}, message)
 
 
 _LOG_DAY_HEADING = re.compile(r"^## (\d{4}-\d{2}-\d{2})\s*$")
@@ -628,8 +702,13 @@ def release(tasks: str, *, level: str) -> tuple[str, int]:
     return _with_state(tasks, rows, "abierta")
 
 
-def diagnose_tasks(tasks: str, *, now: datetime, periods: tuple[str, ...] = ()) -> list[str]:
-    """Deterministic checks over `TAREAS.md` for the CONSERJE."""
+def diagnose_tasks(
+    tasks: str, *, now: datetime, periods: tuple[str, ...] = (), rhythm: bool = False
+) -> list[str]:
+    """Deterministic checks over `TAREAS.md` for the CONSERJE.
+
+    With `rhythm` the weekly rhythm rules today: the next period needs no task.
+    """
     rows = parse_tasks(tasks)
     findings: list[str] = []
     has_future_period = False
@@ -654,7 +733,7 @@ def diagnose_tasks(tasks: str, *, now: datetime, periods: tuple[str, ...] = ()) 
             findings.append(
                 f"vencida desde {t.due} ({t.state}, agente: {t.level}): {t.summary}"
             )
-    if periods and not has_future_period:
+    if periods and not has_future_period and not rhythm:
         findings.append("falta tarea futura de próximo período `(período: ...)` en TAREAS.md")
     return findings
 
@@ -667,6 +746,7 @@ def plan_day(
     day_starts: time,
     now: datetime,
     periods: tuple[str, ...] = (),
+    starts: Mapping[int, str] | None = None,
     board: str | None = None,
 ) -> Change | Resultado:
     """The change of `tuku agents day`: period, retention prunes, cursor, views and diagnostics.
@@ -681,7 +761,7 @@ def plan_day(
         return early
     today = now.date()
     cursor = log_cursor(log)
-    step = plan_period(tasks, log, ahora, periods=periods, cursor=cursor, now=now)
+    step = plan_period(tasks, log, ahora, periods=periods, starts=starts, now=now)
     normalized_tasks, _ = normalize_task_hours(
         step.tasks, default_hour=day_starts.strftime("%H:%M")
     )
@@ -711,7 +791,13 @@ def plan_day(
     summary = (
         ". ".join(notes) + "." if notes else f"el día {today.isoformat()} ya estaba al día."
     )
-    findings = diagnose_tasks(normalized_tasks, now=now, periods=periods)
+    in_course = step.entered[0] if step.entered else period_mod.read(ahora)
+    findings = diagnose_tasks(
+        normalized_tasks,
+        now=now,
+        periods=periods,
+        rhythm=period_mod.governs(starts or {}, in_course),
+    )
     if findings:
         diag = "\n".join(["Diagnóstico de TAREAS.md:", *(f"- {f}" for f in findings)])
         message = f"{summary}\n\n{diag}"

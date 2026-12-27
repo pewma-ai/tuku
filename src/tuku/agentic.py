@@ -17,13 +17,15 @@ from dataclasses import replace
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-from tuku import agentic_core, archive, archivo, cadence, link, stylebook
+from tuku import agentic_core, archive, archivo, cadence, link, report_core, stylebook
 from tuku import period as period_mod
 from tuku.config import (
     LIBRO,
     archivo_vault,
     inicio_del_dia,
+    leer_preferencias,
     periodos,
+    ritmo,
     ventana_de_dias,
 )
 from tuku.plan import Change, apply
@@ -48,12 +50,12 @@ def set_periods_in_vault(vault: Path, *, names: list[str], now: datetime) -> Res
         return new
     ahora = archivo.leer(vault / "AHORA.md") if (vault / "AHORA.md").is_file() else ""
     tasks = _read(vault, agentic_core.TASKS_FILE, "") or ""
-    kept = {n.strip().lower() for n in names}
+    kept = {p.lower() for p in leer_preferencias(texto=new).periods}
     warnings = []
     if (current := period_mod.read(ahora)) and current.lower() not in kept:
         warnings.append(
             f"el período en curso de AHORA.md, «{current}», ya no está en `periods`: "
-            "`tuku doctor` lo avisará hasta que lo cambie una tarea de período."
+            "cámbialo con `tuku agents period NOMBRE`."
         )
     for task in agentic_core.parse_tasks(tasks):
         if task.period and task.period.lower() not in kept:
@@ -61,9 +63,18 @@ def set_periods_in_vault(vault: Path, *, names: list[str], now: datetime) -> Res
                 f"la tarea «{task.detail}» pide un período que ya no está en `periods`: "
                 "el tick la bloqueará."
             )
+    prefs = leer_preferencias(texto=new)
+    message = f"periods: {', '.join(prefs.periods)}."
+    if prefs.period_starts:
+        message += " Empiezan: " + ", ".join(
+            f"{p}, el {period_mod.WEEKDAYS[d]}" for d, p in sorted(prefs.period_starts.items())
+        )
+        message += "."
+    else:
+        message += " Sin ritmo semanal: cada cambio se anota con `tuku agents period`."
     plan = Change(
         {LIBRO: new},
-        f"periods: {', '.join(n.strip() for n in names)}.",
+        message,
         warnings=tuple(warnings),
     )
     return apply(vault, plan, today=now.date())
@@ -187,14 +198,60 @@ def _prune_agent_log_files(vault: Path, today: date) -> int:
 
 
 def day_in_vault(vault: Path, *, now: datetime) -> Resultado:
+    return tick_in_vault(vault, now=now)[0]
+
+
+_NOTHING = cadence.Emission((), ())
+
+
+def _enter(
+    vault: Path, plan: Change, before: str, now: datetime
+) -> tuple[Change, cadence.Emission]:
+    """`plan` with the pendings of the cadences `al entrar en X`, if the tick entered X."""
+    ahora, log = plan.files.get("AHORA.md"), plan.files[agentic_core.LOG_FILE]
+    entered = report_core.spans(log)[-1:]
+    if ahora is None or not entered or entered[0].name != period_mod.read(ahora):
+        return plan, _NOTHING
+    if entered[0] in report_core.spans(before) or not cadence.files(vault):
+        return plan, _NOTHING
+    state, texts, scopes = cadence.read_inputs(vault)
+    state, emission, warnings = cadence.plan_events(
+        replace(state, logbook=ahora),
+        texts,
+        scopes,
+        entering=entered[0].name,
+        start=entered[0].start,
+        periods=periodos(vault),
+        now=now,
+    )
+    if not emission.opened and not emission.blocked:
+        return plan, emission
+    tasks, new_log = agentic_core.record_emission(
+        plan.files[agentic_core.TASKS_FILE], log, emission, now=now
+    )
+    files = {
+        **plan.files,
+        **cadence.state_files(state),
+        agentic_core.TASKS_FILE: tasks or "",
+        agentic_core.LOG_FILE: new_log or "",
+    }
+    message = plan.message
+    if emission.opened:
+        opened = "; ".join(map(str, emission.opened))
+        message = f"pendientes abiertos al empezar el período: {opened}.\n{message}"
+    return replace(plan, files=files, message=message, warnings=tuple(warnings)), emission
+
+
+def tick_in_vault(vault: Path, *, now: datetime) -> tuple[Resultado, cadence.Emission]:
     """The tick: applies due period, prunes logs/board, updates cursor and regenerates views.
 
-    Before `day_starts` it does nothing. The files of `tuku/agents/` that the vault lacks are
+    Entering a period opens the pendings of its cadences, which are returned too. Before
+    `day_starts` it does nothing. The files of `tuku/agents/` that the vault lacks are
     created from their skeleton.
     """
     start = inicio_del_dia(vault)
     if early := agentic_core.not_started(now, start):
-        return early
+        return early, _NOTHING
     ahora = _read(vault, "AHORA.md", "") or ""
     tasks = _read(vault, agentic_core.TASKS_FILE, agentic_core.EMPTY_TASKS) or ""
     log = _read(vault, agentic_core.LOG_FILE, agentic_core.EMPTY_LOG) or ""
@@ -206,13 +263,45 @@ def day_in_vault(vault: Path, *, now: datetime) -> Resultado:
         day_starts=start,
         now=now,
         periods=periodos(vault),
+        starts=ritmo(vault),
         board=board,
     )
+    emission = _NOTHING
+    if isinstance(plan, Change):
+        plan, emission = _enter(vault, plan, log, now)
     result = apply(vault, plan, today=now.date())
     removed = _prune_agent_log_files(vault, now.date())
     if removed and result.ok:
         note = f"bitácoras de agentes podadas ({removed} archivo(s) >30 días)."
-        return Resultado.hecho(f"{result.mensaje}\n{note}", avisos=result.avisos)
+        result = Resultado.hecho(f"{result.mensaje}\n{note}", avisos=result.avisos)
+    return result, emission
+
+
+def switch_in_vault(
+    vault: Path,
+    *,
+    name: str,
+    start: date | None,
+    until: date | None,
+    then: str | None,
+    now: datetime,
+) -> Resultado:
+    """`tuku agents period`: writes the period tasks and applies them if they are due."""
+    first = start or now.date()
+    plan = agentic_core.plan_switch(
+        _read(vault, agentic_core.TASKS_FILE, agentic_core.EMPTY_TASKS) or "",
+        name=name,
+        start=first,
+        until=until,
+        then=then,
+        current=period_mod.read(_read(vault, "AHORA.md", "") or ""),
+        periods=periodos(vault),
+        starts=ritmo(vault),
+    )
+    result = apply(vault, plan)
+    if result.ok and first <= now.date():
+        ticked = day_in_vault(vault, now=now)
+        return ticked if not ticked.ok else result
     return result
 
 

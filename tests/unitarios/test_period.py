@@ -70,6 +70,7 @@ def test_periods_declaration_defaults_templates_and_doctor_warning() -> None:
     assert config.leer_preferencias(texto=template).periods == (
         "semana laboral",
         "fin de semana",
+        "vacaciones",
     )
     old = "\n".join(x for x in template.splitlines() if not x.startswith("periods:"))
     revision = revisar_stylebook(old, template)

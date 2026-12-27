@@ -19,10 +19,20 @@ from collections.abc import Callable
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-from tuku import agent_schedule, agentic, agentic_core, cadence, context, entry, link, todo
+from tuku import (
+    agent_schedule,
+    agentic,
+    agentic_core,
+    cadence,
+    context,
+    entry,
+    link,
+    report_core,
+    todo,
+)
 from tuku import period as period_mod
 from tuku.agentic_core import TASKS_FILE
-from tuku.config import inicio_del_dia, periodos
+from tuku.config import inicio_del_dia, periodos, ritmo
 from tuku.plan import Change, apply
 from tuku.resultado import Resultado
 
@@ -37,23 +47,26 @@ def _text(vault: Path, rel: str) -> str:
 
 def _round(vault: Path, now: datetime) -> str:
     """The daily tick, and what it cannot decide by itself."""
-    before = period_mod.read(_text(vault, "AHORA.md"))
     result = agentic.day_in_vault(vault, now=now)
     if not result.ok:
         return result.mensaje
     if now.time() < inicio_del_dia(vault):
         return ""
     lines = []
-    if (current := period_mod.read(_text(vault, "AHORA.md"))) != before:
+    # The first message of the day may have applied it already: the log is what tells.
+    current = period_mod.read(_text(vault, "AHORA.md"))
+    if report_core.since(_text(vault, agentic_core.LOG_FILE), current) == now.date():
         lines.append(
-            f"Hoy {now.date()} empezó el período «{current}» (antes: {before or 'ninguno'}): "
+            f"Hoy {now.date()} empezó el período «{current}»: "
             "abre las cadencias de agentes de ese evento."
         )
     tasks = _text(vault, TASKS_FILE)
     # What is due for the other agents is about to be done; only the chat's can be forgotten.
     lines += [
         f"- {finding}"
-        for finding in agentic_core.diagnose_tasks(tasks, now=now, periods=periodos(vault))
+        for finding in agentic_core.diagnose_tasks(
+            tasks, now=now, periods=periodos(vault), rhythm=bool(ritmo(vault))
+        )
         if not finding.startswith("vencida")
     ]
     lines += [
@@ -82,7 +95,6 @@ def _cadences(vault: Path, now: datetime) -> str:
         f"- cadencia de agentes sin tarea futura: {c.level}, `{c.skill}`, «{c.when}»"
         for c in unknown
     ]
-    current = period_mod.read(_text(vault, "AHORA.md")) or ""
     _, texts, scopes = cadence.read_inputs(vault)
     for path, text in texts.items():
         for c in cadence.parse(text, path, scopes.get(path)):
@@ -92,16 +104,13 @@ def _cadences(vault: Path, now: datetime) -> str:
                 continue
             if isinstance(cadence.parse_when(c.when), cadence.Schedule):
                 continue
-            event = cadence.parse_event(c.when, periodos(vault))
-            if isinstance(event, cadence.Event):
-                if event.period == current:
-                    lines.append(f"- [{c.scope}] «{c.name}»: {c.when}. Texto: {c.text}")
-            else:
-                # Its condition may come true any day: with the date, it is never «the same».
-                lines.append(
-                    f"- [{c.scope}] «{c.name}», evaluar hoy {now.date()}: {c.when}. "
-                    f"Texto: {c.text}"
-                )
+            # What a period opens, the tick opens when it begins.
+            if isinstance(cadence.parse_event(c.when, periodos(vault)), cadence.Event):
+                continue
+            # Its condition may come true any day: with the date, it is never «the same».
+            lines.append(
+                f"- [{c.scope}] «{c.name}», evaluar hoy {now.date()}: {c.when}. Texto: {c.text}"
+            )
     return "\n".join(lines)
 
 

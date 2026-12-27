@@ -29,7 +29,7 @@ that hour. A day past the end of a month falls on the last day of that month (th
 February is the 28th). In a window the pending is emitted when it opens and is due
 when it closes. Any other text is a warning.
 
-Event grammar of `Cuándo` (`parse_event`), which `assistant day` fires when a period
+Event grammar of `Cuándo` (`parse_event`), which `tuku agents day` fires when a period
 change is applied and the new period is the one named:
 
 | Form | Example |
@@ -367,6 +367,9 @@ def plan_emit(
         for cadence in parse(text, path, scopes.get(path)):
             schedule = parse_when(cadence.when)
             if schedule is None or isinstance(schedule, str):
+                # What a period opens is opened by the tick when it begins.
+                if isinstance(parse_event(cadence.when, periods), Event):
+                    continue
                 if cadence.until is None or cadence.until >= today:
                     for_agent.append(cadence)
                 continue

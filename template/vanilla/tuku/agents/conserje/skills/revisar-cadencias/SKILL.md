@@ -26,7 +26,7 @@ tuku agents cadences
 ```
 
 1. Las cadencias de calendario fijas las emite el comando automáticamente en `PENDIENTES.md`.
-2. Si la salida incluye el bloque **«Cadencias para evaluar con criterio»** (eventos de período o condiciones en lenguaje natural como «si alguna vez voy a Garching»):
+2. Si la salida incluye el bloque **«Cadencias para evaluar con criterio»** (condiciones en lenguaje natural como «si alguna vez voy a Garching»; las de `al entrar en …` las abre `tuku` al empezar el período):
    - Consulta `tuku context` y `tuku context todo` (y el detalle completo con `tuku context cadence` si necesitas su procedimiento).
    - Si la condición se cumple hoy o dentro de la ventana y el pendiente no está ya abierto, ábrelo con `tuku todo open --body "<texto>" --scope <ámbito> --due <fecha>`.
    - Si la condición no aplica en esta ventana, la omites sin avisar.
