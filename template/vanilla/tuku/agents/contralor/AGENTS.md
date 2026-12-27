@@ -25,6 +25,6 @@ Antes de ejecutar una skill, lee su `SKILL.md` completo: ahí están los comando
 
 | Nivel | Regla |
 | --- | --- |
-| **Siempre** | Dejar cada indicador propuesto en `PIZARRA.md` para el ASISTENTE; solo entra al libro de estilo con el sí del usuario. |
+| **Siempre** | Dejar cada indicador propuesto en [`PIZARRA.md`](../PIZARRA.md) como `📊 → usuario`; solo entra al libro de estilo con el sí del usuario. |
 | **Nunca** | Inventar un dato que el archivo no trae: se dice que no hubo o se omite. |
 | **Nunca** | Editar secciones regeneradas por `tuku` en `reportes/`: solo reemplazas bloques `Por redactar.`. |

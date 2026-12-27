@@ -173,11 +173,9 @@ def row_line(
 
 def plan_chapter(
     *,
-    dated: Sequence[str],
-    cadences: Sequence[str],
     late: Sequence[str],
 ) -> list[str]:
-    """The body of `Plan`: the deterministic lists and `Por redactar.` where judgment is due."""
+    """The body of `Plan`: the late list and `Por redactar.` where judgment is due."""
 
     def listed(title: str, lines: Sequence[str]) -> list[str]:
         return [f"### {title}", "", *(lines or ["Ninguno."]), ""]
@@ -187,8 +185,6 @@ def plan_chapter(
 
     body = [
         *to_write("Intención del período"),
-        *listed("Pendientes con fecha en el período", dated),
-        *listed("Cadencias que emiten en el período", cadences),
         *listed("Atrasado del período anterior", late),
         *to_write("Lo que no entra"),
         *to_write("Señales a vigilar"),

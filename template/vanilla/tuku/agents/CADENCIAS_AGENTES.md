@@ -44,7 +44,7 @@ description: "Cadencias operativas del equipo de agentes, agrupadas por agente y
 
 ### 2. Radar
 
-**Cuándo:** cada jueves
+**Cuándo:** cada 2 días a las 12:00
 **Emite:** tarea
 **Texto:** ejecutar skill [`radar`](estratega/skills/radar/SKILL.md)
 
@@ -54,11 +54,11 @@ description: "Cadencias operativas del equipo de agentes, agrupadas por agente y
 **Emite:** tarea
 **Texto:** ejecutar skill [`sugerir-cadencias`](estratega/skills/sugerir-cadencias/SKILL.md)
 
-### 4. Resumir lo aprendido
+### 4. Actualizar modelo de usuario
 
-**Cuándo:** el día 1 de cada mes
+**Cuándo:** los días 1 y 15 de cada mes
 **Emite:** tarea
-**Texto:** ejecutar skill [`resumir-aprendido`](estratega/skills/resumir-aprendido/SKILL.md)
+**Texto:** ejecutar skill [`actualizar-modelo-usuario`](estratega/skills/actualizar-modelo-usuario/SKILL.md)
 
 ## 📊 CONTRALOR
 

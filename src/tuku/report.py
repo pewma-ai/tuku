@@ -18,7 +18,6 @@ registers. **By hand:** see `report_core`.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
@@ -93,15 +92,12 @@ def _pending_note(text: str) -> str:
 
 def plan_plan(
     state: State,
-    texts: Mapping[str, str],
-    scopes: Mapping[str, str | None],
     *,
     name: str,
     start: date,
     end: date | None,
     log: str | None,
     existing: str | None,
-    periods: tuple[str, ...],
     window_days: int,
     scope: str | None,
     agent: str = "estratega",
@@ -109,21 +105,16 @@ def plan_plan(
 ) -> Change | Resultado:
     """The change of `tuku agents plan`: the `Plan` chapter of the period and its review.
 
-    The skeleton lists the open pendings dated within the period, the cadences that emit in
-    it and what the previous period left late; the intention, what does not enter and the
-    signals to watch wait as `Por redactar.`. A file that already has a `Plan` chapter is not
-    touched, so what the agent wrote stays. The period runs to `end`, or `window_days` days
-    from `start` if it is not known.
+    The skeleton lists what the previous period left late; the intention, what does not enter
+    and the signals to watch wait as `Por redactar.`. A file that already has a `Plan` chapter
+    is not touched, so what the agent wrote stays. The period runs to `end`, or `window_days`
+    days from `start` if it is not known.
     """
     high = end if end is not None else start + timedelta(days=window_days - 1)
     target = core.report_path(start, high, name)
     ladder = todo_core.escalera_de(state.horizons)
     rows = todo_core.filas(state.todo)
     paths = state.tree.paths
-    dated = sorted(
-        (r for r in rows if r.dia is not None and start <= r.dia <= high),
-        key=lambda r: (r.dia, r.hora or ""),
-    )
     late = [
         r
         for r in rows
@@ -131,8 +122,6 @@ def plan_plan(
         and ((made := r.creado_dia) is None or made <= start)
     ]
     plan_body = core.plan_chapter(
-        dated=[core.row_line(r, target, paths, scope=True) for r in dated],
-        cadences=_cadence_lines(texts, scopes, name, start, high, periods, target, paths),
         late=[core.row_line(r, target, paths, scope=True) for r in late],
     )
     has_plan = existing is not None and any(
@@ -180,39 +169,6 @@ def plan_plan(
     )
 
 
-def _cadence_lines(
-    texts: Mapping[str, str],
-    scopes: Mapping[str, str | None],
-    name: str,
-    start: date,
-    high: date,
-    periods: tuple[str, ...],
-    target: str,
-    paths: Mapping[str, str],
-) -> list[str]:
-    """The cadences that emit a pending within the period, calendar ones and entering `name`."""
-    lines: list[tuple[date, str]] = []
-    for path, text in texts.items():
-        for c in cadence.parse(text, path, scopes.get(path)):
-            if "pendiente" not in c.emits.lower() or not c.text:
-                continue
-            due: list[date] = []
-            schedule = cadence.parse_when(c.when)
-            if isinstance(schedule, cadence.Schedule):
-                due = [o.due for o in schedule.occurrences(start, high) if o.due <= high]
-            elif schedule is None:
-                event = cadence.parse_event(c.when, periods)
-                if isinstance(event, cadence.Event) and event.period.lower() == name.lower():
-                    due = [event.due(start)]
-            if c.until is not None:
-                due = [d for d in due if d <= c.until]
-            where = f"; {c.scope}" if c.scope else ""
-            lines += [
-                (d, f"- «{c.name}»: {c.text} (vence {d.isoformat()}{where})") for d in due
-            ]
-    return [line for _, line in sorted(lines)]
-
-
 def plan_in_vault(
     vault: Path, *, period_name: str | None, agent: str = "estratega", now: datetime
 ) -> Resultado:
@@ -222,7 +178,7 @@ def plan_in_vault(
     follows it in `tuku/agents/TAREAS.md`, if there is one.
     """
     archive.archivar_en_vault(vault, now.date())
-    state, texts, scopes = cadence.read_inputs(vault)
+    state, _, _ = cadence.read_inputs(vault)
     log = _read(vault, LOG_FILE)
     periods = periodos(vault)
     span = core.plan_span(
@@ -246,14 +202,11 @@ def plan_in_vault(
     high = end if end is not None else start + timedelta(days=window_days - 1)
     plan = plan_plan(
         state,
-        texts,
-        scopes,
         name=name,
         start=start,
         end=end,
         log=log,
         existing=_read(vault, core.report_path(start, high, name)),
-        periods=periods,
         window_days=window_days,
         scope=ambito_por_defecto(vault),
         agent=agent,

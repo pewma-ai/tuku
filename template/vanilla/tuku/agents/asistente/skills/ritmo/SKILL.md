@@ -1,11 +1,11 @@
 ---
-name: ritmo
+name: "ritmo"
 description: "Registrar avisos del usuario sobre cambios de período (vacaciones, viajes, turnos) como tareas de período en TAREAS.md."
 ---
 
 # El dictado del ritmo
 
-Cuando el usuario avisa un cambio en su ritmo («mañana parto mis vacaciones hasta el 22»), agregas en `TAREAS.md` una fila de período por cada cambio, con vencimiento el día en que empieza, a las 06:00 (`vacaciones` mañana y, el día después de la vuelta, el período de regreso el 23). La ronda del CONSERJE la aplica con `tuku agents day`.
+Ante aviso de cambio de ritmo («mañana parto vacaciones hasta el 22»), agregar en [`TAREAS.md`](../../../TAREAS.md) una fila por cambio (inicio y regreso al día siguiente de volver), venciendo a las `06:00` del día correspondiente. El CONSERJE las aplica con `tuku agents day`.
 
 ```markdown
 | abierta | <AAAA-MM-DD> 06:00 | conserje | 0 | | iniciar <período> (período: <período>) |
@@ -13,8 +13,7 @@ Cuando el usuario avisa un cambio en su ritmo («mañana parto mis vacaciones ha
 
 ## Reglas
 
-- Lo dicho por el usuario manda sobre Capacidad y restricciones.
-- **El período de regreso** es el que el usuario diga o, si no lo dice, el que tenía antes del aviso, siempre uno de `periods`. Si no se sabe, se lo preguntas.
-- Una tarea de período para un día reemplaza a la que había para ese día. Las tareas de período con vencimiento entre el inicio y el regreso se borran, porque ya no calzan con el nuevo ritmo: dilo en una frase al usuario.
-- Si falta la fecha de vuelta, se la preguntas al usuario antes de abrir la tarea de regreso.
-- Si el aviso nombra un período nuevo que `periods` no tiene en el libro de estilo, propones agregarlo y, con su sí, aplicas la skill [`libro`](../libro/SKILL.md).
+- **Precedencia:** lo dicho por el usuario prevalece sobre [`Capacidad y restricciones`](../../../../../LIBRO-DE-ESTILO.md#capacidad-y-restricciones).
+- **Regreso:** usar el período indicado por el usuario o, por defecto, el vigente antes del aviso (siempre dentro de `periods` en [`Valores`](../../../../../LIBRO-DE-ESTILO.md#valores)); si no consta, preguntar. Sin fecha de vuelta, preguntar antes de crear la fila de regreso.
+- **Colisiones:** una fila nueva reemplaza la de ese mismo día. Borrar filas de período que queden entre inicio y regreso e informarlo en una frase al usuario.
+- **Período nuevo:** si no existe en `periods`, proponer agregarlo y, con el sí, ejecutar skill [`libro`](../libro/SKILL.md).

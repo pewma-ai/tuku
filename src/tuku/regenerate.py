@@ -399,26 +399,30 @@ def vault_reportes(vault: Path) -> dict[str, str]:
     return {f.name: archivo.leer(f) for f in sorted(carpeta.glob("*.md"))}
 
 
-#: The key of `AHORA.md` that lists the scopes in focus. It was `x-tuku-focus`, the
-#: same key a scope page uses for its own focus text, so `regenerate` renames it.
-FOCUS_SCOPES = "x-tuku-focus-scopes"
-_LEGACY_FOCUS = "x-tuku-focus"
+#: The key of `AHORA.md` that lists the prioritized scopes for the current period.
+#: Legacy keys (`x-tuku-focus-scopes`, `x-tuku-focus`) are renamed automatically.
+FOCUS_SCOPES = "x-tuku-priorities"
+_LEGACY_FOCUS_KEYS = ("x-tuku-focus-scopes", "x-tuku-focus")
 
 
 def renombrar_focus_legado(ahora: str) -> str:
-    """`ahora` with its legacy `x-tuku-focus:` key renamed to `x-tuku-focus-scopes:`.
+    """Rename legacy focus-scope keys in `ahora` to `x-tuku-priorities:`.
 
-    Only when the new key is absent; the value, list or block, stays as it is.
+    Handles `x-tuku-focus-scopes:` and `x-tuku-focus:` only when `x-tuku-priorities:` is
+    absent; the value, list or block, stays as it is.
     """
     fm = _frontmatter(ahora)
     if fm is None:
         return ahora
     claves = {linea.split(":", 1)[0] for linea in fm[0] if ":" in linea}
-    if _LEGACY_FOCUS not in claves or FOCUS_SCOPES in claves:
+    if FOCUS_SCOPES in claves:
+        return ahora
+    legacy = next((k for k in _LEGACY_FOCUS_KEYS if k in claves), None)
+    if legacy is None:
         return ahora
     lineas = [
-        FOCUS_SCOPES + linea[len(_LEGACY_FOCUS) :]
-        if linea.split(":", 1)[0] == _LEGACY_FOCUS
+        FOCUS_SCOPES + linea[len(legacy) :]
+        if linea.split(":", 1)[0] == legacy
         else linea
         for linea in fm[0]
     ]
@@ -426,7 +430,7 @@ def renombrar_focus_legado(ahora: str) -> str:
 
 
 def _period_focus_scopes(ahora: str) -> list[str]:
-    """Read optional `x-tuku-focus-scopes` scope names from `AHORA.md` frontmatter."""
+    """Read optional `x-tuku-priorities` scope names from `AHORA.md` frontmatter."""
     fm = _frontmatter(ahora)
     if fm is None:
         return []
@@ -445,11 +449,12 @@ def _period_focus_scopes(ahora: str) -> list[str]:
 
 
 def with_focus_scope(ahora: str, nombre: str, present: bool) -> str:
-    """`ahora` with `nombre` added to (or removed from) the `x-tuku-focus-scopes` list.
+    """`ahora` with `nombre` added to (or removed from) the `x-tuku-priorities` list.
 
-    The list is rewritten as one inline line, `x-tuku-focus-scopes: [a, b]`, in the
+    The list is rewritten as one inline line, `x-tuku-priorities: ["a", "b"]`, in the
     place the key had (or at the end of the frontmatter when it had none); an empty
-    list drops the key. A legacy `x-tuku-focus` key is renamed first. Idempotent.
+    list drops the key. Legacy keys (`x-tuku-focus-scopes`, `x-tuku-focus`) are renamed
+    first. Idempotent.
     """
     ahora = renombrar_focus_legado(ahora)
     fm = _frontmatter(ahora)
@@ -487,7 +492,7 @@ def _period_focus_lines(
     rutas: Mapping[str, str] | None,
     metadata: Mapping[str, ScopeMeta] | None,
 ) -> list[str]:
-    """Build bullet lines for the period callout from `x-tuku-focus-scopes`."""
+    """Build bullet lines for the period callout from `x-tuku-priorities`."""
     meta_map = metadata or {}
     lines: list[str] = []
     for name in scopes:
@@ -521,9 +526,9 @@ def _con_el_modo(
         del pre[k:j]
     if modo:
         if focus_lines:
-            header = f"> [!important] Estoy en {modo}. Foco:"
+            header = f"> [!important] Estoy en {modo}. Prioridades:"
             extras = [
-                "> <!-- Autogenerado desde el foco de cada ámbito -->",
+                "> <!-- Autogenerado desde el foco de cada ámbito priorizado -->",
                 *(f"> {line}" for line in focus_lines),
             ]
         else:

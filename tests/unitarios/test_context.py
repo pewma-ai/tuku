@@ -75,7 +75,7 @@ def test_entry_lee_los_dias_desde_since_tambien_en_un_ciclo_cerrado(vault: Path)
         encoding="utf-8",
     )
     regenerate.regenerar(vault, tema="todo", hoy=HOY)
-    assert "x-tuku-focus-scopes:\n  - colegio-los-robles" in ahora_path.read_text(
+    assert "x-tuku-priorities:\n  - colegio-los-robles" in ahora_path.read_text(
         encoding="utf-8"
     ), "regenerate renames the legacy key of AHORA.md"
 

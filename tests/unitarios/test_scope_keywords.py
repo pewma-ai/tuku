@@ -183,8 +183,8 @@ def test_keywords_rechaza_lo_que_no_cabe_o_no_existe(
     assert _keywords(vault, "paranal", "paranal.md") == []
 
 
-def test_scope_update_fija_el_foco_y_lo_pone_en_ahora(vault: Path) -> None:
-    """`--focus` escribe `x-tuku-focus`, lista el ámbito en `AHORA.md` y es idempotente."""
+def test_scope_update_fija_el_foco_sin_tocar_prioridades_de_ahora(vault: Path) -> None:
+    """`--focus` escribe `x-tuku-focus` sin alterar `x-tuku-priorities` y refresca vistas."""
     assert _crear(vault, "paranal", "--keyword", "vlti") == EXITO
     pagina = vault / "ambitos" / "paranal" / "paranal.md"
     ahora = vault / "AHORA.md"
@@ -197,18 +197,28 @@ def test_scope_update_fija_el_foco_y_lo_pone_en_ahora(vault: Path) -> None:
     assert _tuku(vault, "scope", "update", "paranal", "--focus", "cerrar el turno") == EXITO
     assert 'x-tuku-focus: "cerrar el turno"' in pagina.read_text(encoding="utf-8")
     assert 'keywords: ["vlti"]' in pagina.read_text(encoding="utf-8")
-    assert 'x-tuku-focus-scopes: ["paranal"]' in _ahora(vault)
-    assert "Foco:" in _ahora(vault) and "cerrar el turno" in _ahora(vault)
+    assert "x-tuku-priorities" not in _ahora(vault)
+    assert "x-tuku-focus-scopes" not in _ahora(vault)
+
+    # Si el ámbito está en `x-tuku-priorities`, `--focus` refresca el callout en AHORA.md.
+    ahora.write_text(
+        ahora.read_text(encoding="utf-8").replace(
+            "period: turno\n", 'period: turno\nx-tuku-priorities: ["paranal"]\n', 1
+        ),
+        encoding="utf-8",
+    )
+    assert _tuku(vault, "scope", "update", "paranal", "--focus", "cerrar turno VLTI") == EXITO
+    assert "Prioridades:" in _ahora(vault) and "cerrar turno VLTI" in _ahora(vault)
 
     antes = (pagina.read_text(encoding="utf-8"), _ahora(vault))
-    assert _tuku(vault, "scope", "update", "paranal", "--focus", "cerrar el turno") == EXITO
+    assert _tuku(vault, "scope", "update", "paranal", "--focus", "cerrar turno VLTI") == EXITO
     assert (pagina.read_text(encoding="utf-8"), _ahora(vault)) == antes, (
         "segunda corrida: delta vacío"
     )
 
     assert _tuku(vault, "scope", "update", "paranal", "--focus", "") == EXITO
     assert "x-tuku-focus" not in pagina.read_text(encoding="utf-8")
-    assert "x-tuku-focus-scopes" not in _ahora(vault)
+    assert 'x-tuku-priorities: ["paranal"]' in _ahora(vault), "no quita de prioridades"
     assert _keywords(vault, "paranal", "paranal.md") == ["vlti"], "las keywords quedan"
 
 

@@ -18,10 +18,10 @@ tuku context entry --day ayer
 
 ## Cómo reportas
 
-Solo dejas la sugerencia: no consolidas ni editas registros. Si detectas candidatos, anotas el detalle en tu bitácora y dejas el aviso en `PIZARRA.md` para el ASISTENTE, quien decide qué hacer cuando converse con el usuario:
+Solo dejas la sugerencia: no consolidas ni editas registros. Si detectas candidatos, anotas el detalle en tu bitácora y dejas el aviso en [`PIZARRA.md`](../../../PIZARRA.md) como `🧹 → usuario`:
 
 ```markdown
-- (2026-12-15, 🧹 → ⚡️) ayer quedaron 4 registros sobre Paranal que podrían consolidarse en uno ([bitácora](conserje/bitacora/2026-12-15-consolidar.md))
+- (2026-12-15, 🧹 → usuario) ayer quedaron 4 registros sobre Paranal que podrían consolidarse en uno ([bitácora](conserje/bitacora/2026-12-15-consolidar.md))
 ```
 
 Si ayer no hay entradas candidatas, cierras sin dejar nada en `PIZARRA.md`.

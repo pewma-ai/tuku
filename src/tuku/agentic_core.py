@@ -70,7 +70,7 @@ description: "El trabajo del equipo de agentes: tareas, no pendientes."
 _LOG_NOTE = (
     "> [!note] Cómo se escribe\n"
     "> Una sección `## AAAA-MM-DD` por día (últimos 30 días). "
-    "Entrada: `- (HH:MM) 🛠️ texto condensado` (solo emoji del agente)."
+    "Entrada: `- (HH:MM) 🛠️ texto telegráfico` (solo emoji del agente)."
 )
 
 EMPTY_LOG = f"""\

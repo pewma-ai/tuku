@@ -1288,31 +1288,22 @@ def with_focus(pagina: str, foco: str) -> str:
 def _actualizar_foco(
     vault: Path, nombre: str, foco: str, *, today: date | None
 ) -> Resultado | list[str]:
-    """Write the focus of `nombre` and its place in `AHORA.md`; the paths it changed.
+    """Write the focus of `nombre` in its scope page; returns the paths it changed.
 
-    `foco` was already checked by `actualizar`.
+    `foco` was already checked by `actualizar`. Does not add or remove `nombre`
+    from `AHORA.md`'s `x-tuku-priorities` list, but regenerates `AHORA.md` and
+    `ambitos/` so any existing priority line and scope summary stay fresh.
     """
     foco = foco.strip()
-    ahora_ruta = vault / "AHORA.md"
-    if not ahora_ruta.is_file():
-        return Resultado.rechazo(
-            "falta `AHORA.md` en el vault: ahí vive la lista `x-tuku-focus-scopes`. "
-            "Córrelo en un vault creado con la instalación de TUKU."
-        )
     from tuku import regenerate
 
     pagina = page_of(carpeta(vault, nombre))
     texto = archivo.leer(pagina)
-    ahora = archivo.leer(ahora_ruta)
     nuevo_texto = with_focus(texto, foco)
-    nuevo_ahora = regenerate.with_focus_scope(ahora, nombre, bool(foco))
     cambios: list[str] = []
     if nuevo_texto != texto:
         archivo.escribir(pagina, nuevo_texto)
         cambios.append(pagina.relative_to(vault).as_posix())
-    if nuevo_ahora != ahora:
-        archivo.escribir(ahora_ruta, nuevo_ahora)
-        cambios.append("AHORA.md")
     if cambios:
         regenerate.rehacer(vault, ["AHORA.md", "ambitos/"], hoy=today)
     return cambios
@@ -1331,8 +1322,9 @@ def actualizar(
     Una keyword sirve para elegir el ámbito de lo que el autor dice, y no modifica ni
     enlaza lo que ya está escrito. Idempotente: lo que ya estaba, sin distinguir
     mayúsculas, guiones ni espacios, no se repite, y si nada es nuevo no escribe nada.
-    `focus` escribe `x-tuku-focus` en la página y pone el ámbito en `x-tuku-focus-scopes`
-    de `AHORA.md`; vacío, borra ambos. Sin `focus` ni keywords no hay nada que hacer.
+    `focus` escribe `x-tuku-focus` en la página y regenera `AHORA.md` y `ambitos/`
+    (sin agregar ni quitar el ámbito de `x-tuku-priorities`); vacío, borra el foco.
+    Sin `focus` ni keywords no hay nada que hacer.
     """
     if today is not None:
         archive.archivar_en_vault(vault, today)

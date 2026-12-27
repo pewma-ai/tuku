@@ -81,7 +81,7 @@ type: Todo
 
 | Horizonte | Vence | Creado | Autor | Ámbito | Detalle |
 | --- | --- | --- | --- | --- | --- |
-|con fecha|2026-10-18|2026-10-12||[personal](ambitos/personal/personal.md)|revisar la bodega|
+|con fecha|2026-10-08|2026-10-05||[personal](ambitos/personal/personal.md)|revisar la bodega|
 """
 
 
@@ -94,11 +94,12 @@ def test_plan_chapter_and_build_write_the_plan_and_keep_what_the_agent_wrote() -
         core.report_path(date(2026, 10, 23), date(2026, 10, 29), "Semana Laboral")
         == "reportes/periodos/2026-10-23_2026-10-29_semana-laboral.md"
     )
-    body = core.plan_chapter(dated=["- a"], cadences=[], late=["- b"])
+    body = core.plan_chapter(late=["- b"])
     plan_text = "\n".join(body)
     assert plan_text.count(core.TO_WRITE) == 3
-    assert "### Pendientes con fecha en el período\n\n- a" in plan_text
-    assert "### Cadencias que emiten en el período\n\nNinguno." in plan_text
+    assert "### Atrasado del período anterior\n\n- b" in plan_text
+    assert "Pendientes con fecha en el período" not in plan_text
+    assert "Cadencias que emiten en el período" not in plan_text
     assert not plan_text.endswith("\n")
 
     text = core.build(
@@ -154,14 +155,11 @@ def test_the_planner_opens_the_review_pending_and_logs_it() -> None:
     )
     change = report.plan_plan(
         state,
-        {},
-        {},
         name="vacaciones",
         start=date(2026, 10, 10),
         end=date(2026, 10, 22),
         log=LOG,
         existing=None,
-        periods=("vacaciones",),
         window_days=14,
         scope="personal",
         now=datetime(2026, 10, 23, 8, 0),
@@ -246,7 +244,7 @@ def test_plan_lists_items_opens_the_review_and_keeps_what_was_written(vault: Pat
         "--scope",
         "personal",
         "--due",
-        "2026-10-26",
+        "2026-10-20",
     )
     assert run(vault, FRI, "agents", "plan") == EXITO
     text = (
@@ -254,8 +252,10 @@ def test_plan_lists_items_opens_the_review_and_keeps_what_was_written(vault: Pat
     ).read_text("utf-8")
     assert 'generated: { by: "agent:estratega", at: 2026-10-23 }\n' in text
     assert 'x-tuku-authors: ["agent:estratega"]\n' in text
-    assert "enviar la cotización (vence 2026-10-26;" in text
-    assert "«Pago Previred»: pagar las cotizaciones en Previred (vence 2026-10-28" in text
+    assert "### Atrasado del período anterior" in text
+    assert "enviar la cotización (vence 2026-10-20;" in text
+    assert "Pendientes con fecha en el período" not in text
+    assert "Cadencias que emiten en el período" not in text
     assert "### Intención del período\n\nPor redactar." in text
     assert [c.nombre for c in capitulos.separar(text)] == [core.PLAN]
     assert (

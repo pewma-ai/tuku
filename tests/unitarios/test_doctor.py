@@ -177,14 +177,12 @@ def test_agent_skills_follow_convention_and_dispatch_checks_skill_files(tmp_path
         },
         "contralor": {"reporte", "resumen-dia", "medir"},
         "estratega": {
-            "foco",
-            "radar",
-            "plan",
-            "periodo",
-            "aprender",
-            "ofrecer",
+            "actualizar-modelo-usuario",
             "brainstorm",
-            "resumir-aprendido",
+            "foco-legacy",
+            "ofrecer",
+            "plan",
+            "radar",
             "sugerir-cadencias",
         },
         "escriba": {"nota", "buscar", "idea", "persona", "reparar-links"},
@@ -197,7 +195,7 @@ def test_agent_skills_follow_convention_and_dispatch_checks_skill_files(tmp_path
         assert found == skills, agent
         for skill in found:
             text = (skills_dir / skill / "SKILL.md").read_text(encoding="utf-8")
-            assert f"name: {skill}\n" in text
+            assert f"name: {skill}\n" in text or f'name: "{skill}"\n' in text
             assert "description:" in text
 
     bad_skill = vault / "tuku" / "agents" / "asistente" / "skills" / "registrar" / "SKILL.md"

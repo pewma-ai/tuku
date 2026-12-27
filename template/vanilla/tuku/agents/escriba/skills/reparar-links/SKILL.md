@@ -34,4 +34,4 @@ Esto reemplaza `[Título de la página](destino_roto)` por `"Título de la pági
 ## Límites
 
 - Nunca edites `reportes/bitacoras/` ni otros archivos del vault a mano; usa siempre `tuku agents link`.
-- Si un link roto requiere crear una nota nueva o hay ambigüedad real que no puedas resolver, déjalo en `PIZARRA.md` para el ASISTENTE.
+- Si un link roto requiere crear una nota nueva o hay ambigüedad real que no puedas resolver, déjalo en [`PIZARRA.md`](../../../PIZARRA.md) como `🪶 → usuario`.
