@@ -119,7 +119,7 @@ El que sabe de todo un poco y al que se le piden favores. Sus skills no vienen c
 
 ## Cuándo trabajan solos
 
-Cada agente tiene sus propias cadencias, igual que las tuyas: el CONSERJE cada mañana, el CONTRALOR al cerrar cada período, el ESTRATEGA para el plan. Tus propias cadencias se abren solas con tu primer mensaje de cada día, sin activar nada. El trabajo automático de los agentes viene apagado: se activa con `enabled = true` en [`auto.toml`](auto.toml), tras probarlo con `tuku agents pulse --check`. Activado, cada vez que escribes Tuku revisa si hay tareas vencidas o mensajes nuevos. Lo que se resuelve con reglas lo hace sin LLM; para el resto abre una sola sesión aparte, que hace en orden el trabajo de todos los agentes sin interrumpir tu conversación. Si no escribes, las tareas esperan a tu próximo mensaje. Su estado se ve con `tuku agents pulse` y su costo con `tuku agents usage`.
+Cada agente tiene sus propias cadencias, igual que las tuyas: el CONSERJE cada mañana, el CONTRALOR al cerrar cada período, el ESTRATEGA para el plan. Tus propias cadencias se abren solas con tu primer mensaje de cada día, sin activar nada. El trabajo automático de los agentes viene apagado: se activa al instalar o pidiéndoselo al ASISTENTE, y queda en [`auto.toml`](auto.toml). Activado, cada vez que escribes Tuku revisa si hay tareas vencidas o mensajes nuevos. Lo que se resuelve con reglas lo hace sin LLM; para el resto abre una sola sesión aparte, que hace en orden el trabajo de todos los agentes sin interrumpir tu conversación. Si no escribes, las tareas esperan a tu próximo mensaje. Su estado se ve con `tuku agents pulse` y su costo con `tuku agents usage`.
 
 Para cambiar cuándo trabaja uno, díselo al ASISTENTE: él lo propone y queda con tu sí.
 

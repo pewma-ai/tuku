@@ -71,6 +71,37 @@ env -i HOME="$HOME" PATH=/usr/bin:/bin zsh -c 'command -v tuku uv'
 
 Tiene que mostrar dos rutas, y la de `tuku` termina en `.tuku/bin/tuku`. Si falta la de `uv`, agrega su carpeta a la misma línea de `~/.zshenv`. Si `tuku` apunta a otro lugar, hay una instalación anterior: muéstrala y ofrece quitarla (`pipx uninstall tuku`, si vino de `pipx`).
 
-## 5. Cerrar
+## 5. Configurar tu arnés
+
+El arnés es el programa en que corre el agente. Pregunta cuál usará con este vault. Cada mensaje corre un hook que cambia el período y abre lo que se repite, sin gastar modelo. Sin hook, el asistente lo hace al iniciar cada sesión.
+
+| Arnés | Qué hacer con el hook | `runner` |
+| --- | --- | --- |
+| Claude Code | Nada: viene en `.claude/settings.json`. La primera vez pide confiar en la carpeta. | `claude` |
+| Antigravity | Nada: viene en `.agents/hooks.json`. | `antigravity` |
+| Hermes | No lee hooks del vault: copia el bloque de `.hermes/hooks.yaml` en `~/.hermes/profiles/NOMBRE/config.yaml`, con la ruta completa del vault. `NOMBRE` es la carpeta del vault, en minúsculas y con `-` en vez de espacios. La primera vez pide aprobar el comando. | `hermes` |
+| Otro, como Codex | No hay hook: basta con el inicio de sesión del asistente. Termina aquí este paso. | sin trabajo automático |
+
+### Trabajo automático del equipo
+
+Con él, el equipo hace sus rondas en sesiones aparte del mismo arnés mientras la persona conversa. Cada sesión gasta su cuota o se cobra, así que viene apagado. Explícalo y pregunta si lo quiere. Con su sí, desde la carpeta del vault:
+
+1. Escribe en `tuku/agents/auto.toml` el `runner` de la tabla.
+2. Comprueba que el arnés abre sesiones. Esto ya usa modelo:
+
+    ```bash
+    tuku agents pulse --check
+    ```
+
+3. Si respondió bien, cambia en el mismo archivo `enabled = false` por `enabled = true`.
+4. Agenda las primeras rondas:
+
+    ```bash
+    tuku agents gate revisar-cadencias
+    ```
+
+5. Verifica que `tuku/agents/TAREAS.md` tenga filas y que `tuku agents pulse` diga `activado`. La primera sesión corre con el primer mensaje desde que venza una fila, en general al día siguiente. Su gasto se ve con `tuku agents usage`.
+
+## 6. Cerrar
 
 Ofrece borrar `tuku-instalador/`. Pide a la persona que abra su agente en la carpeta del vault y salude: parte con una entrevista.

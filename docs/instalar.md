@@ -24,7 +24,7 @@ Le pegas una frase a tu agente y él hace la instalación: descarga Tuku, te pre
     Corre en PowerShell «irm https://raw.githubusercontent.com/pewma-ai/tuku/devel/instalar/instalar.ps1 | iex» en esta carpeta. Después lee tuku-instalador/docs/guias/instalar.md y sigue esa guía conmigo.
     ```
 
-3. Contesta lo que te pregunte. La decisión principal es dónde queda tu **vault**, la carpeta con todo lo que vas a escribir. `Documentos/mi-vault` es un buen lugar.
+3. Contesta lo que te pregunte. La decisión principal es dónde queda tu **vault**, la carpeta con todo lo que vas a escribir. `Documentos/mi-vault` es un buen lugar. Al final te preguntará si quieres que el equipo de agentes trabaje solo, que gasta cuota de tu agente.
 
 ## Abre tu vault
 

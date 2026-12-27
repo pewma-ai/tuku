@@ -64,7 +64,8 @@ def _cmd_agents_release(args: argparse.Namespace) -> int:
 
 def _cmd_agents_pulse(args: argparse.Namespace) -> int:
     if args.hook:
-        payload = "" if sys.stdin.isatty() else sys.stdin.read()
+        unread = args.hook == "claude" or sys.stdin.isatty()
+        payload = "" if unread else sys.stdin.read()
         if output := auto.hook(args.vault, harness=args.hook, payload=payload, now=args.now):
             print(output)
         return 0
