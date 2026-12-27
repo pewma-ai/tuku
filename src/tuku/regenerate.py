@@ -875,6 +875,7 @@ def _rehacer(
     """
     cambiados: list[Path] = []
     vistas = vistas and archivo_vault(vault, "PENDIENTES.md").is_file()
+    rutas = scope_tree.rutas(vault) if (vistas or paginas) else {}
 
     if vistas:
         pendientes = archivo.leer(archivo_vault(vault, "PENDIENTES.md"))
@@ -882,7 +883,7 @@ def _rehacer(
         texto = vistas_en_ahora(
             archivo.leer(ruta_ahora),
             pendientes,
-            scope_tree.rutas(vault),
+            rutas,
             escalera(vault),
             hoy=hoy,
             ventana=ventana_de_dias(vault),
@@ -894,10 +895,10 @@ def _rehacer(
             archivo.escribir(ruta_ahora, texto, conservar_fecha=True)
             cambiados.append(ruta_ahora)
 
-    for a in scope_tree.leer(vault) if paginas else []:
-        pag_mod = scope.actualizar_pagina(vault, a.nombre, hoy)
-        if pag_mod and pag_mod not in cambiados:
-            cambiados.append(pag_mod)
+    if paginas:
+        for pag_mod in scope.update_pages(vault, rutas, hoy):
+            if pag_mod not in cambiados:
+                cambiados.append(pag_mod)
 
     if vistas:
         ruta_ambitos = vault / ARCHIVO_AMBITOS

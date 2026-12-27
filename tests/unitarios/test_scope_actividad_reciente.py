@@ -79,3 +79,25 @@ def test_la_ventana_de_la_pagina_es_scope_days_y_se_cambia_en_el_libro(tmp_path:
     recientes = pagina.split("## Actividad reciente", 1)[1]
     assert "- 1 - entregué 40 cuadernos" in recientes
     assert "pedí la factura" not in recientes
+
+
+def test_update_pages_matches_single_page_update_and_is_idempotent(tmp_path: Path) -> None:
+    from tuku import scope_tree
+
+    v = init.init(tmp_path / "v", home=RAIZ_REPO)
+    scope.crear(v, "colegio-los-robles")
+    (v / "reportes" / "bitacoras").mkdir(parents=True, exist_ok=True)
+    (v / "reportes" / "bitacoras" / "bitacora-2026-09-28-2026-10-04.md").write_text(
+        _bitacora(
+            "2026-09-28",
+            "2026-10-04",
+            f"## Jueves 1 de octubre\n\n- {ENLACE}: (10:00) entregué 40 cuadernos\n",
+        ),
+        encoding="utf-8",
+    )
+
+    rutas = scope_tree.rutas(v)
+    changed = scope.update_pages(v, rutas, date(2026, 10, 5))
+    assert any(p.name == "colegio-los-robles.md" for p in changed)
+    assert scope.update_pages(v, rutas, date(2026, 10, 5)) == []
+    assert scope.actualizar_pagina(v, "colegio-los-robles", date(2026, 10, 5)) is None

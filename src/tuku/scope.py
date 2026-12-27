@@ -35,6 +35,7 @@ import os
 import re
 import unicodedata
 from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
@@ -607,6 +608,154 @@ def actualizar_contenido_pagina(
         seccion_reciente = vacia
 
     return f"{base}\n\n{seccion_semana}\n\n{seccion_reciente}\n"
+
+
+_ENLACE_RE = re.compile(link.ENLACE)
+
+
+@dataclass(frozen=True)
+class _ActivityRecord:
+    """One parsed logbook line ready to be formatted for any referenced scope."""
+
+    heading: str
+    day: date | None
+    owner: str | None
+    rest: str
+    full: str
+    first_owner: str | None
+
+
+def _index_activity_by_scope(
+    text: str,
+    *,
+    min_date: date | None = None,
+    exclude: frozenset[date] = frozenset(),
+    limits: tuple[date, date] | None = None,
+) -> dict[str, list[_ActivityRecord]]:
+    """Index logbook records by referenced scope name in a single pass."""
+    from tuku.ahora import dias, fecha_del_dia
+
+    by_scope: dict[str, list[_ActivityRecord]] = {}
+    lines = text.splitlines()
+    day_list = dias(text)
+    for idx, (ini, heading, _) in enumerate(day_list):
+        day = fecha_del_dia(heading, *limits) if limits is not None else None
+        if min_date is not None and (day is None or day < min_date or day in exclude):
+            continue
+        fin = day_list[idx + 1][0] if idx + 1 < len(day_list) else len(lines)
+        for i in range(ini + 1, fin):
+            if lines[i].strip() == "---":
+                fin = i
+                break
+        for i in range(ini + 1, fin):
+            m = link.REGISTRO.match(lines[i])
+            if m is None:
+                continue
+            owner = m.group("ambito")
+            rest = m.group("cuerpo")
+            full = f"{owner}: {rest}" if owner else rest
+            matches = list(_ENLACE_RE.finditer(full))
+            if not matches:
+                continue
+            first = _ENLACE_RE.match(owner) if owner else None
+            first_owner = link.nombre_de(first.group()) if first is not None else None
+            record = _ActivityRecord(heading, day, owner, rest, full, first_owner)
+            seen: set[str] = set()
+            for e in matches:
+                name = link.nombre_de(e.group())
+                if name is not None and name not in seen:
+                    seen.add(name)
+                    by_scope.setdefault(name, []).append(record)
+    return by_scope
+
+
+def _format_activity_line(
+    scope_name: str, record: _ActivityRecord, origen: str, destino: str
+) -> str:
+    """Format one indexed record for `scope_name`, rebasing links from `origen` to `destino`."""
+    body = record.rest if record.first_owner == scope_name else record.full
+    body = _ENLACE_RE.sub(
+        lambda e: scope_name if link.nombre_de(e.group()) == scope_name else e.group(), body
+    )
+    return f"- {link.rebasar(body, origen, destino)}"
+
+
+def update_pages(
+    vault: Path, routes: Mapping[str, str], hoy: date | None = None
+) -> list[Path]:
+    """Update all scope pages in one pass over `AHORA.md` and closed logbooks."""
+    from tuku.ahora import dias, rango
+    from tuku.init import MESES
+
+    ahora_path = vault / "AHORA.md"
+    if not ahora_path.is_file():
+        return []
+    ahora_text = archivo.leer(ahora_path)
+    ahora_idx = _index_activity_by_scope(ahora_text)
+
+    closed_idx: list[tuple[str, dict[str, list[_ActivityRecord]]]] = []
+    if hoy is not None:
+        en_ahora = frozenset(f for _, _, f in dias(ahora_text, hoy) if f is not None)
+        desde = hoy - timedelta(days=dias_de_ambito(vault))
+        for b in sorted((vault / archive.LOGBOOK_DIR).glob("*.md")):
+            ruta = b.relative_to(vault).as_posix()
+            texto = archivo.leer(b)
+            limites = rango(texto)
+            if limites is None or limites[1] < desde:
+                continue
+            idx_map = _index_activity_by_scope(
+                texto, min_date=desde, exclude=en_ahora, limits=limites
+            )
+            closed_idx.append((ruta, idx_map))
+
+    changed: list[Path] = []
+    for name, rel in routes.items():
+        pagina = vault / rel
+        if not pagina.is_file():
+            continue
+        actual = archivo.leer(pagina)
+        act: dict[str, list[str]] = {}
+        for rec in ahora_idx.get(name, ()):
+            act.setdefault(rec.heading, []).append(
+                _format_activity_line(name, rec, "AHORA.md", rel)
+            )
+        seccion_semana = formatear_esta_semana(act).strip()
+
+        partes_semana = actual.split("## Esta semana", 1)
+        base = partes_semana[0].rstrip()
+        generado = partes_semana[1] if len(partes_semana) > 1 else ""
+
+        if hoy is not None:
+            por_mes: dict[tuple[int, int], list[tuple[date, str]]] = {}
+            for ruta, idx_map in closed_idx:
+                for rec in idx_map.get(name, ()):
+                    if rec.day is None:
+                        continue
+                    cuerpo = _format_activity_line(name, rec, ruta, rel).removeprefix("- ")
+                    por_mes.setdefault((rec.day.year, rec.day.month), []).append(
+                        (rec.day, f"- {rec.day.day} - {cuerpo}")
+                    )
+            bloques = ["## Actividad reciente"]
+            for anio, mes in sorted(por_mes, reverse=True):
+                bloques.append(f"### {MESES[mes - 1].capitalize()} {anio}")
+                ordenados = sorted(por_mes[(anio, mes)], key=lambda x: x[0], reverse=True)
+                bloques.extend(linea for _, linea in ordenados)
+            seccion_reciente = "\n".join(bloques)
+        elif "## Actividad reciente" in generado:
+            parte_reciente = generado.split("## Actividad reciente", 1)[1].rstrip()
+            seccion_reciente = (
+                f"## Actividad reciente{parte_reciente}"
+                if parte_reciente.strip()
+                else "## Actividad reciente"
+            )
+        else:
+            seccion_reciente = "## Actividad reciente"
+
+        nuevo = f"{base}\n\n{seccion_semana}\n\n{seccion_reciente}\n"
+        if nuevo != actual:
+            archivo.escribir(pagina, nuevo, conservar_fecha=True)
+            changed.append(pagina)
+    return changed
 
 
 def actualizar_pagina(vault: Path, nombre: str, hoy: date | None = None) -> Path | None:
