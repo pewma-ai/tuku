@@ -37,10 +37,16 @@ Deja el original en `~/.tuku/originales/` y el lanzador en `~/.tuku/bin/`.
 
 ## 3. Dejar `tuku` en el PATH
 
-Con permiso, agrega `~/.tuku/bin` al PATH de la persona: en `~/.zprofile` (macOS), `~/.profile` (Linux) o la variable `Path` del usuario (Windows). En macOS y Linux la línea es:
+Las apps de escritorio no leen los mismos archivos que la terminal, y `tuku` tiene que responder en ambas. Con permiso, agrega la ruta donde las dos la vean:
+
+- **macOS:** en `~/.zshenv`. `~/.zprofile` solo lo lee la terminal.
+- **Linux:** en `~/.profile`. Rige desde el próximo inicio de sesión.
+- **Windows:** agrega `%USERPROFILE%\.tuku\bin` a la variable `Path` del usuario.
+
+En macOS y Linux la línea es esta, que incluye la carpeta donde el instalador de `uv` lo deja:
 
 ```bash
-export PATH="$HOME/.tuku/bin:$PATH"
+export PATH="$HOME/.tuku/bin:$HOME/.local/bin:$PATH"
 ```
 
 ## 4. Verificar
@@ -56,6 +62,14 @@ tuku doctor
 ```
 
 Si hay un error, muéstralo tal cual y no sigas.
+
+En macOS, comprueba también lo que verá una app de escritorio, que parte sin el PATH de la terminal:
+
+```bash
+env -i HOME="$HOME" PATH=/usr/bin:/bin zsh -c 'command -v tuku uv'
+```
+
+Tiene que mostrar dos rutas, y la de `tuku` termina en `.tuku/bin/tuku`. Si falta la de `uv`, agrega su carpeta a la misma línea de `~/.zshenv`. Si `tuku` apunta a otro lugar, hay una instalación anterior: muéstrala y ofrece quitarla (`pipx uninstall tuku`, si vino de `pipx`).
 
 ## 5. Cerrar
 
