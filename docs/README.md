@@ -1,14 +1,46 @@
-# docs
+# Tuku
 
-El porqué de TUKU. Qué hace el comando está en [`tuku.md`](tuku.md) y cómo se construye, en [`../DEVEL.md`](https://github.com/pewma-ai/tuku/blob/devel/DEVEL.md).
+**Le cuentas tu día a tu Agente. Tuku lo guarda en archivos de texto, lo ordena y te recuerda lo que prometiste.**
 
-| Documento                                    | Qué contiene                                                  |
-| -------------------------------------------- | ------------------------------------------------------------- |
-| [`brief.md`](brief.md)                       | Qué es y para quién                                           |
-| [`principios.md`](principios.md)             | Con qué criterio decido                                       |
-| [`glosario.md`](glosario.md)                 | El vocabulario, una línea por término                         |
-| [`tuku.md`](tuku.md)                         | La spec: el comando `tuku` y lo que garantiza                 |
-| [`guias/instalar.md`](guias/instalar.md)     | Guía del agente para instalar                                 |
-| [`guias/actualizar.md`](guias/actualizar.md) | Guía del agente para actualizar un vault                      |
-| [`tutorial-pyme/`](tutorial-pyme/README.md)  | El tutorial vigente: tres días de Andrea dictados a un agente |
-| [`tutorial/`](tutorial/README.md)            | El tutorial simple: las primeras semanas de un vault nuevo    |
+Sirve si llevas trabajo, casa y proyectos a la vez, y hoy todo eso vive en tu cabeza, en cuadernos y en chats contigo mismo.
+
+**[Instalar Tuku](instalar.md)** · [Seguir el tutorial](tutorial/README.md)
+
+## Cómo se ve
+
+Andrea vende insumos escolares y trabaja sola. El lunes, entre dos despachos, le habla a su agente:
+
+> [!tip] Andrea dice, el lunes
+> Me llamó don Rodolfo, del Colegio Los Robles. Quieren cotización; se la mando mañana.
+
+El agente anota la llamada, propone el pendiente y espera su sí. El martes, Andrea abre `AHORA.md` y encuentra esto arriba:
+
+> [!example] Lo que muestra `AHORA.md`, el martes
+> **Pendientes de hoy**
+>
+> - *(Ago/11)* colegio-los-robles: enviar la cotización a don Rodolfo
+>
+> **Lunes 10 de agosto**
+>
+> - colegio-los-robles: (11:20) Me llamó don Rodolfo, quieren cotización.
+
+## Qué pasa con lo que cuentas
+
+- **Lo que pasó** queda con su fecha y su hora, y un año después sigue ahí.
+- **Lo que prometiste** vuelve cuando se acerca el día.
+- **Cada cliente o proyecto** tiene su página, con lo reciente y lo pendiente.
+- **Lo que se repite**, como un pago mensual, lo dices una vez y su pendiente se abre solo.
+
+Todo son archivos Markdown en una carpeta tuya. Los lees con Obsidian o con cualquier editor, y los sigues teniendo si dejas de usar Tuku.
+
+## Por dónde seguir
+
+| Quiero | Página |
+| --- | --- |
+| Saber si me sirve | [Qué es Tuku](brief.md) |
+| Probarlo | [Instalar](instalar.md) y después el [tutorial](tutorial/README.md) |
+| Conocer a los agentes que me atienden | [Guía de agentes](https://pewma-ai.github.io/tuku/vault/guia-de-agentes/) |
+| Buscar un término | [Glosario](glosario.md) |
+| Ver los comandos | [El comando `tuku`](tuku.md) |
+
+Tuku está en su versión 0.1.0 y sigue en desarrollo. Lo mantiene [PEWMA.AI](https://pewma.ai) con licencia Apache 2.0, y el código está en [GitHub](https://github.com/pewma-ai/tuku).

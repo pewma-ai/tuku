@@ -1,6 +1,6 @@
 # tests/
 
-Cómo se verifica TUKU. Hay dos capas, cada una con su comando y su costo.
+Cómo se verifica Tuku. Hay dos capas, cada una con su comando y su costo.
 
 | Directorio | Naturaleza | Qué prueba | Ejecución |
 |---|---|---|---|
@@ -15,7 +15,7 @@ Cómo se verifica TUKU. Hay dos capas, cada una con su comando y su costo.
 
 ## Tiempo determinista (`TUKU_NOW`)
 
-`cli.main` es el único que lee el reloj, y `TUKU_NOW="AAAA-MM-DD HH:MM"` lo fija. Los casos de uso reciben `now`, y los unitarios les pasan la constante `AHORA` de [`conftest.py`](conftest.py). Cada capítulo del tutorial corre con su propio `TUKU_NOW`.
+`cli.main` es el único que lee el reloj, y `TUKU_NOW="AAAA-MM-DD HH:MM"` lo fija. Los casos de uso reciben `now`, y los unitarios les pasan la constante `AHORA` de [`conftest.py`](conftest.py). Cada capítulo del tutorial corre con su propio `TUKU_NOW`, sobre el vault que construye [`estados.py`](tutorial/scripts/estados.py).
 
 ## Comandos
 

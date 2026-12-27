@@ -27,7 +27,7 @@ _VALORES = re.compile(r"^## Valores\s*$.*?^```ya?ml\s*$\n(?P<yaml>.*?)^```", re.
 
 
 class VaultInvalido(Exception):
-    """El directorio no es un vault de TUKU: le falta un archivo canónico."""
+    """El directorio no es un vault de Tuku: le falta un archivo canónico."""
 
 
 def archivo_vault(vault: Path, nombre: str) -> Path:
@@ -35,8 +35,8 @@ def archivo_vault(vault: Path, nombre: str) -> Path:
     ruta = vault / nombre
     if not ruta.is_file():
         raise VaultInvalido(
-            f"{vault} no parece un vault de TUKU: falta {nombre}. "
-            f"Corre el comando dentro de un vault, o crea uno con la instalación de TUKU."
+            f"{vault} no parece un vault de Tuku: falta {nombre}. "
+            f"Corre el comando dentro de un vault, o crea uno con la instalación de Tuku."
         )
     return ruta
 
@@ -53,9 +53,9 @@ def exigir_vault(vault: Path) -> None:
 
     if not any((vault / r).is_file() for r in ARCHIVOS_REQUERIDOS):
         raise VaultInvalido(
-            f"{vault.resolve()} no es un vault de TUKU: no tiene ninguno de sus archivos "
+            f"{vault.resolve()} no es un vault de Tuku: no tiene ninguno de sus archivos "
             f"({', '.join(ARCHIVOS_REQUERIDOS[:2])}, ...). "
-            "Entra a un vault o pasa `--vault <ruta>`. Uno nuevo se crea instalando TUKU."
+            "Entra a un vault o pasa `--vault <ruta>`. Uno nuevo se crea instalando Tuku."
         )
 
 

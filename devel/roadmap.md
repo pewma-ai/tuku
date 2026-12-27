@@ -1,14 +1,14 @@
-# Roadmap de TUKU
+# Roadmap de Tuku
 
-Los hitos cortan por lo que puede hacer quien usa TUKU, no por primitiva. Cada hito tiene una semántica, lo que trae y un criterio de salida, y se abre escribiendo su tutorial. Lo que trae cada uno no se enumera de antemano: sale del uso en tuku-jpgil. Lo que el diseño todavía no decide está en la [lista única](borradores/README.md#decisiones-abiertas).
+Los hitos cortan por lo que puede hacer quien usa Tuku, no por primitiva. Cada hito tiene una semántica, lo que trae y un criterio de salida, y se abre escribiendo su tutorial. Lo que trae cada uno no se enumera de antemano: sale del uso en tuku-jpgil. Lo que el diseño todavía no decide está en la [lista única](borradores/README.md#decisiones-abiertas).
 
 | Hito | Semántica | Qué trae | Criterio de salida |
 | --- | --- | --- | --- |
-| 1. TUKU personal | El autor escribe en `AHORA.md`, y el vault crece solo hacia adelante como un árbol de conocimiento | Pendientes; descubrimiento de ámbitos, notas y personas; enlace de menciones por nombre, alias o sigla; `updated` como cursor de cada nodo | Sobre el [corpus](../corpus/README.md), lo dictado deja ámbitos, notas y personas enlazados sin releer la historia, y el [tutorial](../docs/tutorial/README.md) simple pasa en Mac, Windows y Linux |
+| 1. Tuku personal | El autor escribe en `AHORA.md`, y el vault crece solo hacia adelante como un árbol de conocimiento | Pendientes; descubrimiento de ámbitos, notas y personas; enlace de menciones por nombre, alias o sigla; `updated` como cursor de cada nodo | Sobre el [corpus](../corpus/README.md), lo dictado deja ámbitos, notas y personas enlazados sin releer la historia, y el [tutorial](../docs/tutorial/README.md) simple pasa en Mac, Windows y Linux |
 | 2. Estrategia | El autor planifica el ciclo siguiente, y una cadencia de cierre (semana, turno) genera un reporte que el autor revisa contra ese plan | Cadencias; el plan del ciclo (con su foco); un reporte por ámbito con actividad, Desviaciones, Wins y Señales, guardado en el vault con sus wikilinks | Al cerrar un ciclo del corpus, el reporte cubre cada ámbito activo, y el autor lo revisa y lo aprueba |
-| 3. Organización | Varias personas alimentan un TUKU central | Para más adelante | |
+| 3. Organización | Varias personas alimentan un Tuku central | Para más adelante | |
 
-## Hito 1. TUKU personal
+## Hito 1. Tuku personal
 
 Una persona, un directorio local, y el agente escribe. Escribir a mano sigue siendo posible por la regla de los 20 años.
 
@@ -35,4 +35,4 @@ La bitácora tiene el eje del tiempo; el reporte la gira al eje de los ámbitos,
 
 ## Hito 3. Organización
 
-Cada persona tiene su vault y publica los reportes de los ámbitos de la organización a un TUKU central, por MCP o por API. Se diseña cuando el hito 2 esté en uso.
+Cada persona tiene su vault y publica los reportes de los ámbitos de la organización a un Tuku central, por MCP o por API. Se diseña cuando el hito 2 esté en uso.

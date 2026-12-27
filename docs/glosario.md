@@ -1,13 +1,13 @@
-# TUKU: glosario
+# Glosario
 
-Una línea por término. El formato de cada cosa está en el [libro de estilo](https://github.com/pewma-ai/tuku/blob/devel/template/vanilla/LIBRO-DE-ESTILO.md) y el porqué en los [principios](principios.md).
+Los términos de Tuku, con una línea para cada uno. El formato de cada cosa está en el [libro de estilo](https://pewma-ai.github.io/tuku/vault/libro-de-estilo/) y el porqué en los [principios](principios.md).
 
 ## Lo básico
 
 | Término | Qué es |
 |---|---|
 | **Vault** | La carpeta completa del autor: lo escrito, las reglas y el código. |
-| **TUKU** | Lo que mantiene el vault: reglas, comandos y agentes. |
+| **Tuku** | Lo que mantiene el vault: reglas, comandos y agentes. |
 | **MaC** | *Management as Code*, la metodología de PEWMA.AI. |
 | **Estado cero** | El vault recién instalado, con un solo registro: «Instalé Tuku». |
 | **Primitiva** | Bitácora, pendiente, nota, ámbito o cadencia. |
@@ -29,7 +29,7 @@ Una línea por término. El formato de cada cosa está en el [libro de estilo](h
 | `RESUMEN-AMBITOS.md` | Derivado: estado, foco y pendientes de cada ámbito. |
 | `index.md`, `log.md` | El índice OKF y el registro de la instalación. |
 
-**MAYÚSCULAS es de TUKU, minúsculas es del autor.**
+**MAYÚSCULAS es de Tuku, minúsculas es del autor.**
 
 ## Lo que se escribe
 
@@ -58,7 +58,7 @@ Una línea por término. El formato de cada cosa está en el [libro de estilo](h
 | **Plan y reporte** | Lo que se quiere hacer en un período y lo que pasó, en un mismo archivo de `reportes/periodos/`. |
 | **Capacidad y restricciones** | El capítulo del libro con lo que el autor puede hacer y lo que lo limita. |
 | **Callout** | El recuadro `> [!todo]` con pendientes. |
-| **Transclusión** | `![[archivo#^ancla]]`: muestra un texto sin copiarlo. Es el único wikilink que escribe TUKU. |
+| **Transclusión** | `![[archivo#^ancla]]`: muestra un texto sin copiarlo. Es el único wikilink que escribe Tuku. |
 
 ## El árbol de ámbitos
 
@@ -77,7 +77,7 @@ Una línea por término. El formato de cada cosa está en el [libro de estilo](h
 | **`tuku`** | El comando, la capa determinista. Es dueño de la forma, nunca del juicio. |
 | **Lanzador** | El `tuku` del PATH: ejecuta el código del vault en que se está. |
 | **Original** | La copia intacta de la versión instalada, en `~/.tuku/originales/`. |
-| **Canal** | De dónde se descarga TUKU. `unstable` es la rama `devel`. |
+| **Canal** | De dónde se descarga Tuku. `unstable` es la rama `devel`. |
 | **Equivalente manual** | Cómo hacer con un editor lo que hace un comando. Lo dice su ayuda. |
 | **Asistente** | El agente que conversa con el autor y lanza al resto: conserje, contralor, estratega, escriba y cuñado. |
 | **Ronda** | El día del conserje: `tuku agents day`, cadencias y tareas. |

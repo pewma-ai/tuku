@@ -1,12 +1,12 @@
 ---
 type: "Guide"
-title: "Instalar TUKU"
-description: "Guía que sigue un agente para instalar TUKU y crear el primer vault: revisar, pedir permiso, instalar y verificar."
+title: "Instalar Tuku"
+description: "Guía que sigue un agente para instalar Tuku y crear el primer vault: revisar, pedir permiso, instalar y verificar."
 ---
 
-# Instalar TUKU
+# Guía del agente: instalar Tuku
 
-Esta guía la sigues tú, el agente, con la persona presente. Parte de la carpeta donde quedó `tuku-instalador/`, que trae el canal `unstable`: el estado actual de TUKU, que puede tener fallas. Dilo antes de empezar.
+Esta guía la sigues tú, el agente, con la persona presente. La página para personas es [Instalar](../instalar.md). Parte de la carpeta donde quedó `tuku-instalador/`, que trae el canal `unstable`: el estado actual de Tuku, que puede tener fallas. Dilo antes de empezar.
 
 Antes de cada paso que instale algo, cambie el PATH o borre algo, explica qué harás y espera el sí.
 
@@ -21,11 +21,13 @@ Si falta `uv`, pide permiso e instálalo:
 - macOS y Linux: `curl -LsSf https://astral.sh/uv/install.sh | sh`
 - Windows: `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`
 
-`uv` trae por su cuenta el Python que TUKU necesita. Git es opcional.
+Si eres Claude Code, corre también `claude --version`. Desde la 2.1.277 lees el `AGENTS.md` del vault al iniciar; con una anterior, ofrece actualizar antes de seguir.
+
+`uv` trae por su cuenta el Python que Tuku necesita. Git es opcional.
 
 ## 2. Crear el vault
 
-Pregunta dónde quiere su vault. Es una carpeta nueva o vacía, fuera de `tuku-instalador/`.
+Pregunta dónde quiere su vault. Es una carpeta nueva o vacía, fuera de `tuku-instalador/`. Si en las carpetas de arriba hay un `CLAUDE.md`, propón otro lugar: Claude Code leería ese y dejaría fuera el `AGENTS.md` del vault.
 
 ```bash
 uv run --project tuku-instalador python -m tuku.install RUTA-DEL-VAULT

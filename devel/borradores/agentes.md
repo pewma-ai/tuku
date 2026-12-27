@@ -34,5 +34,5 @@ Las preguntas abiertas están en la [lista única](README.md#decisiones-abiertas
 
 ## Más adelante
 
-- **`tuku doctor` cuida los archivos del equipo:** avisa si falta `TAREAS.md`, `BITACORA.md`, `PIZARRA.md` o `APRENDIDO.md`, y si cambió uno que pone TUKU.
+- **`tuku doctor` cuida los archivos del equipo:** avisa si falta `TAREAS.md`, `BITACORA.md`, `PIZARRA.md` o `APRENDIDO.md`, y si cambió uno que pone Tuku.
 - **La serendipia:** un colega que corre en paralelo, asocia ideas y deja en la pizarra las que se reactivan. Es un proyecto aparte, Peuma.

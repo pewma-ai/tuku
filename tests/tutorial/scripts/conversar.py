@@ -13,13 +13,13 @@ from __future__ import annotations
 
 import json
 import shlex
-import shutil
 from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
 import agente
+
 import vault
 
 ESTADO = "conversacion.json"
@@ -136,17 +136,6 @@ def escribir_log(v: Path, estado: dict[str, Any], titulo: str) -> Path:
     ruta.parent.mkdir(exist_ok=True)
     ruta.write_text(renderizar(estado, titulo), encoding="utf-8")
     return ruta
-
-
-def preparar(base: Path, slug: str, escenario: str) -> Path:
-    """Copia el vault de partida al banco, donde corre el agente."""
-    vault.exigir_banco_limpio()
-    destino = vault.BANCO / slug / escenario
-    if destino.exists():
-        shutil.rmtree(destino)
-    destino.mkdir(parents=True)
-    shutil.copytree(base, destino / "mi-vault")
-    return destino / "mi-vault"
 
 
 def dejar_traza(v: Path, numero: int, resultado: agente.Turno) -> None:

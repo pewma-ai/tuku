@@ -1,15 +1,16 @@
 [build-system]
-requires = ["setuptools>=68", "setuptools_scm>=8"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
-
-[tool.setuptools_scm]
-# Una copia descargada sin .git (canal unstable) también se construye.
-fallback_version = "0.0.0"
 
 [project]
 name = "tuku"
+version = "0.1.0"
+description = "Asistente de gestión personal basado en archivos de texto Markdown"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Juan Pablo Gil Ramírez" }]
 requires-python = ">=3.14"
-dynamic = ["version"]
 dependencies = [
     "pydantic>=2.0",
     "PyYAML>=6",
@@ -17,6 +18,11 @@ dependencies = [
 
 [project.scripts]
 tuku = "tuku.cli:main"
+
+[project.urls]
+Homepage = "https://pewma-ai.github.io/tuku/"
+Repository = "https://github.com/pewma-ai/tuku"
+Issues = "https://github.com/pewma-ai/tuku/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]

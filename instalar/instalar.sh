@@ -1,5 +1,5 @@
 #!/bin/sh
-# Trae TUKU (canal unstable: el estado actual de la rama devel) a ./tuku-instalador/.
+# Trae Tuku (canal unstable: el estado actual de la rama devel) a ./tuku-instalador/.
 # No instala nada: después un agente sigue la guía.
 #
 #   curl -fsSL https://raw.githubusercontent.com/pewma-ai/tuku/devel/instalar/instalar.sh | sh
@@ -26,7 +26,7 @@ main() {
     mkdir "$destino"
     tar -xzf "$paquete" -C "$destino" --strip-components=1
 
-    echo "TUKU quedó en $destino/."
+    echo "Tuku quedó en $destino/."
     echo "Abre tu agente en esta carpeta y dile:"
     echo "  Sigue $destino/docs/guias/instalar.md"
 }

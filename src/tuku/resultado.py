@@ -1,6 +1,6 @@
 """Lo que devuelve una operación sobre el vault.
 
-Cada comando de TUKU tiene dos mitades que conviene no mezclar: **decidir qué
+Cada comando de Tuku tiene dos mitades que conviene no mezclar: **decidir qué
 pasa con el vault** y **contárselo a quien invocó**. La primera es del sistema y
 se prueba con un `assert`; la segunda es del CLI, y son `print` y códigos de
 salida.
@@ -17,7 +17,7 @@ probar sin capturar `stdout` ni montar un escenario completo:
 no sabe si su mensaje va a una terminal o a un log. `ok` alcanza: el CLI mapea a
 `EXITO` o `RECHAZO`. Los otros dos códigos no nacen acá, y por eso no están: el
 `2` es de argparse ante una invocación mal escrita, y el `3` sube como excepción
-desde la resolución del árbol de TUKU.
+desde la resolución del árbol de Tuku.
 """
 
 from __future__ import annotations

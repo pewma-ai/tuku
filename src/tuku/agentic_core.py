@@ -13,7 +13,7 @@ The assistant's corner is `tuku/agents/`:
 
 **The tick** (`plan_day`) processes today and nothing before it: it runs the cadence
 emission, logs what the emission opened or left waiting, and moves the cursor. If the
-cursor is two or more days behind (TUKU slept), the days in between are not emitted: the
+cursor is two or more days behind (Tuku slept), the days in between are not emitted: the
 log says how many did not run and a task asks how much to catch up. Without a cursor
 (the first run) nothing is behind.
 

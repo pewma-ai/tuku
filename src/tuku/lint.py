@@ -3,7 +3,7 @@
 Las dos ontologías de
 `spec/bitacora.md` se tratan distinto en la misma zona de la línea:
 
-- **Cerrada, de TUKU** (`**Pendiente:**`, `**cadencia**`): estricta.
+- **Cerrada, de Tuku** (`**Pendiente:**`, `**cadencia**`): estricta.
   Una marca que solo difiere en mayúsculas o en una letra es un error, porque
   ningún comando la va a reconocer y el autor cree que sí.
 - **Abierta, del autor**: permisiva. Un tipo que no está en el libro de estilo
@@ -25,7 +25,7 @@ from tuku import ahora as _ahora
 from tuku import link
 
 #: La ontología cerrada, tal como `spec/bitacora.md` la fija. Crece solo cuando
-#: TUKU incorpora una consecuencia nueva, nunca por uso del autor.
+#: Tuku incorpora una consecuencia nueva, nunca por uso del autor.
 CERRADA = ("**Pendiente:**", "**cadencia**")
 
 _HORA = re.compile(rf"^- (?:{link.ENLACE}: )?\({link.HORA}\) ")

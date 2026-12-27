@@ -1,6 +1,6 @@
 """Arnés de agente: correr un turno dentro de un vault y ver qué ejecutó.
 
-El agente invoca a `tuku`, nunca al revés. Acá no hay ningún comando de TUKU que
+El agente invoca a `tuku`, nunca al revés. Acá no hay ningún comando de Tuku que
 abra un modelo: lo que hay es lo que hace falta para **observar** a un agente que
 ya opera un vault por su cuenta, que es material de pruebas y no del producto.
 
@@ -206,7 +206,7 @@ ARNESES: dict[str, dict[str, list[str]]] = {
 #:
 #: **Va vacío a propósito.** El epic 003 afirma que el `AGENTS.md` del vault
 #: basta para que cualquier agente opere igual, así que un perfil que sepa de
-#: TUKU (una skill, una instrucción en su `SOUL.md`) invalida el escenario por
+#: Tuku (una skill, una instrucción en su `SOUL.md`) invalida el escenario por
 #: la misma puerta que un prompt de test que explique lo que el vault ya dice.
 #: Si un turno acierta, tiene que ser atribuible al vault y a nada más.
 PERFIL = "tuku"
@@ -517,7 +517,7 @@ class Turno:
     def reintentos(self) -> list[str]:
         """Las invocaciones idénticas y seguidas: la misma llamada, repetida.
 
-        No son dos hechos. Todo lo que escribe en TUKU es idempotente, así que
+        No son dos hechos. Todo lo que escribe en Tuku es idempotente, así que
         la segunda no cambia el vault; es el arnés reintentando algo que ya
         había ocurrido. Un comando **distinto** de más sí es un defecto, y por
         eso se separan en vez de contarse juntos.
@@ -671,7 +671,7 @@ def disponible() -> bool:
 
 #: El shim. Anota `argv` y el directorio desde donde se llamó, y delega en el
 #: `tuku` del checkout. Importa `main` en vez de reinvocar un ejecutable para no
-#: depender de que TUKU esté instalado en la máquina que corre la suite.
+#: depender de que Tuku esté instalado en la máquina que corre la suite.
 #:
 #: **El intérprete va escrito, no buscado.** Con `#!/usr/bin/env python3` el shim
 #: dependía de que el `python3` del `PATH` fuera el de la suite, y dejó de serlo
@@ -734,7 +734,7 @@ sys.exit(r["codigo"])
 #: Anteponer el shim al `PATH` no alcanza: un `bash -l` relee el perfil del
 #: usuario, y un perfil que hace `export PATH="~/.local/bin:$PATH"` (el de esta
 #: máquina, y el que deja `uv tool install`) vuelve a poner el `tuku` instalado
-#: delante del shim. El agente ejecutaba el comando correcto contra el TUKU
+#: delante del shim. El agente ejecutaba el comando correcto contra el Tuku
 #: equivocado y la traza quedaba vacía, que es el fallo que `gherkin` denuncia.
 #:
 #: Una función gana a cualquier `PATH` porque bash la resuelve antes, y el

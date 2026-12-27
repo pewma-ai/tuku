@@ -1,17 +1,45 @@
-# Se construye con `uv run sitio/construir.py`, que copia este archivo a `_build/`.
+# Se construye con `uv run sitio/construir.py`.
 [project]
-site_name = "TUKU"
+site_name = "Tuku"
 site_description = "Asistente de gestión personal basado en archivos de texto Markdown"
 site_url = "https://pewma-ai.github.io/tuku/"
 repo_url = "https://github.com/pewma-ai/tuku"
 repo_name = "pewma-ai/tuku"
-docs_dir = "fuentes"
-site_dir = "html"
+docs_dir = "_build/docs"
+site_dir = "_build/html"
 extra_css = ["estilo.css"]
+extra_javascript = ["analitica.js"]
 copyright = "Mantenido por <a href=\"https://pewma.ai\">PEWMA.AI</a> · Licencia Apache 2.0"
 
-# El menú lo arma `construir.py` a partir de los archivos.
-nav = []
+# El menú. Una página nueva de `docs/` se agrega aquí; `test_sitio.py` avisa si falta.
+nav = [
+  { "Inicio" = "README.md" },
+  { "Instalar" = "instalar.md" },
+  { "Tutorial" = [
+    "tutorial/README.md",
+    "tutorial/01-cuentale-tu-dia.md",
+    "tutorial/02-que-no-se-te-olvide.md",
+    "tutorial/03-corrige-y-piensa.md",
+    "tutorial/04-vuelve-al-dia-siguiente.md",
+    "tutorial/05-separa-tus-frentes.md",
+    "tutorial/06-guarda-lo-que-sabes.md",
+    "tutorial/07-lo-que-vuelve-cada-mes.md",
+    "tutorial/08-cierra-la-semana.md",
+  ] },
+  { "Conocer Tuku" = [
+    { "Qué es Tuku" = "brief.md" },
+    { "Guía de agentes" = "vault/guia-de-agentes.md" },
+    { "Libro de estilo" = "vault/libro-de-estilo.md" },
+    { "Principios" = "principios.md" },
+    { "Glosario" = "glosario.md" },
+  ] },
+  { "Actualizar" = "actualizar.md" },
+  { "Referencia" = [
+    { "El comando tuku" = "tuku.md" },
+    { "Guía del agente: instalar" = "guias/instalar.md" },
+    { "Guía del agente: actualizar" = "guias/actualizar.md" },
+  ] },
+]
 
 [project.theme]
 variant = "classic"
@@ -21,7 +49,6 @@ features = [
   "content.code.copy",
   "navigation.footer",
   "navigation.indexes",
-  "navigation.sections",
   "navigation.top",
   "search.highlight",
   "toc.integrate",
@@ -40,6 +67,8 @@ tables = {}
 toc.permalink = true
 toc.slugify = { object = "pymdownx.slugs.slugify", kwds = { case = "lower" } }
 "pymdownx.quotes" = { callouts = true }
+# «#todo» es una etiqueta: un título lleva espacio tras el «#».
+pymdownx.saneheaders = {}
 pymdownx.tasklist.custom_checkbox = true
 pymdownx.tilde = {}
 pymdownx.highlight.pygments_lang_class = true

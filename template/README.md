@@ -44,4 +44,4 @@ Después ya se puede escribir. Todo lo demás emerge del uso.
 
 ## Por qué se instala a mano
 
-Porque tiene que poder hacerse sin TUKU. Un vault que solo se puede crear ejecutando un programa es un vault que dentro de veinte años no se puede crear. La instalación hace exactamente esto, y además anota la inicialización en `log.md`.
+Porque tiene que poder hacerse sin Tuku. Un vault que solo se puede crear ejecutando un programa es un vault que dentro de veinte años no se puede crear. La instalación hace exactamente esto, y además anota la inicialización en `log.md`.

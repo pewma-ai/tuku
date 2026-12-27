@@ -121,3 +121,8 @@ a.md-nav__link--active {
   -webkit-mask-image: var(--md-admonition-icon--success);
   mask-image: var(--md-admonition-icon--success);
 }
+
+/* Las frases para pegarle al agente se leen completas, sin desplazarse. */
+.md-typeset .language-text code {
+  white-space: pre-wrap;
+}

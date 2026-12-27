@@ -1,4 +1,4 @@
-"""Configuración global y hooks de pytest para la suite de TUKU."""
+"""Configuración global y hooks de pytest para la suite de Tuku."""
 
 from __future__ import annotations
 

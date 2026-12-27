@@ -1,12 +1,12 @@
-"""Los links de TUKU: el único módulo que los compone, los reconoce y los convierte.
+"""Los links de Tuku: el único módulo que los compone, los reconoce y los convierte.
 
-Un link de TUKU es Markdown estándar con **ruta relativa al archivo que lo
+Un link de Tuku es Markdown estándar con **ruta relativa al archivo que lo
 contiene**: `[texto](ruta/relativa.md)`. Ningún otro módulo arma ni parsea
 links por su cuenta; todos pasan por acá. Es núcleo puro: recibe texto y rutas
 relativas al vault, nunca toca disco. Quien recorre el vault es el caso de uso
 (`doctor.revisar_links`, `fix_link`).
 
-El único wikilink que TUKU admite es la transclusión de Obsidian
+El único wikilink que Tuku admite es la transclusión de Obsidian
 (`![[archivo.md#^ancla]]`), y se reconoce por el `!` inicial. Cualquier otro
 `[[x]]` es un wikilink escrito a mano: los lectores lo entienden, los
 escritores no lo producen, y `tuku fix link` lo convierte.

@@ -1,4 +1,4 @@
-# Trae TUKU (canal unstable: el estado actual de la rama devel) a .\tuku-instalador\.
+# Trae Tuku (canal unstable: el estado actual de la rama devel) a .\tuku-instalador\.
 # No instala nada: después un agente sigue la guía.
 #
 #   irm https://raw.githubusercontent.com/pewma-ai/tuku/devel/instalar/instalar.ps1 | iex
@@ -28,7 +28,7 @@
         Remove-Item $paquete -ErrorAction SilentlyContinue
     }
 
-    Write-Host "TUKU quedó en $destino\."
+    Write-Host "Tuku quedó en $destino\."
     Write-Host 'Abre tu agente en esta carpeta y dile:'
     Write-Host "  Sigue $destino/docs/guias/instalar.md"
 }

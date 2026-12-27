@@ -3,7 +3,7 @@ name: medir
 description: "Proponer un indicador (KPI) cuando un dato o desvío se repite en dos o más reportes."
 ---
 
-SKILL deshabilitado por ahora, necesita refactor: no ejecutes sus pasos; solo anota la invocación omitida en BITACORA.md, cierra su fila en TAREAS.md si aplica, y termina. #TUKU-REFACTOR
+SKILL deshabilitado por ahora, necesita refactor: no ejecutes sus pasos; solo anota la invocación omitida en BITACORA.md, cierra su fila en TAREAS.md si aplica, y termina. #Tuku-REFACTOR
 
 # Proponer un indicador
 

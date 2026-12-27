@@ -27,7 +27,7 @@ Es la única lista de lo que el diseño no decide todavía.
 - **El código dentro del vault:**
   - **Limpieza de `~/.tuku/`:** cuándo se borran los originales y los entornos que ningún vault usa.
 - **El equipo de agentes** ([agentes.md](agentes.md)):
-  - **Las caritas:** fijas en TUKU o cambiables por vault.
+  - **Las caritas:** fijas en Tuku o cambiables por vault.
   - **El reloj del asistente en el chat:** cada cuánto revisa la cola (unos 15 minutos) y cómo lo hace cada arnés.
   - **Qué es un hook:** dónde se configura, qué lo dispara y qué puede correr.
   - **La línea por ámbito del reporte:** si llega a la página de cada ámbito.

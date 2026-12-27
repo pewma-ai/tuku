@@ -1,0 +1,40 @@
+# Instalar Tuku
+
+Le pegas una frase a tu agente y él hace la instalación: descarga Tuku, te pregunta dónde quieres tu carpeta y pide permiso antes de cada cambio en tu equipo.
+
+## Qué necesitas
+
+- **Un agente que trabaje en carpetas de tu equipo.** Estas páginas asumen Claude Code, versión 2.1.277 o posterior, que viene en la app de escritorio de Claude, en la pestaña Code, y también funciona en la terminal. Otros, como Codex, sirven si leen `AGENTS.md` y corren comandos.
+- **Un Mac.** Los comandos para Linux y Windows existen, pero siguen sin probar.
+- **[Obsidian](https://obsidian.md), si quieres.** Muestra bien los recuadros y los enlaces. Para leer sirve cualquier editor de texto.
+
+## Instala
+
+1. Crea una carpeta vacía, por ejemplo `descarga-tuku` en Documentos, y ábrela con tu agente.
+
+2. Pega esta frase:
+
+    ```text
+    Corre «curl -fsSL https://raw.githubusercontent.com/pewma-ai/tuku/devel/instalar/instalar.sh | sh» en esta carpeta. Después lee tuku-instalador/docs/guias/instalar.md y sigue esa guía conmigo.
+    ```
+
+    En Windows, pega esta otra:
+
+    ```text
+    Corre en PowerShell «irm https://raw.githubusercontent.com/pewma-ai/tuku/devel/instalar/instalar.ps1 | iex» en esta carpeta. Después lee tuku-instalador/docs/guias/instalar.md y sigue esa guía conmigo.
+    ```
+
+3. Contesta lo que te pregunte. La decisión principal es dónde queda tu **vault**, la carpeta con todo lo que vas a escribir. `Documentos/mi-vault` es un buen lugar.
+
+## Abre tu vault
+
+Abre la carpeta del vault con tu agente y di «hola». La primera vez te hace una entrevista breve: a qué te dedicas, cómo quieres que te hable y qué días trabajas.
+
+En Obsidian, elige «Abrir carpeta como bóveda» y selecciona la misma carpeta. Parte por `AHORA.md`.
+
+El [tutorial](tutorial/README.md) sigue desde aquí.
+
+## Lo que conviene saber
+
+- Descargas la versión en desarrollo, que puede tener fallas. Si algo sale mal, cuéntalo en [Issues](https://github.com/pewma-ai/tuku/issues).
+- Para respaldar, copia la carpeta completa del vault. Ahí están tus textos, las reglas y el programa.

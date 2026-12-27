@@ -1,6 +1,6 @@
-# Desarrollo de TUKU: Método y Guía Operativa
+# Desarrollo de Tuku: Método y Guía Operativa
 
-Guía de trabajo para agentes y colaboradores. Este repositorio contiene el motor de TUKU en Python; el vault del autor vive en su propio directorio, lleva en `tuku/` una copia del motor y es lo que este crea y asiste.
+Guía de trabajo para agentes y colaboradores. Este repositorio contiene el motor de Tuku en Python; el vault del autor vive en su propio directorio, lleva en `tuku/` una copia del motor y es lo que este crea y asiste.
 
 Las reglas del workspace (alcance, worktrees como hermanos, sesiones de trabajo) viven en [`../AGENTS.md`](../AGENTS.md) y se leen antes que esta guía.
 
@@ -15,17 +15,17 @@ Las reglas del workspace (alcance, worktrees como hermanos, sesiones de trabajo)
 
 | Directorio | Qué contiene | Naturaleza |
 |---|---|---|
-| [`docs/`](docs/README.md) | Brief, principios, glosario, la [spec del comando](docs/tuku.md), guías de instalación y actualización, y tutoriales. Viaja al vault como `tuku/docs/` | Fundacional y producto |
+| [`docs/`](docs/README.md) | Las páginas del sitio, listas para publicar: portada ([`README.md`](docs/README.md)), instalar, tutorial, referencia y las guías que sigue el agente. Viaja al vault como `tuku/docs/` | Fundacional y producto |
 | [`devel/`](devel/roadmap.md) | [Roadmap](devel/roadmap.md) por hitos, entorno y [borradores](devel/borradores/README.md) de diseño | Planificación |
 | [`template/`](template/README.md) | Estructuras Markdown iniciales que se siembran en un nuevo vault | Producto |
 | [`src`](src) | Código fuente del paquete Python `tuku`. Viaja al vault como `tuku/src/` | Implementación |
 | [`instalar/`](instalar) | Los scripts que traen el instalador con `curl` o PowerShell | Producto |
-| [`sitio/`](sitio/construir.py) | El sitio público, generado desde `README.md`, sus páginas en `sitio/`, `docs/`, el libro de estilo y la guía de agentes. Se revisa con `uv run sitio/construir.py --serve`; [el workflow](.github/workflows/sitio.yml) lo publica con la variable `PUBLICAR_SITIO` en `true` | Publicación |
+| [`sitio/`](sitio/construir.py) | El sitio público: `docs/` tal cual, más el libro de estilo y la guía de agentes de la plantilla. Una página nueva se agrega al menú en [`zensical.toml`](sitio/zensical.toml). Se revisa con `uv run sitio/construir.py serve`; [el workflow](.github/workflows/sitio.yml) lo publica con la variable `PUBLICAR_SITIO` en `true` | Publicación |
 | [`corpus/`](corpus/README.md) | Dictados de referencia reales y ficticios para pruebas de proceso | Datos |
 | [`tests/`](tests/README.md) | Unitarios en memoria, el tutorial como test de integración y las pruebas que viajan al vault (`vault/`) | Verificación |
 | `playground/` | Entornos de prueba efímeros generados por los tests (ignorado por git) | Descartable |
 
-Desde el 2026-12-13 TUKU se construye desde el uso: el autor traspasa su vault a tuku-jpgil, dicta las reglas que descubre, y este repo las incorpora. El uso manda. El [libro de estilo](template/vanilla/LIBRO-DE-ESTILO.md) dice qué se escribe en el vault, `tuku … -h` dice qué hace cada comando, y [`docs/tuku.md`](docs/tuku.md) es referencia débil hasta que se reescriba en retrospectiva.
+Desde el 2026-12-13 Tuku se construye desde el uso: el autor traspasa su vault a tuku-jpgil, dicta las reglas que descubre, y este repo las incorpora. El uso manda. El [libro de estilo](template/vanilla/LIBRO-DE-ESTILO.md) dice qué se escribe en el vault, `tuku … -h` dice qué hace cada comando, y [`docs/tuku.md`](docs/tuku.md) los resume: si no coinciden, vale la ayuda.
 
 Lo construido hasta ese día (epics, escenarios, `devel/VAULT/` y el diario anterior) está en el tag `pre-tuku-jpg`, con un checkout en `../tuku-pre-jpg/`. Se lee para sacar ideas, no se sigue:
 
@@ -42,9 +42,10 @@ git worktree add --detach ../tuku-pre-jpg pre-tuku-jpg
 | Actualizar | [`update.py`](src/tuku/update.py) | Compara original, vault y versión nueva, respalda y aplica lo que no choca |
 | Revisar | [`doctor.py`](src/tuku/doctor.py) | `doctor src` compara `tuku/src/` con el original y `doctor tests` corre `tuku/tests/` |
 
-Las guías que sigue el agente son [instalar](docs/guias/instalar.md) y [actualizar](docs/guias/actualizar.md). Cuatro cuidados:
+Las guías que sigue el agente son [instalar](docs/guias/instalar.md) y [actualizar](docs/guias/actualizar.md). Cinco cuidados:
 
 - **Un push a `devel` publica.** El canal `unstable` es el estado actual de la rama.
+- **La versión es la de `pyproject.toml`,** hoy `0.1.0`, en desarrollo y sin tag. Al instalar se le suma la huella del contenido (`0.1.0+h1a2b3c4d`), que distingue una descarga de otra.
 - **Un vault instalado corre su propio código.** Un cambio en `src/` le llega cuando se actualiza, también a `tuku-jpgil`.
 - **`template/`, `docs/` y `src/` son producto.** Lo que se agrega en ellos viaja a cada vault.
 - **Un archivo nuevo con datos del autor** se agrega a `AUTHOR_DATA` en [`update.py`](src/tuku/update.py), para que una actualización lo deje como está.
@@ -80,7 +81,7 @@ El template es el vault de simulación `tuku-pyme` recién instalado ([`template
 
 ## Reglas de implementación (`src/`)
 
-- **Principio 1 (soberanía y offline):** Todo comando de TUKU opera localmente sobre archivos Markdown, y su ayuda dice qué archivos toca y cómo, con precisión para hacerlo con un editor ([`docs/tuku.md`](docs/tuku.md)). Si una función solo es operable mediante el software, viola el principio 1.
+- **Principio 1 (soberanía y offline):** Todo comando de Tuku opera localmente sobre archivos Markdown, y su ayuda dice qué archivos toca y cómo, con precisión para hacerlo con un editor ([`docs/tuku.md`](docs/tuku.md)). Si una función solo es operable mediante el software, viola el principio 1.
 - **Contrato de CLI ([`docs/tuku.md`](docs/tuku.md)):** Los códigos de salida son contrato y viven en su tabla. Toda salida de error o rechazo debe nombrar explícitamente el defecto y la acción correctiva sugerida. Una sola salida en prosa humana (sin flags como `--json`).
 - **Tres capas, y `tuku/cli/` es solo la de arriba.** El núcleo son funciones puras de texto a texto, sin disco, y es donde vive la lógica: `entry.add`, `todo.abrir`, `note.lint`. Encima, un caso de uso por comando en el módulo de su noun (`entry.add_al_vault`, `todo.cerrar_en_vault`, `note.crear_con_constancia`), que lee el vault, llama a su planner (`todo.plan_open`, `entry.plan_add`, `note.plan_create`) y entrega lo que decidió al ejecutor único [`plan.apply`](src/tuku/plan.py), que escribe solo lo que difiere, regenera lo derivado y devuelve un [`Resultado`](src/tuku/resultado.py). El planner es una función pura: recibe lo leído (`State`) y el instante (`now`), y devuelve un `Change` (los textos nuevos por ruta, el mensaje y los avisos) o el rechazo, así que sus reglas se prueban sobre texto, sin vault. Arriba del todo, [`tuku/cli/`](src/tuku/cli), un módulo por noun: argparse y la traducción de ese `Resultado` a texto y código de salida, nada más. Una regla del sistema que termine dentro de un `_cmd_*` está en la capa equivocada, y la señal es que solo se puede probar con un escenario E2E. El núcleo puro de cada noun puede vivir en su propio módulo (`todo_core`, `scope_tree`), que el módulo del noun reexporta. El reloj se lee una sola vez, en [`cli.main`](src/tuku/cli/__init__.py), y baja como `now` hasta el caso de uso: ningún otro módulo llama a `date.today()` ni a `datetime.now()`.
 - **Código en inglés:** identificadores, docstrings y comentarios del código nuevo van en inglés, sin mezclar castellano. Los mensajes que ve quien invoca `tuku` y los `.md` siguen en español. Lo existente no se renombra salvo que cambie por otra razón.
@@ -98,16 +99,14 @@ El sitio lo construye y publica [el workflow](.github/workflows/sitio.yml): tras
 El arnés ([`tests/tutorial/scripts/agente.py`](tests/tutorial/scripts/agente.py)) corre un capítulo con `claude`, Sonnet 5.6 y esfuerzo `low`, salvo que el entorno diga otra cosa. Decisión del autor (2026-12-27): los tutoriales se corren con Sonnet 5.6 en `low`, no con Haiku.
 
 ```bash
-uv run python tests/tutorial/scripts/test-tui.py tutorial-pyme 1-8
+uv run python tests/tutorial/scripts/test-tui.py tutorial 1-3
 ```
 
-`tutorial-pyme` corre [`docs/tutorial-pyme/`](docs/tutorial-pyme/README.md): el capítulo 1 parte de su `vault-inicial/` y cada capítulo del vault del anterior, archivado en `playground/011-NN-…/`. Con `--listar` muestra los pasos sin correr nada, y `tutorial` sin sufijo corre el de `docs/tutorial/`. [`recorrido.sh`](docs/tutorial-pyme/recorrido.sh) hace el recorrido de pyme sin agente, con los comandos que el agente debería correr: `docs/tutorial-pyme/recorrido.sh ../pyme-replica`.
+Corre [`docs/tutorial/`](docs/tutorial/README.md). Cada capítulo parte de su propio vault, que arma [`estados.py`](tests/tutorial/scripts/estados.py) con comandos `tuku`, así que se corre suelto. Los recuadros del tutorial que muestran el vault de Andrea se comparan con esos vaults en `test_estados.py`, sin gastar tokens. Con `--listar` muestra los pasos sin correr nada.
 
 - `TUKU_AGENTE` y `TUKU_AGENTE_MODELO` cambian el arnés y el modelo; un arnés sin modelo por defecto corre con el más barato que diga tener.
 - `TUKU_AGENTE_ESFUERZO` sube el esfuerzo cuando lo que se mide es el techo.
 - **La medición es CUMPLE, PARCIAL o ERROR**, por chequeo y por capítulo (el peor de sus chequeos). PARCIAL es lo que el evaluador da por DISCUTIBLE: se aparta de lo esperado sin dañar el vault, y se ve con `~`. Solo un ERROR hace fallar el comando (código 2).
-- **Tutorial antiguo reescrito (`tutorial`, 2026-12-14):** con Haiku cumplen 1 a 3, y 4, 8, 9 y 10 salen PARCIAL; 5 a 7 fallan por conducta del modelo. Con Sonnet, 5 sale PARCIAL, 6 CUMPLE y 7 PARCIAL: lo que falla con Haiku es el modelo, no las reglas del `AGENTS.md`.
-- **Corrida con Haiku (2026-12-14), capítulos 1 a 6 de pyme, medida antes con CUMPLE o NO CUMPLE:** pasan 1, 3, 5 y 6. Fallan 2 y 4, y los dos son del modelo: en el 2 reescribió el dictado («como todos los lunes» se perdió) y registró dos `**Señal:**` donde el capítulo espera una; en el 4 abrió el ámbito `colegio-los-robles` el lunes, por su cuenta, y el martes ya existía.
 
 ## Entorno e higiene técnica
 

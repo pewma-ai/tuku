@@ -1,4 +1,4 @@
-"""Update a vault to the TUKU of a downloaded package, without losing the author's changes.
+"""Update a vault to the Tuku of a downloaded package, without losing the author's changes.
 
 `uv run --project PAQUETE python -m tuku.update VAULT` compares three versions of every
 product file (the original the vault came from, the vault, the new original) and prints
@@ -55,7 +55,7 @@ class Step:
 
 
 class NoEsVault(Exception):
-    """The folder does not carry TUKU's code."""
+    """The folder does not carry Tuku's code."""
 
 
 def classify(

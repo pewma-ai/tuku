@@ -117,6 +117,7 @@ Una idea o un dato que vale más allá de un día, en su propio archivo de `nota
 
 > [!example] Ejemplo
 > `notas/plazos-de-importadora-andina.md`, con su ámbito `personal`:
+>
 > - `---`
 > - `type: Note`
 > - `aliases: [Gloria]`

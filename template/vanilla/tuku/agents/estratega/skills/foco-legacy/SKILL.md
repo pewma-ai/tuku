@@ -3,7 +3,7 @@ name: "foco-legacy"
 description: "Identificar por ámbito, en 30 palabras o menos, lo que el usuario no escribiría aplicando las 9 heurísticas de prioridad."
 ---
 
-SKILL deshabilitado por ahora, necesita refactor: no ejecutes sus pasos; solo anota la invocación omitida en BITACORA.md, cierra su fila en TAREAS.md si aplica, y termina. #TUKU-REFACTOR
+SKILL deshabilitado por ahora, necesita refactor: no ejecutes sus pasos; solo anota la invocación omitida en BITACORA.md, cierra su fila en TAREAS.md si aplica, y termina. #Tuku-REFACTOR
 
 # Foco por ámbito
 

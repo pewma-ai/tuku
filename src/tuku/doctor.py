@@ -33,7 +33,7 @@ from tuku import archivo, capitulos
 from tuku.resultado import Resultado
 
 #: Los `type` sin los cuales un vault no se puede describir entero.
-#: El capítulo del libro de estilo que declara los `type` de TUKU.
+#: El capítulo del libro de estilo que declara los `type` de Tuku.
 TIPOS_DE_TUKU = "Formato OKF"
 
 _FILA = re.compile(r"^\|\s*`([^`]+)`\s*\|")
@@ -97,7 +97,7 @@ def tipos_declarados(types_md: str) -> list[str]:
 
 
 def tipos_de_tuku(libro: str) -> list[str]:
-    """Los `type` de TUKU: la tabla del capítulo «Formato OKF» del libro de estilo."""
+    """Los `type` de Tuku: la tabla del capítulo «Formato OKF» del libro de estilo."""
     cap = capitulos.capitulo(libro, TIPOS_DE_TUKU)
     return tipos_declarados("\n".join(cap.cuerpo)) if cap else []
 
@@ -315,7 +315,7 @@ def revisar_links(vault: Path) -> Revision:
     for rel in archivos_md(vault):
         texto = archivo.leer(vault / rel)
         hallazgos += [
-            f"{rel}:{w.linea}: error: {w.original} es un wikilink y TUKU escribe links "
+            f"{rel}:{w.linea}: error: {w.original} es un wikilink y Tuku escribe links "
             "Markdown. Corrígelo con `tuku fix link`."
             for w in link.wikilinks(texto)
         ]

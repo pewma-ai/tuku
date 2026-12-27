@@ -79,7 +79,7 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         "agents",
         help="caja de herramientas de los agentes: cadencias, día, períodos y planes",
         description=(
-            "Caja de herramientas interna de TUKU a la que acuden los agentes del vault "
+            "Caja de herramientas interna de Tuku a la que acuden los agentes del vault "
             "para operar sobre archivos protegidos. También se puede correr a mano."
         ),
     )

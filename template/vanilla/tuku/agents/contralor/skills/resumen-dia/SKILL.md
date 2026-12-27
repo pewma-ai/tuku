@@ -3,7 +3,7 @@ name: resumen-dia
 description: "Entregar el resumen factual de un día en pocas palabras a partir de tuku context entry."
 ---
 
-SKILL deshabilitado por ahora, necesita refactor: no ejecutes sus pasos; solo anota la invocación omitida en BITACORA.md, cierra su fila en TAREAS.md si aplica, y termina. #TUKU-REFACTOR
+SKILL deshabilitado por ahora, necesita refactor: no ejecutes sus pasos; solo anota la invocación omitida en BITACORA.md, cierra su fila en TAREAS.md si aplica, y termina. #Tuku-REFACTOR
 
 # Resumen de un día
 

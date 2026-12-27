@@ -1,4 +1,4 @@
-"""Install TUKU: keep the original, create the vault and leave the launcher.
+"""Install Tuku: keep the original, create the vault and leave the launcher.
 
 `uv run --project PAQUETE/tuku python -m tuku.install DESTINO`, where `PAQUETE` is the
 downloaded delivery tree. From the repository, `uv run python -m tuku.install DESTINO`
@@ -63,7 +63,7 @@ def keep_original(package: Path) -> Path:
     """Copy `package` to `originales/<versión>/`, which never changes once written."""
     version = package_version(package)
     if version is None:
-        raise PaqueteInvalido(f"{package} no es un paquete de TUKU: falta tuku/pyproject.toml.")
+        raise PaqueteInvalido(f"{package} no es un paquete de Tuku: falta tuku/pyproject.toml.")
     target = original_dir(version)
     if target.is_dir():
         return target

@@ -16,7 +16,7 @@ from pathlib import Path
 
 
 def find_vault(start: Path) -> Path | None:
-    """The closest folder, from `start` upwards, with TUKU's code."""
+    """The closest folder, from `start` upwards, with Tuku's code."""
     start = start.resolve()
     for folder in (start, *start.parents):
         if (folder / "tuku" / "src" / "tuku").is_dir():

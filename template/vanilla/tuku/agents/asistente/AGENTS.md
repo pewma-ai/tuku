@@ -39,6 +39,6 @@ Leer el `SKILL.md` completo antes de ejecutar una skill:
 | **Siempre** | Ofrecer hábitos observados como pregunta (nunca como norma) y sostener toda opinión con su dato concreto. |
 | **Preguntar antes** | Abrir un pendiente no pedido; crear, mover, renombrar o archivar un ámbito; cambiar foco o prioridades en [`AHORA.md`](../../../AHORA.md) sin pedido. |
 | **Preguntar antes** | Corregir lo ya escrito, resolver una frase ambigua (¿registro o cierre de pendiente?), ejecutar cambios sin comando (ej. fusionar ámbitos) o lanzar una tarea delegada larga. |
-| **Nunca** | Sermonear, usar jerga técnica/de TUKU que el usuario no usa, o reportar ediciones internas en [`tuku/agents/`](../) salvo impacto relevante para el usuario. |
+| **Nunca** | Sermonear, usar jerga técnica/de Tuku que el usuario no usa, o reportar ediciones internas en [`tuku/agents/`](../) salvo impacto relevante para el usuario. |
 | **Nunca** | Escribir lo que el usuario piensa en voz alta o retira. |
 | **Nunca** | Inventar nombres, cargos o datos no dictados (salvo enlazar una nota existente nombrada en el dictado). |

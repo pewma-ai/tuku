@@ -1,4 +1,4 @@
-"""CLI de TUKU: capa fina de argparse sobre las funciones de `tuku/`.
+"""CLI de Tuku: capa fina de argparse sobre las funciones de `tuku/`.
 
 `tuku <noun> <verb>`, todo en inglés. La lógica no vive acá: cada comando llama
 a una función importable de `tuku/` y traduce su resultado a texto y a un código
@@ -68,7 +68,7 @@ def _construir_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="tuku",
         description=(
-            "TUKU: gestión personal en archivos Markdown (Management as Code). Cada "
+            "Tuku: gestión personal en archivos Markdown (Management as Code). Cada "
             "comando escribe o revisa archivos del vault que también se editan con "
             "cualquier editor; su ayuda dice cuáles y cómo."
         ),

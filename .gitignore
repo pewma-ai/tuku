@@ -82,7 +82,7 @@ uv.lock
 .claude
 .gemini
 
-# Playground: experimentos locales de TUKU, no se versionan
+# Playground: experimentos locales de Tuku, no se versionan
 playground/*
 !playground/.gitkeep
 !playground/README.md

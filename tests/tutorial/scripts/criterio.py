@@ -60,7 +60,7 @@ GUIA = Path(__file__).with_name("criterio-guia.md")
 
 def armar_prompt(escenario: str, falla: str, estado: str) -> str:
     return (
-        "Eres el evaluador de un test de TUKU, un sistema que guarda la bitácora de la vida "
+        "Eres el evaluador de un test de Tuku, un sistema que guarda la bitácora de la vida "
         "de una persona en archivos Markdown. Un agente de IA atiende al autor con comandos "
         "`tuku`.\n\n"
         f"{GUIA.read_text(encoding='utf-8')}\n"

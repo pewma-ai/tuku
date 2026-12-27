@@ -12,7 +12,7 @@ y este módulo escribe. Cada tema tiene su `fix`, y un hallazgo del tema nombra
 
 **Lo determinista se aplica; lo que requiere juicio se devuelve.** Un `fix` con
 hallazgos mixtos aplica lo primero, deja intacto lo segundo y sale con
-`RECHAZO` listando las decisiones que le tocan al autor. Quien corre TUKU suele
+`RECHAZO` listando las decisiones que le tocan al autor. Quien corre Tuku suele
 ser un agente, y esas decisiones no son suyas.
 
 **Qué lee y escribe:** todos los `.md` del vault, incluidos los ciclos cerrados

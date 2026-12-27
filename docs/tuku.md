@@ -1,21 +1,17 @@
-# spec · tuku
+# El comando `tuku`
 
-> [!warning] Referencia débil desde el 2026-12-13
-> TUKU se construye desde el uso, y esta spec se reescribe en retrospectiva a partir de lo que ha funcionado para el autor. Mientras tanto recuerda lo que se pensó: `tuku … -h` y el libro de estilo mandan sobre ella.
+Qué hace cada comando y qué garantiza. Los corre tu agente, así que puedes usar Tuku sin leer esta página: sirve si quieres operar el vault a mano, revisar lo que hizo el agente o cambiar el código.
 
-> La única spec del repositorio: el comando `tuku` y lo que garantiza. Es un mapa de alto nivel. El detalle de cada opción vive en `tuku … -h`, que dice qué archivos toca y cómo.
+El detalle de cada opción está en `tuku … -h`, que dice qué archivos toca y cómo. Si esta página y la ayuda no coinciden, vale la ayuda.
 
 ## Quién manda
 
-1. **El [libro de estilo](https://github.com/pewma-ai/tuku/blob/devel/template/vanilla/LIBRO-DE-ESTILO.md) manda sobre todo.** Dice qué se escribe y cómo, y cualquier cosa debe ser compatible con él: un comando `tuku`, una persona o un agente. Si un comando lo contradice, el defecto está en el comando.
-2. **Este archivo manda sobre el código de los comandos.** Si discrepan, el defecto está en el código, salvo que este archivo contradiga al libro.
-3. **`tuku … -h` es el detalle**, y los unit tests son el comportamiento verificado. [`test_superficie.py`](https://github.com/pewma-ai/tuku/blob/devel/tests/unitarios/test_superficie.py) compara el mapa de abajo con el árbol de argparse.
-
-Esta spec cambia cuando el uso la contradice: el experimento manda sobre ella, no al revés.
+1. **El [libro de estilo](https://pewma-ai.github.io/tuku/vault/libro-de-estilo/) manda sobre todo.** Dice qué se escribe y cómo, y cualquier cosa debe ser compatible con él: un comando `tuku`, una persona o un agente. Si un comando lo contradice, el defecto está en el comando.
+2. **`tuku … -h` es el detalle**, y los unit tests son el comportamiento verificado. [`test_superficie.py`](https://github.com/pewma-ai/tuku/blob/devel/tests/unitarios/test_superficie.py) compara esta página con los comandos que existen.
 
 ## Qué hace el comando y qué no
 
-`tuku` es la capa determinista. Es dueño de la **forma**: dónde va cada cosa, en qué orden y qué invariantes no se rompen. El **juicio** es de quien invoca: qué se registra, con qué palabras y a qué ámbito pertenece. Un autor disciplinado hace lo mismo a mano con un editor: el comando le ahorra el esfuerzo y no habilita nada imposible sin él (principio 1).
+`tuku` es la capa determinista. Es dueño de la **forma**: dónde va cada cosa, en qué orden y qué invariantes no se rompen. El **juicio** es de quien invoca: qué se registra, con qué palabras y a qué ámbito pertenece. Un autor disciplinado hace lo mismo a mano con un editor: el comando le ahorra el esfuerzo y no habilita nada imposible sin él ([principio 1](principios.md)).
 
 - **Ningún comando infiere un campo que quien invoca no dio**, salvo los valores por defecto que declara el libro: hoy, ahora, y el primer horizonte.
 - **Ante la duda informa y no escribe.** Un comando que no puede determinar algo no lo adivina ni escribe a medias.
@@ -45,7 +41,7 @@ Un solo mensaje en prosa, para persona y para agente. Los códigos de salida son
 | 0 | Éxito | Seguir |
 | 1 | Rechazo: el comando entendió y se negó por el estado del vault | Corregir el estado, o pasar la opción que la salida indica |
 | 2 | Error de uso: la invocación está mal formada | Corregir la invocación |
-| 3 | Entorno: la instalación de TUKU no está donde debería | No reintentar; se arregla la instalación |
+| 3 | Entorno: la instalación de Tuku no está donde debería | No reintentar; se arregla la instalación |
 
 El 2 está reservado a argparse y ningún comando lo devuelve por otra causa. Un código nuevo entra en esta tabla antes que en el código, y vive en `tuku/cli/` como constante con nombre.
 
@@ -112,7 +108,7 @@ python -m tuku.install DIR
 
 Un vault nuevo se crea instalando, no con un comando de `tuku`. Desde el paquete de una versión, `uv run --project PAQUETE/tuku python -m tuku.install DIR` guarda el original en `~/.tuku/originales/<versión>/`, copia el vault a `DIR` sin tocar la red, escribe el primer registro, «Instalé Tuku», en `AHORA.md` y en `log.md`, y deja el lanzador en `~/.tuku/bin/`. `DIR` tiene que estar vacío y no puede ser el home del usuario.
 
-Un vault se actualiza desde el paquete nuevo, con `uv run --project PAQUETE python -m tuku.update VAULT`: compara original, vault y versión nueva, y con `--aplicar` escribe lo que no choca, con respaldo en `~/.tuku/respaldos/`. La [guía de actualizar](../docs/guias/actualizar.md) dice cómo se fusiona el resto.
+Un vault se actualiza desde el paquete nuevo, con `uv run --project PAQUETE python -m tuku.update VAULT`: compara original, vault y versión nueva, y con `--aplicar` escribe lo que no choca, con respaldo en `~/.tuku/respaldos/`. La [guía de actualizar](guias/actualizar.md) dice cómo se fusiona el resto.
 
 El lanzador `tuku` sube desde la carpeta actual, o desde `--vault`, hasta la primera con `tuku/src/`, y ejecuta ese código con `uv`. El entorno de Python y las cachés de cada vault quedan en `~/.tuku/entornos/<nombre>-<huella>/`.
 
@@ -216,6 +212,6 @@ tuku regenerate [TEMA]
 
 Se distinguen por lo que escriben. `doctor` no escribe nada y verifica el vault entero o un tema; en un vault que lleva su código, `doctor src` compara `tuku/src/` con el original de su versión (lo distinto es un aviso; que falte el original o que cambie el propio `doctor.py` es un error) y `doctor tests` corre `tuku/tests/`; `doctor archive` revisa que cada bitácora anual diga en `from` y `to` el año de su nombre y que su sello coincida con su texto, y avisa de los días de `AHORA.md` anteriores a la ventana y de lo que dejaron los ciclos de un vault anterior; `doctor stylebook` avisa los capítulos del libro del vault que llevan una línea `#todo:` justo bajo el título (`#todo: personalizar este capítulo` en el template, `#todo: el usuario debe revisar este capítulo` en un capítulo copiado del template; los resuelve el autor o la entrevista de instalación y borra la línea) y los capítulos y los valores del libro del template que le faltan (como `periods`), con su texto, y el agente del vault los incorpora; `doctor period` avisa si el `period` del frontmatter de `AHORA.md` no está en `periods` de los Valores; `doctor learned` revisa que `tuku/agents/APRENDIDO.md` tenga `type` y que cada inferencia tenga evidencia y un estado válido. `fix TEMA` repara solo lo determinista y devuelve lo demás como decisiones. `fix` sin tema es el ciclo para un cron: aplica todos los `fix`, corre `doctor` y deja la salida del doctor con lo que pide un agente; sano y sin cambios son una línea y código 0, y con hallazgos sale por `stdout` con código 1. El cron y el agente que recibe los hallazgos son del autor: `tuku` solo pone el comando y los códigos. `regenerate` rehace solo lo derivado: las vistas de pendientes (con el resumen por ámbito), la actividad de los ámbitos y los `index.md` (temas `todo`, `scope` e `index`).
 
-## La ayuda es la spec del detalle
+## La ayuda de cada comando
 
 Todo sustantivo y verbo lleva en `tuku … -h` un párrafo que dice qué archivos del vault lee o escribe y cómo, con precisión suficiente para hacerlo con un editor. Es el equivalente manual que pide el principio 1. Un test exige que ningún comando invocable quede sin esa descripción.

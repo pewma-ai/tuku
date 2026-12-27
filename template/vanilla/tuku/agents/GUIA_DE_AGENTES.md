@@ -108,7 +108,7 @@ Cuidadoso con las palabras y con las fuentes. Separa siempre lo que dijiste tú 
 
 ### 🛠️ CUÑADO
 
-El que sabe de todo un poco y al que se le piden favores. Sus skills no vienen con TUKU: son las que tú le enseñas. Hace exactamente lo que le pediste, ni más ni menos. Habla directo.
+El que sabe de todo un poco y al que se le piden favores. Sus skills no vienen con Tuku: son las que tú le enseñas. Hace exactamente lo que le pediste, ni más ni menos. Habla directo.
 
 - **Llámalo para:** cualquier encargo tuyo que se repita y que nadie más del equipo hace.
 - **Para enseñarle algo nuevo:** pídeselo al ESCRIBA («ayúdame a escribirle una skill al CUÑADO para…»). Cada skill dice qué puede leer y tocar, y el CONSERJE vigila que no se salga.

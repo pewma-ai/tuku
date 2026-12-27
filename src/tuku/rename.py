@@ -38,7 +38,7 @@ def renombrar_enlaces(texto: str, viejo: str, nuevo: str) -> tuple[str, int]:
     parte del destino, no al destino, y renombrar no lo altera.
 
     **Solo toca enlaces.** Una mención en prosa se deja como está: el autor
-    escribió esa frase y no es de TUKU reescribirla. Lo que sí queda dicho es
+    escribió esa frase y no es de Tuku reescribirla. Lo que sí queda dicho es
     cuántos enlaces cambiaron, para que el comando pueda reportarlo.
     """
     if not viejo or viejo == nuevo:

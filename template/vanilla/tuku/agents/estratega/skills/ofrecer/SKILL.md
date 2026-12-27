@@ -3,7 +3,7 @@ name: ofrecer
 description: "Ofrecer al usuario inferencias que cambiarían cómo trabaja el equipo y actualizar su estado tras la respuesta."
 ---
 
-SKILL deshabilitado por ahora, necesita refactor: no ejecutes sus pasos; solo anota la invocación omitida en BITACORA.md, cierra su fila en TAREAS.md si aplica, y termina. #TUKU-REFACTOR
+SKILL deshabilitado por ahora, necesita refactor: no ejecutes sus pasos; solo anota la invocación omitida en BITACORA.md, cierra su fila en TAREAS.md si aplica, y termina. #Tuku-REFACTOR
 
 # Ofrecer una inferencia
 

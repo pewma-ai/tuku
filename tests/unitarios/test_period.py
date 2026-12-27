@@ -66,16 +66,11 @@ BOOK = (
 def test_periods_declaration_defaults_templates_and_doctor_warning() -> None:
     assert config.leer_preferencias(texto="").periods == ()
     assert config.leer_preferencias(texto=BOOK).periods == ("turno", "descanso")
-    for book in (
-        TEMPLATE / "LIBRO-DE-ESTILO.md",
-        RAIZ_REPO / "docs" / "tutorial-pyme" / "vault-inicial" / "LIBRO-DE-ESTILO.md",
-    ):
-        text = book.read_text("utf-8")
-        assert config.leer_preferencias(texto=text).periods[:2] == (
-            "semana laboral",
-            "fin de semana",
-        )
     template = (TEMPLATE / "LIBRO-DE-ESTILO.md").read_text("utf-8")
+    assert config.leer_preferencias(texto=template).periods == (
+        "semana laboral",
+        "fin de semana",
+    )
     old = "\n".join(x for x in template.splitlines() if not x.startswith("periods:"))
     revision = revisar_stylebook(old, template)
     assert revision.aviso and "`periods`" in revision.salida

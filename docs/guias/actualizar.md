@@ -1,12 +1,12 @@
 ---
 type: "Guide"
-title: "Actualizar TUKU"
+title: "Actualizar Tuku"
 description: "Guía que sigue un agente para actualizar un vault sin perder lo que su autor cambió: comparar, pedir permiso, aplicar, fusionar y verificar."
 ---
 
-# Actualizar TUKU
+# Guía del agente: actualizar Tuku
 
-Esta guía la sigues tú, el agente, con la persona presente. Lee la que viene en la descarga nueva (`tuku-instalador/docs/guias/actualizar.md`), no la del vault. Antes de escribir en el vault, explica qué cambiará y espera el sí.
+Esta guía la sigues tú, el agente, con la persona presente. La página para personas es [Actualizar](../actualizar.md). Lee la que viene en la descarga nueva (`tuku-instalador/docs/guias/actualizar.md`), no la del vault. Antes de escribir en el vault, explica qué cambiará y espera el sí.
 
 ## 1. Preparar
 
@@ -35,11 +35,11 @@ Compara cada archivo de producto en tres versiones (el original que se instaló,
 
 | Dice | Qué significa |
 | --- | --- |
-| `reemplaza`, `agrega`, `retira` | Cambió TUKU y el autor no: se aplica solo |
-| `conserva` | Cambió el autor y TUKU no: queda como está |
+| `reemplaza`, `agrega`, `retira` | Cambió Tuku y el autor no: se aplica solo |
+| `conserva` | Cambió el autor y Tuku no: queda como está |
 | `fusionar` | Cambiaron los dos: lo resuelves con el autor |
 
-Los archivos que creó el autor, `PIZARRA.md`, `TAREAS.md`, `APRENDIDO.md` y las bitácoras quedan fuera. `doctor.py` siempre vuelve al de TUKU.
+Los archivos que creó el autor, `PIZARRA.md`, `TAREAS.md`, `APRENDIDO.md` y las bitácoras quedan fuera. `doctor.py` siempre vuelve al de Tuku.
 
 Cuéntale a la persona el resumen con sus palabras.
 
@@ -57,13 +57,13 @@ La salida nombra la carpeta de respaldo. En `antes/` está cada archivo como est
 
 Cada archivo `fusionar` sigue en el vault como lo dejó el autor. Uno por uno:
 
-1. Mira qué cambió el autor (del `.original` al vault) y qué cambió TUKU (del `.original` al `.nuevo`).
-2. Propón el resultado: lo nuevo de TUKU conservando la intención del autor. Si los dos cambian lo mismo, pregunta cuál vale.
+1. Mira qué cambió el autor (del `.original` al vault) y qué cambió Tuku (del `.original` al `.nuevo`).
+2. Propón el resultado: lo nuevo de Tuku conservando la intención del autor. Si los dos cambian lo mismo, pregunta cuál vale.
 3. Escribe con su sí.
 
-Sin `.nuevo`, TUKU retiró el archivo: pregunta si se borra. Sin `.original`, los dos lo crearon o no se pudo comparar: muestra las diferencias.
+Sin `.nuevo`, Tuku retiró el archivo: pregunta si se borra. Sin `.original`, los dos lo crearon o no se pudo comparar: muestra las diferencias.
 
-En `LIBRO-DE-ESTILO.md` mandan los capítulos `El autor` y `Capacidad y restricciones` y los valores de la persona; de TUKU entran las reglas nuevas.
+En `LIBRO-DE-ESTILO.md` mandan los capítulos `El autor` y `Capacidad y restricciones` y los valores de la persona; de Tuku entran las reglas nuevas.
 
 En `tuku/pyproject.toml` la línea `version` es la del `.nuevo`. Si cambiaron las dependencias, corre `uv lock --project RUTA-DEL-VAULT/tuku`.
 
@@ -89,12 +89,12 @@ Si hay un error nuevo, muéstralo tal cual y ofrece volver atrás copiando `ante
 
 ## 7. Cerrar
 
-Una falla de TUKU se arregla en su repositorio y llega con otra actualización: el `tuku/src/` del vault queda como lo entrega TUKU.
+Una falla de Tuku se arregla en su repositorio y llega con otra actualización: el `tuku/src/` del vault queda como lo entrega Tuku.
 
 Informa en breve, con las palabras de la persona:
 
 - la versión anterior, la nueva y dónde quedó el respaldo;
-- lo que se fusionó y los archivos que dicen `conserva`, por si alguna mejora conviene proponerla a TUKU;
+- lo que se fusionó y los archivos que dicen `conserva`, por si alguna mejora conviene proponerla a Tuku;
 - dónde dudaste, qué falló y qué hiciste a mano: con eso se mejora esta guía.
 
 Ofrece borrar `tuku-instalador/`.

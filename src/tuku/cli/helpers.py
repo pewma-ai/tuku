@@ -18,7 +18,7 @@ from tuku.resultado import Resultado
 EXITO = 0
 RECHAZO = 1  # el comando entendió y se negó por el estado del vault
 USO = 2  # reservado a argparse
-ENTORNO = 3  # la instalación de TUKU no está donde debería
+ENTORNO = 3  # la instalación de Tuku no está donde debería
 
 Handler = Callable[[argparse.Namespace], int]
 Subparsers = Any
@@ -80,7 +80,7 @@ def cuerpo_de_la_nota(args: argparse.Namespace) -> str | None:
     """De dónde sale el cuerpo: la línea de comandos, o un archivo (`-` es `stdin`).
 
     Se queda en el CLI porque es una decisión sobre cómo llegó el texto, no
-    sobre qué hace TUKU con él.
+    sobre qué hace Tuku con él.
 
     `stdin` se lee solo cuando lo piden: `isatty()` en falso no dice que haya
     datos, dice que no es una terminal. Contra un pipe vacío el comando se
