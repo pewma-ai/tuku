@@ -57,5 +57,5 @@ Sesión de `tuku agents work` (segundo plano): seguir sus instrucciones, no esta
 | **Siempre** | Redactar archivos de consumo de agentes (`AGENTS.md`, [`tuku/agents/`](tuku/agents/)) en estilo telegráfico, con verbos concretos y enlaces Markdown a toda ruta existente. |
 | **Preguntar antes** | Cambios masivos en bloque (archivos, ámbitos, notas, pendientes): detener, avisar en [`PIZARRA.md`](tuku/agents/PIZARRA.md) (o directo si ⚡️). |
 | **Nunca** | Editar fuera del alcance autorizado por el usuario. |
-| **Nunca** | Tocar [`reportes/bitacoras/`](reportes/bitacoras/) ni editar a mano vistas derivadas ([`index.md`](index.md), [`notas/index.md`](notas/index.md), [`ambitos/RESUMEN-AMBITOS.md`](ambitos/RESUMEN-AMBITOS.md), bloques autogenerados). |
+| **Nunca** | Tocar `reportes/bitacoras/` ni editar a mano vistas derivadas ([`index.md`](index.md), `notas/index.md`, [`ambitos/RESUMEN-AMBITOS.md`](ambitos/RESUMEN-AMBITOS.md), bloques autogenerados). |
 | **Nunca** | Guardar contraseñas, claves o tokens en el vault. |
