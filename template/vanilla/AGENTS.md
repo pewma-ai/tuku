@@ -44,7 +44,7 @@ Sesión de `tuku agents work` (segundo plano): seguir sus instrucciones, no esta
 - **OKF 0.3:** empezar por [`index.md`](index.md) ([spec](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md)). Leer frontmatter (`type`, `description`) antes del cuerpo.
 - **Front matter:** valores de texto entre comillas; listas en una sola línea (`keywords: ["a", "b"]`).
 - **Autoría:** archivos nuevos de agentes llevan `generated: { by: "agent:<agente>", at: AAAA-MM-DD }` (minúsculas) y `x-tuku-authors: ["agent:<agente>"]`. Ediciones posteriores solo agregan a `x-tuku-authors` sin repetir; `generated` no se toca. Si faltan claves, no suponer: avisar en [`PIZARRA.md`](tuku/agents/PIZARRA.md).
-- **Ámbitos:** `x-tuku-focus` (meta propia, máx. 30 palabras, `tuku scope update NOMBRE --focus "frase"`) y `x-tuku-status` (`activo` | `en espera` | `pausado`, ratifica usuario).
+- **Ámbitos:** `x-tuku-focus` (meta propia, máx. 30 palabras, `tuku scope update NOMBRE --focus "frase"`) y `x-tuku-status` (vacío | `permanente` | `activo` | `pausado`, ratifica usuario; `permanente` = temas siempre prendidos, ej. `salud`, `hijos`).
 - **[`AHORA.md`](AHORA.md):** `x-tuku-priorities` lista los ámbitos priorizados; refrescar con `tuku regenerate`.
 
 ## Límites

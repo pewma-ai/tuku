@@ -215,7 +215,7 @@ def crear(
             if agent:
                 authorship += f'x-tuku-authors: ["agent:{agent}"]\n'
         base = (
-            f"---\ntype: Scope\nkeywords: [{lista}]\n{authorship}---\n"
+            f'---\ntype: Scope\nkeywords: [{lista}]\nx-tuku-status: "activo"\n{authorship}---\n'
             f"# {valor}\n\n![[{rel}#^{valor}]]\n"
         )
         ahora_file = vault / "AHORA.md"

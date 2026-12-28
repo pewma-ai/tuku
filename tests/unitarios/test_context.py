@@ -80,11 +80,11 @@ def test_entry_lee_los_dias_desde_since_tambien_en_un_ciclo_cerrado(vault: Path)
     ), "regenerate renames the legacy key of AHORA.md"
 
     salida = context.del_vault(vault, "entry", "3", now=AHORA).mensaje
-    assert "> [!important] Estoy en turno" in salida
+    assert "> [!attention] Estoy en turno" in salida
     assert "[ambito: colegio-los-robles]" in salida
     assert "ambitos/colegio-los-robles/colegio-los-robles.md" not in salida
-    assert "> [!warning]- Pendientes atrasados" in salida
-    assert salida.index("> [!important] Estoy en turno") < salida.index(
+    assert "> [!danger]- Pendientes atrasados" in salida
+    assert salida.index("> [!attention] Estoy en turno") < salida.index(
         "## Miércoles 12 de agosto"
     )
     assert "## Domingo 9 de agosto" in salida

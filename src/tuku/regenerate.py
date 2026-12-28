@@ -226,7 +226,7 @@ _ENCABEZADO_AMBITOS = (
 
 
 _VENTANA = re.compile(
-    r"^> \[(?:!todo\][+-]? Pendientes de |!warning\][+-]? Pendientes atrasados"
+    r"^> \[(?:!todo\][+-]? Pendientes de |!(?:warning|danger)\][+-]? Pendientes atrasados"
     r"|!tip\][+-]? Pendientes de hoy)"
 )
 
@@ -313,7 +313,7 @@ def region_de_la_ventana(
             bloques.append("")
         bloques.extend(
             [
-                "> [!warning]- Pendientes atrasados",
+                "> [!danger]- Pendientes atrasados",
                 "> <!-- Autogenerado desde PENDIENTES.md -->",
                 *(f"> {x}" for x in atrasados),
             ]
@@ -343,7 +343,7 @@ def _fin_de_seccion(lineas: list[str], ini: int) -> int:
     )
 
 
-_MODO = re.compile(r"^>\s*\[!(?:important|info)\][+-]?\s*Estoy en\b", re.IGNORECASE)
+_MODO = re.compile(r"^>\s*\[!(?:attention|important|info)\][+-]?\s*Estoy en\b", re.IGNORECASE)
 _PLAN = re.compile(r"^>\s*\[!abstract\][+-]?\s*Plan\s*$", re.IGNORECASE)
 _REPORT_NAME = re.compile(
     r"^(?P<start>\d{4}-\d{2}-\d{2})(?:_\d{4}-\d{2}-\d{2})?[-_](?P<period>.+)\.md$"
@@ -486,13 +486,13 @@ def _con_el_modo(
         del pre[k:j]
     if modo:
         if focus_lines:
-            header = f"> [!important] Estoy en {modo}. Prioridades:"
+            header = f"> [!attention] Estoy en {modo}. Prioridades:"
             extras = [
                 "> <!-- Autogenerado desde el foco de cada ámbito priorizado -->",
                 *(f"> {line}" for line in focus_lines),
             ]
         else:
-            header = f"> [!important] Estoy en {modo}"
+            header = f"> [!attention] Estoy en {modo}"
             extras = []
         bloque = [header, *extras]
     else:
@@ -714,6 +714,13 @@ def vault_scope_meta(vault: Path) -> dict[str, ScopeMeta]:
     return meta
 
 
+_CALLOUT_POR_ESTADO: dict[str, str] = {
+    "pausado": "quote",
+    "activo": "attention",
+    "permanente": "example",
+}
+
+
 def _meta_blocks(meta: ScopeMeta) -> list[str]:
     """Summary blocks rendered under `## <scope>` and outside the todo callout."""
     blocks: list[str] = []
@@ -729,8 +736,9 @@ def _meta_blocks(meta: ScopeMeta) -> list[str]:
             heading = f"({meta.status.capitalize()})"
         else:
             heading = f"Foco: {meta.focus}"
+        tipo = _CALLOUT_POR_ESTADO.get(meta.status.lower(), "important")
         blocks.append(
-            f"> [!important] {heading}\n"
+            f"> [!{tipo}] {heading}\n"
             "> <!-- Autogenerado desde el frontmatter del ámbito -->"
         )
     return blocks

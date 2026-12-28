@@ -57,7 +57,7 @@ def test_vistas_en_ahora_pone_callouts_de_periodo_y_atrasados() -> None:
     assert "x-tuku-priorities: [tuku, personal, externo]" in nuevo
     assert "x-tuku-focus-scopes" not in nuevo
     esperado_periodo = (
-        "> [!important] Estoy en turno. Prioridades:\n"
+        "> [!attention] Estoy en turno. Prioridades:\n"
         "> <!-- Autogenerado desde el foco de cada ámbito priorizado -->\n"
         "> - [tuku](ambitos/tuku/tuku.md): cerrar v0.2\n"
         "> - [personal](ambitos/personal/personal.md)\n"
@@ -70,7 +70,7 @@ def test_vistas_en_ahora_pone_callouts_de_periodo_y_atrasados() -> None:
         "> - *(Ago/10 14:00)* enviar informe" in nuevo
     )
     assert (
-        "> [!warning]- Pendientes atrasados\n"
+        "> [!danger]- Pendientes atrasados\n"
         "> <!-- Autogenerado desde PENDIENTES.md -->\n"
         "> - *(Ago/05)* pagar patente" in nuevo
     )
@@ -82,7 +82,7 @@ def test_vistas_en_ahora_pone_callouts_de_periodo_y_atrasados() -> None:
     assert (
         nuevo.index(esperado_periodo)
         < nuevo.index("> [!tip] Pendientes de hoy: ¡A por ello!")
-        < nuevo.index("> [!warning]- Pendientes atrasados")
+        < nuevo.index("> [!danger]- Pendientes atrasados")
         < nuevo.index("> [!todo]- Pendientes de los próximos 7 días")
     )
     assert nuevo.count("enviar informe") == 1
@@ -93,7 +93,7 @@ def test_vistas_en_ahora_pone_callouts_de_periodo_y_atrasados() -> None:
     resumen = documento_ambitos(pendientes, ["tuku", "personal"], metadata=meta)
     assert (
         "## tuku\n\n"
-        "> [!important] (Activo): cerrar v0.2\n"
+        "> [!attention] (Activo): cerrar v0.2\n"
         "> <!-- Autogenerado desde el frontmatter del ámbito -->\n\n> [!todo]" in resumen
     )
     meta_solo_estado = {**meta, "personal": scope_meta("---\nx-tuku-status: pausado\n---\n")}
@@ -102,8 +102,15 @@ def test_vistas_en_ahora_pone_callouts_de_periodo_y_atrasados() -> None:
     )
     assert (
         "## personal\n\n"
-        "> [!important] (Pausado)\n"
+        "> [!quote] (Pausado)\n"
         "> <!-- Autogenerado desde el frontmatter del ámbito -->\n\n> [!todo]" in resumen_estado
+    )
+    meta_perm = {**meta, "personal": scope_meta("---\nx-tuku-status: permanente\n---\n")}
+    resumen_perm = documento_ambitos(pendientes, ["tuku", "personal"], metadata=meta_perm)
+    assert (
+        "## personal\n\n"
+        "> [!example] (Permanente)\n"
+        "> <!-- Autogenerado desde el frontmatter del ámbito -->\n\n> [!todo]" in resumen_perm
     )
     assert "## personal\n\n> [!todo]" in resumen
     assert "draft" not in resumen
@@ -135,7 +142,7 @@ def test_el_plan_del_periodo_es_el_primer_callout_y_va_plegado() -> None:
         "> <!-- Autogenerado desde "
         "reportes/periodos/2026-08-10_2026-08-16_semana-laboral.md -->\n"
         "> ![[reportes/periodos/2026-08-10_2026-08-16_semana-laboral#Plan]]\n\n"
-        "> [!important] Estoy en semana laboral"
+        "> [!attention] Estoy en semana laboral"
     )
     assert callout in nuevo
     assert vistas_en_ahora(nuevo, pendientes, hoy=hoy, reportes=reportes) == nuevo

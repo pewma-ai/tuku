@@ -126,6 +126,9 @@ def test_el_documento_de_ambitos_sigue_el_arbol_y_cada_callout_lleva_solo_lo_suy
     vault: Path,
 ) -> None:
     _con_faena(vault)
+    assert 'x-tuku-status: "activo"' in _leer(
+        vault, "ambitos", "faena", "faena-ai", "faena-ai.md"
+    )
     assert _callouts(vault)["faena-ai"] == [
         "> [!todo] Pendientes en **faena / faena-ai** ^faena-ai",
     ], "un ámbito sin pendientes lleva solo el título"
