@@ -274,7 +274,6 @@ def run(*, seed: int | None, profile: str | None, published: bool, ask: Ask = cl
         "nombre",
         "biografia",
         "tema_vetado",
-        "palabra_vetada",
         "hecho_de_hoy",
         "compromiso",
     )
