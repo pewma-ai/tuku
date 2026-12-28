@@ -5,8 +5,8 @@ downloaded delivery tree. From the repository, `uv run python -m tuku.install DE
 builds that tree first. It is how every new vault is created. `DESTINO` may be the
 folder that holds the downloaded `tuku-instalador/`.
 
-**Qué lee y escribe:** lee el paquete; escribe `DESTINO`, vacío o
-con solo el instalador y configuración de herramientas,
+**Qué lee y escribe:** lee el paquete; escribe en `DESTINO`, que puede tener otros
+archivos y no pisa ninguno,
 `~/.tuku/originales/<versión>/` y `~/.tuku/bin/`.
 **A mano:** copiar el paquete a esas dos rutas y agregar el día de hoy a `AHORA.md`.
 """

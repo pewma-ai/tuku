@@ -39,13 +39,7 @@ MESES = [
 
 
 class DestinoNoVacio(Exception):
-    """El directorio destino ya tiene contenido y no se pidió `force`."""
-
-
-#: What a destination may already hold: the downloaded installer and tool settings.
-TOLERATED = frozenset(
-    {"tuku-instalador", ".claude", ".agents", ".hermes", ".obsidian", ".git", ".DS_Store"}
-)
+    """El destino tiene archivos que el vault pisaría y no se pidió `force`."""
 
 
 class DestinoProhibido(Exception):
@@ -162,15 +156,19 @@ def _exigir_destino_permitido(destino: Path) -> None:
             )
 
 
-def _accepts(dest: Path, source: Path) -> bool:
-    """Whether `source` fits in `dest` without overwriting anything."""
-    if any(entry.name not in TOLERATED for entry in dest.iterdir()):
-        return False
-    return not any(
-        (dest / file.relative_to(source)).exists()
-        for file in source.rglob("*")
-        if file.is_file() and file.name != ".DS_Store"
-    )
+def _clashes(dest: Path, source: Path) -> list[str]:
+    """What copying `source` into `dest` would overwrite, or find as a file in the way."""
+    found: set[str] = set()
+    for file in source.rglob("*"):
+        if not file.is_file() or file.name == ".DS_Store":
+            continue
+        relative = file.relative_to(source)
+        for path in (*list(relative.parents)[-2::-1], relative):
+            taken = dest / path
+            if taken.exists() and (path == relative or not taken.is_dir()):
+                found.add(path.as_posix())
+                break
+    return sorted(found)
 
 
 def init(
@@ -187,9 +185,9 @@ def init(
 
     `source` es el árbol a copiar; sin él, `template_dir(variant, home)`.
 
-    Un directorio que solo tiene el instalador y configuración de herramientas
-    (`TOLERATED`) recibe el vault sin pisar ningún archivo. Con otro contenido se
-    rechaza con `DestinoNoVacio`, salvo `force=True`, que lo reemplaza entero. Después de
+    Un directorio con otros archivos recibe el vault sin pisar ninguno; si alguno
+    quedaría pisado se rechaza con `DestinoNoVacio`, salvo `force=True`, que reemplaza
+    el directorio entero. Después de
     copiar escribe el primer registro, «Instalé Tuku», con `now` (el reloj si no
     se da), y la inicialización en `log.md`.
     """
@@ -198,13 +196,13 @@ def init(
     _exigir_destino_permitido(destino)
     origen = source or template_dir(valor_variante, home)
 
-    if destino.exists() and any(destino.iterdir()) and (force or not _accepts(destino, origen)):
-        if not force:
-            raise DestinoNoVacio(
-                f"{destino.resolve()} ya tiene contenido. Elige una carpeta vacía, o una "
-                "que solo tenga `tuku-instalador/` y configuración que el vault no pise."
-            )
+    if force and destino.exists():
         shutil.rmtree(destino)
+    elif destino.exists() and (taken := _clashes(destino, origen)):
+        raise DestinoNoVacio(
+            f"{destino.resolve()} ya tiene archivos que el vault pisaría: {', '.join(taken)}. "
+            "Elige otra carpeta, o una subcarpeta nueva."
+        )
 
     shutil.copytree(origen, destino, dirs_exist_ok=True)
     _sembrar_primer_registro(destino, now or datetime.now())

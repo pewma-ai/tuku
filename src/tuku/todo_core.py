@@ -481,9 +481,7 @@ def _hhmm_exacto(hora: str | None) -> str | None:
     return m.group(1) if m else None
 
 
-def _posterior_a_cierre(
-    fila: Fila, cierre_dia: date | None, cierre_hora: str | None
-) -> bool:
+def _posterior_a_cierre(fila: Fila, cierre_dia: date | None, cierre_hora: str | None) -> bool:
     """Return True if `fila` was created after the closing record (new occurrence)."""
     creado_dia = fila.creado_dia
     if cierre_dia is None or creado_dia is None:

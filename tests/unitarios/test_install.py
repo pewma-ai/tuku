@@ -10,9 +10,10 @@ from pathlib import Path
 
 import pytest
 
-from tuku import _dist, archivo, install, launcher
+from tuku import _dist, archivo, doctor, init, install, launcher
 from tuku.init import DestinoNoVacio, original_dir, tuku_home
 
+REPO = Path(__file__).resolve().parent.parent.parent
 NOW = datetime(2026, 8, 10, 7, 50)
 
 
@@ -84,7 +85,7 @@ def test_install_into_the_folder_that_holds_the_installer(tmp_path: Path) -> Non
     assert installer not in {p.parent for p in archivo.vault_markdown(dest)}
 
 
-@pytest.mark.parametrize("existing", ["notas.txt", ".claude/settings.json"])
+@pytest.mark.parametrize("existing", ["AGENTS.md", ".claude/settings.json", "notas"])
 def test_install_rejects_a_folder_with_something_to_lose(tmp_path: Path, existing: str) -> None:
     file = tmp_path / "v" / existing
     file.parent.mkdir(parents=True)
@@ -94,3 +95,26 @@ def test_install_rejects_a_folder_with_something_to_lose(tmp_path: Path, existin
         install.install(tmp_path / "v", package=_package(tmp_path, "1.0"), now=NOW)
 
     assert file.read_text("utf-8") == "mío"
+
+
+def test_install_keeps_the_files_the_folder_already_has(tmp_path: Path) -> None:
+    file = tmp_path / "v" / "apuntes.md"
+    file.parent.mkdir(parents=True)
+    file.write_text("mío", "utf-8")
+
+    install.install(tmp_path / "v", package=_package(tmp_path, "1.0"), now=NOW)
+
+    assert file.read_text("utf-8") == "mío"
+    assert (tmp_path / "v" / "AHORA.md").is_file()
+
+
+def test_the_doctor_leaves_the_persons_own_files_alone(tmp_path: Path) -> None:
+    vault = tmp_path / "v"
+    (vault / "proyecto").mkdir(parents=True)
+    (vault / "apuntes.md").write_text("mío", "utf-8")
+    (vault / "proyecto" / "README.md").write_text("[x](no-existe.md)", "utf-8")
+
+    init.init(vault, home=REPO, now=NOW)
+
+    assert doctor.revisar_links(vault).sano
+    assert doctor.revisar_frontmatter(vault, tipos_validos=[]).sano
