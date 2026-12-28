@@ -57,9 +57,9 @@ def test_vistas_en_ahora_pone_callouts_de_periodo_y_atrasados() -> None:
     assert "x-tuku-priorities: [tuku, personal, externo]" in nuevo
     assert "x-tuku-focus-scopes" not in nuevo
     esperado_periodo = (
-        "> [!attention] Estoy en turno. Prioridades:\n"
+        "> [!attention] Estoy en turno. El foco de mis prioridades:\n"
         "> <!-- Autogenerado desde el foco de cada ámbito priorizado -->\n"
-        "> - [tuku](ambitos/tuku/tuku.md): Foco: cerrar v0.2\n"
+        "> - [tuku](ambitos/tuku/tuku.md): cerrar v0.2\n"
         "> - [personal](ambitos/personal/personal.md)\n"
         "> - externo"
     )

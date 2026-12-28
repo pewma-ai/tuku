@@ -208,7 +208,9 @@ def test_scope_update_fija_el_foco_sin_tocar_prioridades_de_ahora(vault: Path) -
         encoding="utf-8",
     )
     assert _tuku(vault, "scope", "update", "paranal", "--focus", "cerrar turno VLTI") == EXITO
-    assert "Prioridades:" in _ahora(vault) and "cerrar turno VLTI" in _ahora(vault)
+    assert "El foco de mis prioridades:" in _ahora(vault) and "cerrar turno VLTI" in _ahora(
+        vault
+    )
 
     antes = (pagina.read_text(encoding="utf-8"), _ahora(vault))
     assert _tuku(vault, "scope", "update", "paranal", "--focus", "cerrar turno VLTI") == EXITO
