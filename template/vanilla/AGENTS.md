@@ -35,8 +35,8 @@ Sesión de `tuku agents work` (segundo plano): seguir sus instrucciones, no esta
 
 - **Pizarra:** avisos, preguntas o mejoras de proceso en [`PIZARRA.md`](tuku/agents/PIZARRA.md) (reglas ahí). Si cambia su fecha durante el trabajo, releer y ejecutar o responder lo nuevo.
 - **Tareas:** trabajo para otro agente → fila nueva en [`TAREAS.md`](tuku/agents/TAREAS.md). Pendiente del usuario ≠ tarea de agentes.
-- **Bitácora general:** registrar tareas concretas con `tuku agents log --body "<emoji> …"` (sin flag `--agent`, telegráfico, sin editar [`BITACORA.md`](tuku/agents/BITACORA.md) a mano, sin avisar al usuario).
-- **Bitácora de agente:** tareas/sesiones >5 min → reporte en `tuku/agents/<agente>/bitacora/AAAA-MM-DD-<slug>.md` ([`template_bitacora.md`](tuku/agents/template_bitacora.md)), enlazado en [`BITACORA.md`](tuku/agents/BITACORA.md).
+- **Bitácora común de agentes:** registrar tareas concretas con `tuku agents log --body "<emoji> …"` (sin flag `--agent`, telegráfico, sin editar [`BITACORA.md`](tuku/agents/BITACORA.md) a mano, sin avisar al usuario).
+- **Bitácora individual de agente:** tareas/sesiones >5 min → reporte en `tuku/agents/<agente>/bitacora/AAAA-MM-DD-<slug>.md` ([`template_bitacora.md`](tuku/agents/template_bitacora.md)), enlazado en [`BITACORA.md`](tuku/agents/BITACORA.md).
 - **Aprendizaje:** anotar en [`APRENDIDO.md`](tuku/agents/APRENDIDO.md) solo sorpresas o fricciones accionables. Al terminar una tarea o cerrar sesión, releer tus entradas en bitácoras y [`APRENDIDO.md`](tuku/agents/APRENDIDO.md) y corregir o borrar lo impreciso o prematuro.
 
 ## Estructura y convenciones
@@ -57,5 +57,5 @@ Sesión de `tuku agents work` (segundo plano): seguir sus instrucciones, no esta
 | **Siempre** | Redactar archivos de consumo de agentes (`AGENTS.md`, [`tuku/agents/`](tuku/agents/)) en estilo telegráfico, con verbos concretos y enlaces Markdown a toda ruta existente. |
 | **Preguntar antes** | Cambios masivos en bloque (archivos, ámbitos, notas, pendientes): detener, avisar en [`PIZARRA.md`](tuku/agents/PIZARRA.md) (o directo si ⚡️). |
 | **Nunca** | Editar fuera del alcance autorizado por el usuario. |
-| **Nunca** | Tocar `reportes/bitacoras/` ni editar a mano vistas derivadas ([`index.md`](index.md), `notas/index.md`, [`ambitos/RESUMEN-AMBITOS.md`](ambitos/RESUMEN-AMBITOS.md), bloques autogenerados). |
+| **Nunca** | Tocar [`reportes/bitacoras/`](reportes/bitacoras/) ni editar a mano vistas derivadas ([`index.md`](index.md), [`notas/index.md`](notas/index.md), [`ambitos/RESUMEN-AMBITOS.md`](ambitos/RESUMEN-AMBITOS.md), bloques autogenerados). |
 | **Nunca** | Guardar contraseñas, claves o tokens en el vault. |
