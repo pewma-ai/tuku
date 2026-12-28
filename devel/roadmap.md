@@ -22,14 +22,14 @@ Una persona, un directorio local, y el agente escribe. Escribir a mano sigue sie
 
 ## Hito 2. Estrategia
 
-**Hecho:** las cadencias de calendario, el plan del período (`tuku agents plan`) y el reporte del período, que redacta el contralor por intención y ámbito.
+**Hecho:** las cadencias de calendario, el plan del período (`tuku agents plan`) y el reporte del período, que redacta el reportero por intención y ámbito.
 
 **Falta:** las [cadencias de evento](borradores/deuda-cli.md#por-implementar), los reportes de mes, trimestre y año, comprobar el criterio de salida sobre el corpus y lo pendiente del [equipo de agentes](borradores/agentes.md).
 
 La bitácora tiene el eje del tiempo; el reporte la gira al eje de los ámbitos, como `actividad/actividad.md` y el proceso `avance-semana` de mac-jpgil.
 
 - **El plan va con el reporte.** Las Desviaciones se leen contra el plan del ciclo (intención y lo que no entra), y el foco es parte de ese plan. Por eso el foco de `AHORA.md` pertenece a este hito y no al 1: en el hito 1 guía la ventana de pendientes.
-- **Lo dispara el ciclo del autor,** la semana de Andrea o el turno de Damián: es una cadencia del contralor, al abrir cada período productivo.
+- **Lo dispara el ciclo del autor,** la semana de Andrea o el turno de Damián: es una cadencia del reportero, al abrir cada período productivo.
 - **Por ámbito.** El reporte de un ámbito se puede compartir sin arrastrar lo de los demás.
 - **El reporte vive en el vault con sus wikilinks**, y el autor lo revisa. El proceso que lo envía por correo o WhatsApp es el que limpia los enlaces, con una regla determinista de `tuku`.
 

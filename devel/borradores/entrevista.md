@@ -24,10 +24,10 @@ Una pregunta los separa: si el dato cambia **qué te dice el equipo y cómo**, v
 | --- | --- | --- | --- |
 | Quién soy: nombre y a qué me dedico | El autor | todos; el nombre firma las notas (`author` en `Valores`) | **al empezar** |
 | Mis frentes: lo que ocupa mi tiempo | El autor | ASISTENTE, para ordenar por ámbito | sale de la primera respuesta |
-| Cómo me hablan: trato, largo, tecnicismos | El autor | ASISTENTE al conversar, CONTRALOR al redactar | se deduce y se confirma al cierre |
+| Cómo me hablan: trato, largo, tecnicismos | El autor | ASISTENTE al conversar, REPORTERO al redactar | se deduce y se confirma al cierre |
 | Cuánto intervienen: qué avisar, qué proponer, qué temas no tocar | El autor | ASISTENTE y ESTRATEGA | **al empezar** |
-| Mi gente: a quiénes nombro seguido | El autor | ASISTENTE y ESCRIBA | la primera vez que un nombre se repite |
-| Mi ritmo: días de trabajo y de descanso, turnos y próximo cambio | Capacidad | `tuku` (`periods`, `period_starts`), CONSERJE, CONTRALOR | **al empezar** |
+| Mi gente: a quiénes nombro seguido | El autor | ASISTENTE y ESCRIBIENTE | la primera vez que un nombre se repite |
+| Mi ritmo: días de trabajo y de descanso, turnos y próximo cambio | Capacidad | `tuku` (`periods`, `period_starts`), CONSERJE, REPORTERO | **al empezar** |
 | Mis horas: cuántas tengo de verdad y a qué hora | Capacidad | ESTRATEGA, para que el plan quepa | al preparar el primer plan |
 | Lo que ya está tomado: traslados, hijos, reuniones fijas | Capacidad | ESTRATEGA | al preparar el primer plan |
 | Lo intocable: días u horas en que no se propone nada | Capacidad | ESTRATEGA y ASISTENTE | la primera vez que algo caiga en un descanso |
