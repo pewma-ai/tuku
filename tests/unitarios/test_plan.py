@@ -147,26 +147,28 @@ def test_open_writes_only_the_row_at_the_first_horizon() -> None:
     plan = change(plan_open())
     assert "AHORA.md" not in plan.files, "abrir no escribe registro en la bitácora"
     assert rows(plan.files["PENDIENTES.md"]) == [
-        f"| esta semana |  | 2026-08-11 |  | {PERSONAL} | pagar la patente |"
+        f"| esta semana |  | 2026-08-11 14:20 |  | {PERSONAL} | pagar la patente |"
     ]
     assert plan.message == "pendiente abierto en «esta semana»: pagar la patente"
     assert plan.regenerate == ("AHORA.md", "PENDIENTES.md")
 
     quincena = state(horizons=("esta quincena", "este mes"))
     plan = change(plan_open(quincena, body="x", scope=None))
-    assert rows(plan.files["PENDIENTES.md"]) == ["| esta quincena |  | 2026-08-11 |  |  | x |"]
+    assert rows(plan.files["PENDIENTES.md"]) == [
+        "| esta quincena |  | 2026-08-11 14:20 |  |  | x |"
+    ]
 
 
 def test_open_without_day_or_hour_is_now_and_due_sets_the_date_horizon() -> None:
     plan = change(plan_open(day=None, hour=None))
     assert "AHORA.md" not in plan.files
     assert rows(plan.files["PENDIENTES.md"]) == [
-        f"| esta semana |  | 2026-08-12 |  | {PERSONAL} | pagar la patente |"
+        f"| esta semana |  | 2026-08-12 09:00 |  | {PERSONAL} | pagar la patente |"
     ]
 
     con_fecha = change(plan_open(hour="21:30", due="2026-08-13"))
     assert rows(con_fecha.files["PENDIENTES.md"]) == [
-        f"| con fecha | 2026-08-13 | 2026-08-11 |  | {PERSONAL} | pagar la patente |"
+        f"| con fecha | 2026-08-13 | 2026-08-11 21:30 |  | {PERSONAL} | pagar la patente |"
     ]
     assert con_fecha.warnings == ()
 
@@ -360,7 +362,7 @@ def test_a_record_before_the_window_goes_to_the_logbook_of_its_year_with_its_lin
     plan = change(plan_open(day=ANTIGUO, hour="14:20"))
     assert list(plan.files) == ["PENDIENTES.md"], "abrir no escribe registro en la bitácora"
     assert rows(plan.files["PENDIENTES.md"]) == [
-        f"| esta semana |  | 2026-07-01 |  | {PERSONAL} | pagar la patente |"
+        f"| esta semana |  | 2026-07-01 14:20 |  | {PERSONAL} | pagar la patente |"
     ]
 
     st = State(TREE, logbook=LOGBOOK, history={SEMANA: BITACORA})

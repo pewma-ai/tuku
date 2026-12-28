@@ -11,7 +11,7 @@ import re
 import unicodedata
 from collections.abc import Mapping
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 from tuku import link
 
@@ -100,9 +100,15 @@ class Fila:
     def creado_dia(self) -> date | None:
         """El día en que se abrió, o `None` si la fila no lo lleva o no se lee."""
         try:
-            return date.fromisoformat(self.creado.strip()) if self.creado.strip() else None
+            return date.fromisoformat(self.creado.split()[0]) if self.creado.strip() else None
         except ValueError:
             return None
+
+    @property
+    def creado_hora(self) -> str | None:
+        """The `HH:MM` time when the row was created, if present."""
+        parts = self.creado.split()
+        return parts[1] if len(parts) == 2 else None
 
     @property
     def dia(self) -> date | None:
@@ -323,7 +329,7 @@ def abrir(
     *,
     horizon: str | None = None,
     due: str = "",
-    created: date,
+    created: date | datetime | str,
     escalera: tuple[str, ...] = ESCALERA,
     rutas: Mapping[str, str] | None = None,
     autor: str = "",
@@ -333,16 +339,22 @@ def abrir(
     `spec/pendientes.md`: todo pendiente nuevo va a la tabla única de
     `PENDIENTES.md`, ordenado por escalón y por fecha.
 
-    `created` es el día en que se prometió (`--at`) y queda escrito en `Creado`
-    para siempre.
+    `created` es cuándo se prometió (`AAAA-MM-DD HH:MM` o `AAAA-MM-DD`) y queda
+    escrito en `Creado` para siempre.
 
     Si el detalle ya existe no duplica la fila: un registro repetido en la
     bitácora no abre dos veces el mismo pendiente.
     """
+    if isinstance(created, datetime):
+        creado_str = created.strftime("%Y-%m-%d %H:%M")
+    elif isinstance(created, date):
+        creado_str = created.isoformat()
+    else:
+        creado_str = created.strip()
     fila = Fila(
         horizonte=canonico(horizon or escalera[0], escalera),
         vence=due.strip(),
-        creado=created.isoformat(),
+        creado=creado_str,
         ambito=marca.ambito,
         cuerpo=marca.cuerpo,
         autor=autor.strip(),
@@ -461,6 +473,32 @@ class ConsecuenciaPendiente:
         )
 
 
+def _hhmm_exacto(hora: str | None) -> str | None:
+    """Extract an exact leading `HH:MM` from `hora`, or `None` if vague or empty."""
+    if not hora:
+        return None
+    m = re.match(r"^(\d{2}:\d{2})", hora.strip())
+    return m.group(1) if m else None
+
+
+def _posterior_a_cierre(
+    fila: Fila, cierre_dia: date | None, cierre_hora: str | None
+) -> bool:
+    """Return True if `fila` was created after the closing record (new occurrence)."""
+    creado_dia = fila.creado_dia
+    if cierre_dia is None or creado_dia is None:
+        return False
+    if creado_dia > cierre_dia:
+        return True
+    if creado_dia < cierre_dia:
+        return False
+    ch = _hhmm_exacto(cierre_hora)
+    fh = _hhmm_exacto(fila.creado_hora)
+    if fh is not None and ch is not None:
+        return fh >= ch
+    return fila.dia is not None and fila.dia > cierre_dia
+
+
 def sin_consecuencia(
     ahora: str, pendientes: str, hoy: date | None = None
 ) -> list[ConsecuenciaPendiente]:
@@ -470,6 +508,9 @@ def sin_consecuencia(
     escrito a mano en `AHORA.md`, sin pasar por `tuku todo close`, deja la fila
     del pendiente abierta en la tabla mientras el registro dice que ya se hizo.
     Nada lo delata al leerlo; solo cruzando los dos archivos aparece.
+
+    Una fila creada después del cierre (p. ej. la siguiente ocurrencia abierta
+    por una cadencia) no es un cierre sin consecuencia.
 
     `hoy` fecha los días de `AHORA.md`.
     """
@@ -488,8 +529,14 @@ def sin_consecuencia(
                     m.cuerpo, m.marca, m.ambito, dia, hora.group("hora") if hora else None
                 )
             )
-    en_tabla = {clave(c) for c in cuerpos(pendientes)}
-    return [c for c in ubicadas if c.marca == CIERRA and clave(c.cuerpo) in en_tabla]
+    en_tabla = {clave(f.cuerpo): f for f in filas(pendientes)}
+    return [
+        c
+        for c in ubicadas
+        if c.marca == CIERRA
+        and (fila := en_tabla.get(clave(c.cuerpo))) is not None
+        and not _posterior_a_cierre(fila, c.dia, c.hora)
+    ]
 
 
 def duplicados(pendientes: str) -> list[str]:

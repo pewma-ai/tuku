@@ -175,18 +175,41 @@ def avisos_de_plazo(
     return ()
 
 
-def is_registered(logbook: str, mark: Marca) -> bool:
-    """Whether `logbook` already has a record with this mark and body, on any day.
+def is_registered(
+    logbook: str,
+    mark: Marca,
+    *,
+    day: date | None = None,
+    today: date | None = None,
+) -> bool:
+    """Whether `logbook` already has a record with this mark and body.
 
-    It makes `cerrar_en_vault` idempotent: the match is by `clave`, so an extra
-    or missing link does not make another record.
+    When `day` is given, only checks that day so recurring pendings (cadences)
+    closed on an earlier date still record their new closure on `day`.
     """
-    return any(
-        (m := parsear(line)) is not None
-        and m.marca == mark.marca
-        and clave(m.cuerpo) == clave(mark.cuerpo)
-        for line in logbook.splitlines()
-    )
+    if day is None:
+        return any(
+            (m := parsear(line)) is not None
+            and m.marca == mark.marca
+            and clave(m.cuerpo) == clave(mark.cuerpo)
+            for line in logbook.splitlines()
+        )
+    from tuku.ahora import dias
+
+    fechas = {i: fecha for i, _, fecha in dias(logbook, today)}
+    actual: date | None = None
+    for i, line in enumerate(logbook.splitlines()):
+        if i in fechas:
+            actual = fechas[i]
+        if actual != day:
+            continue
+        if (
+            (m := parsear(line)) is not None
+            and m.marca == mark.marca
+            and clave(m.cuerpo) == clave(mark.cuerpo)
+        ):
+            return True
+    return False
 
 
 def plan_open(
@@ -222,12 +245,21 @@ def plan_open(
     escalera = escalera_de(state.horizons)
     horizon = CON_FECHA if due else canonico(horizon or escalera[0], escalera)
 
+    if day is None:
+        created: date | datetime | str = (
+            f"{now.date().isoformat()} {link.hhmm(hour)}" if hour else now
+        )
+    elif hour is not None:
+        created = f"{day.isoformat()} {link.hhmm(hour)}"
+    else:
+        created = day
+
     rows = abrir(
         state.todo,
         marca,
         horizon=horizon,
         due=due,
-        created=day or now.date(),
+        created=created,
         escalera=escalera,
         rutas=state.tree.paths,
         autor=state.author,
@@ -346,7 +378,7 @@ def plan_close(
     donde = archive.text_for(
         logbook, state.history, day=when, today=now.date(), weeks=state.weeks
     )
-    if not is_registered(donde, marca):
+    if not is_registered(donde, marca, day=when, today=now.date()):
         linea = componer(
             hora=hour or ("" if day is not None else now.strftime("%H:%M")),
             scope=scope if scope is not None else found,

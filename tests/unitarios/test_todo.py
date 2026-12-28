@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import sys
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -410,3 +410,134 @@ def test_actualizar_cambia_due_horizon_scope_reordena_y_es_idempotente() -> None
     assert res3.row is not None
     assert res3.row.ambito == "bodega" and res3.row.vence == "2026-08-10"
     assert "[bodega](ambitos/bodega/bodega.md)" in res3.text
+
+
+# --- Creado con hora, cadencias y cierres recurrentes ------------------------
+
+
+def test_creado_acepta_fecha_con_hora_y_retrocompatibilidad_solo_fecha() -> None:
+    marca = todo.Marca(todo.ABRE, "personal", "revisar OSS")
+    con_hora = todo.abrir(VACIA, marca, created=datetime(2026, 8, 5, 14, 20))
+    (fila_h,) = todo.filas(con_hora)
+    assert fila_h.creado == "2026-08-05 14:20"
+    assert fila_h.creado_dia == date(2026, 8, 5)
+    assert fila_h.creado_hora == "14:20"
+    assert todo.plazo(fila_h, HOY) == date(2026, 8, 12)
+    assert not todo.atrasada(fila_h, date(2026, 8, 12))
+    assert todo.atrasada(fila_h, date(2026, 8, 13))
+
+    solo_fecha = todo.abrir(VACIA, marca, created=date(2026, 8, 5))
+    (fila_d,) = todo.filas(solo_fecha)
+    assert fila_d.creado == "2026-08-05"
+    assert fila_d.creado_dia == date(2026, 8, 5)
+    assert fila_d.creado_hora is None
+    assert todo.plazo(fila_d, HOY) == date(2026, 8, 12)
+
+    como_str = todo.abrir(VACIA, marca, created="2026-08-05 09:15")
+    (fila_s,) = todo.filas(como_str)
+    assert fila_s.creado == "2026-08-05 09:15"
+    assert fila_s.creado_hora == "09:15"
+
+
+def test_sin_consecuencia_distingue_reapertura_de_cadencia_de_cierre_a_mano() -> None:
+    ahora = (
+        "---\nfrom: 2026-08-10\nto: 2026-08-16\n---\n"
+        "## Martes 11 de agosto\n"
+        f"- {P}: (09:00) **Pendiente:** ~~revisar OSS~~ listo\n"
+        f"- {P}: (10:00) **Pendiente:** ~~comprar pasaje Turbus~~ comprado\n"
+        f"- {P}: (11:00) **Pendiente:** ~~pagar luz~~ pagada\n"
+        f"- {P}: (12:00) **Pendiente:** ~~enviar informe~~ enviado\n"
+    )
+    # Same day, equal or later hour (OSS cadence reopened after closure) -> not flagged
+    tabla_mismo_dia_igual = _con(
+        f"| esta semana |  | 2026-08-11 09:00 |  | {P} | revisar OSS |"
+    )
+    tabla_mismo_dia_despues = _con(
+        f"| esta semana |  | 2026-08-11 09:05 |  | {P} | revisar OSS |"
+    )
+    assert todo.sin_consecuencia(ahora, tabla_mismo_dia_igual) == []
+    assert todo.sin_consecuencia(ahora, tabla_mismo_dia_despues) == []
+
+    # Later day (Turbus cadence reopened next day) -> not flagged
+    tabla_dia_siguiente = _con(
+        f"| con fecha | 2026-08-18 | 2026-08-12 08:00 |  | {P} | comprar pasaje Turbus |"
+    )
+    assert todo.sin_consecuencia(ahora, tabla_dia_siguiente) == []
+
+    # Legacy row without hour, created same day, with future due date -> not flagged
+    tabla_legacy_futuro = _con(
+        f"| con fecha | 2026-08-18 | 2026-08-11 |  | {P} | comprar pasaje Turbus |"
+    )
+    assert todo.sin_consecuencia(ahora, tabla_legacy_futuro) == []
+
+    # Hand-written closure of row created earlier (previous day or earlier same day) -> flagged
+    tabla_previos = _con(
+        f"| esta semana |  | 2026-08-10 18:00 |  | {P} | pagar luz |",
+        f"| esta semana |  | 2026-08-11 08:30 |  | {P} | enviar informe |",
+    )
+    faltantes = todo.sin_consecuencia(ahora, tabla_previos)
+    assert [(c.cuerpo, c.marca) for c in faltantes] == [
+        ("pagar luz", todo.CIERRA),
+        ("enviar informe", todo.CIERRA),
+    ]
+
+
+def test_is_registered_y_plan_close_permiten_cierres_recurrentes_en_dias_distintos() -> None:
+    from tuku.plan import Change, State
+    from tuku.scope_tree import Tree
+
+    logbook = (
+        "---\ntype: Logbook\nfrom: 2026-08-10\nto: 2026-08-16\n---\n\n# Actividad diaria\n\n"
+        "## Martes 11 de agosto\n\n"
+        f"- {P}: (10:00) **Pendiente:** ~~comprar pasaje Turbus~~ ida\n\n"
+        "## Miércoles 12 de agosto\n\n"
+    )
+    marca = todo.Marca(todo.CIERRA, "personal", "comprar pasaje Turbus")
+    hoy = date(2026, 8, 12)
+
+    assert todo.is_registered(logbook, marca, day=date(2026, 8, 11), today=hoy)
+    assert not todo.is_registered(logbook, marca, day=date(2026, 8, 12), today=hoy)
+
+    tree = Tree(
+        Path("/v"),
+        frozenset({"personal"}),
+        {"personal": "ambitos/personal/personal.md"},
+        frozenset({"personal"}),
+    )
+    tabla_reabierta = _con(
+        f"| con fecha | 2026-08-13 | 2026-08-12 08:00 |  | {P} | comprar pasaje Turbus |"
+    )
+
+    # Idempotent on the same day (2026-08-11)
+    st_mismo_dia = State(tree, logbook=logbook, todo=VACIA)
+    mismo_dia = todo.plan_close(
+        st_mismo_dia,
+        body="comprar pasaje Turbus",
+        scope=None,
+        day=date(2026, 8, 11),
+        hour="10:30",
+        now=datetime(2026, 8, 12, 9, 0),
+    )
+    assert isinstance(mismo_dia, Change)
+    assert mismo_dia.files["AHORA.md"] == logbook
+
+    # New closure on a later day (2026-08-12) writes the entry and removes the reopened row
+    st_dia_siguiente = State(tree, logbook=logbook, todo=tabla_reabierta)
+    nuevo_cierre = todo.plan_close(
+        st_dia_siguiente,
+        body="comprar pasaje Turbus",
+        scope=None,
+        day=date(2026, 8, 12),
+        hour="11:15",
+        now=datetime(2026, 8, 12, 11, 15),
+        reason="vuelta",
+    )
+    assert isinstance(nuevo_cierre, Change)
+    assert todo.filas(nuevo_cierre.files["PENDIENTES.md"]) == []
+    assert (
+        f"- {P}: (11:15) **Pendiente:** ~~comprar pasaje Turbus~~ vuelta"
+        in nuevo_cierre.files["AHORA.md"]
+    )
+    assert todo.is_registered(
+        nuevo_cierre.files["AHORA.md"], marca, day=date(2026, 8, 12), today=hoy
+    )
