@@ -251,19 +251,6 @@ def _skill_origin_error(path: str, text: str) -> str | None:
     )
 
 
-#: Where the vault keeps its own `.md` files. Elsewhere, what the folder already had.
-OWN_FOLDERS = ("ambitos", "notas", "reportes", "tuku")
-OWN_ROOT_FILES = ("AHORA.md", "PENDIENTES.md", "LIBRO-DE-ESTILO.md", "AGENTS.md")
-
-
-def _is_the_persons(rel: str, text: str) -> bool:
-    """A file of the person's folder that is not a concept: without `type`, and
-    outside the vault's own places. OKF skips it, and so does the doctor."""
-    top, separator, _ = rel.partition("/")
-    own = top in OWN_FOLDERS if separator else rel in OWN_ROOT_FILES
-    return not own and tipo_declarado(text) is None
-
-
 def revisar_frontmatter(vault: Path, *, tipos_validos: list[str]) -> Revision:
     """Revisa que cada archivo del vault declare un `type` que la tabla conozca.
 
@@ -284,7 +271,7 @@ def revisar_frontmatter(vault: Path, *, tipos_validos: list[str]) -> Revision:
             if err := _skill_origin_error(ruta, archivo.leer(md)):
                 problemas.append(err)
             continue
-        if md.name in SIN_FRONTMATTER or _is_the_persons(ruta, archivo.leer(md)):
+        if md.name in SIN_FRONTMATTER:
             continue
         revisados += 1
         tipo = tipo_declarado(archivo.leer(md))
@@ -362,8 +349,6 @@ def revisar_links(vault: Path) -> Revision:
     hallazgos = []
     for rel in archivos_md(vault):
         texto = archivo.leer(vault / rel)
-        if _is_the_persons(rel, texto) and Path(rel).name not in SIN_FRONTMATTER:
-            continue
         hallazgos += [
             f"{rel}:{w.linea}: error: {w.original} es un wikilink y Tuku escribe links "
             "Markdown. Corrígelo con `tuku fix link`."

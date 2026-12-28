@@ -10,7 +10,7 @@ Le pegas una frase a tu agente y él hace la instalación: revisa tu equipo, te 
 
 ## Instala
 
-1. Abre con tu agente la carpeta que será tu **vault**, la carpeta con todo lo que vas a escribir, por ejemplo una nueva `tuku-marcela` en Documentos. Si ya tiene archivos, quedan como están.
+1. Abre con tu agente la carpeta que será tu **vault**, la carpeta con todo lo que vas a escribir, por ejemplo una nueva `tuku-marcela` en Documentos. Si ya tiene archivos, pasan a ser parte del vault y se adaptan a sus reglas.
 
 2. Pega esta frase:
 

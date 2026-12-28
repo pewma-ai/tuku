@@ -16,7 +16,7 @@ Sin instalar ni cambiar nada, averigua lo que el plan necesita:
 
 - **Equipo:** sistema operativo y versión, shell en uso, y si ya hay `uv` o un `tuku` anterior.
 - **Arnés:** el programa en que estás corriendo. Si es Claude Code, también `claude --version`: desde la 2.1.277 lee el `AGENTS.md` del vault al iniciar, y con una anterior el plan incluye actualizar.
-- **Carpeta del vault:** la carpeta en que la persona ya abrió su arnés, aunque tenga otros archivos: el instalador no pisa ninguno y quedan dentro del vault. Propón crear `tuku-NOMBRE`, con su nombre de pila según la cuenta del equipo, en minúsculas y sin tildes, solo en estos casos: el arnés está abierto en una carpeta general (la personal, Documentos, el Escritorio), hay un `CLAUDE.md` en ella o más arriba, que Claude Code leería en lugar del `AGENTS.md` del vault, o el instalador la rechaza porque pisaría archivos, y entonces di cuáles.
+- **Carpeta del vault:** la carpeta en que la persona ya abrió su arnés, aunque tenga otros archivos: el instalador no pisa ninguno, y pasan a ser del vault. Propón crear `tuku-NOMBRE`, con su nombre de pila según la cuenta del equipo, en minúsculas y sin tildes, solo en estos casos: el arnés está abierto en una carpeta general (la personal, Documentos, el Escritorio), hay un `CLAUDE.md` en ella o más arriba, que Claude Code leería en lugar del `AGENTS.md` del vault, o el instalador la rechaza porque pisaría archivos, y entonces di cuáles.
 - **`uv`:** Tuku lo necesita, y trae por su cuenta el Python. Si falta, investiga en su documentación vigente la mejor forma de instalarlo en ese equipo.
 - **Comando `tuku`:** el instalador deja el lanzador en `~/.tuku/bin/`. Investiga la mejor forma de que `tuku` y `uv` respondan en la terminal y en los programas que abre el arnés, incluidas las apps de escritorio, que pueden partir con otro PATH. La respuesta depende del equipo y cambia con los años: mira cómo arma hoy su PATH, consulta la documentación vigente y elige la opción más simple que conserve lo que la persona ya tiene configurado.
 
@@ -27,7 +27,7 @@ Un mensaje con dos partes y una pregunta al final:
 1. **En simple,** dos o tres frases para cualquier persona: qué va a quedar, dónde, y que es una versión en desarrollo que puede tener fallas.
 2. **En detalle,** la lista completa de lo que harás, para que alguien técnico pueda decidir. Cada punto lleva el valor real de ese equipo:
     - el arnés: «Usamos Claude Code», el que está en curso, que se cambia si la persona nombra otro;
-    - la carpeta del vault, con su ruta completa, si se crea y qué archivos suyos hay en ella, que quedan como están;
+    - la carpeta del vault, con su ruta completa, si se crea y qué archivos hay ya en ella, que pasan a ser del vault y se adaptan a sus reglas sin perder contenido;
     - lo que se instala o actualiza y lo que se descarga de internet, con el comando;
     - lo que se escribe fuera del vault: `~/.tuku/` (el lanzador, la copia original y los entornos de Python) y cada archivo de configuración, con la línea exacta que se agrega;
     - el hook: con cada mensaje, el arnés corre `tuku/hooks/pulse.sh` del vault, que cambia el período y abre lo que se repite, sin gastar modelo;
@@ -54,7 +54,7 @@ En una terminal nueva, desde la carpeta del vault:
 tuku doctor
 ```
 
-Si hay un error, muéstralo tal cual y detente. No edites, muevas ni borres los archivos que la persona ya tenía en la carpeta.
+Si hay un error en lo que instaló Tuku, muéstralo tal cual y detente. Lo que la carpeta ya tenía es parte del vault y cumple sus reglas: si el error está ahí, arréglalo como dice, sin perder contenido, y cuéntalo.
 
 Comprueba además que `tuku` y `uv` se encuentran en un proceso limpio, como el que abre una app de escritorio, sin heredar el PATH de tu sesión. Si `tuku` apunta a otra instalación, muéstrala y ofrece quitarla.
 

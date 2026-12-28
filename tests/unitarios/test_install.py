@@ -10,10 +10,9 @@ from pathlib import Path
 
 import pytest
 
-from tuku import _dist, archivo, doctor, init, install, launcher
+from tuku import _dist, archivo, install, launcher
 from tuku.init import DestinoNoVacio, original_dir, tuku_home
 
-REPO = Path(__file__).resolve().parent.parent.parent
 NOW = datetime(2026, 8, 10, 7, 50)
 
 
@@ -106,15 +105,3 @@ def test_install_keeps_the_files_the_folder_already_has(tmp_path: Path) -> None:
 
     assert file.read_text("utf-8") == "mío"
     assert (tmp_path / "v" / "AHORA.md").is_file()
-
-
-def test_the_doctor_leaves_the_persons_own_files_alone(tmp_path: Path) -> None:
-    vault = tmp_path / "v"
-    (vault / "proyecto").mkdir(parents=True)
-    (vault / "apuntes.md").write_text("mío", "utf-8")
-    (vault / "proyecto" / "README.md").write_text("[x](no-existe.md)", "utf-8")
-
-    init.init(vault, home=REPO, now=NOW)
-
-    assert doctor.revisar_links(vault).sano
-    assert doctor.revisar_frontmatter(vault, tipos_validos=[]).sano
