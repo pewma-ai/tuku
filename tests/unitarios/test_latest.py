@@ -45,10 +45,12 @@ def test_update_runs_the_downloaded_code_and_apply_reuses_it(
 
     compared = latest.update(tmp_path, apply=False)
     monkeypatch.setenv("TUKU_ORIGEN", "file:///no/existe.tar.gz")
+    assert (download / "docs" / "guide.md").read_text("utf-8") == "nueva"
     applied = latest.update(tmp_path, apply=True)
 
     assert compared.ok and applied.ok
-    assert (download / "docs" / "guide.md").read_text("utf-8") == "nueva"
+    assert not download.exists()
+    assert str(tmp_path / "tuku" / latest.GUIDE) in applied.mensaje
     assert str(download / latest.GUIDE) in compared.mensaje
     assert "tuku update --apply" in compared.mensaje
     (first, env), (second, _) = runs

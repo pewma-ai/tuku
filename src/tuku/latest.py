@@ -3,7 +3,7 @@
 The package is downloaded to `~/.tuku/descarga/` and it is its code, not the vault's,
 that compares and applies (`python -m tuku.update`), with its own guide beside it.
 `--apply` uses the download the comparison was made with, so what is applied is what
-the person approved.
+the person approved, and then removes it.
 
 **Qué lee y escribe:** baja el repositorio a `~/.tuku/descarga/`; en el vault escribe
 solo lo que escribe `tuku.update` con `--aplicar`.
@@ -85,6 +85,11 @@ def update(vault: Path, *, apply: bool, source: str | None = None) -> Resultado:
         return Resultado(False, (done.stderr or done.stdout).strip())
 
     lines = [done.stdout.strip()]
+    guide = package / GUIDE
+    if apply and package == tuku_home() / "descarga":
+        # Once applied, the vault carries the new guide and the download is dead weight.
+        shutil.rmtree(package, ignore_errors=True)
+        guide = vault / "tuku" / GUIDE
     if "ya está en la versión" not in done.stdout:
         repeat = f" --from {package}" if local is not None and local.is_dir() else ""
         step = (
@@ -93,5 +98,5 @@ def update(vault: Path, *, apply: bool, source: str | None = None) -> Resultado:
             else "cuenta los cambios al usuario y espera su sí antes de "
             f"`tuku update --apply{repeat}`."
         )
-        lines.append(f"Lee la guía de la versión nueva, {package / GUIDE}. Después {step}")
+        lines.append(f"Lee la guía de la versión nueva, {guide}. Después {step}")
     return Resultado(True, "\n".join(lines))

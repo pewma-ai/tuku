@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import shutil
 import sys
 import tempfile
 from dataclasses import dataclass
@@ -167,6 +168,34 @@ def report(steps: list[Step]) -> str:
     return "\n".join(lines)
 
 
+#: How many backups of a vault are kept.
+BACKUPS_KEPT = 5
+
+
+def clean(home: Path, vault_name: str) -> str | None:
+    """Remove old backups of this vault and environments of vaults that are gone.
+
+    An environment is rebuilt on its own, so a vault that was only unreachable loses
+    nothing. Originals are kept: without the one of a vault, its next update cannot
+    tell what its author changed.
+    """
+    backups = sorted(p for p in (home / "respaldos" / vault_name).glob("*") if p.is_dir())
+    old = backups[:-BACKUPS_KEPT]
+    gone = [
+        note.parent
+        for note in (home / "entornos").glob("*/vault.txt")
+        if not Path(note.read_text("utf-8").strip()).is_dir()
+    ]
+    for folder in (*old, *gone):
+        shutil.rmtree(folder, ignore_errors=True)
+    if not (old or gone):
+        return None
+    return (
+        f"Limpieza: {len(old)} respaldo(s) antiguo(s) y {len(gone)} entorno(s) de "
+        "vaults que ya no existen."
+    )
+
+
 def update(
     vault: Path, *, write: bool, now: datetime, package: Path | None = None
 ) -> tuple[str, Path | None]:
@@ -197,6 +226,8 @@ def update(
     backup.mkdir(parents=True)
     apply(steps, old, vault, new, backup)
     write_launcher()
+    if cleaned := clean(tuku_home(), vault.name):
+        text = f"{text}\n{cleaned}"
     return f"{text}\nAplicado. Respaldo y archivos por fusionar en {backup}.", backup
 
 

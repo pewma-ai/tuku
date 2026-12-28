@@ -48,6 +48,14 @@ def environment(vault: Path, home: Path) -> dict[str, str]:
     }
 
 
+def remember_vault(folder: Path, vault: Path) -> None:
+    """Write which vault an environment belongs to, so it can be removed once that is gone."""
+    note = folder / "vault.txt"
+    if not note.is_file():
+        folder.mkdir(parents=True, exist_ok=True)
+        note.write_text(str(vault), encoding="utf-8")
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     vault = find_vault(Path(vault_argument(argv) or "."))
@@ -61,7 +69,9 @@ def main(argv: list[str] | None = None) -> int:
     home = Path(os.environ.get("TUKU_HOME") or "~/.tuku").expanduser().resolve()
     command = ["uv", "run", "--quiet", "--project", str(vault / "tuku")]
     command += ["python", "-m", "tuku.cli", *argv]
-    return subprocess.run(command, env={**os.environ, **environment(vault, home)}).returncode
+    variables = environment(vault, home)
+    remember_vault(Path(variables["UV_PROJECT_ENVIRONMENT"]).parent, vault)
+    return subprocess.run(command, env={**os.environ, **variables}).returncode
 
 
 if __name__ == "__main__":

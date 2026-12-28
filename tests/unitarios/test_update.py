@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from tuku import _dist, install, update
+from tuku import _dist, install, launcher, update
 from tuku.update import Action
 
 NOW = datetime(2026, 8, 10, 7, 50)
@@ -120,3 +120,19 @@ def test_update_keeps_auto_toml_ignores_runs_and_preserves_exec_mode(tmp_path: P
     assert ".runs" not in text
     assert (vault / "tuku" / "agents" / "auto.toml").read_text("utf-8") == "enabled = true\n"
     assert (vault / "tuku" / "hooks" / "pulse.sh").stat().st_mode & 0o111
+
+
+def test_clean_keeps_recent_backups_and_environments_of_living_vaults(tmp_path: Path) -> None:
+    home = tmp_path / "home"
+    for day in range(1, 8):
+        (home / "respaldos" / "v" / f"2026-12-0{day}_000000").mkdir(parents=True)
+    launcher.remember_vault(home / "entornos" / "alive", tmp_path)
+    launcher.remember_vault(home / "entornos" / "dead", tmp_path / "no-existe")
+    (home / "entornos" / "unknown").mkdir()
+
+    said = update.clean(home, "v")
+
+    assert said and "2 respaldo(s)" in said and "1 entorno(s)" in said
+    assert sorted(p.name[:10] for p in (home / "respaldos" / "v").iterdir())[0] == "2026-12-03"
+    assert sorted(p.name for p in (home / "entornos").iterdir()) == ["alive", "unknown"]
+    assert update.clean(home, "v") is None
