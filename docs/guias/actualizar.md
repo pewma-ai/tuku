@@ -6,12 +6,11 @@ description: "Guía que sigue un agente para actualizar un vault sin perder lo q
 
 # Guía del agente: actualizar Tuku
 
-Esta guía la sigues tú, el agente, con la persona presente. La página para personas es [Actualizar](../actualizar.md). Lee la que viene en la descarga nueva (`tuku-instalador/docs/guias/actualizar.md`), no la del vault. Antes de escribir en el vault, explica qué cambiará y espera el sí.
+Esta guía la sigues tú, el agente, con la persona presente. La página para personas es [Actualizar](../actualizar.md). Lee la que viene en la descarga nueva (`tuku-instalador/docs/guias/actualizar.md`), no la del vault. Haz tú cada paso: a la persona no le pidas crear carpetas, cerrar programas ni correr comandos. Le pides un solo permiso, después de contarle qué cambiará y antes de escribir en el vault.
 
 ## 1. Preparar
 
 - Corre `tuku doctor` en el vault y anota los hallazgos, para distinguir los que ya estaban.
-- Ofrece una copia completa del vault: el respaldo del paso 4 guarda solo lo que cambia.
 
 Este camino sirve para un vault que ya trae `tuku/`. Sin esa carpeta, `tuku.update` lo rechaza: avisa y detente.
 
@@ -25,7 +24,7 @@ tuku update
 
 Baja la versión publicada a `~/.tuku/descarga/`, la compara sin escribir en el vault y nombra la guía nueva: sigue esa. Trae el canal `unstable`, que puede tener fallas. Dilo antes de seguir. La versión publicada es la única que se usa, salvo que la persona dé una carpeta o una URL: `tuku update --from ORIGEN`.
 
-Si `tuku` no conoce `update`, descarga en una carpeta fuera del vault y compara desde ahí:
+Si `tuku` no conoce `update`, crea tú una carpeta temporal fuera del vault, descarga en ella y compara desde ahí:
 
 - macOS y Linux: `curl -fsSL https://raw.githubusercontent.com/pewma-ai/tuku/devel/instalar/instalar.sh | sh`
 - Windows: `irm https://raw.githubusercontent.com/pewma-ai/tuku/devel/instalar/instalar.ps1 | iex`
@@ -56,7 +55,7 @@ Con su sí:
 tuku update --apply
 ```
 
-Si bajaste a mano: `uv run --project tuku-instalador python -m tuku.update RUTA-DEL-VAULT --aplicar`.
+Si descargaste en una carpeta temporal: `uv run --project tuku-instalador python -m tuku.update RUTA-DEL-VAULT --aplicar`.
 
 La salida nombra la carpeta de respaldo. En `antes/` está cada archivo como estaba en el vault y en `conflictos/`, para cada uno por fusionar, `<archivo>.original` y `<archivo>.nuevo`.
 
@@ -66,7 +65,7 @@ Cada archivo `fusionar` sigue en el vault como lo dejó el autor. Uno por uno:
 
 1. Mira qué cambió el autor (del `.original` al vault) y qué cambió Tuku (del `.original` al `.nuevo`).
 2. Propón el resultado: lo nuevo de Tuku conservando la intención del autor. Si los dos cambian lo mismo, pregunta cuál vale.
-3. Escribe con su sí.
+3. Escribe. El permiso del paso 4 ya lo cubre.
 
 Sin `.nuevo`, Tuku retiró el archivo: pregunta si se borra. Sin `.original`, los dos lo crearon o no se pudo comparar: muestra las diferencias.
 
@@ -104,4 +103,4 @@ Informa en breve, con las palabras de la persona:
 - lo que se fusionó y los archivos que dicen `conserva`, por si alguna mejora conviene proponerla a Tuku;
 - dónde dudaste, qué falló y qué hiciste a mano: con eso se mejora esta guía.
 
-Si bajaste a mano, ofrece borrar `tuku-instalador/`.
+Si creaste una carpeta temporal, bórrala.
