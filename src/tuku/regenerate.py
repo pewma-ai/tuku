@@ -734,7 +734,7 @@ def _meta_blocks(meta: ScopeMeta) -> list[str]:
         blocks.append("\n".join(bullets))
     if meta.status or meta.focus:
         if meta.status and meta.focus:
-            heading = f"({meta.status.capitalize()}): {meta.focus}"
+            heading = f"({meta.status.capitalize()}) Foco: {meta.focus}"
         elif meta.status:
             heading = f"({meta.status.capitalize()})"
         else:
