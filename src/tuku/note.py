@@ -306,6 +306,8 @@ def crear_con_constancia(
     omite además el archivado y la regeneración de vistas. La decisión es de
     `plan_create`.
     """
+    from tuku import index
+
     if not batch:
         archive.archivar_en_vault(vault, now.date())
     dir_notas = vault / "notas"
@@ -335,7 +337,10 @@ def crear_con_constancia(
         why=why,
         now=now,
     )
-    return apply(vault, plan)
+    result = apply(vault, plan)
+    if result.ok and not batch:
+        index.regenerate(vault)
+    return result
 
 
 def lint_del_vault(vault: Path, nota: Path | None = None) -> Resultado:
@@ -370,7 +375,7 @@ def renombrar_en_vault(vault: Path, viejo: str, nuevo: str, *, now: datetime) ->
     `viejo` y `nuevo` son títulos: el archivo sale del `slug` de cada uno, igual
     que al crearla, así que el autor nombra la nota como la nombra siempre.
     """
-    from tuku import rename
+    from tuku import index, rename
 
     archive.archivar_en_vault(vault, now.date())
     if not nuevo.strip():
@@ -402,6 +407,7 @@ def renombrar_en_vault(vault: Path, viejo: str, nuevo: str, *, now: datetime) ->
             enlaces += n
             archivo.escribir(ruta, salida)
 
+    index.regenerate(vault)
     detalle = f" ({enlaces} enlace(s) actualizado(s))" if enlaces else ""
     return Resultado.hecho(f"nota {viejo!r} renombrada a {nuevo!r}{detalle}.")
 

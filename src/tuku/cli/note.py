@@ -99,6 +99,7 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
             "ámbito si se da `--why`. Registra en `AHORA.md` "
             "`Escribí la nota [título](notas/...)`. Una nota que ya existe no "
             "se reescribe."
+            " Salvo con `--batch`, rehace `index.md` y `notas/index.md`."
         ),
     )
     note_create_p.add_argument("title", help="título de la nota")
@@ -160,7 +161,7 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         help="renombra una nota y arregla lo que la enlazaba",
         description=(
             "Renombra el archivo de la nota en `notas/`, su título y el texto y la ruta "
-            "de cada link a ella en todo el vault."
+            "de cada link a ella en todo el vault, y rehace `index.md` y `notas/index.md`."
         ),
     )
     note_rename_p.add_argument("title", help="título actual de la nota")

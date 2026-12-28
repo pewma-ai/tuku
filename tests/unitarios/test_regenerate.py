@@ -203,3 +203,17 @@ def test_the_index_lists_active_scopes_and_links_as_okf(tmp_path: Path) -> None:
     assert "  * [reportes/radar/](reportes/radar/)" in root
     notes = (v / "notas" / "index.md").read_text("utf-8")
     assert notes.startswith("# Notas") and "* [a b](a%20b.md)" in notes
+
+
+def test_creating_and_renaming_a_note_updates_both_indexes(tmp_path: Path) -> None:
+    v = init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
+
+    def read(rel: str) -> str:
+        return (v / rel).read_text("utf-8")
+
+    assert main(["note", "create", "Uno", "--body", "x", "--vault", str(v)], now=AHORA) == EXITO
+    assert "* [notas/](notas/) (1 nota)" in read("index.md")
+    assert "(uno.md)" in read("notas/index.md")
+
+    assert main(["note", "rename", "Uno", "Dos", "--vault", str(v)], now=AHORA) == EXITO
+    assert "(dos.md)" in read("notas/index.md") and "uno.md" not in read("notas/index.md")
