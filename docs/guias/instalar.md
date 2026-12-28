@@ -1,38 +1,50 @@
 ---
 type: "Guide"
 title: "Instalar Tuku"
-description: "Guía que sigue un agente para instalar Tuku y crear el primer vault: revisar, pedir permiso, instalar y verificar."
+description: "Guía que sigue un agente para instalar Tuku y crear el primer vault: revisar, pedir un solo permiso, instalar, verificar y empezar."
 ---
 
 # Guía del agente: instalar Tuku
 
-Esta guía la sigues tú, el agente, con la persona presente. La página para personas es [Instalar](../instalar.md). Parte de la carpeta donde quedó `tuku-instalador/`, que trae el canal `unstable`: el estado actual de Tuku, que puede tener fallas. Dilo antes de empezar.
+Esta guía la sigues tú, el agente, con la persona presente. La página para personas es [Instalar](../instalar.md). Parte de la carpeta donde quedó `tuku-instalador/`.
 
-Antes de cada paso que instale algo, cambie el PATH o borre algo de la persona, explica qué harás y espera el sí.
+La persona responde una sola vez: revisas sin cambiar nada, le muestras el plan completo, y con su sí llegas hasta la entrevista. Vuelves a preguntar solo si algo se sale del plan. Háblale desde el primer mensaje como dice «Ajustar el lenguaje» de `tuku-instalador/template/vanilla/tuku/agents/asistente/skills/entrevista/SKILL.md`.
 
 ## 1. Revisar
 
-Antes de proponer nada, detecta el ambiente: sistema operativo y versión, shell en uso, arnés, y si ya hay `uv` o un `tuku` anterior.
+Sin instalar ni cambiar nada, averigua lo que el plan necesita:
 
-Tuku necesita `uv`, que trae por su cuenta el Python. Si falta, investiga en su documentación vigente la mejor forma de instalarlo en ese equipo, propónla y espera el sí. Git es opcional.
+- **Equipo:** sistema operativo y versión, shell en uso, y si ya hay `uv` o un `tuku` anterior.
+- **Arnés:** el programa en que estás corriendo. Si es Claude Code, también `claude --version`: desde la 2.1.277 lee el `AGENTS.md` del vault al iniciar, y con una anterior el plan incluye actualizar.
+- **Carpeta del vault:** la carpeta en que la persona ya abrió su arnés. El instalador la acepta con `tuku-instalador/` y la configuración de la herramienta dentro. Propón crear `tuku-NOMBRE`, con su nombre de pila según la cuenta del equipo, en minúsculas y sin tildes, solo en estos casos: el arnés está abierto en una carpeta general (la personal, Documentos, el Escritorio), la carpeta tiene otros archivos, o hay un `CLAUDE.md` en ella o más arriba, que Claude Code leería en lugar del `AGENTS.md` del vault.
+- **`uv`:** Tuku lo necesita, y trae por su cuenta el Python. Si falta, investiga en su documentación vigente la mejor forma de instalarlo en ese equipo.
+- **Comando `tuku`:** el instalador deja el lanzador en `~/.tuku/bin/`. Investiga la mejor forma de que `tuku` y `uv` respondan en la terminal y en los programas que abre el arnés, incluidas las apps de escritorio, que pueden partir con otro PATH. La respuesta depende del equipo y cambia con los años: mira cómo arma hoy su PATH, consulta la documentación vigente y elige la opción más simple que conserve lo que la persona ya tiene configurado.
 
-Si eres Claude Code, corre también `claude --version`. Desde la 2.1.277 lees el `AGENTS.md` del vault al iniciar; con una anterior, ofrece actualizar antes de seguir.
+## 2. Pedir un solo permiso
 
-## 2. Crear el vault
+Un mensaje con dos partes y una pregunta al final:
 
-Pregunta dónde quiere su vault y sugiere un lugar según su equipo. Lo ideal es la carpeta actual, donde ya abrió su agente: el instalador la acepta con `tuku-instalador/` dentro y la configuración de la herramienta. También sirve otra carpeta, nueva o vacía. Si en las carpetas de arriba hay un `CLAUDE.md`, propón otro lugar: Claude Code leería ese y dejaría fuera el `AGENTS.md` del vault.
+1. **En simple,** dos o tres frases para cualquier persona: qué va a quedar, dónde, y que es una versión en desarrollo que puede tener fallas.
+2. **En detalle,** la lista completa de lo que harás, para que alguien técnico pueda decidir. Cada punto lleva el valor real de ese equipo:
+    - el arnés: «Usamos Claude Code», el que está en curso, que se cambia si la persona nombra otro;
+    - la carpeta del vault, con su ruta completa, y si se crea;
+    - lo que se instala o actualiza y lo que se descarga de internet, con el comando;
+    - lo que se escribe fuera del vault: `~/.tuku/` (el lanzador, la copia original y los entornos de Python) y cada archivo de configuración, con la línea exacta que se agrega;
+    - el hook: con cada mensaje, el arnés corre `tuku/hooks/pulse.sh` del vault, que cambia el período y abre lo que se repite, sin gastar modelo;
+    - lo que se borra: `tuku-instalador/`, al terminar;
+    - cómo se deshace todo.
+
+La pregunta es una: si lo haces así o cambia algo.
+
+## 3. Instalar
+
+Con su sí, haz lo del plan. El vault se crea con:
 
 ```bash
 uv run --project tuku-instalador python -m tuku.install RUTA-DEL-VAULT
 ```
 
-Deja el original en `~/.tuku/originales/` y el lanzador en `~/.tuku/bin/`.
-
-## 3. Instalar el comando `tuku`
-
-El instalador dejó el lanzador en `~/.tuku/bin/`. El agente investiga la mejor forma de que `tuku` responda en la terminal de la persona y en los programas que abre su arnés, incluidas las apps de escritorio, que pueden partir con otro PATH.
-
-La respuesta depende del equipo y cambia con los años: parte del ambiente detectado, revisa cómo arma hoy su PATH y consulta la documentación vigente. Propón la opción más simple, di qué cambia y aplícala con el sí, conservando lo que la persona ya tiene configurado.
+Después deja el comando `tuku` y el arnés como dice el plan.
 
 ## 4. Verificar
 
@@ -46,20 +58,26 @@ Si hay un error, muéstralo tal cual y detente.
 
 Comprueba además que `tuku` y `uv` se encuentran en un proceso limpio, como el que abre una app de escritorio, sin heredar el PATH de tu sesión. Si `tuku` apunta a otra instalación, muéstrala y ofrece quitarla.
 
-## 5. Configurar tu arnés
+## 5. Empezar
 
-El arnés es el programa en que corre el agente. Pregunta cuál usará con este vault. Cada mensaje corre un hook que cambia el período y abre lo que se repite, sin gastar modelo. Sin hook, el asistente lo hace al iniciar cada sesión.
+Borra `tuku-instalador/`: el vault ya trae su copia del código y de esta guía.
+
+Sigue de inmediato en esta misma conversación, sin informe de instalación: trabaja desde la carpeta del vault, lee su `AGENTS.md`, cumple su inicio de sesión y empieza la entrevista. Si el vault quedó en otra carpeta, dile al cerrar la entrevista que las próximas veces abra su agente ahí.
+
+## Configurar tu arnés
+
+El arnés es el programa en que corre el agente. Cada mensaje corre un hook que cambia el período y abre lo que se repite, sin gastar modelo. Sin hook, el asistente lo hace al iniciar cada sesión.
 
 | Arnés | Qué hacer con el hook | `runner` |
 | --- | --- | --- |
 | Claude Code | Nada: viene en `.claude/settings.json`. La primera vez pide confiar en la carpeta. | `claude` |
 | Antigravity | Nada: viene en `.agents/hooks.json`. | `antigravity` |
 | Hermes | No lee hooks del vault: copia el bloque de `.hermes/hooks.yaml` en `~/.hermes/profiles/NOMBRE/config.yaml`, con la ruta completa del vault. `NOMBRE` es la carpeta del vault, en minúsculas y con `-` en vez de espacios. La primera vez pide aprobar el comando. | `hermes` |
-| Otro, como Codex | No hay hook: basta con el inicio de sesión del asistente. Termina aquí este paso. | sin trabajo automático |
+| Otro, como Codex | No hay hook: basta con el inicio de sesión del asistente. | sin trabajo automático |
 
 ### Trabajo automático del equipo
 
-Se ofrece al terminar la primera entrevista, con el ritmo de la persona ya escrito, porque las rondas se agendan según él. Al instalar deja listo el hook y sigue en el paso 6.
+El ASISTENTE lo ofrece al tercer día, con una tarea que deja la entrevista, cuando la persona ya vio para qué sirve Tuku.
 
 Con él, el equipo hace sus rondas en sesiones aparte del mismo arnés mientras la persona conversa. Cada sesión gasta su cuota o se cobra, así que viene apagado. Explícalo y pregunta si lo quiere. Con su sí, desde la carpeta del vault:
 
@@ -78,9 +96,3 @@ Con él, el equipo hace sus rondas en sesiones aparte del mismo arnés mientras 
     ```
 
 5. Verifica que `tuku/agents/TAREAS.md` tenga filas y que `tuku agents pulse` diga `activado`. La primera sesión corre con el primer mensaje desde que venza una fila, en general al día siguiente. Su gasto se ve con `tuku agents usage`.
-
-## 6. Cerrar y empezar
-
-Borra `tuku-instalador/` sin preguntar: es tu descarga, y el vault ya trae su copia del código y de esta guía.
-
-Sigue de inmediato en esta misma conversación: trabaja desde la carpeta del vault, lee su `AGENTS.md`, cumple su inicio de sesión y empieza la entrevista. Si el vault quedó en otra carpeta, dile al despedirte que las próximas veces abra su agente ahí.

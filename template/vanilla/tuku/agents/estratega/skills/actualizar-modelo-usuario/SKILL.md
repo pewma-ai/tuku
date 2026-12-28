@@ -12,7 +12,7 @@ Ejecutar cada quincena (días 1 y 15) o a pedido para mantener [`MODELO-DE-USUAR
 
 ## Criterios
 
-- **Evidencia repetida:** incorporar un patrón solo con ≥2 registros concretos que coincidan; nunca inferir desde un hecho aislado ni sin evidencia.
+- **Evidencia repetida:** incorporar un patrón solo con ≥2 registros concretos que coincidan; nunca inferir desde un hecho aislado ni sin evidencia. El primer modelo es la excepción: lo escribe la [`entrevista`](../../../asistente/skills/entrevista/SKILL.md) con lo que el usuario declaró y confirmó.
 - **Versión única:** escribir [`MODELO-DE-USUARIO.md`](../../../MODELO-DE-USUARIO.md) en formato telegráfico (`**Clave:** regla; límite`), sin duplicar prosa ni mantener dos versiones en el mismo archivo.
 - **Puente a reglas fijas:** proponer cambios a [`LIBRO-DE-ESTILO.md`](../../../../../LIBRO-DE-ESTILO.md) o [`AGENTS.md`](../../../../../AGENTS.md) vía [`PIZARRA.md`](../../../PIZARRA.md) (`🔭 → usuario`), complemento de [`ofrecer`](../ofrecer/SKILL.md); nunca editarlos por cuenta propia.
 

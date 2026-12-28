@@ -1,6 +1,6 @@
 # Instalar Tuku
 
-Le pegas una frase a tu agente y él hace la instalación: descarga Tuku, te pregunta dónde quieres tu carpeta y pide permiso antes de cada cambio en tu equipo.
+Le pegas una frase a tu agente y él hace la instalación: revisa tu equipo, te muestra todo lo que va a hacer y, con un solo sí, lo deja listo.
 
 ## Qué necesitas
 
@@ -10,7 +10,7 @@ Le pegas una frase a tu agente y él hace la instalación: descarga Tuku, te pre
 
 ## Instala
 
-1. Crea una carpeta vacía, por ejemplo `descarga-tuku` en Documentos, y ábrela con tu agente.
+1. Crea una carpeta vacía, por ejemplo `tuku-marcela` en Documentos, y ábrela con tu agente. Será tu **vault**, la carpeta con todo lo que vas a escribir.
 
 2. Pega esta frase:
 
@@ -24,11 +24,11 @@ Le pegas una frase a tu agente y él hace la instalación: descarga Tuku, te pre
     Corre en PowerShell «irm https://raw.githubusercontent.com/pewma-ai/tuku/devel/instalar/instalar.ps1 | iex» en esta carpeta. Después lee tuku-instalador/docs/guias/instalar.md y sigue esa guía conmigo.
     ```
 
-3. Contesta lo que te pregunte. La decisión principal es dónde queda tu **vault**, la carpeta con todo lo que vas a escribir. Puede ser la misma que abriste u otra, como `Documentos/mi-vault`.
+3. Lee el plan que te muestra: primero en simple y después el detalle de cada cambio en tu equipo. Contesta que sí, o di qué cambiarías.
 
 ## Abre tu vault
 
-Al terminar de instalar, en la misma conversación, te hace una entrevista breve: a qué te dedicas, cómo quieres que te hable y qué días trabajas. Cuando acaba, te deja una nota con tus primeros pasos y te pregunta si quieres que el equipo de agentes trabaje solo, que gasta cuota de tu agente.
+Al terminar de instalar, en la misma conversación, te hace una entrevista breve: a qué te dedicas, cómo quieres que te hable y qué días trabajas. Cuando acaba, te deja una nota con tus primeros pasos. Al tercer día te ofrece que el equipo de agentes trabaje solo, que gasta cuota de tu agente.
 
 Las próximas veces, abre la carpeta del vault con tu agente y di «hola».
 
