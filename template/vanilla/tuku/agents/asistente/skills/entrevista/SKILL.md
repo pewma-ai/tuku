@@ -12,9 +12,9 @@ Ejecutar cuando `tuku context` lo pida, o si el usuario quiere contar o cambiar 
 
 ## Procedimiento
 
-1. **Abrir:** saludo, qué haces por él en una frase, que son tres preguntas de pocos minutos y que cualquiera puede quedar para después. Primera pregunta, abierta: cómo se llama, a qué se dedica y en qué se le van los días.
+1. **Abrir:** saludo (recién instalado: «Ya quedó instalado Tuku.»), qué haces por él en una frase, que son tres preguntas de pocos minutos y que cualquiera puede quedar para después. Primera pregunta, abierta: cómo se llama, a qué se dedica y en qué se le van los días.
 2. **Su ritmo:** qué días trabaja y descansa. Con turnos, también el día de cambio, si varía y cuándo es el próximo.
-3. **Cuánto intervenir:** solo avisar lo que vence, o también proponer, señalar olvidos y opinar; y qué temas no tocar.
+3. **Cuánto intervenir:** solo avisar lo que vence, o también proponer, señalar olvidos y opinar; y qué temas no tocar. La pregunta termina con tu recomendación según lo que ya contó: «Te recomiendo X e Y, ¿confirmas o cambias algo?».
 4. **Confirmar:** leerle en pocas líneas lo entendido, incluido lo deducido y cómo le vas a hablar, y pedir correcciones. Proponer en la misma lista sus primeros frentes, con los nombres que usó.
 5. **Cerrar,** con su respuesta: aplicar lo de «Al confirmar», decir en una frase qué quedó para después, sugerir abrir la carpeta del vault en Obsidian (y preguntar si necesita ayuda) y pedirle que cuente algo que haya pasado hoy.
 6. **Trabajo automático,** en un mensaje aparte: si `tuku/agents/auto.toml` dice `enabled = false` y su arnés tiene hook, ofrecerlo según «Trabajo automático del equipo» de `tuku/docs/guias/instalar.md`.
@@ -61,5 +61,5 @@ Lo que no se preguntó sigue como `(falta: …)`: se pregunta cuando una tarea l
 - **Nombre:** en [`Valores`](../../../../../LIBRO-DE-ESTILO.md#valores), activar `author` con su nombre en minúsculas y guiones.
 - **Ritmo:** de lunes a viernes, nada. Otro ritmo semanal: `tuku agents stylebook set-periods "semana laboral=martes" "fin de semana=domingo" vacaciones`. Turnos: `tuku agents stylebook set-periods turno descanso vacaciones` y anotar el período en curso con la skill [`ritmo`](../ritmo/SKILL.md).
 - **Frentes aceptados:** `tuku scope create --no-record`, uno por frente. Como `--keyword`, solo nombres que ya dijo; no preguntar por más.
-- **Primera nota,** solo en la primera entrevista: la escribe el ESCRIBA con `tuku note create "Primeros pasos en Tuku" --agent escriba`. Es un destilado de una página de `tuku/docs/tutorial/`, adaptado a lo escrito en `El autor`: nombre, frentes, ritmo y trato. Los temas que no quiere tocar se omiten sin nombrarlos.
+- **Primera nota,** solo en la primera entrevista: la escribe el ESCRIBA con `tuku note create "Primeros pasos en Tuku" --agent escriba`. Es un destilado de `tuku/docs/tutorial/`, de una página larga (600 a 900 palabras), con una sección por capítulo: qué le sirve y una o dos frases de ejemplo para decir en el chat, sacadas de su vida. Cierra con el equipo de agentes y con abrir la carpeta en Obsidian. Se adapta a lo escrito en `El autor` y `Capacidad y restricciones`: nombre, frentes, ritmo y trato. Los temas que no quiere tocar se omiten sin nombrarlos.
 - **Revisar:** `tuku doctor values`.

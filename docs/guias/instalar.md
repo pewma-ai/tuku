@@ -8,7 +8,7 @@ description: "Guía que sigue un agente para instalar Tuku y crear el primer vau
 
 Esta guía la sigues tú, el agente, con la persona presente. La página para personas es [Instalar](../instalar.md). Parte de la carpeta donde quedó `tuku-instalador/`, que trae el canal `unstable`: el estado actual de Tuku, que puede tener fallas. Dilo antes de empezar.
 
-Antes de cada paso que instale algo, cambie el PATH o borre algo, explica qué harás y espera el sí.
+Antes de cada paso que instale algo, cambie el PATH o borre algo de la persona, explica qué harás y espera el sí.
 
 ## 1. Revisar
 
@@ -79,6 +79,8 @@ Con él, el equipo hace sus rondas en sesiones aparte del mismo arnés mientras 
 
 5. Verifica que `tuku/agents/TAREAS.md` tenga filas y que `tuku agents pulse` diga `activado`. La primera sesión corre con el primer mensaje desde que venza una fila, en general al día siguiente. Su gasto se ve con `tuku agents usage`.
 
-## 6. Cerrar
+## 6. Cerrar y empezar
 
-Con su sí, borra `tuku-instalador/`: el vault ya trae su copia del código y de esta guía. Pide a la persona que abra una conversación nueva de su agente en la carpeta del vault y salude: parte con una entrevista.
+Borra `tuku-instalador/` sin preguntar: es tu descarga, y el vault ya trae su copia del código y de esta guía.
+
+Sigue de inmediato en esta misma conversación: trabaja desde la carpeta del vault, lee su `AGENTS.md`, cumple su inicio de sesión y empieza la entrevista. Si el vault quedó en otra carpeta, dile al despedirte que las próximas veces abra su agente ahí.

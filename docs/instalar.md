@@ -28,7 +28,9 @@ Le pegas una frase a tu agente y él hace la instalación: descarga Tuku, te pre
 
 ## Abre tu vault
 
-Abre la carpeta del vault con tu agente y di «hola». La primera vez te hace una entrevista breve: a qué te dedicas, cómo quieres que te hable y qué días trabajas. Al terminar te deja una nota con tus primeros pasos y te pregunta si quieres que el equipo de agentes trabaje solo, que gasta cuota de tu agente.
+Al terminar de instalar, en la misma conversación, te hace una entrevista breve: a qué te dedicas, cómo quieres que te hable y qué días trabajas. Cuando acaba, te deja una nota con tus primeros pasos y te pregunta si quieres que el equipo de agentes trabaje solo, que gasta cuota de tu agente.
+
+Las próximas veces, abre la carpeta del vault con tu agente y di «hola».
 
 En Obsidian, elige «Abrir carpeta como bóveda» y selecciona la misma carpeta. Parte por `AHORA.md`.
 
