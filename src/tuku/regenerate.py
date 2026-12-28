@@ -462,7 +462,7 @@ def _period_focus_lines(
         if rutas and name in rutas:
             label = link.enlace_ambito(name, "AHORA.md", rutas)
             focus = meta_map.get(name, ScopeMeta()).focus
-            lines.append(f"- {label}: {focus}" if focus else f"- {label}")
+            lines.append(f"- {label}: Foco: {focus}" if focus else f"- {label}")
         else:
             lines.append(f"- {name}")
     return lines
