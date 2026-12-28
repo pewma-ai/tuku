@@ -10,6 +10,7 @@ from __future__ import annotations
 import os
 from itertools import takewhile
 from pathlib import Path
+from urllib.parse import quote
 
 from tuku import archivo
 from tuku.scope_tree import ARCHIVED
@@ -25,9 +26,9 @@ _ASSISTANT_FILES = (
     "tuku/agents/APRENDIDO.md",
 )
 _ASSISTANT_LAYOUT_NOTES = (
-    "- `tuku/agents/<AGENTE>/AGENTS.md`: rol, personalidad y límites de cada agente.",
-    "- `tuku/agents/<AGENTE>/skills/*`: procedimientos y comandos específicos de cada agente.",
-    "- `tuku/agents/<AGENTE>/bitacora/*`: registro de tareas agénticas ejecutadas "
+    "* `tuku/agents/<AGENTE>/AGENTS.md` - rol, personalidad y límites de cada agente.",
+    "* `tuku/agents/<AGENTE>/skills/*` - procedimientos y comandos específicos de cada agente.",
+    "* `tuku/agents/<AGENTE>/bitacora/*` - registro de tareas agénticas ejecutadas "
     "por cada agente.",
 )
 
@@ -77,44 +78,53 @@ def _existing_frontmatter(text: str | None) -> str | None:
     return None
 
 
-def _count_subscopes(root_dir: str) -> int:
-    """Count descendant scope directories (`<name>/<name>.md`) using `os.scandir`."""
-    count = 0
-    stack = [root_dir]
-    while stack:
-        current = stack.pop()
-        try:
-            with os.scandir(current) as it:
-                for entry in it:
-                    if not entry.is_dir(follow_symlinks=False):
-                        continue
-                    name = entry.name
-                    if name.startswith(".") or name == ARCHIVED:
-                        continue
-                    if os.path.isfile(os.path.join(entry.path, f"{name}.md")):
-                        count += 1
-                    stack.append(entry.path)
-        except OSError:
-            continue
-    return count
-
-
-def _count_archived(archived_dir: Path) -> int:
-    """Count archived scopes (directories or flat `.md` files) under `ambitos/ARCHIVADOS/`."""
-    count = 0
+def _subfolders(folder: Path) -> list[str]:
+    """Sorted names of the folders in `folder`, without hidden ones or the archive."""
     try:
-        with os.scandir(archived_dir) as it:
-            for entry in it:
-                name = entry.name
-                if name.startswith("."):
-                    continue
-                if entry.is_dir(follow_symlinks=False) or (
-                    name.endswith(".md") and name not in _IGNORED_NOTE_FILES
-                ):
-                    count += 1
+        with os.scandir(folder) as it:
+            return sorted(
+                entry.name
+                for entry in it
+                if entry.is_dir(follow_symlinks=False)
+                and not entry.name.startswith(".")
+                and entry.name != ARCHIVED
+            )
     except OSError:
-        pass
-    return count
+        return []
+
+
+def _entry(title: str, target: str, description: str | None = None) -> str:
+    """One OKF 0.3 index entry: `* [Title](url) - description`."""
+    line = f"* [{title}]({quote(target, safe='/#')})"
+    return f"{line} - {description}" if description else line
+
+
+def _scope_tree(vault: Path, folder: Path) -> list[str]:
+    """Nested entries of the active scopes under `folder`; a paused one hides its branch.
+
+    A folder without a page only groups, and appears when it holds an active scope.
+    """
+    lines: list[str] = []
+    for name in _subfolders(folder):
+        sub = folder / name
+        page = sub / f"{name}.md"
+        if page.is_file():
+            meta = read_frontmatter_fields(
+                page, ("description", "x-tuku-focus", "x-tuku-status")
+            )
+            if meta.get("x-tuku-status") == "pausado":
+                continue
+            description = meta.get("description") or meta.get("x-tuku-focus")
+            line = _entry(name, page.relative_to(vault).as_posix(), description)
+            children = _scope_tree(vault, sub)
+        else:
+            children = _scope_tree(vault, sub)
+            if not children:
+                continue
+            line = f"* {name}/"
+        lines.append(line)
+        lines.extend(f"  {child}" for child in children)
+    return lines
 
 
 def _list_notes(notes_dir: Path) -> list[str]:
@@ -142,7 +152,7 @@ def _file_bullet(vault: Path, rel: str) -> str | None:
     if not path.is_file():
         return None
     desc = read_frontmatter_fields(path, ("description",)).get("description")
-    return f"- [{rel}]({rel}): {desc}" if desc else f"- [{rel}]({rel})"
+    return _entry(rel, rel, desc)
 
 
 def _chapter_lines(existing: str | None) -> list[str]:
@@ -158,35 +168,21 @@ def _plural(count: int, singular: str, plural: str) -> str:
     return f"{count} {singular if count == 1 else plural}"
 
 
-def render_notes_index(notes_dir: Path, note_files: list[str], existing: str | None) -> str:
-    """Build `notas/index.md`, preserving existing frontmatter verbatim."""
-    fm = _existing_frontmatter(existing) or (
-        '---\nokf_version: "0.3"\ntitle: Notas\n'
-        'description: "Índice de notas del vault."\n---\n'
-    )
+def render_notes_index(notes_dir: Path, note_files: list[str]) -> str:
+    """Build `notas/index.md`; OKF gives an index in a subdirectory no frontmatter."""
     lines = ["# Notas"]
     if note_files:
         lines.append("")
         for filename in note_files:
             meta = read_frontmatter_fields(notes_dir / filename, ("scope", "description"))
-            stem = filename[:-3]
-            item = f"- [{stem}]({filename})"
-            if scope := meta.get("scope"):
-                item += f" (`{scope}`)"
-            if desc := meta.get("description"):
-                item += f": {desc}"
-            lines.append(item)
+            scope = f"(`{meta['scope']}`)" if meta.get("scope") else ""
+            description = " ".join(filter(None, (scope, meta.get("description"))))
+            lines.append(_entry(filename[:-3], filename, description))
     archived_dir = notes_dir / ARCHIVED
     if archived_dir.is_dir():
-        archived_files = _list_notes(archived_dir)
-        lines.append("")
-        lines.append("## Archivadas")
-        lines.append("")
-        lines.append(
-            f"- [{ARCHIVED}/]({ARCHIVED}/) "
-            f"({_plural(len(archived_files), 'archivada', 'archivadas')})"
-        )
-    return fm + "\n" + "\n".join(lines) + "\n"
+        count = _plural(len(_list_notes(archived_dir)), "archivada", "archivadas")
+        lines += ["", "## Archivadas", "", _entry(f"{ARCHIVED}/", f"{ARCHIVED}/", count)]
+    return "\n".join(lines) + "\n"
 
 
 def render_root_index(
@@ -207,57 +203,20 @@ def render_root_index(
     if daily:
         sections.append("# Operación diaria\n\n" + "\n".join(daily))
 
-    ambitos_dir = vault / "ambitos"
-    if ambitos_dir.is_dir():
-        root_scopes: list[tuple[str, str]] = []
-        has_archived = False
-        try:
-            with os.scandir(ambitos_dir) as it:
-                for entry in it:
-                    if not entry.is_dir(follow_symlinks=False):
-                        continue
-                    name = entry.name
-                    if name.startswith("."):
-                        continue
-                    if name == ARCHIVED:
-                        has_archived = True
-                        continue
-                    page_path = os.path.join(entry.path, f"{name}.md")
-                    if os.path.isfile(page_path):
-                        root_scopes.append((name, entry.path))
-        except OSError:
-            pass
-        root_scopes.sort(key=lambda item: item[0])
-
-        scope_lines: list[str] = []
-        for name, dir_path in root_scopes:
-            rel = f"ambitos/{name}/{name}.md"
-            desc = read_frontmatter_fields(Path(dir_path) / f"{name}.md", ("description",)).get(
-                "description"
-            )
-            sub_count = _count_subscopes(dir_path)
-            line = f"- [{name}]({rel})"
-            if sub_count:
-                line += f" ({_plural(sub_count, 'subámbito', 'subámbitos')})"
-            if desc:
-                line += f": {desc}"
-            scope_lines.append(line)
-
-        if has_archived:
-            archived_count = _count_archived(ambitos_dir / ARCHIVED)
-            scope_lines.append(
-                f"- [ambitos/{ARCHIVED}/](ambitos/{ARCHIVED}/) "
-                f"({_plural(archived_count, 'archivado', 'archivados')})"
-            )
-
-        if scope_lines:
-            sections.append("# Ámbitos\n\n" + "\n".join(scope_lines))
+    if scopes := _scope_tree(vault, vault / "ambitos"):
+        sections.append("# Ámbitos\n\n" + "\n".join(scopes))
 
     if has_notes:
-        sections.append(
-            "# Conocimiento\n\n"
-            f"- [notas/index.md](notas/index.md) ({_plural(note_count, 'nota', 'notas')})"
-        )
+        count = _plural(note_count, "nota", "notas")
+        sections.append(f"# Conocimiento\n\n* [notas/](notas/) ({count})")
+
+    if (reports := vault / "reportes").is_dir():
+        lines = [_entry("reportes/", "reportes/")]
+        lines += [
+            "  " + _entry(f"reportes/{name}/", f"reportes/{name}/")
+            for name in _subfolders(reports)
+        ]
+        sections.append("# Reportes\n\n" + "\n".join(lines))
 
     assistant = [b for rel in _ASSISTANT_FILES if (b := _file_bullet(vault, rel)) is not None]
     if assistant:
@@ -291,7 +250,7 @@ def regenerate(vault: Path) -> list[Path]:
     if has_notes:
         notes_index = notes_dir / "index.md"
         prev_notes = notes_index.read_text(encoding="utf-8") if notes_index.is_file() else None
-        new_notes = render_notes_index(notes_dir, note_files, prev_notes)
+        new_notes = render_notes_index(notes_dir, note_files)
         if _write_if_changed(notes_index, new_notes, prev_notes):
             changed.append(notes_index)
 

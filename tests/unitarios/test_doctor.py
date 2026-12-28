@@ -235,4 +235,4 @@ def test_skill_origin_validation_in_frontmatter(tmp_path: Path) -> None:
     assert not rev.sano
     assert "tuku/agents/cuñado/skills/x/SKILL.md: error: `x-tuku-origin: otro`" in rev.salida
     assert '"tuku"' in rev.salida and '"user"' in rev.salida
-    assert "tuku/agents/cuñado/skills/y/SKILL.md: error: `x-tuku-origin: \"\"`" in rev.salida
+    assert 'tuku/agents/cuñado/skills/y/SKILL.md: error: `x-tuku-origin: ""`' in rev.salida

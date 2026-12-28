@@ -79,9 +79,9 @@ def test_la_ventana_de_la_pagina_es_scope_days_y_se_cambia_en_el_libro(tmp_path:
     pagina = (v / "ambitos/colegio-los-robles/colegio-los-robles.md").read_text(
         encoding="utf-8"
     )
-    ultimas = pagina.split("## Últimas 20 actividades", 1)[1].split(
-        "## Actividad reciente", 1
-    )[0]
+    ultimas = pagina.split("## Últimas 20 actividades", 1)[1].split("## Actividad reciente", 1)[
+        0
+    ]
     assert "- **2026-10-01:** entregué 40 cuadernos" in ultimas
     assert "pedí la factura" not in ultimas
 

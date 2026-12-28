@@ -166,7 +166,7 @@ tuku doctor
 
 Archivos y bloques que `tuku` reconstruye solos a partir de tu contenido para darte contexto rápido sin mantener copias a mano (no conviene editarlos directamente):
 
-- [index.md](index.md): mapa general del vault con accesos a la operación diaria, ámbitos, notas, agentes y reglas.
+- [index.md](index.md): mapa general del vault con accesos a la operación diaria, ámbitos activos, notas, reportes, agentes y reglas.
 - [ambitos/RESUMEN-AMBITOS.md](ambitos/RESUMEN-AMBITOS.md): vista panorámica de cada ámbito con su estado, foco y pendientes abiertos.
 - `notas/index.md`: índice navegable de todas las notas del vault.
 - **Encabezado de [AHORA.md](AHORA.md):** junta el plan del período, tus prioridades y los pendientes inmediatos.

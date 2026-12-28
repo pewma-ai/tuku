@@ -130,28 +130,28 @@ def test_regenerate_index_genera_indices_preserva_frontmatter_y_es_idempotente(
     assert "title: Mi Vault\ndescription: Custom desc." in raiz
     assert "# Operación diaria" in raiz and "[AHORA.md](AHORA.md)" in raiz
     assert "[personal](ambitos/personal/personal.md)" in raiz
-    assert "[ambitos/ARCHIVADOS/](ambitos/ARCHIVADOS/) (1 archivado)" in raiz
-    assert "[notas/index.md](notas/index.md) (1 nota)" in raiz
+    assert "viejo" not in raiz.partition("# Ámbitos")[2].partition("# ")[0]
+    assert "[notas/](notas/) (1 nota)" in raiz
     assert "# Agentes" in raiz
     assert "[tuku/agents/CADENCIAS_AGENTES.md](tuku/agents/CADENCIAS_AGENTES.md)" in raiz
     assert "[tuku/agents/APRENDIDO.md](tuku/agents/APRENDIDO.md)" in raiz
     assert (
-        "- `tuku/agents/<AGENTE>/AGENTS.md`: rol, personalidad y límites de cada agente."
+        "* `tuku/agents/<AGENTE>/AGENTS.md` - rol, personalidad y límites de cada agente."
         in raiz
     )
     assert (
-        "- `tuku/agents/<AGENTE>/skills/*`: procedimientos y comandos específicos "
+        "* `tuku/agents/<AGENTE>/skills/*` - procedimientos y comandos específicos "
         "de cada agente." in raiz
     )
     assert (
-        "- `tuku/agents/<AGENTE>/bitacora/*`: registro de tareas agénticas ejecutadas "
+        "* `tuku/agents/<AGENTE>/bitacora/*` - registro de tareas agénticas ejecutadas "
         "por cada agente." in raiz
     )
     assert "[LIBRO-DE-ESTILO.md](LIBRO-DE-ESTILO.md)" in raiz
 
     indice_notas = (notas / "index.md").read_text(encoding="utf-8")
     assert "type:" not in indice_notas
-    assert "- [alpha](alpha.md) (`personal`): Primera nota." in indice_notas
+    assert "* [alpha](alpha.md) - (`personal`) Primera nota." in indice_notas
     assert "AGENTS.md" not in indice_notas
 
     assert "al día" in regenerar(v, tema="index").mensaje
@@ -176,7 +176,28 @@ def test_scope_changes_update_the_index_and_keep_the_chapter_list(tmp_path: Path
     assert "(ambitos/hogar/hogar.md)" in index() and "casa/casa.md" not in index()
 
     assert main(["scope", "move", "hogar", "--parent", "personal", "--vault", str(v)]) == EXITO
-    assert "hogar/hogar.md" not in index() and "(1 subámbito)" in index()
+    assert "  * [hogar](ambitos/personal/hogar/hogar.md)" in index()
 
     assert main(["scope", "archive", "hogar", "--vault", str(v)]) == EXITO
-    assert "subámbito" not in index() and "(1 archivado)" in index()
+    assert "hogar" not in index() and "ARCHIVADOS" not in index()
+
+
+def test_the_index_lists_active_scopes_and_links_as_okf(tmp_path: Path) -> None:
+    v = init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
+    for scope, status in (("casa", "pausado"), ("obra", "activo")):
+        assert main(["scope", "create", scope, "--vault", str(v)]) == EXITO
+        page = v / "ambitos" / scope / f"{scope}.md"
+        text = page.read_text("utf-8").replace('status: "activo"', f'status: "{status}"')
+        page.write_text(text, "utf-8")
+    (v / "notas").mkdir(exist_ok=True)
+    (v / "notas" / "a b.md").write_text("---\ntype: Note\n---\n", "utf-8")
+    (v / "reportes" / "radar").mkdir(parents=True, exist_ok=True)
+
+    regenerar(v, tema="index")
+
+    root = (v / "index.md").read_text("utf-8")
+    assert "(ambitos/obra/obra.md)" in root and "casa" not in root
+    assert "* [notas/](notas/) (1 nota)" in root
+    assert "  * [reportes/radar/](reportes/radar/)" in root
+    notes = (v / "notas" / "index.md").read_text("utf-8")
+    assert notes.startswith("# Notas") and "* [a b](a%20b.md)" in notes

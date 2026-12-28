@@ -179,9 +179,9 @@ def test_archive_note_moves_deprecates_rewrites_links_and_updates_index(tmp_path
     assert "[vieja](notas/ARCHIVADOS/vieja.md)" in ahora
     assert "**Decisión:** archivé la nota [vieja](notas/ARCHIVADOS/vieja.md)" in ahora
     notas_idx = (notas / "index.md").read_text(encoding="utf-8")
-    assert "- [vigente](vigente.md)" in notas_idx
-    assert "- [vieja](vieja.md)" not in notas_idx
-    assert "## Archivadas\n\n- [ARCHIVADOS/](ARCHIVADOS/) (1 archivada)" in notas_idx
+    assert "* [vigente](vigente.md)" in notas_idx
+    assert "* [vieja](vieja.md)" not in notas_idx
+    assert "## Archivadas\n\n* [ARCHIVADOS/](ARCHIVADOS/) - 1 archivada" in notas_idx
     assert note.lint_del_vault(tmp_path).ok
 
 
