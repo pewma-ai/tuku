@@ -237,7 +237,7 @@ def test_what_is_answered_or_postponed_is_not_announced_again(tmp_path: Path) ->
     book.write_text(text, encoding="utf-8")
     said = context.del_vault(v, now=AHORA).mensaje
     assert "Primera conversación" not in said
-    assert "**Mis horas:** (falta:" in said, "lo demás se pregunta cuando haga falta"
+    assert "**Cómo me hablan:** (falta:" in said, "lo demás se pregunta cuando haga falta"
 
 
 def test_entry_day_returns_only_that_day_and_validates_usage(vault: Path) -> None:

@@ -47,7 +47,7 @@ La misma pregunta para dos personas:
 
 ## Escribir en el libro
 
-Guardar tras cada respuesta, sin anunciarlo, en primera persona y con sus palabras. Cada dato es una línea:
+Guardar tras cada respuesta, sin anunciarlo, en primera persona y con sus palabras. Cada punto es una sola línea corta, que se reescribe en vez de crecer. Los ámbitos ya están en `ambitos/` y el libro no los repite; lo que se cuente de una persona o necesite más de una línea va en una nota. Un punto que el capítulo nombra sin línea se agrega solo cuando el usuario lo cuenta. Cada dato es una línea:
 
 | Estado | Línea |
 | --- | --- |
@@ -56,7 +56,7 @@ Guardar tras cada respuesta, sin anunciarlo, en primera persona y con sus palabr
 | Lo posterga | `(más adelante, AAAA-MM-DD: …)`, conservando el «Mientras tanto» |
 | No quiere decirlo | borrar la línea |
 
-Lo que no se preguntó sigue como `(falta: …)`: se pregunta cuando una tarea lo necesite, nunca al saludar.
+Lo que no se preguntó no tiene línea: se pregunta cuando una tarea lo necesite, nunca al saludar.
 
 ## Al confirmar
 

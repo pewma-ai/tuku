@@ -472,6 +472,28 @@ def capitulos_por_resolver(libro: str) -> list[str]:
     ]
 
 
+#: The author's chapters go whole into every session through `tuku context`.
+USER_CHAPTERS = ("El autor", "Capacidad y restricciones")
+USER_CHAPTER_LIMIT = 1500
+
+
+def _long_chapters(libro: str) -> list[str]:
+    """One warning per user chapter over the limit, not counting its callout."""
+    found = []
+    for name in USER_CHAPTERS:
+        chapter = capitulos.capitulo(libro, name)
+        if chapter is None:
+            continue
+        size = len("\n".join(x for x in chapter.cuerpo if not x.startswith(">")).strip())
+        if size > USER_CHAPTER_LIMIT:
+            found.append(
+                f"LIBRO-DE-ESTILO.md:{chapter.linea}: aviso: `## {name}` tiene {size} "
+                f"caracteres y conviene que no pase de {USER_CHAPTER_LIMIT}: se lee en cada "
+                "sesión. Propón dejar una línea por punto y pasar el detalle a notas."
+            )
+    return found
+
+
 def revisar_stylebook(libro: str | None, del_template: str | None) -> Revision:
     """Lo que le falta al stylebook del vault: capítulos con `#todo:` y lo del template.
 
@@ -482,10 +504,15 @@ def revisar_stylebook(libro: str | None, del_template: str | None) -> Revision:
     """
     from tuku.config import ValoresInvalidos, valores_del_libro
 
-    if libro is None or del_template is None:
+    if libro is None:
         return Revision("stylebook", "stylebook: sin template con el que comparar.", True)
+    long = _long_chapters(libro)
+    if del_template is None:
+        if not long:
+            return Revision("stylebook", "stylebook: sin template con el que comparar.", True)
+        return Revision("stylebook", "\n".join(long), True, aviso=True)
     propios = {c.nombre for c in capitulos.separar(libro)}
-    avisos = capitulos_por_resolver(libro)
+    avisos = [*capitulos_por_resolver(libro), *long]
     for cap in capitulos.separar(del_template):
         if cap.nombre in propios:
             continue

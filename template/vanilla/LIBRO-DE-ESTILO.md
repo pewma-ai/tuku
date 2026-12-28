@@ -11,24 +11,18 @@ description: "Cómo se escribe en el vault, con ejemplos."
 ## El autor
 
 > [!info] Sección de usuario
-> Quién soy y cómo quiero que me hablen. Cámbialo cuando quieras, aquí o contándoselo a tu agente.
+> Quién soy y cómo quiero que me hablen, una línea por punto. Cámbialo cuando quieras, aquí o contándoselo a tu agente.
 
 - **Quién soy:** (falta: mi nombre y a qué me dedico. Mientras tanto, el equipo no sabe de qué le hablo y las notas quedan sin firma.)
-- **Mis frentes:** (falta: en qué se me va el tiempo. Mientras tanto, todo se guarda junto en `personal`.)
 - **Cómo me hablan:** (falta: trato, largo y tecnicismos. Mientras tanto, de tú, breve y con palabras de todos los días.)
 - **Cuánto intervienen:** (falta: qué avisarme, qué proponerme y qué temas no tocar. Mientras tanto, me avisan lo que vence y preguntan antes de proponer cambios.)
-- **Mi gente:** (falta: a quiénes nombro seguido. Mientras tanto, preguntan quién es cuando un nombre se repite.)
 
 ## Capacidad y restricciones
 
 > [!info] Sección de usuario
-> Cuánto puedo hacer y cuándo. Con esto se arma un plan que quepa en mi vida.
+> Cuánto puedo hacer y cuándo, una línea por punto. Otros que valga la pena decir: mis horas, lo que ya está tomado, lo intocable y con qué cuento.
 
 - **Mi ritmo:** (falta: qué días trabajo y cuáles descanso, o mis turnos y cuándo es el próximo cambio. Mientras tanto, suponen lunes a viernes.)
-- **Mis horas:** (falta: cuántas tengo de verdad y a qué hora rindo. Mientras tanto, el plan no sabe si cabe.)
-- **Lo que ya está tomado:** (falta: traslados, hijos, reuniones fijas. Mientras tanto, el plan cuenta esas horas como libres.)
-- **Lo intocable:** (falta: días u horas en que no quiero que me propongan nada. Mientras tanto, respetan solo mis días de descanso.)
-- **Con qué cuento:** (falta: equipos, programas y ayuda de otros. Mientras tanto, preguntan antes de suponer que tengo algo.)
 
 ## AHORA
 
