@@ -49,13 +49,7 @@ description: "Cadencias operativas del equipo de agentes, agrupadas por agente y
 **Emite:** tarea
 **Texto:** ejecutar skill [`radar`](estratega/skills/radar/SKILL.md)
 
-### 3. Sugerir cadencias
-
-**Cuándo:** cada miércoles
-**Emite:** tarea
-**Texto:** ejecutar skill [`sugerir-cadencias`](estratega/skills/sugerir-cadencias/SKILL.md)
-
-### 4. Actualizar modelo de usuario
+### 3. Actualizar modelo de usuario
 
 **Cuándo:** los días 1 y 15 de cada mes
 **Emite:** tarea

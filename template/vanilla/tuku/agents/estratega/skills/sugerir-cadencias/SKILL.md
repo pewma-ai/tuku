@@ -9,6 +9,8 @@ SKILL deshabilitado por ahora, necesita refactor: no ejecutes sus pasos; solo an
 
 # Sugerir cadencias
 
+Al encenderla, agrega su cadencia bajo `## 🔭 ESTRATEGA` en [`CADENCIAS_AGENTES.md`](../../../CADENCIAS_AGENTES.md): `cada miércoles`.
+
 Una vez a la semana revisas el último mes de actividad del usuario para detectar hábitos, pagos, entregas o revisiones que se repiten y que aún no están declarados como cadencia.
 
 ## Procedimiento

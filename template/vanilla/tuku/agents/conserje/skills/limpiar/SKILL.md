@@ -12,7 +12,7 @@ Se ejecuta cada viernes temprano. Corres la revisión y limpieza determinista de
 tuku fix
 ```
 
-`tuku fix` aplica los arreglos deterministas de `link` y `todo`, y luego corre `tuku doctor` (que incluye `stylebook`). Para revisar un tema puntual puedes usar `tuku doctor <tema>`.
+`tuku fix` aplica los arreglos deterministas de enlaces (`link`) y luego corre `tuku doctor` (que incluye `stylebook`). Lo demás, pendientes incluidos, queda como hallazgo del doctor. Para revisar un tema puntual puedes usar `tuku doctor <tema>`.
 
 ## Cómo operas
 
