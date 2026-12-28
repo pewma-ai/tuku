@@ -106,3 +106,5 @@ Informa en breve, con las palabras de la persona:
 - dónde dudaste, qué falló y qué hiciste a mano: con eso se mejora esta guía.
 
 Si creaste una carpeta temporal, bórrala.
+
+Termina pidiendo abrir una sesión nueva en el vault: las conversaciones abiertas, esta incluida, siguen con las instrucciones anteriores.
