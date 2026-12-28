@@ -71,11 +71,15 @@ Sin `.nuevo`, Tuku retiró el archivo: pregunta si se borra. Sin `.original`, lo
 
 En `LIBRO-DE-ESTILO.md` mandan los capítulos `El autor` y `Capacidad y restricciones` y los valores de la persona; de Tuku entran las reglas nuevas.
 
-Si la actualización retira la carpeta de un agente y agrega otra (`contralor` es ahora `reportero`, y `escriba`, `escribiente`), mueve a la nueva las bitácoras y las skills propias que hayan quedado en la antigua, corrige sus enlaces en `BITACORA.md` y borra la carpeta vacía.
-
 En `tuku/pyproject.toml` la línea `version` es la del `.nuevo`. Si cambiaron las dependencias, corre `uv lock --project RUTA-DEL-VAULT/tuku`.
 
-## 6. Verificar
+## 6. Revisar lo que arrastran los cambios en los agentes
+
+Lo que cambia dentro de `tuku/agents/` y del `AGENTS.md` puede dejar desfasados archivos del usuario que la comparación no mira. Revisa con mucho detalle qué cambió (agentes, skills, cadencias, nombres, formatos, rutas y comandos) y, para cada cambio, qué archivo del vault todavía depende de lo anterior: `TAREAS.md`, `PIZARRA.md`, `BITACORA.md`, `APRENDIDO.md`, `MODELO-DE-USUARIO.md`, `auto.toml`, las bitácoras de cada agente, las skills y cadencias propias, las notas, los reportes y los enlaces que apuntan a todo ello.
+
+Adapta lo que quedó desfasado sin perder nada de lo escrito, y cuéntale a la persona qué revisaste y qué cambiaste. Donde haya más de una forma razonable de adaptarlo, pregunta.
+
+## 7. Verificar
 
 ```bash
 cd RUTA-DEL-VAULT
@@ -95,7 +99,7 @@ tuku doctor tests
 
 Si hay un error nuevo, muéstralo tal cual y ofrece volver atrás copiando `antes/` sobre el vault. Un aviso de `src/` modificado es esperado donde el autor tiene cambios.
 
-## 7. Cerrar
+## 8. Cerrar
 
 Una falla de Tuku se arregla en su repositorio y llega con otra actualización: el `tuku/src/` del vault queda como lo entrega Tuku.
 
