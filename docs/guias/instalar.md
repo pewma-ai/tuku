@@ -12,18 +12,11 @@ Antes de cada paso que instale algo, cambie el PATH o borre algo, explica qué h
 
 ## 1. Revisar
 
-```bash
-uv --version
-```
+Antes de proponer nada, detecta el ambiente: sistema operativo y versión, shell en uso, arnés, y si ya hay `uv` o un `tuku` anterior.
 
-Si falta `uv`, pide permiso e instálalo:
-
-- macOS y Linux: `curl -LsSf https://astral.sh/uv/install.sh | sh`
-- Windows: `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`
+Tuku necesita `uv`, que trae por su cuenta el Python. Si falta, investiga en su documentación vigente la mejor forma de instalarlo en ese equipo, propónla y espera el sí. Git es opcional.
 
 Si eres Claude Code, corre también `claude --version`. Desde la 2.1.277 lees el `AGENTS.md` del vault al iniciar; con una anterior, ofrece actualizar antes de seguir.
-
-`uv` trae por su cuenta el Python que Tuku necesita. Git es opcional.
 
 ## 2. Crear el vault
 
@@ -35,41 +28,23 @@ uv run --project tuku-instalador python -m tuku.install RUTA-DEL-VAULT
 
 Deja el original en `~/.tuku/originales/` y el lanzador en `~/.tuku/bin/`.
 
-## 3. Dejar `tuku` en el PATH
+## 3. Instalar el comando `tuku`
 
-Las apps de escritorio no leen los mismos archivos que la terminal, y `tuku` tiene que responder en ambas. Con permiso, agrega la ruta donde las dos la vean:
+El instalador dejó el lanzador en `~/.tuku/bin/`. El agente investiga la mejor forma de que `tuku` responda en la terminal de la persona y en los programas que abre su arnés, incluidas las apps de escritorio, que pueden partir con otro PATH.
 
-- **macOS:** en `~/.zshenv`. `~/.zprofile` solo lo lee la terminal.
-- **Linux:** en `~/.profile`. Rige desde el próximo inicio de sesión.
-- **Windows:** agrega `%USERPROFILE%\.tuku\bin` a la variable `Path` del usuario.
-
-En macOS y Linux la línea es esta, que incluye la carpeta donde el instalador de `uv` lo deja:
-
-```bash
-export PATH="$HOME/.tuku/bin:$HOME/.local/bin:$PATH"
-```
+La respuesta depende del equipo y cambia con los años: parte del ambiente detectado, revisa cómo arma hoy su PATH y consulta la documentación vigente. Propón la opción más simple, di qué cambia y aplícala con el sí, conservando lo que la persona ya tiene configurado.
 
 ## 4. Verificar
 
-En una terminal nueva:
-
-```bash
-cd RUTA-DEL-VAULT
-```
+En una terminal nueva, desde la carpeta del vault:
 
 ```bash
 tuku doctor
 ```
 
-Si hay un error, muéstralo tal cual y no sigas.
+Si hay un error, muéstralo tal cual y detente.
 
-En macOS, comprueba también lo que verá una app de escritorio, que parte sin el PATH de la terminal:
-
-```bash
-env -i HOME="$HOME" PATH=/usr/bin:/bin zsh -c 'command -v tuku uv'
-```
-
-Tiene que mostrar dos rutas, y la de `tuku` termina en `.tuku/bin/tuku`. Si falta la de `uv`, agrega su carpeta a la misma línea de `~/.zshenv`. Si `tuku` apunta a otro lugar, hay una instalación anterior: muéstrala y ofrece quitarla (`pipx uninstall tuku`, si vino de `pipx`).
+Comprueba además que `tuku` y `uv` se encuentran en un proceso limpio, como el que abre una app de escritorio, sin heredar el PATH de tu sesión. Si `tuku` apunta a otra instalación, muéstrala y ofrece quitarla.
 
 ## 5. Configurar tu arnés
 
