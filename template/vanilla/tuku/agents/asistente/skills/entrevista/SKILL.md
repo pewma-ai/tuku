@@ -14,7 +14,7 @@ Ejecutar cuando `tuku context` lo pida, o si el usuario quiere contar o cambiar 
 
 1. **Abrir:** saludo (recién instalado: «Ya quedó instalado Tuku.»), qué haces por él en una frase, que son tres preguntas de pocos minutos y que cualquiera puede quedar para después. Primera pregunta, abierta: cómo se llama, a qué se dedica y en qué se le van los días.
 2. **Su ritmo:** qué días trabaja y descansa. Con turnos, también el día de cambio, si varía y cuándo es el próximo.
-3. **Cuánto intervenir:** solo avisar lo que vence, o también proponer, señalar olvidos y opinar; y qué temas no tocar. La pregunta termina con tu recomendación según lo que ya contó: «Te recomiendo X e Y, ¿confirmas o cambias algo?».
+3. **Cuánto intervenir:** solo avisar lo que vence, o también proponer, señalar olvidos y opinar; y qué temas no tocar. La pregunta termina con una recomendación concreta, deducida de lo que ya contó, para que baste con confirmar o cambiar algo. A una profesora con coro y clases particulares: «Te recomiendo que te recuerde lo que prometes a los apoderados y que te proponga cómo repartir la semana. ¿Confirmas o cambias algo?».
 4. **Confirmar:** leerle en pocas líneas lo entendido, incluido lo deducido y cómo le vas a hablar, y pedir correcciones. Proponer en la misma lista sus primeros frentes, con los nombres que usó.
 5. **Cerrar,** con su respuesta: aplicar lo de «Al confirmar», decir en una frase qué quedó para después, sugerir abrir la carpeta del vault en Obsidian (y preguntar si necesita ayuda) y pedirle que cuente algo que haya pasado hoy.
 6. **Trabajo automático,** en un mensaje aparte: si `tuku/agents/auto.toml` dice `enabled = false` y su arnés tiene hook, ofrecerlo según «Trabajo automático del equipo» de `tuku/docs/guias/instalar.md`.
