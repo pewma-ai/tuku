@@ -188,6 +188,8 @@ def test_the_index_lists_active_scopes_and_links_as_okf(tmp_path: Path) -> None:
         assert main(["scope", "create", scope, "--vault", str(v)]) == EXITO
         page = v / "ambitos" / scope / f"{scope}.md"
         text = page.read_text("utf-8").replace('status: "activo"', f'status: "{status}"')
+        if scope == "obra":
+            text = text.replace("---\n", '---\nx-tuku-focus: "techar"\n', 1)
         page.write_text(text, "utf-8")
     (v / "notas").mkdir(exist_ok=True)
     (v / "notas" / "a b.md").write_text("---\ntype: Note\n---\n", "utf-8")
@@ -196,7 +198,7 @@ def test_the_index_lists_active_scopes_and_links_as_okf(tmp_path: Path) -> None:
     regenerar(v, tema="index")
 
     root = (v / "index.md").read_text("utf-8")
-    assert "(ambitos/obra/obra.md)" in root and "casa" not in root
+    assert "(ambitos/obra/obra.md) - Foco: techar" in root and "casa" not in root
     assert "* [notas/](notas/) (1 nota)" in root
     assert "  * [reportes/radar/](reportes/radar/)" in root
     notes = (v / "notas" / "index.md").read_text("utf-8")

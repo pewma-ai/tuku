@@ -114,7 +114,8 @@ def _scope_tree(vault: Path, folder: Path) -> list[str]:
             )
             if meta.get("x-tuku-status") == "pausado":
                 continue
-            description = meta.get("description") or meta.get("x-tuku-focus")
+            focus = meta.get("x-tuku-focus")
+            description = meta.get("description") or (f"Foco: {focus}" if focus else None)
             line = _entry(name, page.relative_to(vault).as_posix(), description)
             children = _scope_tree(vault, sub)
         else:
