@@ -267,18 +267,18 @@ def test_plan_lists_items_opens_the_review_and_keeps_what_was_written(vault: Pat
         == 1
     )
     before = snapshot(vault)
-    assert run(vault, FRI, "agents", "plan", "--agent", "contralor") == EXITO
+    assert run(vault, FRI, "agents", "plan", "--agent", "reportero") == EXITO
     assert snapshot(vault) == before
     assert main(["doctor", "--vault", str(vault)], now=FRI) == EXITO
 
     assert (
-        run(vault, FRI, "agents", "plan", "--period", "fin de semana", "--agent", "contralor")
+        run(vault, FRI, "agents", "plan", "--period", "fin de semana", "--agent", "reportero")
         == EXITO
     )
     path = vault / "reportes" / "periodos" / "2026-10-10_2026-10-22_fin-de-semana.md"
     planned = path.read_text("utf-8")
-    assert 'generated: { by: "agent:contralor", at: 2026-10-23 }\n' in planned
-    assert 'x-tuku-authors: ["agent:contralor"]\n' in planned
+    assert 'generated: { by: "agent:reportero", at: 2026-10-23 }\n' in planned
+    assert 'x-tuku-authors: ["agent:reportero"]\n' in planned
     assert "to: 2026-10-22" in planned and "Plan del período" in planned
     path.write_text(planned.replace(core.TO_WRITE, "Cuidar la caja.", 1), encoding="utf-8")
     kept = snapshot(vault)
@@ -338,8 +338,8 @@ def test_build_preserves_generated_and_merges_authors_on_existing_files() -> Non
         'description: "Previo."\n'
         "period: turno\n"
         "from: 2026-10-10\n"
-        'generated: { by: "agent:contralor", at: 2026-10-01 }\n'
-        'x-tuku-authors: ["agent:contralor"]\n'
+        'generated: { by: "agent:reportero", at: 2026-10-01 }\n'
+        'x-tuku-authors: ["agent:reportero"]\n'
         "---\n\n"
         "# Período turno\n\n"
         "## Cierre\n\nHecho.\n"
@@ -355,8 +355,8 @@ def test_build_preserves_generated_and_merges_authors_on_existing_files() -> Non
         agent="estratega",
         generated_at=date(2026, 10, 23),
     )
-    assert 'generated: { by: "agent:contralor", at: 2026-10-01 }\n' in merged
-    assert 'x-tuku-authors: ["agent:contralor", "agent:estratega"]\n' in merged
+    assert 'generated: { by: "agent:reportero", at: 2026-10-01 }\n' in merged
+    assert 'x-tuku-authors: ["agent:reportero", "agent:estratega"]\n' in merged
 
     # Does not duplicate when the agent is already listed or when no chapter is added.
     no_dup = core.build(
@@ -367,11 +367,11 @@ def test_build_preserves_generated_and_merges_authors_on_existing_files() -> Non
         description="Plan.",
         title="Período turno",
         fresh={core.PLAN: ["Otro plan."]},
-        agent="escriba",
+        agent="escribiente",
         generated_at=date(2026, 10, 24),
     )
-    assert 'generated: { by: "agent:contralor", at: 2026-10-01 }\n' in no_dup
-    assert 'x-tuku-authors: ["agent:contralor", "agent:estratega"]\n' in no_dup
+    assert 'generated: { by: "agent:reportero", at: 2026-10-01 }\n' in no_dup
+    assert 'x-tuku-authors: ["agent:reportero", "agent:estratega"]\n' in no_dup
 
     already_listed = core.build(
         with_meta,
@@ -381,7 +381,7 @@ def test_build_preserves_generated_and_merges_authors_on_existing_files() -> Non
         description="Plan.",
         title="Período turno",
         fresh={core.PLAN: ["Nuevo plan."]},
-        agent="contralor",
+        agent="reportero",
         generated_at=date(2026, 10, 23),
     )
-    assert 'x-tuku-authors: ["agent:contralor"]\n' in already_listed
+    assert 'x-tuku-authors: ["agent:reportero"]\n' in already_listed

@@ -8,7 +8,7 @@ The plan opens the file of the period,
 are the day the period starts and the day it ends), with `type: Report`, `description`,
 `period`, `from` and `to` in its frontmatter and the `Plan` chapter (`tuku agents plan`,
 written when the period starts). The
-rest of the report is written by hand, with judgment, by the CONTRALOR, after
+rest of the report is written by hand, with judgment, by the REPORTERO, after
 `template_reporte.md`.
 
 **Where a period starts and ends** is read from the log of the assistant: the tick writes

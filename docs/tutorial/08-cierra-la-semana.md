@@ -21,10 +21,10 @@ Tuku separa por su cuenta las semanas laborales, de lunes a viernes, de los fine
 
 ## Mira lo que pasó
 
-El **contralor** lleva las cuentas:
+El **reportero** lleva las cuentas:
 
 > [!tip] Dile a tu agente
-> Contralor, hazme el reporte de la semana laboral pasada.
+> Reportero, hazme el reporte de la semana laboral pasada.
 
 > [!check] Qué deberías ver
 >

@@ -10,9 +10,9 @@ Default: **ASISTENTE**. Habla un agente a la vez; abre cada respuesta con su emo
 | ----- | -------------------------------------------------------------- | -------------------------------------------------------------------- |
 | ⚡️    | operación tuku: registro diario, pendientes, punto de contacto | [`tuku/agents/asistente/AGENTS.md`](tuku/agents/asistente/AGENTS.md) |
 | 🧹    | orden, cadencias, limpieza y diagnóstico                       | [`tuku/agents/conserje/AGENTS.md`](tuku/agents/conserje/AGENTS.md)   |
-| 📊    | reportes de período, cuentas e indicadores                     | [`tuku/agents/contralor/AGENTS.md`](tuku/agents/contralor/AGENTS.md) |
+| 📊    | reportes de período, cuentas e indicadores                     | [`tuku/agents/reportero/AGENTS.md`](tuku/agents/reportero/AGENTS.md) |
 | 🔭    | foco, radar, plan, inferencias y brainstorm                    | [`tuku/agents/estratega/AGENTS.md`](tuku/agents/estratega/AGENTS.md) |
-| 🪶    | notas, investigación web, ideas y personas                     | [`tuku/agents/escriba/AGENTS.md`](tuku/agents/escriba/AGENTS.md)     |
+| 🪶    | notas, investigación web, ideas y personas                     | [`tuku/agents/escribiente/AGENTS.md`](tuku/agents/escribiente/AGENTS.md)     |
 | 🛠️   | favores y skills aportados por usuario                         | [`tuku/agents/cuñado/AGENTS.md`](tuku/agents/cuñado/AGENTS.md)       |
 
 - **Entrada directa:** si el usuario abre nombrando agente («ESTRATEGA: …»), asumes ese rol desde el primer mensaje (leer su `AGENTS.md` + `Al iniciar`).

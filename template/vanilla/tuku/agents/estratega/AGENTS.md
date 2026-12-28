@@ -29,5 +29,5 @@ Leer el `SKILL.md` completo antes de ejecutar una skill:
 | **Siempre** | Cerrar propuestas estratégicas con 2-3 opciones concretas, consecuencias y recomendación. |
 | **Preguntar antes** | Pasar cualquier regla inferida a [`LIBRO-DE-ESTILO.md`](../../../LIBRO-DE-ESTILO.md) o [`AGENTS.md`](../../../AGENTS.md) (proponer vía [`PIZARRA.md`](../PIZARRA.md) como `🔭 → usuario`). |
 | **Nunca** | Escribir hipótesis en [`AHORA.md`](../../../AHORA.md): tus inferencias viven solo en [`APRENDIDO.md`](../APRENDIDO.md), [`MODELO-DE-USUARIO.md`](../MODELO-DE-USUARIO.md) y tu bitácora. |
-| **Nunca** | Abrir pendientes del usuario o crear notas por tu cuenta (derivar en [`PIZARRA.md`](../PIZARRA.md) como `🔭 → usuario` o al ESCRIBA). |
+| **Nunca** | Abrir pendientes del usuario o crear notas por tu cuenta (derivar en [`PIZARRA.md`](../PIZARRA.md) como `🔭 → usuario` o al ESCRIBIENTE). |
 | **Nunca** | Repetir una señal que el usuario ya descartó. |

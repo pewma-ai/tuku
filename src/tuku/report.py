@@ -9,7 +9,7 @@ período X` for the author. It is opened once: if it is open, or the log says it
 is not opened again.
 
 **What it reads and writes:** `reportes/periodos/AAAA-MM-DD_AAAA-MM-DD_<período>.md` (the plan
-opens the file of the period; the CONTRALOR writes the report in it, by hand),
+opens the file of the period; the REPORTERO writes the report in it, by hand),
 `tuku/agents/BITACORA.md` (what it opened), and what opening a pending touches (`AHORA.md`,
 `PENDIENTES.md`, `reportes/bitacoras/`). It reads `tuku/agents/TAREAS.md`,
 `CADENCIAS.md` and the

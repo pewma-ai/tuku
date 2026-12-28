@@ -60,9 +60,9 @@ Por defecto te habla el asistente. A los demás los llamas por su nombre, como e
 | --- | --- |
 | ⚡️ Asistente | Registra, lleva tus pendientes y te trae lo que dejó el equipo |
 | 🧹 Conserje | Ronda del día, cadencias, limpieza y diagnóstico |
-| 📊 Contralor | El reporte de cada período y los indicadores |
+| 📊 Reportero | El reporte de cada período y los indicadores |
 | 🔭 Estratega | El plan, el foco, lo que no estás viendo y lo que aprende de ti |
-| 🪶 Escriba | Notas, personas, ideas y búsquedas en la web |
+| 🪶 Escribiente | Notas, personas, ideas y búsquedas en la web |
 | 🛠️ Cuñado | Los favores que tú le enseñes (skills personales) |
 
 Si activas su trabajo automático, el equipo trabaja mientras tienes la conversación abierta, con sus propias [cadencias](https://github.com/pewma-ai/tuku/blob/devel/template/vanilla/tuku/agents/CADENCIAS_AGENTES.md). De fábrica los períodos son `semana laboral` y `fin de semana`, `AHORA.md` guarda dos semanas y muestra siete días de pendientes. Todo eso se cambia en los `Valores` del libro de estilo.

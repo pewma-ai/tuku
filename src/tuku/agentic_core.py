@@ -49,7 +49,9 @@ LOG_RETENTION_DAYS = 30
 BOARD_RETENTION_DAYS = 14
 
 #: The agents of the team; a task names the one that does it.
-LEVELS = ("asistente", "conserje", "contralor", "estratega", "escriba", "cuñado")
+LEVELS = ("asistente", "conserje", "reportero", "estratega", "escribiente", "cuñado")
+#: Former names, still read in the tables of a vault that was updated.
+RENAMED = {"contralor": "reportero", "escriba": "escribiente"}
 
 HEADER = "| Estado | Vence | Agente | Intentos | Skill (opcional) | Detalle (opcional) |"
 
@@ -192,7 +194,7 @@ def _task_of(line: str) -> Task | None:
         return Task(
             state,
             due,
-            level,
+            RENAMED.get(level, level),
             int(attempts) if attempts.isdigit() else 0,
             detail.replace(r"\|", "|"),
             skill.replace(r"\|", "|"),
@@ -204,7 +206,7 @@ def _task_of(line: str) -> Task | None:
         return Task(
             state,
             due,
-            level,
+            RENAMED.get(level, level),
             int(attempts) if attempts.isdigit() else 0,
             detail.replace(r"\|", "|"),
         )

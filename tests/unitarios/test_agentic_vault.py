@@ -142,8 +142,8 @@ def test_due_groups_filters_and_returns_json_without_writing(vault: Path) -> Non
         vault,
         "| abierta | 2026-08-12 06:00 | conserje | 2 | revisar cadencias |",
         "| abierta | 2026-08-11 | asistente | 1 | registrar hito |",
-        "| en curso | 2026-08-11 | contralor | 0 | ya tomada |",
-        "| abierta | 2026-08-13 | escriba | 0 | futura |",
+        "| en curso | 2026-08-11 | reportero | 0 | ya tomada |",
+        "| abierta | 2026-08-13 | escribiente | 0 | futura |",
     )
     before = snapshot(vault)
     result = agentic.due_in_vault(vault, now=AHORA)
@@ -169,7 +169,7 @@ def test_due_groups_filters_and_returns_json_without_writing(vault: Path) -> Non
             ],
         }
     ]
-    assert agentic.due_in_vault(vault, now=AHORA, agente="escriba").mensaje == (
+    assert agentic.due_in_vault(vault, now=AHORA, agente="escribiente").mensaje == (
         "sin tareas vencidas."
     )
     assert snapshot(vault) == before
@@ -259,3 +259,8 @@ def test_a_tick_keeps_the_old_agent_logs_that_something_still_links(vault: Path)
         "2026-05-01-ronda.md",
         "2026-06-01-ronda.md",
     ]
+
+
+def test_a_task_under_a_former_agent_name_belongs_to_the_new_one() -> None:
+    (row,) = agentic_core.parse_tasks("| abierta | 2026-08-13 | escriba | 0 | futura |\n")
+    assert row.level == "escribiente"

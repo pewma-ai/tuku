@@ -9,7 +9,7 @@ x-tuku-origin: "tuku"
 ## Cuándo se usa
 
 - Pedido del usuario o aceptación de propuesta (tuya o del ESTRATEGA) sobre [`El autor`](../../../../../LIBRO-DE-ESTILO.md#el-autor) o [`Capacidad y restricciones`](../../../../../LIBRO-DE-ESTILO.md#capacidad-y-restricciones).
-- Aceptación de un período nuevo fuera de `periods` o de un indicador del CONTRALOR en [`Valores`](../../../../../LIBRO-DE-ESTILO.md#valores) u otro capítulo.
+- Aceptación de un período nuevo fuera de `periods` o de un indicador del REPORTERO en [`Valores`](../../../../../LIBRO-DE-ESTILO.md#valores) u otro capítulo.
 
 ## Procedimiento
 

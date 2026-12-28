@@ -61,13 +61,13 @@ description: "Cadencias operativas del equipo de agentes, agrupadas por agente y
 **Emite:** tarea
 **Texto:** ejecutar skill [`actualizar-modelo-usuario`](estratega/skills/actualizar-modelo-usuario/SKILL.md)
 
-## 📊 CONTRALOR
+## 📊 REPORTERO
 
 ### 1. Reporte del período
 
 **Cuándo:** al abrir cada período productivo (sin considerar vacaciones, descanso, fin de semana, feriados, etc.)
 **Emite:** tarea
-**Texto:** ejecutar skill [`reporte`](contralor/skills/reporte/SKILL.md)
+**Texto:** ejecutar skill [`reporte`](reportero/skills/reporte/SKILL.md)
 
 ## 🛠️ CUÑADO
 

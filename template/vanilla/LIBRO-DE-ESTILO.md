@@ -128,7 +128,7 @@ En su frontmatter, cada ámbito puede llevar su **foco** (meta actual propia, en
 
 ## Reporte
 
-Cada reporte vive en `reportes/<tipo>/` ([reglas](reportes/AGENTS.md)). Al empezar un período, el estratega abre el archivo en `reportes/periodos/` con el capítulo `Plan` (intención del período, lo que no entra y señales a vigilar) y deja un pendiente para que lo revises. Al cerrar el período, el contralor completa el mismo archivo con los resultados.
+Cada reporte vive en `reportes/<tipo>/` ([reglas](reportes/AGENTS.md)). Al empezar un período, el estratega abre el archivo en `reportes/periodos/` con el capítulo `Plan` (intención del período, lo que no entra y señales a vigilar) y deja un pendiente para que lo revises. Al cerrar el período, el reportero completa el mismo archivo con los resultados.
 
 Lo que aún espera al agente dice `Por redactar.`.
 

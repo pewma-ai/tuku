@@ -62,13 +62,16 @@ def test_cli_scope_create_agent_flag_and_idempotency(tmp_path: Path) -> None:
     assert "x-tuku-authors:" not in casa
 
     assert (
-        main(["scope", "create", "taller", "--agent", "escriba", "--vault", str(v)], now=AHORA)
+        main(
+            ["scope", "create", "taller", "--agent", "escribiente", "--vault", str(v)],
+            now=AHORA,
+        )
         == EXITO
     )
     taller_path = v / "ambitos" / "taller" / "taller.md"
     taller = taller_path.read_text(encoding="utf-8")
-    assert f'generated: {{ by: "agent:escriba", at: {hoy} }}\n' in taller
-    assert 'x-tuku-authors: ["agent:escriba"]\n' in taller
+    assert f'generated: {{ by: "agent:escribiente", at: {hoy} }}\n' in taller
+    assert 'x-tuku-authors: ["agent:escribiente"]\n' in taller
 
     assert (
         main(

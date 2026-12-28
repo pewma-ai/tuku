@@ -30,7 +30,7 @@ tuku agents link <archivo> <destino_roto> --broken
 Esto reemplaza `[Título de la página](destino_roto)` por `"Título de la página" (link roto)` conservando la fecha de modificación.
 
 5. Corre `tuku doctor link` de nuevo para confirmar que no quedan hallazgos.
-6. Cierra tu fila en `TAREAS.md`, registra la ejecución en `BITACORA.md` y deja tu bitácora en `tuku/agents/escriba/bitacora/AAAA-MM-DD-reparar-links.md` (en [`bitacora/`](../../bitacora/)) detallando qué links redirigiste y cuáles quedaron como `(link roto)`.
+6. Cierra tu fila en `TAREAS.md`, registra la ejecución en `BITACORA.md` y deja tu bitácora en `tuku/agents/escribiente/bitacora/AAAA-MM-DD-reparar-links.md` (en [`bitacora/`](../../bitacora/)) detallando qué links redirigiste y cuáles quedaron como `(link roto)`.
 
 ## Límites
 

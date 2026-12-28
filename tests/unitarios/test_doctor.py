@@ -170,7 +170,7 @@ def test_agent_skills_follow_convention_and_dispatch_checks_skill_files(tmp_path
             "consolidar",
             "limpiar",
         },
-        "contralor": {"reporte", "resumen-dia", "medir"},
+        "reportero": {"reporte", "resumen-dia", "medir"},
         "estratega": {
             "actualizar-modelo-usuario",
             "brainstorm",
@@ -180,7 +180,7 @@ def test_agent_skills_follow_convention_and_dispatch_checks_skill_files(tmp_path
             "radar",
             "sugerir-cadencias",
         },
-        "escriba": {"nota", "buscar", "idea", "persona", "reparar-links"},
+        "escribiente": {"nota", "buscar", "idea", "persona", "reparar-links"},
         "cuñado": set(),
     }
     for agent, skills in expected.items():

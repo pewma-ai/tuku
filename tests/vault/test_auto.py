@@ -412,7 +412,7 @@ def test_the_tokens_antigravity_reports() -> None:
         '{"status":"SUCCESS",'
         '"usage":{"input_tokens":12,"output_tokens":2,"cache_read_tokens":5}}'
     )
-    used = auto_core.usage_of("2026-08-12-090000-escriba", log)
+    used = auto_core.usage_of("2026-08-12-090000-escribiente", log)
     assert used is not None and (used.total, used.cost) == (19, None)
 
 

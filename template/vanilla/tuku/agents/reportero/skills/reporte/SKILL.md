@@ -26,6 +26,6 @@ Los reportes de mes, trimestre o año no tienen procedimiento todavía: si llega
 
 ## Al cerrar
 
-1. Escribe tu bitácora en `tuku/agents/contralor/bitacora/AAAA-MM-DD-reporte-<período>.md` con [template_bitacora.md](../../../template_bitacora.md).
-2. Anota una línea con `tuku agents log --body "📊 reporte <X> redactado ([bitácora](contralor/bitacora/AAAA-MM-DD-reporte-<período>.md))"`.
+1. Escribe tu bitácora en `tuku/agents/reportero/bitacora/AAAA-MM-DD-reporte-<período>.md` con [template_bitacora.md](../../../template_bitacora.md).
+2. Anota una línea con `tuku agents log --body "📊 reporte <X> redactado ([bitácora](reportero/bitacora/AAAA-MM-DD-reporte-<período>.md))"`.
 3. Borra la fila de la tarea en `TAREAS.md`.

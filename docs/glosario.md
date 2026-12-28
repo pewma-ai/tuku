@@ -79,7 +79,7 @@ Los términos de Tuku, con una línea para cada uno. El formato de cada cosa est
 | **Original** | La copia intacta de la versión instalada, en `~/.tuku/originales/`. |
 | **Canal** | De dónde se descarga Tuku. `unstable` es la rama `devel`. |
 | **Equivalente manual** | Cómo hacer con un editor lo que hace un comando. Lo dice su ayuda. |
-| **Asistente** | El agente que conversa con el autor y lanza al resto: conserje, contralor, estratega, escriba y cuñado. |
+| **Asistente** | El agente que conversa con el autor y lanza al resto: conserje, reportero, estratega, escribiente y cuñado. |
 | **Ronda** | El día del conserje: `tuku agents day`, cadencias y tareas. |
 | **Tareas, pizarra, bitácora** | El trabajo del equipo, sus avisos y lo que hizo, en `tuku/agents/`. No son los pendientes del autor. |
 | **Aprendido** | Lo que los agentes infieren del autor, con su evidencia, en `APRENDIDO.md`. |

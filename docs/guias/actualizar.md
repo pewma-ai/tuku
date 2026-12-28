@@ -71,6 +71,8 @@ Sin `.nuevo`, Tuku retiró el archivo: pregunta si se borra. Sin `.original`, lo
 
 En `LIBRO-DE-ESTILO.md` mandan los capítulos `El autor` y `Capacidad y restricciones` y los valores de la persona; de Tuku entran las reglas nuevas.
 
+Si la actualización retira la carpeta de un agente y agrega otra (`contralor` es ahora `reportero`, y `escriba`, `escribiente`), mueve a la nueva las bitácoras y las skills propias que hayan quedado en la antigua, corrige sus enlaces en `BITACORA.md` y borra la carpeta vacía.
+
 En `tuku/pyproject.toml` la línea `version` es la del `.nuevo`. Si cambiaron las dependencias, corre `uv lock --project RUTA-DEL-VAULT/tuku`.
 
 ## 6. Verificar

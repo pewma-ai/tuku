@@ -191,10 +191,10 @@ def test_compose_writes_authorship_metadata_with_and_without_agent() -> None:
     assert "x-tuku-authors:" not in sin_agente
 
     con_agente = note.compose(
-        title="Con agente", body="x", today=date(2026, 8, 10), agent="escriba"
+        title="Con agente", body="x", today=date(2026, 8, 10), agent="escribiente"
     )
-    assert 'generated: { by: "agent:escriba", at: 2026-08-10 }\n' in con_agente
-    assert 'x-tuku-authors: ["agent:escriba"]\n' in con_agente
+    assert 'generated: { by: "agent:escribiente", at: 2026-08-10 }\n' in con_agente
+    assert 'x-tuku-authors: ["agent:escribiente"]\n' in con_agente
 
 
 def test_cli_note_create_agent_flag_and_idempotency(tmp_path: Path) -> None:
@@ -231,7 +231,7 @@ def test_cli_note_create_agent_flag_and_idempotency(tmp_path: Path) -> None:
                 "--body",
                 "Hola.",
                 "--agent",
-                "escriba",
+                "escribiente",
                 "--vault",
                 str(v),
             ],
@@ -241,8 +241,8 @@ def test_cli_note_create_agent_flag_and_idempotency(tmp_path: Path) -> None:
     )
     ruta = v / "notas" / "nota-con-agente.md"
     con = ruta.read_text(encoding="utf-8")
-    assert f'generated: {{ by: "agent:escriba", at: {AHORA.date().isoformat()} }}\n' in con
-    assert 'x-tuku-authors: ["agent:escriba"]\n' in con
+    assert f'generated: {{ by: "agent:escribiente", at: {AHORA.date().isoformat()} }}\n' in con
+    assert 'x-tuku-authors: ["agent:escribiente"]\n' in con
 
     # Re-running with another agent keeps the existing note untouched.
     assert (

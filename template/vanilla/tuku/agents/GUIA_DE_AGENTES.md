@@ -11,22 +11,22 @@ Este vault lo atiende un equipo de seis agentes. Con uno conversas, el ASISTENTE
 | --- | --- | --- |
 | ⚡️ | ASISTENTE | anotar lo que pasó, llevar tus pendientes, saber cómo vas |
 | 🧹 | CONSERJE | que todo esté en orden: lo que se repite, lo atrasado, lo desordenado |
-| 📊 | CONTRALOR | el recuento de lo que pasó, con números |
+| 📊 | REPORTERO | el recuento de lo que pasó, con números |
 | 🔭 | ESTRATEGA | lo que no estás viendo, el plan, una conversación para pensar |
-| 🪶 | ESCRIBA | escribir una nota, buscar información, guardar una idea |
+| 🪶 | ESCRIBIENTE | escribir una nota, buscar información, guardar una idea |
 | 🛠️ | CUÑADO | los favores que tú le enseñaste a hacer |
 
 ## Cómo hablar con ellos
 
 **Por defecto te atiende el ASISTENTE.** No tienes que hacer nada: abres la conversación y habla él.
 
-**Para hablar con otro, lo pides con tus palabras:** «quiero hablar con el ESTRATEGA», «pásame al ESCRIBA», «¿qué opina el CONTRALOR?». El agente se presenta en una línea («🔭 Habla el ESTRATEGA.») y sigue contigo con su manera de hablar. Puedes saltar de uno a otro sin volver al ASISTENTE.
+**Para hablar con otro, lo pides con tus palabras:** «quiero hablar con el ESTRATEGA», «pásame al ESCRIBIENTE», «¿qué opina el REPORTERO?». El agente se presenta en una línea («🔭 Habla el ESTRATEGA.») y sigue contigo con su manera de hablar. Puedes saltar de uno a otro sin volver al ASISTENTE.
 
 **Para volver:** «volvamos al ASISTENTE», o simplemente «gracias, ESTRATEGA». El ASISTENTE lo dice («⚡️ De vuelta con el ASISTENTE.») y sigue donde quedaron.
 
 **Para empezar directo con uno**, nómbralo en tu primer mensaje: «ESTRATEGA: ¿qué ves este mes?».
 
-**Para pedirle algo puntual**, díselo al ASISTENTE («que el ESCRIBA me busque qué dice la nueva ley de cotizaciones»): él se lo encarga y te trae el resultado.
+**Para pedirle algo puntual**, díselo al ASISTENTE («que el ESCRIBIENTE me busque qué dice la nueva ley de cotizaciones»): él se lo encarga y te trae el resultado.
 
 **Para saber qué hizo y por qué**, pregúntaselo a él: «CONSERJE, ¿qué hiciste ayer y por qué así?». Cada uno lleva su propia bitácora con lo que hizo, cómo lo hizo, qué errores encontró y qué vio alrededor, y te responde desde ahí. Si algo no quedó anotado, te lo dice.
 
@@ -66,9 +66,9 @@ Obsesionado con el orden. Hace su ronda temprano: revisa que lo que se repite ca
 | `consolidar` | revisa los registros de ayer para detectar entradas del mismo ámbito o proyecto que pueden juntarse |
 | `limpiar` | revisa el vault cada viernes temprano y arregla errores técnicos de a uno |
 
-### 📊 CONTRALOR
+### 📊 REPORTERO
 
-Lleva las cuentas. Compara lo que te propusiste con lo que hiciste, sin adornos. Habla con números.
+Reportero de un diario de provincia: cada noche cerraba la edición con lo que había pasado, no con lo anunciado. Compara lo que te propusiste con lo que hiciste, sin adornos, y habla con números. Sin dos datos, para él no hay noticia.
 
 - **Llámalo para:** el recuento de la semana o del período, saber dónde te desviaste.
 - **Trabaja solo:** al cerrar cada período te deja su reporte y un pendiente para que lo revises.
@@ -96,9 +96,9 @@ Mira a través del alquitrán: ve lo que nadie más ve. Cruza lo que pasó hace 
 | `brainstorm` | apagada: conversación para pensar, que te desafía; lo que salga va a una nota |
 | `sugerir-cadencias` | apagada: revisa un mes de bitácora y propone en la pizarra qué rutinas convertir en cadencia |
 
-### 🪶 ESCRIBA
+### 🪶 ESCRIBIENTE
 
-Cuidadoso con las palabras y con las fuentes. Separa siempre lo que dijiste tú de lo que encontró, y pone cada fuente al pie. Nunca pone tus datos en una búsqueda.
+Viene del archivo de una biblioteca vieja, entre cartas y fichas a mano: una cita sin fuente es para él un rumor. Cuidadoso con las palabras y con las fuentes. Separa siempre lo que dijiste tú de lo que encontró, y pone cada fuente al pie. Nunca pone tus datos en una búsqueda.
 
 - **Llámalo para:** escribir o mejorar una nota, buscar información en la web, guardar una idea al vuelo, armar la nota de una persona.
 
@@ -114,7 +114,7 @@ Cuidadoso con las palabras y con las fuentes. Separa siempre lo que dijiste tú 
 El que sabe de todo un poco y al que se le piden favores. Sus skills no vienen con Tuku: son las que tú le enseñas. Hace exactamente lo que le pediste, ni más ni menos. Habla directo.
 
 - **Llámalo para:** cualquier encargo tuyo que se repita y que nadie más del equipo hace.
-- **Para enseñarle algo nuevo:** pídeselo al ESCRIBA («ayúdame a escribirle una skill al CUÑADO para…»). Cada skill dice qué puede leer y tocar, y el CONSERJE vigila que no se salga.
+- **Para enseñarle algo nuevo:** pídeselo al ESCRIBIENTE («ayúdame a escribirle una skill al CUÑADO para…»). Cada skill dice qué puede leer y tocar, y el CONSERJE vigila que no se salga.
 
 | Skill | Qué hace |
 | --- | --- |
@@ -122,7 +122,7 @@ El que sabe de todo un poco y al que se le piden favores. Sus skills no vienen c
 
 ## Cuándo trabajan solos
 
-Cada agente tiene sus propias cadencias, igual que las tuyas: el CONSERJE cada mañana, el CONTRALOR al cerrar cada período, el ESTRATEGA para el plan. Tus propias cadencias se abren solas con tu primer mensaje de cada día, sin activar nada. El trabajo automático de los agentes viene apagado: el ASISTENTE lo ofrece al tercer día, o antes si se lo pides, y queda en [`auto.toml`](auto.toml). Activado, cada vez que escribes Tuku revisa si hay tareas vencidas o mensajes nuevos. Lo que se resuelve con reglas lo hace sin LLM; para el resto abre una sola sesión aparte, que hace en orden el trabajo de todos los agentes sin interrumpir tu conversación. Si no escribes, las tareas esperan a tu próximo mensaje. Su estado se ve con `tuku agents pulse` y su costo con `tuku agents usage`.
+Cada agente tiene sus propias cadencias, igual que las tuyas: el CONSERJE cada mañana, el REPORTERO al cerrar cada período, el ESTRATEGA para el plan. Tus propias cadencias se abren solas con tu primer mensaje de cada día, sin activar nada. El trabajo automático de los agentes viene apagado: el ASISTENTE lo ofrece al tercer día, o antes si se lo pides, y queda en [`auto.toml`](auto.toml). Activado, cada vez que escribes Tuku revisa si hay tareas vencidas o mensajes nuevos. Lo que se resuelve con reglas lo hace sin LLM; para el resto abre una sola sesión aparte, que hace en orden el trabajo de todos los agentes sin interrumpir tu conversación. Si no escribes, las tareas esperan a tu próximo mensaje. Su estado se ve con `tuku agents pulse` y su costo con `tuku agents usage`.
 
 Para cambiar cuándo trabaja uno, díselo al ASISTENTE: él lo propone y queda con tu sí.
 

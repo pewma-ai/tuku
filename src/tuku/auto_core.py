@@ -31,13 +31,13 @@ FRONT = "asistente"
 EMOJI = {
     "asistente": "⚡",
     "conserje": "🧹",
-    "contralor": "📊",
+    "reportero": "📊",
     "estratega": "🔭",
-    "escriba": "🪶",
+    "escribiente": "🪶",
     "cuñado": "🛠",
 }
 #: The order of a background session: who brings and tidies goes before who judges.
-ORDER = ("conserje", "cuñado", "contralor", "estratega", "escriba")
+ORDER = ("conserje", "cuñado", "reportero", "estratega", "escribiente")
 #: The name of the background session in the logs: it plays every agent.
 TEAM = "equipo"
 HARNESSES = ("claude", "antigravity", "hermes")
