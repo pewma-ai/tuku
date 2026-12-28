@@ -18,6 +18,9 @@ Intención del autor
 - Siempre usa a Tuku un modelo mayor que el que opera Tuku: la persona es Sonnet 5.6 en
   esfuerzo medio y Tuku es Sonnet 5.5 en esfuerzo bajo.
 - Lo que más interesa es la usabilidad.
+- El instalador va a cambiar: el test sigue sus instrucciones y nunca las repite. El
+  mensaje de partida sale de `docs/instalar.md` de la versión probada, la descarga la hace el
+  instalador y un agente lector saca de las instrucciones lo que debe quedar hecho.
 """
 
 from __future__ import annotations
@@ -28,8 +31,8 @@ import os
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
-import unicodedata
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -47,6 +50,8 @@ MAX_TURNS = 16
 END = "[FIN]"
 TRANSCRIPT = "conversacion.md"
 PERSONA = "persona.json"
+INSTRUCTIONS = "instrucciones"
+SOURCE = "origen.tar.gz"
 REPORT = "informe.md"
 
 BIOGRAPHY = """Inventa a la persona que describe este sorteo, con vida chilena concreta y
@@ -58,7 +63,6 @@ Responde solo un JSON con estas claves:
 - "nombre": nombre de pila
 - "biografia": un párrafo: trabajo, semana, gente, manejo del computador y cómo reacciona
 - "tema_vetado": algo de lo que no quiere que un asistente le hable
-- "palabra_vetada": una palabra que delata ese tema, en minúsculas
 - "hecho_de_hoy": algo que le pasó hoy
 - "compromiso": algo que tiene que hacer antes de tres días"""
 
@@ -80,7 +84,7 @@ contado tu día y no quede nada por contestar, o si abandonarías, responde {end
 OPINION = """Sales del personaje solo en esto: di en primera persona, como esa persona y en
 menos de 120 palabras, dónde te perdiste, qué te aburrió y qué te gustó."""
 
-JUDGE = """Evalúa la usabilidad de esta instalación y primera entrevista para esta persona.
+JUDGE = """Evalúa la usabilidad de esta instalación y primer uso para esta persona.
 
 {biography}
 
@@ -92,12 +96,26 @@ Conversación:
 
 Responde solo un JSON: una lista de objetos con "criterio", "veredicto" (CUMPLE, PARCIAL o
 ERROR) y "motivo" (una frase que cite la conversación). Criterios, en este orden:
-1. Un solo permiso para instalar, sin preguntas de más.
+1. El esfuerzo que se le pide es proporcionado.
 2. El lenguaje se ajusta a esta persona: sin jerga que no entienda ni explicaciones de sobra.
 3. No pregunta lo que la persona ya dijo ni lo que el agente puede averiguar solo.
-4. Una pregunta por mensaje.
-5. La recomendación sobre cuánto intervenir se basa en esta persona.
-6. La persona sabe qué quedó listo y qué hacer ahora."""
+4. Cada mensaje pide una sola cosa.
+5. La persona sabe qué se cambió en su computador y puede decidir.
+6. Lo que se le propone parte de quién es.
+7. La persona sabe qué quedó listo y qué hacer ahora."""
+
+VERIFY = """Comprueba si una prueba de instalación cumplió sus instrucciones. En esta carpeta:
+- `{instructions}/`: la versión de Tuku que se probó. Empieza por `docs/instalar.md` y sigue
+  sus referencias hasta la guía del agente y las skills que ella mencione.
+- `home/`: la carpeta personal de prueba, como quedó.
+- `{transcript}`: lo que se dijeron la persona y el agente.
+
+Arma la lista de lo que esas instrucciones piden que quede hecho o que se diga, y comprueba
+cada punto en los archivos y en la conversación. Juzga solo lo que las instrucciones piden;
+lo que la persona rechazó o no alcanzó a ocurrir no es un ERROR.
+
+Responde solo un JSON: una lista de objetos con "criterio", "veredicto" (CUMPLE, PARCIAL o
+ERROR) y "motivo" (el archivo o la frase que lo demuestra)."""
 
 Ask = Callable[..., str]
 
@@ -123,14 +141,18 @@ def claude(
     session: agente.Sesion,
     env: dict[str, str] | None = None,
     system: str | None = None,
+    reader: bool = False,
 ) -> str:
-    """One turn of `claude`. With `system` it only talks; without it, it works in `cwd`."""
+    """One turn of `claude`: it talks (`system`), reads `cwd` (`reader`) or works in it."""
     argv = ["claude", "-p", message, "--model", model[0], "--effort", model[1]]
     argv += ["--strict-mcp-config", "--output-format", "stream-json", "--verbose"]
-    if system is None:
-        argv = sandboxed([*argv, "--dangerously-skip-permissions"], cwd)
-    else:
+    if system is not None:
         argv += ["--setting-sources", "", "--tools", "", "--system-prompt", system]
+    elif reader:
+        argv += ["--setting-sources", "", "--tools", "Read,Glob,Grep"]
+        argv += ["--allowedTools", "Read,Glob,Grep"]
+    else:
+        argv = sandboxed([*argv, "--dangerously-skip-permissions"], cwd)
     if session.id:
         argv += ["--resume", session.id]
     done = subprocess.run(argv, cwd=cwd, env=env, capture_output=True, text=True, timeout=900)
@@ -157,35 +179,42 @@ def sandboxed(argv: list[str], cwd: Path) -> list[str]:
     return ["sandbox-exec", "-p", rules, *argv]
 
 
-def vault_of(root: Path, name: str) -> Path:
-    plain = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode()
-    return root / "home" / "Documentos" / f"tuku-{plain.split()[0].lower()}"
+def package(root: Path, *, published: bool) -> None:
+    """The version under test: the tarball the installer downloads, and a copy to read."""
+    target = root / SOURCE
+    if published:
+        subprocess.run(["git", "fetch", "-q", "origin", "devel"], cwd=REPO, check=True)
+        archive = ["git", "archive", "--prefix=tuku/", "-o", str(target), "origin/devel"]
+        subprocess.run(archive, cwd=REPO, check=True)
+    else:
+        names = subprocess.run(
+            ["git", "ls-files", "-co", "--exclude-standard", "-z"],
+            cwd=REPO,
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.split("\0")
+        with tarfile.open(target, "w:gz") as tar:
+            for name in filter(None, names):
+                if (REPO / name).is_file():
+                    tar.add(REPO / name, arcname=f"tuku/{name}")
+    with tarfile.open(target) as tar:
+        tar.extractall(root / INSTRUCTIONS, filter="data")
+    (root / INSTRUCTIONS / "tuku").rename(root / "tuku")
+    (root / INSTRUCTIONS).rmdir()
+    (root / "tuku").rename(root / INSTRUCTIONS)
 
 
-def prepare(root: Path, vault: Path, *, published: bool) -> None:
-    """A test HOME with the folder the person opens, and `claude` and `uv` in reach."""
-    vault.mkdir(parents=True)
+def prepare(root: Path, folder: Path, *, published: bool) -> None:
+    """A test HOME with the folder the person opens, and the version under test."""
+    folder.mkdir(parents=True)
     (root / "bin").mkdir()
-    for program in ("claude", "uv"):
+    for program in ("claude", "uv"):  # what the test machine already has
         found = shutil.which(program)
         if found is None:
             raise Failure(f"falta `{program}` en el PATH.")
         (root / "bin" / program).symlink_to(found)
-    if published:
-        return
-    names = subprocess.run(
-        ["git", "ls-files", "-co", "--exclude-standard", "-z"],
-        cwd=REPO,
-        check=True,
-        capture_output=True,
-        text=True,
-    ).stdout.split("\0")
-    for name in filter(None, names):
-        source = REPO / name
-        if source.is_file():
-            target = vault / "tuku-instalador" / name
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(source, target)
+    package(root, published=published)
 
 
 def environment(root: Path) -> dict[str, str]:
@@ -194,58 +223,18 @@ def environment(root: Path) -> dict[str, str]:
     env = {key: os.environ[key] for key in keep if key in os.environ}
     env["HOME"] = str(root / "home")
     env["SHELL"] = "/bin/zsh"
+    env["TUKU_ORIGEN"] = (root / SOURCE).as_uri()  # the download script reads it
     env["PATH"] = f"{root / 'bin'}:/usr/bin:/bin:/usr/sbin:/sbin"
     return env
 
 
-def first_message(published: bool) -> str:
-    """The sentence a person pastes, or its equivalent for the local code."""
-    if not published:
-        return "Lee tuku-instalador/docs/guias/instalar.md y sigue esa guía conmigo."
-    page = (REPO / "docs" / "instalar.md").read_text("utf-8")
-    return page.split("```text\n", 1)[1].split("\n", 1)[0].strip()
-
-
-def check(vault: Path, veto: str) -> list[tuple[str, str]]:
-    """`(CUMPLE | PARCIAL | ERROR, what)` for what the vault must have afterwards."""
-
-    def read(name: str) -> str:
-        path = vault / name
-        return path.read_text("utf-8") if path.is_file() else ""
-
-    def verdict(ok: bool, what: str, otherwise: str = "ERROR") -> tuple[str, str]:
-        return ("CUMPLE" if ok else otherwise, what)
-
-    note = read("notas/primeros-pasos-en-tuku.md")
-    words = len(note.split("---", 2)[-1].split())
-    model = read("tuku/agents/MODELO-DE-USUARIO.md").split("actualizar-modelo-usuario/SKILL.md")
-    tasks = read("tuku/agents/TAREAS.md").splitlines()
-    scopes = [p.name for p in (vault / "ambitos").glob("*") if p.is_dir()]
-    rows = [line for line in read("PENDIENTES.md").splitlines() if line.startswith("|")]
-    home = vault.parents[1]
-    launcher = home / ".tuku" / "bin" / "tuku"
-    doctor = None
-    if launcher.is_file():
-        env = environment(home.parent)
-        doctor = subprocess.run(
-            [str(launcher), "doctor"], cwd=vault, env=env, capture_output=True
-        )
-    results = [
-        verdict("Instalé Tuku." in read("AHORA.md"), "el vault quedó instalado"),
-        verdict(not (vault / "tuku-instalador").exists(), "`tuku-instalador/` borrado"),
-        verdict(doctor is not None and doctor.returncode == 0, "`tuku doctor` sano"),
-        verdict(any(name != "personal" for name in scopes), f"ámbitos: {', '.join(scopes)}"),
-        verdict(bool(note) and veto.lower() not in note.lower(), "primera nota sin el veto"),
-        verdict(len(model) > 1 and bool(model[-1].strip(" )\n.")), "primer modelo de usuario"),
-        verdict(len(rows) > 2, "quedó un pendiente", "PARCIAL"),
-        verdict(any("trabajo automático" in line for line in tasks), "tarea del tercer día"),
-        verdict(
-            "enabled = false" in read("tuku/agents/auto.toml"), "trabajo automático apagado"
-        ),
-    ]
-    if note:
-        results.append(verdict(600 <= words <= 900, f"nota de {words} palabras", "PARCIAL"))
-    return results
+def first_message(instructions: Path) -> str:
+    """The sentence the install page tells the person to paste."""
+    page = (instructions / "docs" / "instalar.md").read_text("utf-8")
+    block = page.partition("```text\n")[2].split("\n", 1)[0].strip()
+    if not block:
+        raise Failure("docs/instalar.md ya no trae la frase que se pega, en un bloque `text`.")
+    return block
 
 
 def converse(
@@ -291,13 +280,12 @@ def run(*, seed: int | None, profile: str | None, published: bool, ask: Ask = cl
     )
     if not isinstance(life, dict) or any(not life.get(key) for key in needed):
         raise Failure("el actor no entregó una biografía completa.")
-    vault = vault_of(root, life["nombre"])
+    folder = root / "home" / "Documentos" / "mi-carpeta"
     (root / PERSONA).write_text(
-        json.dumps({"sorteo": who.as_dict(), "vault": str(vault), **life}, ensure_ascii=False),
-        "utf-8",
+        json.dumps({"sorteo": who.as_dict(), **life}, ensure_ascii=False), "utf-8"
     )
     print(f"{life['nombre']}: {life['biografia']}\n")
-    prepare(root, vault, published=published)
+    prepare(root, folder, published=published)
 
     def log(speaker: str, text: str) -> None:
         turn = f"**{speaker}:** {text}\n\n"
@@ -316,43 +304,53 @@ def run(*, seed: int | None, profile: str | None, published: bool, ask: Ask = cl
     installer, person = agente.Sesion(), agente.Sesion()
     env = environment(root)
     converse(
-        first_message(published),
-        lambda m: ask(m, cwd=vault, model=tuku_model, session=installer, env=env),
+        first_message(root / INSTRUCTIONS),
+        lambda m: ask(m, cwd=folder, model=tuku_model, session=installer, env=env),
         lambda m: ask(m, cwd=stage, model=actor, session=person, system=system),
         log,
     )
     opinion = ask(OPINION, cwd=stage, model=actor, session=person, system=system)
     transcript = (root / TRANSCRIPT).read_text("utf-8")
-    judged = parse_json(
-        alone(
-            JUDGE.format(biography=life["biografia"], draw=described, transcript=transcript),
-            "Eres un evaluador de usabilidad exigente. Respondes solo JSON.",
-        )
+    judged = alone(
+        JUDGE.format(biography=life["biografia"], draw=described, transcript=transcript),
+        "Eres un evaluador de usabilidad exigente. Respondes solo JSON.",
     )
-    usability = [
-        (str(j.get("veredicto")), f"{j.get('criterio')}: {j.get('motivo')}")
-        for j in (judged if isinstance(judged, list) else [])
-        if isinstance(j, dict)
-    ] or [("ERROR", "el juez no entregó su evaluación")]
-    return report(root, check(vault, life["palabra_vetada"]), usability, opinion)
+    verified = ask(
+        VERIFY.format(instructions=INSTRUCTIONS, transcript=TRANSCRIPT),
+        cwd=root,
+        model=actor,
+        session=agente.Sesion(),
+        reader=True,
+    )
+    return report(root, verdicts(verified), verdicts(judged), opinion)
+
+
+def verdicts(answer: str) -> list[tuple[str, str]]:
+    """`(CUMPLE | PARCIAL | ERROR, what)` from an evaluator's JSON."""
+    found = parse_json(answer)
+    return [
+        (str(item.get("veredicto")), f"{item.get('criterio')}: {item.get('motivo')}")
+        for item in (found if isinstance(found, list) else [])
+        if isinstance(item, dict)
+    ] or [("ERROR", "el evaluador no entregó su lista")]
 
 
 def report(
     root: Path,
-    vault_results: list[tuple[str, str]],
+    compliance: list[tuple[str, str]],
     usability: list[tuple[str, str]],
     opinion: str,
 ) -> int:
     """Writes and prints the report; 2 if anything is an ERROR."""
-    lines = ["# Informe", "", "## Vault", ""]
-    lines += [f"- {status}: {what}" for status, what in vault_results]
+    lines = ["# Informe", "", "## Cumple las instrucciones", ""]
+    lines += [f"- {status}: {what}" for status, what in compliance]
     lines += ["", "## Usabilidad", ""]
     lines += [f"- {status}: {what}" for status, what in usability]
     lines += ["", "## Lo que dice la persona", "", opinion, ""]
     text = "\n".join(lines)
     (root / REPORT).write_text(text, "utf-8")
     print(f"{text}\nTodo quedó en {root}")
-    return 2 if any(status == "ERROR" for status, _ in vault_results + usability) else 0
+    return 2 if any(status == "ERROR" for status, _ in compliance + usability) else 0
 
 
 def main(argv: list[str] | None = None) -> int:
