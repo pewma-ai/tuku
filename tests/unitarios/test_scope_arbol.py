@@ -128,8 +128,7 @@ def test_el_documento_de_ambitos_sigue_el_arbol_y_cada_callout_lleva_solo_lo_suy
     _con_faena(vault)
     assert _callouts(vault)["faena-ai"] == [
         "> [!todo] Pendientes en **faena / faena-ai** ^faena-ai",
-        "> <!-- Autogenerado desde PENDIENTES.md -->",
-    ], "un ámbito sin pendientes lleva solo el título y el comentario"
+    ], "un ámbito sin pendientes lleva solo el título"
     callouts = [
         linea
         for linea in _leer(vault, "ambitos", "RESUMEN-AMBITOS.md").splitlines()
@@ -147,7 +146,6 @@ def test_el_documento_de_ambitos_sigue_el_arbol_y_cada_callout_lleva_solo_lo_suy
     assert CUERPO in "\n".join(bloques["faena-ai"])
     assert bloques["faena"] == [
         "> [!todo] Pendientes en **faena** ^faena",
-        "> <!-- Autogenerado desde PENDIENTES.md -->",
     ]
 
 

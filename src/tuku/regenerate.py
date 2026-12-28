@@ -218,6 +218,7 @@ _ENCABEZADO_AMBITOS = (
     "---\n\n"
     "# Resumen de ámbitos\n\n"
     "> [!warning] Vista derivada\n"
+    "> <!-- Autogenerado desde PENDIENTES.md -->\n"
     "> No modificar este archivo directamente. Los cambios se realizan en "
     "[PENDIENTES.md](../PENDIENTES.md) y en las páginas de ámbito, y se reflejan aquí "
     "mediante propagación automática.\n"
@@ -639,7 +640,6 @@ def callout(
     disp = display_name or ambito
     lineas = [
         f"> [!todo] Pendientes en **{disp}** ^{ambito}",
-        "> <!-- Autogenerado desde PENDIENTES.md -->",
     ]
     lineas += [f"> - {c}" for c in cuerpos]
     return "\n".join(lineas)
@@ -718,15 +718,19 @@ def _meta_blocks(meta: ScopeMeta) -> list[str]:
     """Summary blocks rendered under `## <scope>` and outside the todo callout."""
     blocks: list[str] = []
     bullets: list[str] = []
-    if meta.status:
-        bullets.append(f"- **Estado:** {meta.status}")
     if meta.rule:
         bullets.append(f"- **Regla:** {meta.rule}")
     if bullets:
         blocks.append("\n".join(bullets))
-    if meta.focus:
+    if meta.status or meta.focus:
+        if meta.status and meta.focus:
+            heading = f"({meta.status.capitalize()}): {meta.focus}"
+        elif meta.status:
+            heading = f"({meta.status.capitalize()})"
+        else:
+            heading = f"Foco: {meta.focus}"
         blocks.append(
-            f"> [!important] Foco: {meta.focus}\n"
+            f"> [!important] {heading}\n"
             "> <!-- Autogenerado desde el frontmatter del ámbito -->"
         )
     return blocks

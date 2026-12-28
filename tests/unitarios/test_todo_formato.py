@@ -92,9 +92,18 @@ def test_vistas_en_ahora_pone_callouts_de_periodo_y_atrasados() -> None:
 
     resumen = documento_ambitos(pendientes, ["tuku", "personal"], metadata=meta)
     assert (
-        "## tuku\n\n- **Estado:** activo\n\n"
-        "> [!important] Foco: cerrar v0.2\n"
+        "## tuku\n\n"
+        "> [!important] (Activo): cerrar v0.2\n"
         "> <!-- Autogenerado desde el frontmatter del ámbito -->\n\n> [!todo]" in resumen
+    )
+    meta_solo_estado = {**meta, "personal": scope_meta("---\nx-tuku-status: pausado\n---\n")}
+    resumen_estado = documento_ambitos(
+        pendientes, ["tuku", "personal"], metadata=meta_solo_estado
+    )
+    assert (
+        "## personal\n\n"
+        "> [!important] (Pausado)\n"
+        "> <!-- Autogenerado desde el frontmatter del ámbito -->\n\n> [!todo]" in resumen_estado
     )
     assert "## personal\n\n> [!todo]" in resumen
     assert "draft" not in resumen
