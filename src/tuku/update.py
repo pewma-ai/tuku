@@ -192,7 +192,7 @@ def update(
     steps = plan(old, vault, new)
     text = f"{header}\n{report(steps)}"
     if not write:
-        return f"{text}\nNo se escribió en el vault. Repite con --aplicar.", None
+        return f"{text}\nNo se escribió en el vault.", None
     backup = tuku_home() / "respaldos" / vault.name / f"{now:%Y-%m-%d_%H%M%S}"
     backup.mkdir(parents=True)
     apply(steps, old, vault, new, backup)

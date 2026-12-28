@@ -1,4 +1,4 @@
-"""Comandos del sistema: `process`, `doctor`, `fix`, `regenerate`, `context`."""
+"""Comandos del sistema: `process`, `doctor`, `fix`, `regenerate`, `context`, `update`."""
 
 from __future__ import annotations
 
@@ -102,9 +102,38 @@ def _cmd_regenerate(args: argparse.Namespace) -> int:
     )
 
 
+def _cmd_update(args: argparse.Namespace) -> int:
+    from tuku import latest
+
+    return traducir(
+        latest.update(args.vault, apply=args.apply, source=args.source), "tuku update"
+    )
+
+
 def registrar(
     sub: Subparsers, comandos_fn: Callable[[], frozenset[str]]
 ) -> dict[tuple[str, str | None], Handler]:
+    update_p = sub.add_parser(
+        "update",
+        help="actualiza Tuku en el vault con la versión publicada",
+        description=(
+            "Baja la versión publicada a `~/.tuku/descarga/` y la compara con el vault sin "
+            "escribir en él; con `--apply` aplica lo que no choca, con respaldo, usando esa "
+            "misma descarga. Dice qué guía seguir."
+        ),
+    )
+    update_p.add_argument(
+        "--apply", action="store_true", help="escribe en el vault lo que no choca"
+    )
+    update_p.add_argument(
+        "--from",
+        dest="source",
+        metavar="ORIGEN",
+        default=None,
+        help="carpeta del repositorio o URL de un .tar.gz, en vez de la versión publicada",
+    )
+    Opciones(update_p).vault("vault a actualizar")
+
     process_p = sub.add_parser(
         "process",
         help="las rutinas con nombre: las de tuku y las de procesos/",
@@ -255,6 +284,7 @@ def registrar(
     Opciones(regenerate_p).vault("vault a regenerar")
 
     return {
+        ("update", None): _cmd_update,
         ("process", None): _cmd_process,
         ("doctor", None): _crear_cmd_doctor(comandos_fn, doctor_p),
         ("fix", None): _crear_cmd_fix(comandos_fn),

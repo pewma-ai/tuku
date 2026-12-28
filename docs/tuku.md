@@ -172,6 +172,14 @@ tuku process
 
 Las rutinas con nombre: lista las que el autor escribe en `procesos/`, que el agente ejecuta leyendo su archivo. Solo lee.
 
+## update
+
+```text
+tuku update [--apply] [--from ORIGEN]
+```
+
+Actualiza el Tuku del vault con la versión publicada. Baja el repositorio a `~/.tuku/descarga/`, o usa la carpeta o el `.tar.gz` de `--from`, y es el código **nuevo** el que compara: sin `--apply` no escribe en el vault. La salida nombra la [guía de actualizar](guias/actualizar.md) de la versión nueva, que el agente sigue. `--apply` usa la misma descarga que se comparó, respalda en `~/.tuku/respaldos/` y deja sin tocar lo que hay que fusionar.
+
 ## context
 
 ```text

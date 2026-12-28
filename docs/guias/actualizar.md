@@ -16,20 +16,26 @@ Esta guía la sigues tú, el agente, con la persona presente. La página para pe
 
 Este camino sirve para un vault que ya trae `tuku/`. Sin esa carpeta, `tuku.update` lo rechaza: avisa y detente.
 
-## 2. Descargar
+## 2. Descargar y comparar
 
-En una carpeta fuera del vault:
+Desde la carpeta del vault:
+
+```bash
+tuku update
+```
+
+Baja la versión publicada a `~/.tuku/descarga/`, la compara sin escribir en el vault y nombra la guía nueva: sigue esa. Trae el canal `unstable`, que puede tener fallas. Dilo antes de seguir. La versión publicada es la única que se usa, salvo que la persona dé una carpeta o una URL: `tuku update --from ORIGEN`.
+
+Si `tuku` no conoce `update`, descarga en una carpeta fuera del vault y compara desde ahí:
 
 - macOS y Linux: `curl -fsSL https://raw.githubusercontent.com/pewma-ai/tuku/devel/instalar/instalar.sh | sh`
 - Windows: `irm https://raw.githubusercontent.com/pewma-ai/tuku/devel/instalar/instalar.ps1 | iex`
 
-Trae el canal `unstable`, que puede tener fallas. Dilo antes de seguir.
-
-## 3. Comparar
-
 ```bash
 uv run --project tuku-instalador python -m tuku.update RUTA-DEL-VAULT
 ```
+
+## 3. Leer la comparación
 
 Compara cada archivo de producto en tres versiones (el original que se instaló, el vault y la descarga) sin escribir en el vault:
 
@@ -48,8 +54,10 @@ Cuéntale a la persona el resumen con sus palabras.
 Con su sí:
 
 ```bash
-uv run --project tuku-instalador python -m tuku.update RUTA-DEL-VAULT --aplicar
+tuku update --apply
 ```
+
+Si bajaste a mano: `uv run --project tuku-instalador python -m tuku.update RUTA-DEL-VAULT --aplicar`.
 
 La salida nombra la carpeta de respaldo. En `antes/` está cada archivo como estaba en el vault y en `conflictos/`, para cada uno por fusionar, `<archivo>.original` y `<archivo>.nuevo`.
 
@@ -97,4 +105,4 @@ Informa en breve, con las palabras de la persona:
 - lo que se fusionó y los archivos que dicen `conserva`, por si alguna mejora conviene proponerla a Tuku;
 - dónde dudaste, qué falló y qué hiciste a mano: con eso se mejora esta guía.
 
-Ofrece borrar `tuku-instalador/`.
+Si bajaste a mano, ofrece borrar `tuku-instalador/`.
