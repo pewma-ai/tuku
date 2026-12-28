@@ -44,7 +44,7 @@ nav = [
 [project.theme]
 variant = "classic"
 language = "es"
-font = { text = "Merriweather", code = "JetBrains Mono" }
+font = false
 features = [
   "content.code.copy",
   "navigation.footer",

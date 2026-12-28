@@ -4,7 +4,7 @@
 
 Sirve si llevas trabajo, casa y proyectos a la vez, y hoy todo eso vive en tu cabeza, en cuadernos y en chats contigo mismo.
 
-**[Instalar Tuku](instalar.md)** · [Seguir el tutorial](tutorial/README.md)
+**[Instalar Tuku](instalar.md)** [Seguir el tutorial](tutorial/README.md)
 
 ## Cómo se ve
 
@@ -44,3 +44,9 @@ Todo son archivos Markdown en una carpeta tuya. Los lees con Obsidian o con cual
 | Ver los comandos | [El comando `tuku`](tuku.md) |
 
 Tuku está en su versión 0.1.0 y sigue en desarrollo. Lo mantiene [PEWMA.AI](https://pewma.ai) con licencia Apache 2.0, y el código está en [GitHub](https://github.com/pewma-ai/tuku).
+
+---
+
+Si llevas trabajo, casa y proyectos a la vez, el momento de sacarlos de tu cabeza es ahora.
+
+**[Instalar Tuku](instalar.md)**

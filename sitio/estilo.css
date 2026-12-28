@@ -1,128 +1,331 @@
-/* Identidad PEWMA.AI: la misma del sitio de MaC. */
-[data-md-color-scheme="default"][data-md-color-primary="custom"][data-md-color-accent="custom"] {
-  --md-primary-fg-color: #fdfdfd;
-  --md-primary-fg-color--light: #fdfdfd;
-  --md-primary-fg-color--dark: #f4f6f8;
-  --md-primary-bg-color: #2c3e50;
-  --md-primary-bg-color--light: #596a7b;
-  --md-accent-fg-color: #e67e22;
-  --md-default-bg-color: #fdfdfd;
-  --md-default-fg-color: #2c3e50;
-  --md-typeset-color: #2c3e50;
-  --md-typeset-a-color: #d35400;
-  --md-code-bg-color: #f1f5f9;
-  --md-footer-bg-color: #f4f6f8;
-  --md-footer-bg-color--dark: #f4f6f8;
-  --md-footer-fg-color: #2c3e50;
-  --md-footer-fg-color--light: #596a7b;
-  --md-footer-fg-color--lighter: #596a7b;
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,700;1,400&family=Merriweather:ital,opsz,wght@0,18..144,300..700;1,18..144,300..700&display=swap");
+
+/* Identidad PEWMA.AI: qué es cada color y cada recuadro, en guia-de-estilo-pewma.md. */
+:root {
+  --pewma-papel: #fdfdfd;
+  --pewma-tinta: #2c3e50;
+  --pewma-pizarra: #596a7b;
+  --pewma-terracota: #d35400; /* títulos y filetes: 4,1:1 sobre papel */
+  --pewma-serif: "Merriweather", Georgia, serif;
+
+  --pewma-arcilla: #b34700; /* terracota para texto corrido: 5,4:1 */
+  --pewma-greda: #fbf3ec;
+  --pewma-lino: #f8f5f0;
+  --pewma-arena: #e3dbd0;
+  --pewma-ocre: #8a6100;
+  --pewma-granate: #9b2c2c;
+  --pewma-oliva: #5c6632;
+
+  --md-text-font: "Merriweather";
+  --md-code-font: "JetBrains Mono";
 }
 
-.md-header {
-  border-bottom: 1px solid #e2e8f0;
-  box-shadow: none;
+[data-md-color-scheme="default"][data-md-color-primary="custom"][data-md-color-accent="custom"] {
+  --md-primary-fg-color: var(--pewma-papel);
+  --md-primary-fg-color--light: var(--pewma-papel);
+  --md-primary-fg-color--dark: var(--pewma-lino);
+  --md-primary-bg-color: var(--pewma-tinta);
+  --md-primary-bg-color--light: var(--pewma-pizarra);
+  --md-accent-fg-color: var(--pewma-terracota);
+  --md-default-bg-color: var(--pewma-papel);
+  --md-default-fg-color: var(--pewma-tinta);
+  --md-default-fg-color--light: var(--pewma-pizarra);
+  --md-typeset-color: var(--pewma-pizarra);
+  --md-typeset-a-color: var(--pewma-arcilla);
+  --md-code-bg-color: var(--pewma-lino);
+  --md-code-fg-color: var(--pewma-tinta);
+  --md-footer-bg-color: var(--pewma-papel);
+  --md-footer-bg-color--dark: var(--pewma-papel);
+  --md-footer-fg-color: var(--pewma-tinta);
+  --md-footer-fg-color--light: var(--pewma-pizarra);
+  --md-footer-fg-color--lighter: var(--pewma-pizarra);
+}
+
+/* Composición: una columna de unos 75 caracteres y la letra fina de pewma.ai. */
+body {
+  font-family: var(--pewma-serif);
+  font-optical-sizing: auto;
+}
+
+.md-grid {
+  max-width: 47rem;
 }
 
 .md-typeset {
-  font-size: 0.8rem;
+  font-size: 0.85rem;
+  font-weight: 300;
   line-height: 1.8;
 }
 
-/* Títulos como en pewma.ai: el de la página con su filete y las secciones en terracota. */
-.md-typeset h1 {
-  color: #2c3e50;
-  font-weight: 400;
-  letter-spacing: 0.02em;
+.md-content__inner {
+  max-width: 31rem;
 }
 
-.md-typeset h1::after {
-  border-top: 2px solid #d35400;
-  content: "";
-  display: block;
-  margin-top: 0.4em;
-  width: 2.5rem;
+.md-typeset p,
+.md-typeset li {
+  text-wrap: pretty;
 }
 
-.md-typeset h2,
-.md-typeset h3 {
-  color: #d35400;
+.md-typeset strong {
+  color: var(--pewma-tinta);
   font-weight: 700;
 }
 
+.md-typeset a:not(.headerlink):not(.md-button) {
+  text-decoration: underline;
+  text-decoration-color: var(--pewma-arena);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+.md-typeset a:not(.headerlink):hover {
+  text-decoration-color: currentcolor;
+}
+
+/* Títulos */
+.md-typeset h1,
+.md-typeset h2,
+.md-typeset h3 {
+  text-wrap: balance;
+}
+
+.md-typeset h1 {
+  color: var(--pewma-tinta);
+  font-size: 2.2em;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+}
+
+.md-typeset h1::after {
+  border-top: 2px solid var(--pewma-terracota);
+  content: "";
+  display: block;
+  margin-top: 0.5em;
+  width: 2.5rem;
+}
+
 .md-typeset h2 {
-  letter-spacing: 0.05em;
+  color: var(--pewma-terracota);
+  font-size: 1.2em;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  line-height: 1.5;
+  margin: 3em 0 0.9em;
   text-transform: uppercase;
+}
+
+.md-typeset h3 {
+  color: var(--pewma-tinta);
+  font-size: 1.1em;
+  font-weight: 700;
+  letter-spacing: 0;
+  margin: 2.2em 0 0.6em;
 }
 
 .md-typeset h2 code {
   text-transform: none;
 }
 
+/* Código en tinta: el terracota queda para lo que se puede pulsar. */
 .md-typeset :not(pre) > code {
-  color: #d35400;
+  color: var(--pewma-tinta);
+  font-size: 0.82em;
 }
 
-/* Barra lateral gris, con la página activa marcada en terracota. */
-@media screen and (min-width: 76.25em) {
-  .md-sidebar--primary {
-    background: #f4f6f8;
-    border-right: 1px solid #e2e8f0;
-  }
+.md-typeset .language-text code {
+  white-space: pre-wrap;
+}
 
-  .md-sidebar--primary .md-nav__title,
-  .md-sidebar--primary .md-nav__item--section > .md-nav__link {
-    background: #f4f6f8;
-    box-shadow: none;
-  }
+[dir="ltr"] .md-typeset blockquote {
+  border: 0;
+  color: var(--pewma-pizarra);
+  font-size: 1.15em;
+  padding: 0;
+}
+
+/* Tablas: solo filetes horizontales. */
+.md-typeset table:not([class]) {
+  border: 0;
+  border-bottom: 1px solid var(--pewma-arena);
+  border-top: 1px solid var(--pewma-tinta);
+  border-radius: 0;
+  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
+}
+
+.md-typeset table:not([class]) th {
+  border-bottom: 1px solid var(--pewma-arena);
+  font-weight: 700;
+}
+
+.md-typeset table:not([class]) td {
+  border-top: 1px solid var(--pewma-arena);
+}
+
+.md-typeset table:not([class]) tbody tr:hover {
+  background: var(--pewma-lino);
+  box-shadow: none;
+}
+
+/* Callouts: el color dice quién habla; las alertas toman el suyo. */
+.md-typeset .admonition[class],
+.md-typeset details[class],
+.md-typeset details {
+  --callout: var(--pewma-pizarra);
+  --callout-fondo: transparent;
+  --callout-filete: var(--callout);
+  background: var(--callout-fondo);
+  border: 0;
+  border-left: 2px solid var(--callout-filete);
+  border-radius: 0;
+  box-shadow: none;
+  font-size: 0.94em;
+  margin: 1.8em 0;
+  padding: 0.7rem 1rem;
+}
+
+.md-typeset .admonition > .admonition-title,
+.md-typeset details > summary {
+  background: none;
+  color: var(--callout);
+  font-size: 0.86em;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  margin: 0;
+  padding: 0;
+}
+
+.md-typeset .admonition > .admonition-title::before,
+.md-typeset details > summary::before {
+  display: none;
+}
+
+.md-typeset .admonition > .admonition-title + * {
+  margin-top: 0.4em;
+}
+
+html .md-typeset .admonition > :last-child,
+html .md-typeset .admonition > ul:last-child > li:last-child {
+  margin-bottom: 0;
+}
+
+/* La persona habla. */
+.md-typeset .admonition[class].tip {
+  --callout: var(--pewma-arcilla);
+  --callout-fondo: var(--pewma-greda);
+  --callout-filete: var(--pewma-terracota);
+}
+
+.md-typeset .admonition.tip > :not(.admonition-title) {
+  font-size: 1.08em;
+  font-style: italic;
+}
+
+/* El archivo que resulta: una hoja con su nombre arriba. */
+.md-typeset .admonition[class].example {
+  background: #fff;
+  border: 1px solid var(--pewma-arena);
+  padding-top: 0;
+}
+
+.md-typeset .admonition.example > .admonition-title {
+  background: var(--pewma-lino);
+  border-bottom: 1px solid var(--pewma-arena);
+  margin: 0 -1rem 0.9em;
+  padding: 0.35rem 1rem;
+}
+
+.md-typeset .admonition[class].warning {
+  --callout: var(--pewma-ocre);
+  --callout-fondo: #fbf5e6;
+}
+
+.md-typeset .admonition[class].danger,
+.md-typeset .admonition[class].failure,
+.md-typeset .admonition[class].bug {
+  --callout: var(--pewma-granate);
+  --callout-fondo: #faeeec;
+}
+
+.md-typeset .admonition[class].success {
+  --callout: var(--pewma-oliva);
+  --callout-fondo: #f4f5ea;
+}
+
+/* Cabecera y menú */
+.md-header {
+  border-bottom: 1px solid var(--pewma-arena);
+  box-shadow: none;
+}
+
+.md-search__button,
+.md-search__button:hover,
+.md-search__button:focus {
+  background: var(--pewma-lino);
+  color: var(--pewma-pizarra);
+}
+
+.md-search__button::after {
+  background: none;
 }
 
 .md-nav {
-  color: #596a7b;
+  color: var(--pewma-pizarra);
 }
 
 .md-nav__link--active,
 .md-nav__item .md-nav__link--active {
-  color: #2c3e50;
+  color: var(--pewma-arcilla);
   font-weight: 700;
 }
 
-a.md-nav__link--active {
-  border-right: 2px solid #d35400;
+@media screen and (min-width: 76.25em) {
+  .md-nav--primary > .md-nav__title {
+    display: none;
+  }
 }
 
-.md-typeset blockquote {
-  border-left-color: #d35400;
-  color: #596a7b;
+/* Un enlace en negrita que abre su párrafo es un botón, como «Conversemos». */
+.md-typeset p > strong:first-child > a:only-child:not(.headerlink) {
+  background: var(--pewma-arcilla);
+  border-radius: 4px;
+  color: #fff;
+  display: inline-block;
+  font-size: 0.86em;
+  letter-spacing: 0.05em;
+  margin-right: 0.6em;
+  padding: 0.55em 1.8em;
+  text-decoration: none;
+  text-transform: uppercase;
 }
 
-.md-typeset table:not([class]) th {
-  background: #f4f6f8;
+.md-typeset p > strong:first-child > a:only-child:hover {
+  background: var(--pewma-tinta);
+  color: #fff;
 }
 
-.md-typeset table:not([class]) tbody tr:nth-child(odd) {
-  background: #f4f6f8;
+/* El cierre de una página: lo que sigue a su filete final, centrado. */
+.md-typeset hr {
+  border: 0;
+  margin: 3.5em 0 0;
 }
 
-.md-typeset .admonition {
-  font-size: 0.75rem;
+.md-typeset hr ~ p {
+  font-size: 1.15em;
+  text-align: center;
+  text-wrap: balance;
 }
 
-/* «check» es un callout de GitHub y Obsidian que el tema no trae. */
-.md-typeset .admonition.check {
-  border-color: #00bfa5;
+.md-typeset hr ~ p > strong:first-child > a:only-child {
+  font-size: 0.8em;
+  margin-right: 0;
 }
 
-.md-typeset .check > .admonition-title {
-  background-color: #00bfa51a;
-}
-
-.md-typeset .check > .admonition-title::before {
-  background-color: #00bfa5;
-  -webkit-mask-image: var(--md-admonition-icon--success);
-  mask-image: var(--md-admonition-icon--success);
-}
-
-/* Las frases para pegarle al agente se leen completas, sin desplazarse. */
-.md-typeset .language-text code {
-  white-space: pre-wrap;
+/* Sin menú lateral, la columna va al centro. */
+@media screen and (max-width: 76.234375em) {
+  .md-content__inner {
+    margin-inline: auto;
+    padding-inline: 0.8rem;
+  }
 }
