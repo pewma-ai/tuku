@@ -2,13 +2,11 @@
 
 Tu agente compara la versión nueva con tu vault, te cuenta qué va a cambiar y espera tu sí. Lo que tú cambiaste se conserva, y si un archivo cambió por los dos lados, lo resuelven juntos.
 
-1. Cierra Obsidian y las otras conversaciones que usen el vault.
+Abre tu agente en tu vault y pídele:
 
-2. Abre tu agente en tu vault y pídele:
-
-    ```text
-    Actualiza Tuku.
-    ```
+```text
+Actualiza Tuku.
+```
 
 Si responde que no sabe cómo, tu vault es anterior a este comando: crea una carpeta vacía fuera del vault, ábrela con tu agente y pega esta frase, con la ruta de tu vault al final:
 

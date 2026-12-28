@@ -10,7 +10,6 @@ Esta guía la sigues tú, el agente, con la persona presente. La página para pe
 
 ## 1. Preparar
 
-- Pide que cierren Obsidian, otros editores y los demás agentes del vault: nadie más escribe mientras actualizas.
 - Corre `tuku doctor` en el vault y anota los hallazgos, para distinguir los que ya estaban.
 - Ofrece una copia completa del vault: el respaldo del paso 4 guarda solo lo que cambia.
 
