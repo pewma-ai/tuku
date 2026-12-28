@@ -378,7 +378,8 @@ def plan_close(
     donde = archive.text_for(
         logbook, state.history, day=when, today=now.date(), weeks=state.weeks
     )
-    if not is_registered(donde, marca, day=when, today=now.date()):
+    # Without an open row there is no new occurrence: any day counts as recorded.
+    if not is_registered(donde, marca, day=when if paired else None, today=now.date()):
         linea = componer(
             hora=hour or ("" if day is not None else now.strftime("%H:%M")),
             scope=scope if scope is not None else found,

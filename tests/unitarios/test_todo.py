@@ -541,3 +541,30 @@ def test_is_registered_y_plan_close_permiten_cierres_recurrentes_en_dias_distint
     assert todo.is_registered(
         nuevo_cierre.files["AHORA.md"], marca, day=date(2026, 8, 12), today=hoy
     )
+
+
+def test_plan_close_sin_pendiente_abierto_no_repite_el_cierre_de_otro_dia() -> None:
+    from tuku.plan import Change, State
+    from tuku.scope_tree import Tree
+
+    logbook = (
+        "---\ntype: Logbook\nfrom: 2026-08-10\nto: 2026-08-16\n---\n\n# Actividad diaria\n\n"
+        "## Martes 11 de agosto\n\n"
+        f"- {P}: (10:00) **Pendiente:** ~~pagar la patente~~\n"
+    )
+    tree = Tree(
+        Path("/v"),
+        frozenset({"personal"}),
+        {"personal": "ambitos/personal/personal.md"},
+        frozenset({"personal"}),
+    )
+    repetido = todo.plan_close(
+        State(tree, logbook=logbook, todo=VACIA),
+        body="pagar la patente",
+        scope=None,
+        day=None,
+        hour=None,
+        now=datetime(2026, 8, 12, 9, 0),
+    )
+    assert isinstance(repetido, Change)
+    assert repetido.files["AHORA.md"] == logbook
