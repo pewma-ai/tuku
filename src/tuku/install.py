@@ -2,9 +2,11 @@
 
 `uv run --project PAQUETE/tuku python -m tuku.install DESTINO`, where `PAQUETE` is the
 downloaded delivery tree. From the repository, `uv run python -m tuku.install DESTINO`
-builds that tree first. It is how every new vault is created.
+builds that tree first. It is how every new vault is created. `DESTINO` may be the
+folder that holds the downloaded `tuku-instalador/`.
 
-**Qué lee y escribe:** lee el paquete; escribe `DESTINO`, que debe estar vacío,
+**Qué lee y escribe:** lee el paquete; escribe `DESTINO`, vacío o
+con solo el instalador y configuración de herramientas,
 `~/.tuku/originales/<versión>/` y `~/.tuku/bin/`.
 **A mano:** copiar el paquete a esas dos rutas y agregar el día de hoy a `AHORA.md`.
 """
@@ -105,7 +107,7 @@ def install(dest: Path, *, package: Path | None = None, now: datetime | None = N
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m tuku.install", description=__doc__)
-    parser.add_argument("dest", type=Path, nargs="?", help="carpeta vacía del vault nuevo")
+    parser.add_argument("dest", type=Path, nargs="?", help="carpeta del vault nuevo")
     parser.add_argument(
         "--original-only",
         action="store_true",
@@ -126,7 +128,8 @@ def main(argv: list[str] | None = None) -> int:
     except subprocess.CalledProcessError as error:
         print(f"tuku.install: {error}", file=sys.stderr)
         return 3
-    print(f"vault creado en {args.dest}. El lanzador quedó en {folder}: agrégalo al PATH.")
+    dest = args.dest.resolve()
+    print(f"vault creado en {dest}. El lanzador quedó en {folder}: agrégalo al PATH.")
     return 0
 
 

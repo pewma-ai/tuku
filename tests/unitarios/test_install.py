@@ -10,8 +10,8 @@ from pathlib import Path
 
 import pytest
 
-from tuku import _dist, install, launcher
-from tuku.init import original_dir, tuku_home
+from tuku import _dist, archivo, install, launcher
+from tuku.init import DestinoNoVacio, original_dir, tuku_home
 
 NOW = datetime(2026, 8, 10, 7, 50)
 
@@ -67,3 +67,30 @@ def test_two_versions_run_side_by_side_without_environment_files(tmp_path: Path)
         junk = [p for p in vault.rglob("*") if p.name in (".venv", "__pycache__")]
         assert not junk, junk
     assert len(list((tuku_home() / "entornos").iterdir())) == 2
+
+
+def test_install_into_the_folder_that_holds_the_installer(tmp_path: Path) -> None:
+    dest = tmp_path / "v"
+    installer = dest / "tuku-instalador"
+    shutil.copytree(_package(tmp_path, "1.0"), installer)
+    (installer / "sin-frontmatter.md").write_text("x", "utf-8")
+    (dest / ".claude").mkdir()
+    (dest / ".claude" / "settings.local.json").write_text("{}", "utf-8")
+
+    install.install(dest, package=installer, now=NOW)
+
+    assert (dest / "AHORA.md").is_file() and installer.is_dir()
+    assert (dest / ".claude" / "settings.local.json").read_text("utf-8") == "{}"
+    assert installer not in {p.parent for p in archivo.vault_markdown(dest)}
+
+
+@pytest.mark.parametrize("existing", ["notas.txt", ".claude/settings.json"])
+def test_install_rejects_a_folder_with_something_to_lose(tmp_path: Path, existing: str) -> None:
+    file = tmp_path / "v" / existing
+    file.parent.mkdir(parents=True)
+    file.write_text("mío", "utf-8")
+
+    with pytest.raises(DestinoNoVacio):
+        install.install(tmp_path / "v", package=_package(tmp_path, "1.0"), now=NOW)
+
+    assert file.read_text("utf-8") == "mío"

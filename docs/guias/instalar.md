@@ -20,7 +20,7 @@ Si eres Claude Code, corre también `claude --version`. Desde la 2.1.277 lees el
 
 ## 2. Crear el vault
 
-Pregunta dónde quiere su vault. Es una carpeta nueva o vacía, fuera de `tuku-instalador/`. Si en las carpetas de arriba hay un `CLAUDE.md`, propón otro lugar: Claude Code leería ese y dejaría fuera el `AGENTS.md` del vault.
+Pregunta dónde quiere su vault y sugiere un lugar según su equipo. Lo ideal es la carpeta actual, donde ya abrió su agente: el instalador la acepta con `tuku-instalador/` dentro y la configuración de la herramienta. También sirve otra carpeta, nueva o vacía. Si en las carpetas de arriba hay un `CLAUDE.md`, propón otro lugar: Claude Code leería ese y dejaría fuera el `AGENTS.md` del vault.
 
 ```bash
 uv run --project tuku-instalador python -m tuku.install RUTA-DEL-VAULT
@@ -59,6 +59,8 @@ El arnés es el programa en que corre el agente. Pregunta cuál usará con este 
 
 ### Trabajo automático del equipo
 
+Se ofrece al terminar la primera entrevista, con el ritmo de la persona ya escrito, porque las rondas se agendan según él. Al instalar deja listo el hook y sigue en el paso 6.
+
 Con él, el equipo hace sus rondas en sesiones aparte del mismo arnés mientras la persona conversa. Cada sesión gasta su cuota o se cobra, así que viene apagado. Explícalo y pregunta si lo quiere. Con su sí, desde la carpeta del vault:
 
 1. Escribe en `tuku/agents/auto.toml` el `runner` de la tabla.
@@ -79,4 +81,4 @@ Con él, el equipo hace sus rondas en sesiones aparte del mismo arnés mientras 
 
 ## 6. Cerrar
 
-Ofrece borrar `tuku-instalador/`. Pide a la persona que abra su agente en la carpeta del vault y salude: parte con una entrevista.
+Con su sí, borra `tuku-instalador/`: el vault ya trae su copia del código y de esta guía. Pide a la persona que abra una conversación nueva de su agente en la carpeta del vault y salude: parte con una entrevista.

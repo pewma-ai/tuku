@@ -20,6 +20,7 @@ def _cmd_scope_create(args: argparse.Namespace) -> int:
             palabras=args.keyword,
             since=args.since,
             batch=args.batch,
+            record=not args.no_record,
             agent=args.agent,
             now=args.now,
         ),
@@ -116,6 +117,11 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
             'agente que crea el ámbito; escribe `generated: { by: "agent:AGENTE", ... }` '
             'y `x-tuku-authors: ["agent:AGENTE"]` en el frontmatter (sin él, `by: "tuku"`)'
         ),
+    )
+    scope_create_p.add_argument(
+        "--no-record",
+        action="store_true",
+        help="no agrega registro de constancia en AHORA.md",
     )
     scope_create_p.add_argument(
         "--batch",

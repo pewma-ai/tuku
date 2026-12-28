@@ -1000,6 +1000,7 @@ def crear_con_constancia(
     palabras: Sequence[str] = (),
     since: str | None = None,
     batch: bool = False,
+    record: bool = True,
     agent: str | None = None,
     now: datetime,
 ) -> Resultado:
@@ -1011,7 +1012,7 @@ def crear_con_constancia(
     Crear un ámbito es una decisión del autor sobre su estructura, así que deja
     huella en `AHORA.md`, en el día `day` (HOY si falta) y a la hora `hour` (AHORA
     si falta). Solo la deja quien crea la carpeta: correrlo sobre un ámbito que ya
-    existe no escribe nada.
+    existe no escribe nada. Con `record=False` no deja constancia.
 
     **Se rechaza antes de tocar nada:** lo que haría fallar la propagación, o un
     día futuro, se revisa antes de crear la carpeta, para que un rechazo no deje un
@@ -1071,7 +1072,7 @@ def crear_con_constancia(
     nuevo = existente is None
     when = day or now.date()
     hora = hour or now.strftime("%H:%M")
-    if not batch and nuevo and ahora_path.is_file():
+    if record and not batch and nuevo and ahora_path.is_file():
         fits = archive.stamp(archivo.leer(ahora_path), {}, [], day=when, today=now.date())
         if isinstance(fits, Resultado):
             return fits
@@ -1101,7 +1102,7 @@ def crear_con_constancia(
     if not batch and ahora_path.is_file() and pagina_path.is_file():
         original = archivo.leer(ahora_path)
         texto = original
-        if nuevo:
+        if nuevo and record:
             mapa = rutas(vault)
             bajo = None
             if padre is not None:

@@ -145,7 +145,7 @@ Escribe una cadencia nueva en el `CADENCIAS.md` de su ámbito y abre su pendient
 ## scope
 
 ```text
-tuku scope create NOMBRE [--parent] [--keyword…] [--since] [--agent] [--batch]
+tuku scope create NOMBRE [--parent] [--keyword…] [--since] [--agent] [--no-record] [--batch]
 tuku scope update NOMBRE [--keyword…] [--focus FRASE]
 tuku scope move NOMBRE [--parent]
 tuku scope rename NOMBRE NUEVO

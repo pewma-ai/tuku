@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 from conftest import AHORA
@@ -79,3 +79,15 @@ def test_cli_scope_create_agent_flag_and_idempotency(tmp_path: Path) -> None:
     )
     assert taller_path.read_text(encoding="utf-8") == taller
     assert main(["doctor", "frontmatter", "--vault", str(v)], now=AHORA) == EXITO
+
+
+def test_scope_create_without_record_leaves_ahora_as_it_was(tmp_path: Path) -> None:
+    now = datetime(2026, 8, 10, 7, 50)
+    vault = init.init(tmp_path / "v", now=now)
+    before = (vault / "AHORA.md").read_text("utf-8")
+
+    r = scope.crear_con_constancia(vault, "unity", record=False, now=now)
+
+    assert r.ok
+    assert (vault / "ambitos" / "unity" / "unity.md").is_file()
+    assert (vault / "AHORA.md").read_text("utf-8") == before

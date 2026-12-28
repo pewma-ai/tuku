@@ -136,13 +136,14 @@ def leer(ruta: Path) -> str:
 def vault_markdown(vault: Path) -> list[Path]:
     """The vault's own `.md` files, sorted: what `tuku` reads, checks and relinks.
 
-    Skips hidden entries and, under `tuku/`, everything but `agents/`: code, docs
-    and tests are the product, not the author's content.
+    Skips hidden entries, the downloaded `tuku-instalador/` and, under `tuku/`,
+    everything but `agents/`: code, docs and tests are the product, not the
+    author's content.
     """
     found = []
     for path in vault.rglob("*.md"):
         parts = path.relative_to(vault).parts
-        if any(part.startswith(".") for part in parts):
+        if any(part.startswith(".") for part in parts) or parts[0] == "tuku-instalador":
             continue
         if len(parts) > 1 and parts[0] == "tuku" and parts[1] != "agents":
             continue

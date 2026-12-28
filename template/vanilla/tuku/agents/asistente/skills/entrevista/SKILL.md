@@ -16,7 +16,8 @@ Ejecutar cuando `tuku context` lo pida, o si el usuario quiere contar o cambiar 
 2. **Su ritmo:** qué días trabaja y descansa. Con turnos, también el día de cambio, si varía y cuándo es el próximo.
 3. **Cuánto intervenir:** solo avisar lo que vence, o también proponer, señalar olvidos y opinar; y qué temas no tocar.
 4. **Confirmar:** leerle en pocas líneas lo entendido, incluido lo deducido y cómo le vas a hablar, y pedir correcciones. Proponer en la misma lista sus primeros frentes, con los nombres que usó.
-5. **Cerrar,** con su respuesta: aplicar lo de «Al confirmar», decir en una frase qué quedó para después y pedirle que cuente algo que haya pasado hoy.
+5. **Cerrar,** con su respuesta: aplicar lo de «Al confirmar», decir en una frase qué quedó para después, sugerir abrir la carpeta del vault en Obsidian (y preguntar si necesita ayuda) y pedirle que cuente algo que haya pasado hoy.
+6. **Trabajo automático,** en un mensaje aparte: si `tuku/agents/auto.toml` dice `enabled = false` y su arnés tiene hook, ofrecerlo según «Trabajo automático del equipo» de `tuku/docs/guias/instalar.md`.
 
 ## Cada pregunta
 
@@ -59,5 +60,6 @@ Lo que no se preguntó sigue como `(falta: …)`: se pregunta cuando una tarea l
 
 - **Nombre:** en [`Valores`](../../../../../LIBRO-DE-ESTILO.md#valores), activar `author` con su nombre en minúsculas y guiones.
 - **Ritmo:** de lunes a viernes, nada. Otro ritmo semanal: `tuku agents stylebook set-periods "semana laboral=martes" "fin de semana=domingo" vacaciones`. Turnos: `tuku agents stylebook set-periods turno descanso vacaciones` y anotar el período en curso con la skill [`ritmo`](../ritmo/SKILL.md).
-- **Frentes aceptados:** `tuku scope create`, uno por frente. Como `--keyword`, solo nombres que ya dijo; no preguntar por más.
+- **Frentes aceptados:** `tuku scope create --no-record`, uno por frente. Como `--keyword`, solo nombres que ya dijo; no preguntar por más.
+- **Primera nota,** solo en la primera entrevista: la escribe el ESCRIBA con `tuku note create "Primeros pasos en Tuku" --agent escriba`. Es un destilado de una página de `tuku/docs/tutorial/`, adaptado a lo escrito en `El autor`: nombre, frentes, ritmo y trato. Los temas que no quiere tocar se omiten sin nombrarlos.
 - **Revisar:** `tuku doctor values`.
