@@ -157,3 +157,26 @@ def test_regenerate_index_genera_indices_preserva_frontmatter_y_es_idempotente(
     assert "al día" in regenerar(v, tema="index").mensaje
     assert main(["doctor", "note", "--vault", str(v)], now=AHORA) == EXITO
     assert main(["doctor", "frontmatter", "--vault", str(v)], now=AHORA) == EXITO
+
+
+def test_scope_changes_update_the_index_and_keep_the_chapter_list(tmp_path: Path) -> None:
+    v = init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
+    chapters = [
+        x for x in (v / "index.md").read_text("utf-8").splitlines() if x.startswith("  * ")
+    ]
+
+    def index() -> str:
+        return (v / "index.md").read_text("utf-8")
+
+    assert main(["scope", "create", "casa", "--vault", str(v)]) == EXITO
+    assert "(ambitos/casa/casa.md)" in index()
+    assert chapters and all(line in index() for line in chapters)
+
+    assert main(["scope", "rename", "casa", "hogar", "--vault", str(v)]) == EXITO
+    assert "(ambitos/hogar/hogar.md)" in index() and "casa/casa.md" not in index()
+
+    assert main(["scope", "move", "hogar", "--parent", "personal", "--vault", str(v)]) == EXITO
+    assert "hogar/hogar.md" not in index() and "(1 subámbito)" in index()
+
+    assert main(["scope", "archive", "hogar", "--vault", str(v)]) == EXITO
+    assert "subámbito" not in index() and "(1 archivado)" in index()

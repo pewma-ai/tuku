@@ -152,7 +152,7 @@ def regenerar(
     if tema != "todo":
         for p in (*scope.regenerar_hijos(vault), *scope.regenerar_parent(vault)):
             cambiados.append(p.relative_to(vault).as_posix())
-    if tema is None:
+    if tema != "todo":
         cambiados += [p.relative_to(vault).as_posix() for p in index.regenerate(vault)]
 
     if not cambiados:
@@ -193,12 +193,15 @@ def rehacer(
     fuera un tema: `todo` con `--no-regenerate`, para el lote que regenera al final.
     `hoy` activa el bloque de la ventana de `AHORA.md`; sin él ese bloque no se toca.
     """
+    tocados = list(tocados)
     temas = set(temas_afectados(tocados)) - set(salvo)
     if not temas:
         return []
     derivados = _rehacer(vault, vistas="todo" in temas, paginas="scope" in temas, hoy=hoy)
     if hoy is not None and (vault / "PENDIENTES.md").is_file():
         archive.archivar_en_vault(vault, hoy)
+    if any(t.startswith("ambitos/") for t in tocados):
+        derivados = [*derivados, *index.regenerate(vault)]
     return derivados
 
 
@@ -738,8 +741,7 @@ def _meta_blocks(meta: ScopeMeta) -> list[str]:
             heading = f"Foco: {meta.focus}"
         tipo = _CALLOUT_POR_ESTADO.get(meta.status.lower(), "important")
         blocks.append(
-            f"> [!{tipo}] {heading}\n"
-            "> <!-- Autogenerado desde el frontmatter del ámbito -->"
+            f"> [!{tipo}] {heading}\n> <!-- Autogenerado desde el frontmatter del ámbito -->"
         )
     return blocks
 

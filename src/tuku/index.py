@@ -8,6 +8,7 @@ and scans directories directly with `os.scandir`.
 from __future__ import annotations
 
 import os
+from itertools import takewhile
 from pathlib import Path
 
 from tuku import archivo
@@ -144,6 +145,15 @@ def _file_bullet(vault: Path, rel: str) -> str | None:
     return f"- [{rel}]({rel}): {desc}" if desc else f"- [{rel}]({rel})"
 
 
+def _chapter_lines(existing: str | None) -> list[str]:
+    """The hand-written chapter list nested under the stylebook bullet, to keep it."""
+    lines = (existing or "").splitlines()
+    for i, line in enumerate(lines):
+        if line[2:].startswith("[LIBRO-DE-ESTILO.md]"):
+            return list(takewhile(lambda nested: nested.startswith("  "), lines[i + 1 :]))
+    return []
+
+
 def _plural(count: int, singular: str, plural: str) -> str:
     return f"{count} {singular if count == 1 else plural}"
 
@@ -255,7 +265,7 @@ def render_root_index(
         sections.append("# Agentes\n\n" + "\n".join(assistant))
 
     if (rules := _file_bullet(vault, "LIBRO-DE-ESTILO.md")) is not None:
-        sections.append("# Reglas\n\n" + rules)
+        sections.append("# Reglas\n\n" + "\n".join([rules, *_chapter_lines(existing)]))
 
     body = "\n\n".join(sections)
     return f"{fm}\n{body}\n" if body else fm
