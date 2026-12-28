@@ -16,7 +16,10 @@ Ejecutar cuando `tuku context` lo pida, o si el usuario quiere contar o cambiar 
 2. **Su ritmo:** qué días trabaja y descansa. Con turnos, también el día de cambio, si varía y cuándo es el próximo.
 3. **Cuánto intervenir:** solo avisar lo que vence, o también proponer, señalar olvidos y opinar; y qué temas no tocar. La pregunta termina con una recomendación concreta, deducida de lo que ya contó, para que baste con confirmar o cambiar algo. A una profesora con coro y clases particulares: «Te recomiendo que te recuerde lo que prometes a los apoderados y que te proponga cómo repartir la semana. ¿Confirmas o cambias algo?».
 4. **Confirmar:** leerle en pocas líneas lo entendido, incluido lo deducido y cómo le vas a hablar, y pedir correcciones. Proponer en la misma lista sus primeros frentes, con los nombres que usó.
-5. **Cerrar,** con su respuesta: aplicar lo de «Al confirmar» y contar en una o dos frases qué quedó listo, con la nota de primeros pasos. Sugerir, sin preguntar, abrir la carpeta del vault en Obsidian, con tu ayuda si la quiere. Terminar con una sola pregunta: qué pasó hoy.
+5. **Cerrar,** con su respuesta: aplicar lo de «Al confirmar», contar en una o dos frases qué quedó listo, con la nota de primeros pasos, y qué hace Tuku por la persona. El mensaje termina con los pasos que siguen, en lista numerada y con la ruta completa del vault:
+   1. Abrir Obsidian, elegir «Abrir carpeta como bóveda» y seleccionar `<ruta completa del vault>`. Si no lo tiene, ofrecer ayuda para instalarlo.
+   2. Abrir `AHORA.md`.
+   3. Contar su día en este chat.
 
 ## Cada pregunta
 
