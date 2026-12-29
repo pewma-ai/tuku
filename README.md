@@ -30,6 +30,8 @@ Antes de instalar, lee [adónde van tus datos](https://tuku.pewma.ai/privacidad/
 
 Tuku es un proyecto de [PEWMA.AI](https://pewma.ai), una iniciativa en desarrollo para adaptar la inteligencia artificial a los sueños y desafíos del Sur Global.
 
+Tuku lleva eso a lo cotidiano: se usa conversando en español, para el negocio, el trabajo y la casa. Lo que registra queda en archivos de texto tuyos, que conservas si cambias de agente o dejas de usar Tuku, y el código es abierto para adaptarlo.
+
 ## Licencia
 
 [Apache 2.0](LICENSE).
