@@ -241,7 +241,7 @@ def test_el_turno_entrega_cada_evento_cuando_llega(
     """`en_vivo` recibe las líneas del arnés mientras corre y no al final."""
     falso = tmp_path / "agy-falso"
     falso.write_text(
-        "#!/usr/bin/env python3\n"
+        f"#!{sys.executable}\n"
         "import sys, time\n"
         "for linea in (\n"
         '    \'{"event":"init","conversation_id":"abc"}\',\n'
@@ -276,7 +276,7 @@ def test_el_stderr_del_arnes_llega_a_en_error(
 ) -> None:
     falso = tmp_path / "agy-falso"
     falso.write_text(
-        "#!/usr/bin/env python3\n"
+        f"#!{sys.executable}\n"
         "import sys\n"
         "print('aviso del arnés', file=sys.stderr, flush=True)\n"
         'print(\'{"event":"result","result":{"conversation_id":"abc","response":"Listo."}}\')\n',
@@ -301,7 +301,7 @@ def test_si_el_turno_se_interrumpe_el_arnes_no_queda_corriendo(
     pid_archivo = tmp_path / "pid"
     falso = tmp_path / "agy-falso"
     falso.write_text(
-        "#!/usr/bin/env python3\n"
+        f"#!{sys.executable}\n"
         "import os, time\n"
         f"open({str(pid_archivo)!r}, 'w').write(str(os.getpid()))\n"
         'print(\'{"event":"init"}\', flush=True)\n'
