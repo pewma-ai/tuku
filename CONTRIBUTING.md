@@ -17,7 +17,7 @@ Los issues son públicos: cambia nombres, montos y datos reales por otros invent
 Antes de un cambio grande, conversémoslo en un issue.
 
 1. Haz un fork y crea una rama desde `devel`.
-2. Sigue [DEVEL.md](DEVEL.md), que dice dónde vive cada cosa, y [el entorno de desarrollo](devel/entorno-devel.md).
+2. Sigue [DEVEL.md](DEVEL.md), que dice dónde vive cada cosa.
 3. Prepara el entorno e instala el hook de [pre-commit](.pre-commit-config.yaml). Se recomienda: antes de cada commit corre `ruff`, `mypy` y las pruebas unitarias, y si tocas las páginas, construye el sitio y revisa sus enlaces.
 
     ```bash

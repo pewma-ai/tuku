@@ -5,7 +5,7 @@ Este repositorio tiene las dos partes de Tuku: el motor en Python ([`src/`](src)
 | Para                                                               | Lee                                                                         |
 | ------------------------------------------------------------------ | --------------------------------------------------------------------------- |
 | Preparar el entorno, enviar un cambio y las convenciones de idioma | [`CONTRIBUTING.md`](CONTRIBUTING.md)                                        |
-| Instalar desde el checkout y el determinismo                       | [`devel/entorno-devel.md`](devel/entorno-devel.md)                          |
+| Diseño en curso y decisiones abiertas                              | [`devel/decisiones.md`](devel/decisiones.md)                                |
 | Capas de tests, cómo se corren y cómo se escriben                  | [`tests/README.md`](tests/README.md) y [`tests/AGENTS.md`](tests/AGENTS.md) |
 | Ramas, versiones y publicación                                     | [`RELEASING.md`](RELEASING.md)                                              |
 | Qué cambió en cada versión                                         | [`CHANGELOG.md`](CHANGELOG.md)                                              |
@@ -14,7 +14,7 @@ Este repositorio tiene las dos partes de Tuku: el motor en Python ([`src/`](src)
 
 - **Deliberar antes de escribir:** durante el diseño no se modifican archivos; se edita con la solución acordada o por instrucción explícita.
 - **Una sola fuente de verdad:** lo que se necesita en dos sitios se enlaza o se transcluye.
-- **Decisiones abiertas:** lo que el diseño todavía no decide vive en [una sola lista](devel/borradores/README.md#decisiones-abiertas), que se lee al partir.
+- **Decisiones abiertas:** lo que el diseño todavía no decide vive en [una sola lista](devel/decisiones.md#decisiones-abiertas), que se lee al partir.
 
 ## Dónde vive cada cosa
 
@@ -26,7 +26,7 @@ Este repositorio tiene las dos partes de Tuku: el motor en Python ([`src/`](src)
 | [`instalar/`](instalar) | Los scripts de `curl` y PowerShell |
 | [`sitio/`](sitio/construir.py) | El sitio: `docs/` más el libro de estilo y la guía de agentes. Menú en [`zensical.toml`](sitio/zensical.toml), aspecto según la [guía de PEWMA.AI](sitio/guia-de-estilo-pewma.md) y su [aplicación en Zensical](sitio/guia-de-estilo-zensical.md) |
 | [`tests/`](tests/README.md) | La verificación |
-| [`devel/`](devel/borradores/README.md) | Entorno y [borradores](devel/borradores/README.md) de diseño |
+| [`devel/`](devel/decisiones.md) | Diseño en curso y [decisiones abiertas](devel/decisiones.md#decisiones-abiertas) |
 | [`corpus/`](corpus/README.md) | Dictados de referencia para pruebas |
 | `playground/` | Vaults efímeros de los tests, ignorados por git |
 
@@ -42,6 +42,20 @@ Este repositorio incorpora el cambio y llega a los demás vaults cuando se actua
 
 - **El tutorial guía:** una capacidad nueva parte del capítulo que se le promete al autor, que es su test de integración. Primero lo determinista, lo simple y el caso feliz.
 - **Idempotencia:** la segunda corrida de una operación da un delta vacío.
+
+## Instalar desde el checkout
+
+```bash
+uv run python -m tuku.install ../mi-vault
+```
+
+Arma el paquete del checkout, guarda su original en `~/.tuku/originales/`, crea el vault y deja el lanzador en `~/.tuku/bin/`, que se agrega al PATH. El lanzador ejecuta el código del vault; para probar el del checkout sin reinstalar:
+
+```bash
+uv run python -m tuku.cli doctor --vault ../mi-vault
+```
+
+El código sin uso se busca con `uv run vulture`.
 
 ## Cómo llega a un vault
 
@@ -99,7 +113,8 @@ El template es un vault recién instalado ([estado cero](template/README.md#el-e
 - **Principio 1 (soberanía y offline):** todo comando opera en local sobre Markdown, y su ayuda dice qué archivos toca y cómo, para poder hacerlo con un editor. Lo que solo se puede hacer con el software lo viola.
 - **Contrato del CLI:** los códigos de salida viven en la tabla de [`docs/tuku.md`](docs/tuku.md). Todo error o rechazo nombra el defecto y la corrección. La salida es prosa, sin `--json`.
 - **Tres capas.** (1) El núcleo: funciones puras de texto a texto, sin disco, con la lógica (`entry.add`, `todo.abrir`, `note.lint`); puede vivir aparte (`todo_core`, `scope_tree`). (2) Un caso de uso por comando en el módulo de su noun (`entry.add_al_vault`): lee el vault, llama a un planner puro (`todo.plan_open`), que recibe `State` y `now` y devuelve un `Change` o el rechazo, y lo entrega a [`plan.apply`](src/tuku/plan.py), que escribe solo lo que difiere, regenera lo derivado y devuelve un [`Resultado`](src/tuku/resultado.py). (3) [`tuku/cli/`](src/tuku/cli): argparse y traducción a texto y código de salida. Una regla metida en un `_cmd_*` está en la capa equivocada: solo se podría probar de punta a punta.
-- **El reloj** se lee una vez, en [`cli.main`](src/tuku/cli/__init__.py), y baja como `now`. Ningún otro módulo llama a `date.today()` ni a `datetime.now()`.
+- **El reloj** se lee una vez, en [`cli.main`](src/tuku/cli/__init__.py), y baja como `now`. Ningún otro módulo llama a `date.today()` ni a `datetime.now()`. En los tests la fija [`TUKU_NOW`](tests/README.md#tiempo-determinista-tuku_now).
+- **Round-trip byte a byte:** leer y escribir un archivo canónico conserva espacios y comentarios.
 - **Configuración:** los `Valores` y las clasificaciones del libro se leen solo por [`config.py`](src/tuku/config.py).
 - **Markdown:** lo que se escribe en el vault sigue el capítulo Uso de Markdown del libro, con los datos de máquina visibles y nunca en comentarios HTML. Un callout generado por `tuku` parte con `<!-- Autogenerado desde <origen> -->`; los de pendientes de `RESUMEN-AMBITOS.md` comparten uno solo, bajo `Vista derivada`.
 - **Idioma:** el de las [convenciones](CONTRIBUTING.md#convenciones). Lo existente no se renombra salvo que cambie por otra razón.

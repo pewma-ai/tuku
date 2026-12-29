@@ -1,22 +1,20 @@
 ---
 type: "Index"
-title: "Borradores"
-description: "Índice de los diseños que todavía se piensan y de la lista única de decisiones abiertas."
+title: "Decisiones abiertas"
+description: "La lista única de lo que el diseño no decide todavía, y el índice de los diseños en curso."
 status: "vigente"
 Created: "2026-11-02"
 Updated: "2026-12-29"
 ---
 
-# borradores
+# devel
 
-Diseño que todavía se está pensando. Nada de aquí es norma: el uso real lo mueve, y cuando algo se estabiliza pasa al [libro de estilo](../../template/vanilla/LIBRO-DE-ESTILO.md) o a [`docs/tuku.md`](../../docs/tuku.md). Lo que dejó de ser spec está en [`../../../tuku-pre-jpg/devel/VAULT/spec-anterior/`](../../../tuku-pre-jpg/devel/VAULT/spec-anterior/README.md).
-
-Cada borrador lleva en su front matter el `status` (borrador, en evaluación, en implementación, vigente u obsoleto), el `progress` (% estimado), `Created` y `Updated`, y cuando aplica `origin`, `next`, `related` y `superseded_by`. Se actualizan al tocar el borrador.
+Diseño que todavía se está pensando. Nada de aquí es norma: el uso real lo mueve, y cuando algo se estabiliza pasa al [libro de estilo](../template/vanilla/LIBRO-DE-ESTILO.md) o a [`docs/tuku.md`](../docs/tuku.md).
 
 | Documento | Qué explora |
 | --- | --- |
 | [agentes.md](agentes.md) | El equipo de agentes: cómo debería funcionar, cómo funciona hoy y su historia |
-| [reenfoque-grafo.md](reenfoque-grafo.md) | El vault como grafo: nodos gratis, `AHORA.md` con vistas IA, ventanas coherentes con el ámbito |
+| [grafo.md](grafo.md) | El vault como grafo, el objetivo final de Tuku |
 | [deuda-cli.md](deuda-cli.md) | Ayuda, docstrings y libro que no calzan con el código, y lo prometido sin implementar |
 
 ## Decisiones abiertas
@@ -30,8 +28,8 @@ Es la única lista de lo que el diseño no decide todavía.
   - **El reloj del asistente en el chat:** cada cuánto revisa la cola (unos 15 minutos) y cómo lo hace cada arnés.
   - **Qué es un hook:** dónde se configura, qué lo dispara y qué puede correr.
   - **La línea por ámbito del reporte:** si llega a la página de cada ámbito.
-- **Cómo se suman las magnitudes de la capacidad.** Dónde vive está decidido ([ambitos.md](../../../tuku-pre-jpg/devel/VAULT/spec-anterior/ambitos.md)); falta qué queda de un día al restarle `casi todo el día` y `un rato`, y cómo se combinan dos costos el mismo día. Se decide con casos reales, cuando el uso en tuku-jpgil pida la capacidad.
-- **Reenfoque como grafo** ([reenfoque-grafo.md](reenfoque-grafo.md)):
+- **Cómo se suman las magnitudes de la capacidad.** Falta qué queda de un día al restarle `casi todo el día` y `un rato`, y cómo se combinan dos costos el mismo día. Se decide con casos reales, cuando el uso real pida la capacidad.
+- **Reenfoque como grafo** ([grafo.md](grafo.md)):
   - **Otros nodos que cambian de archivo** (registro destilado a nota, pendiente cerrado): seguir la misma regla que el día.
   - **Recorrer el grafo desde `tuku context`:** partir de un nodo (una nota, una persona, un ámbito) y devolver su vecindad, con las aristas de salida y de entrada y la línea que las lleva. Falta decidir la forma del pedido y si la inversa se calcula al leer (propuesta del agente) o se materializa como `## Menciones` en cada archivo.
   - **Las vistas redactadas por IA en `AHORA.md`** (Plan, Compromisos, Último mes): lo que entró fueron recuadros deterministas. Falta decidir si los párrafos siguen siendo la meta.
@@ -41,4 +39,4 @@ Es la única lista de lo que el diseño no decide todavía.
   - **`sources`:** de qué registros sale una nota o el resumen de un ámbito.
   - **Claves sin prefijo:** `from`, `to` y `scope` pueden chocar con una versión futura, que solo respeta las `x-`.
 - **Instalación:**
-  - **El agente en cada sistema:** cómo se configura en Mac, Windows y Linux ([TODO.md](../../TODO.md#instalación-y-entorno)).
+  - **El agente en cada sistema:** cómo se configura en Mac, Windows y Linux ([TODO.md](../TODO.md#instalación-y-entorno)).

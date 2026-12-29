@@ -5,7 +5,7 @@ description: "Cómo debería funcionar el equipo, cómo funciona hoy y cómo se 
 status: "borrador"
 Created: "2026-12-14"
 Updated: "2026-12-29"
-related: ["../../docs/tuku.md", "../../template/vanilla/tuku/agents/GUIA_DE_AGENTES.md", "../../src/tuku/auto.py"]
+related: ["../docs/tuku.md", "../template/vanilla/tuku/agents/GUIA_DE_AGENTES.md", "../src/tuku/auto.py"]
 ---
 
 # El equipo de agentes
@@ -22,7 +22,7 @@ A futuro, un colega que corre en paralelo asocia ideas y deja en la pizarra las 
 
 ## Cómo funciona hoy
 
-La [guía de agentes](../../template/vanilla/tuku/agents/GUIA_DE_AGENTES.md) presenta a los seis agentes y sus skills, y [`docs/tuku.md`](../../docs/tuku.md) los comandos.
+La [guía de agentes](../template/vanilla/tuku/agents/GUIA_DE_AGENTES.md) presenta a los seis agentes y sus skills, y [`docs/tuku.md`](../docs/tuku.md) los comandos.
 
 | Pieza | Qué hace |
 | --- | --- |
@@ -45,7 +45,7 @@ El trabajo de fondo viene apagado; sin él, el asistente toma las tareas en la c
 - **Rastro:** `take` y `release` no dejan línea en `BITACORA.md`.
 - **Cuidado de sus archivos:** `tuku doctor` revisa `APRENDIDO.md`; falta avisar si falta `TAREAS.md`, `BITACORA.md` o `PIZARRA.md`, y si cambió uno que pone Tuku.
 
-Las preguntas abiertas están en la [lista única](README.md#decisiones-abiertas).
+Las preguntas abiertas están en la [lista única](decisiones.md#decisiones-abiertas).
 
 ## Historia
 

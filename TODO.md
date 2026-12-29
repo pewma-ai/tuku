@@ -1,6 +1,6 @@
 # TODO de Tuku
 
-Lo que hay que hacer y no bloquea a nadie. Desde el 2026-12-13 Tuku se construye desde el uso: un ítem sale de aquí cuando el uso lo pide y se hace, o cuando deja de importar. Lo que el diseño todavía no decide está en la [lista única](devel/borradores/README.md#decisiones-abiertas). El TODO anterior, con su historia, está en `../tuku-pre-jpg/TODO.md`.
+Lo que hay que hacer y no bloquea a nadie. Desde el 2026-12-13 Tuku se construye desde el uso: un ítem sale de aquí cuando el uso lo pide y se hace, o cuando deja de importar. Lo que el diseño todavía no decide está en la [lista única](devel/decisiones.md#decisiones-abiertas). El TODO anterior, con su historia, está en `../tuku-pre-jpg/TODO.md`.
 
 ## Instalación y entorno
 
