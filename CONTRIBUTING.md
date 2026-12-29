@@ -55,6 +55,7 @@ Las pruebas con agente gastan cuota de un modelo y no son obligatorias para envi
 
 - La documentación, los mensajes del comando y los commits van en español.
 - Los identificadores, docstrings y comentarios del código nuevo van en inglés.
+- Los comandos de `tuku`, con sus subcomandos y opciones, van en inglés, como `tuku todo open --due`, porque así los usan mejor los agentes. Su ayuda y sus mensajes siguen en español.
 
 ## Licencia
 
