@@ -6,10 +6,7 @@ Los cambios de cada versión de Tuku. El formato sigue [Keep a Changelog](https:
 
 ### Corregido
 
-- Los enlaces a ámbitos y notas con paréntesis en el nombre se reconocen: abrir el mismo pendiente no duplica la fila y `tuku doctor` deja de darlos por rotos.
-- Un pendiente o registro pegado con un salto de línea invisible se rechaza al escribirlo, en vez de partir la tabla de pendientes y ocultar filas.
-- Al copiar un registro a otro archivo, los enlaces escritos dentro de código quedan tal cual.
-- `tuku doctor` nombra la línea de una fila de pendientes mal escrita, que antes ocultaba sin aviso las filas siguientes.
+- Pendientes y enlaces más firmes: los nombres con paréntesis ya no duplican filas ni dan enlaces rotos, un texto pegado con saltos de línea invisibles se rechaza, los enlaces dentro de código quedan tal cual y `tuku doctor` nombra la fila de pendientes mal escrita.
 
 ## [0.3.0] - 2026-12-29
 
