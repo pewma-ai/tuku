@@ -4,18 +4,12 @@ Lo que hay que hacer y lo que falta decidir, que va marcado **Decidir:**. Se lee
 
 ## Instalación y entorno
 
-- **Mac, Windows y Linux.** La [instalación](docs/guias/instalar.md) está probada solo en macOS. Claude Code lee el `AGENTS.md` del vault desde la versión 2.1.277 y Codex lo lee de forma nativa. **Decidir:** qué hacer con Gemini, que usa `GEMINI.md`, y cómo se configura el agente en cada sistema.
-- **Probar la instalación y la actualización:** en Linux y Windows, y con las guías de [instalar](docs/guias/instalar.md) y [actualizar](docs/guias/actualizar.md) seguidas por un agente nuevo.
-- **Probar la entrevista** con alguien que sabe poco de computadores, con alguien apurado y en un vault recién instalado.
+- **Probar la instalación y la actualización en Linux y Windows,** con las guías de [instalar](docs/guias/instalar.md) y [actualizar](docs/guias/actualizar.md) seguidas por un agente nuevo. Hoy están probadas solo en macOS.
 - **Decidir:** cuándo se borran los originales y los entornos de `~/.tuku/` que ningún vault usa.
 
 ## Código
 
 - **Buenas prácticas de Python:** escribirlas (por ejemplo, modelar con `pydantic`, declarado y sin usar), para quien desarrolla Tuku y para el agente que cambia un script en el vault.
-
-## Tutoriales
-
-- **Tutoriales realistas desde el [corpus](corpus/README.md)**, además del actual. Cada uno lleva la idea de un epic: qué se promete, a quién y desde qué estado del vault.
 
 ## CLI
 
