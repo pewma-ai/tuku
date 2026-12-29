@@ -53,11 +53,12 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -qm "Publicar $VERSION" pyproject.toml CHANGELOG.md
+          git commit -qm "Publicar $VERSION" pyproject.toml CHANGELOG.md uv.lock
           git tag -a "v$VERSION" -m "Tuku $VERSION"
           release=$(git rev-parse HEAD)
           next=$(python3 .github/publicar.py abrir ${SIGUIENTE:+--next "$SIGUIENTE"})
-          git commit -qm "Abrir $next" pyproject.toml CHANGELOG.md
+          uv lock --quiet
+          git commit -qm "Abrir $next" pyproject.toml CHANGELOG.md uv.lock
           # Todo o nada: main queda en la versión publicada y devel en la siguiente.
           git push --atomic origin "$release:refs/heads/main" HEAD:refs/heads/devel "v$VERSION"
       - name: release y sitio

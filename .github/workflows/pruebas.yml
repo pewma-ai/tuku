@@ -37,7 +37,7 @@ jobs:
           if [ -n "$tagged" ] && [ "$tagged" != "$GITHUB_SHA" ]; then
             echo "::error::$version ya se publicó: sube la versión en pyproject.toml"; exit 1
           fi
-      - run: uv sync --extra dev
+      - run: uv sync --extra dev --locked
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run python tests/tipos.py

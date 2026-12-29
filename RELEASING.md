@@ -16,7 +16,7 @@ Siguen [Semantic Versioning](https://semver.org/lang/es/) y viven en `pyproject.
 | `0.2.0.dev0` | `devel`, mientras se desarrolla | `tuku 0.2.0.dev0+h0b8ea179`, con la huella del contenido |
 | `0.2.0` | El commit que se publica en `main` | `tuku 0.2.0` |
 
-El número no se edita a mano: lo mueve el workflow. La excepción es elegir otro antes de publicar, por ejemplo `0.1.1.dev0` para una corrección.
+El número no se edita a mano: lo mueve el workflow. La excepción es elegir otro antes de publicar, por ejemplo `0.1.1.dev0` para una corrección. [`uv.lock`](uv.lock) guarda también el número: después de editarlo, `uv lock`.
 
 ## Mientras se desarrolla
 
