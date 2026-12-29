@@ -18,11 +18,17 @@ Antes de un cambio grande, conversémoslo en un issue.
 
 1. Haz un fork y crea una rama desde `devel`.
 2. Sigue [DEVEL.md](DEVEL.md), que dice dónde vive cada cosa, y [el entorno de desarrollo](devel/entorno-devel.md).
-3. Agrega o ajusta las pruebas y corre:
+3. Prepara el entorno e instala el hook de [pre-commit](.pre-commit-config.yaml). Se recomienda: antes de cada commit corre `ruff`, `mypy` y las pruebas unitarias, y si tocas las páginas, construye el sitio y revisa sus enlaces.
 
     ```bash
     uv sync --extra dev
     ```
+
+    ```bash
+    uv run pre-commit install
+    ```
+
+4. Agrega o ajusta las pruebas. Antes del pull request corre todo, porque el hook no revisa el formato ni corre las pruebas lentas:
 
     ```bash
     uv run ruff check .
@@ -40,8 +46,8 @@ Antes de un cambio grande, conversémoslo en un issue.
     uv run pytest -m "not agentic"
     ```
 
-4. Anota el cambio en el [CHANGELOG](CHANGELOG.md) si lo nota quien usa Tuku.
-5. Abre el pull request contra `devel`. `main` guarda las versiones publicadas.
+5. Anota el cambio en el [CHANGELOG](CHANGELOG.md) si lo nota quien usa Tuku.
+6. Abre el pull request contra `devel`. `main` guarda las versiones publicadas.
 
 Las pruebas con agente gastan cuota de un modelo y no son obligatorias para enviar un cambio.
 
