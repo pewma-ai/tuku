@@ -7,12 +7,12 @@ from pathlib import Path
 
 import pytest
 
-from tuku import archive, init
+from conftest import bytes_snapshot, read, seed
+from tuku import archive
 from tuku.archivo import sellar
 from tuku.cli import EXITO, main
 from tuku.plan import Change
 
-RAIZ_REPO = Path(__file__).resolve().parent.parent.parent
 P = "[personal](ambitos/personal/personal.md)"
 P_ARCHIVADO = "[personal](../../ambitos/personal/personal.md)"
 
@@ -204,19 +204,11 @@ def test_meses_dias_y_horas_vagas_entran_en_su_lugar_del_mas_nuevo_al_mas_viejo(
 
 @pytest.fixture
 def vault(tmp_path: Path) -> Path:
-    return init.init(tmp_path / "v", home=RAIZ_REPO)
+    return seed(tmp_path, None)
 
 
 def _tuku(vault: Path, ahora: datetime, *argv: str) -> int:
     return main([*argv, "--vault", str(vault)], now=ahora)
-
-
-def _foto(vault: Path) -> dict[str, bytes]:
-    return {str(p.relative_to(vault)): p.read_bytes() for p in vault.rglob("*") if p.is_file()}
-
-
-def _leer(vault: Path, ruta: str) -> str:
-    return (vault / ruta).read_text(encoding="utf-8")
 
 
 SEMANA_1 = datetime(2026, 10, 28, 10, 0)
@@ -226,26 +218,26 @@ LUNES_2 = datetime(2026, 11, 9, 8, 0)
 def test_un_comando_que_escribe_archiva_primero_y_repetirlo_no_cambia_nada(vault: Path) -> None:
     cuerpo = ("entry", "create", "--scope", "personal", "--body")
     assert _tuku(vault, SEMANA_1, *cuerpo, "reunión del miércoles") == EXITO
-    assert "reunión del miércoles" in _leer(vault, "AHORA.md")
+    assert "reunión del miércoles" in read(vault, "AHORA.md")
 
     assert _tuku(vault, LUNES_2, *cuerpo, "reunión del lunes siguiente") == EXITO
-    ahora = _leer(vault, "AHORA.md")
+    ahora = read(vault, "AHORA.md")
     assert "reunión del lunes siguiente" in ahora and "reunión del miércoles" not in ahora
-    semana = _leer(vault, ANIO)
+    semana = read(vault, ANIO)
     assert (
         "- [personal](../../ambitos/personal/personal.md): (10:00) reunión del miércoles"
         in semana
     )
     assert "status: stable" in semana
-    pagina = _leer(vault, "ambitos/personal/personal.md")
+    pagina = read(vault, "ambitos/personal/personal.md")
     antes, reciente = pagina.rsplit("## Actividad reciente", 1)
     assert "- **2026-10-28:** reunión del miércoles" in antes, "sale de la bitácora"
     assert "reunión del lunes siguiente" in antes
     assert "reunión del miércoles" not in reciente
 
-    foto = _foto(vault)
+    foto = bytes_snapshot(vault)
     assert _tuku(vault, LUNES_2, "regenerate", "todo") == EXITO
-    assert _foto(vault) == foto
+    assert bytes_snapshot(vault) == foto
 
 
 ESCRIBEN: list[tuple[str, ...]] = [
@@ -267,20 +259,20 @@ def test_cada_comando_que_escribe_archiva_primero(vault: Path, argv: tuple[str, 
     assert _tuku(vault, SEMANA_1, "scope", "create", "casa") == EXITO
     assert _tuku(vault, SEMANA_1, "note", "create", "Una nota", "--body", "x") == EXITO
     assert _tuku(vault, SEMANA_1, "entry", "create", "--body", "del miércoles") == EXITO
-    assert "del miércoles" in _leer(vault, ANIO), "el histórico se copia al escribir"
-    assert "del miércoles" in _leer(vault, "AHORA.md")
+    assert "del miércoles" in read(vault, ANIO), "el histórico se copia al escribir"
+    assert "del miércoles" in read(vault, "AHORA.md")
 
     _tuku(vault, LUNES_2, *argv)
-    assert "del miércoles" in _leer(vault, ANIO)
-    assert "del miércoles" not in _leer(vault, "AHORA.md")
+    assert "del miércoles" in read(vault, ANIO)
+    assert "del miércoles" not in read(vault, "AHORA.md")
 
 
 def test_los_comandos_que_solo_leen_no_archivan(vault: Path) -> None:
     assert _tuku(vault, SEMANA_1, "entry", "create", "--body", "algo de la semana") == EXITO
-    foto = _foto(vault)
+    foto = bytes_snapshot(vault)
     for argv in (("context",), ("context", "entry"), ("doctor",), ("doctor", "archive")):
         _tuku(vault, LUNES_2, *argv)
-        assert _foto(vault) == foto, argv
+        assert bytes_snapshot(vault) == foto, argv
 
 
 def test_un_registro_antiguo_va_a_su_bitacora_y_entry_update_y_move_lo_encuentran(
@@ -288,35 +280,35 @@ def test_un_registro_antiguo_va_a_su_bitacora_y_entry_update_y_move_lo_encuentra
 ) -> None:
     semana = ANIO
     assert _tuku(vault, LUNES_2, "scope", "create", "casa", "--at", "2026-10-22 10:00") == EXITO
-    assert "abrí el ámbito" in _leer(vault, semana)
-    assert "casa" not in _leer(vault, "AHORA.md").split("# Actividad diaria")[1]
+    assert "abrí el ámbito" in read(vault, semana)
+    assert "casa" not in read(vault, "AHORA.md").split("# Actividad diaria")[1]
 
     crear = ("entry", "create", "--scope", "personal", "--at", "2026-10-21 09:00")
     assert _tuku(vault, LUNES_2, *crear, "--body", "llamé a Rodolfo") == EXITO
     registro = "- [personal](../../ambitos/personal/personal.md): (09:00) llamé a Rodolfo"
-    assert registro in _leer(vault, semana)
-    assert "Rodolfo" not in _leer(vault, "AHORA.md")
-    assert "from: 2026-01-01\nto: 2026-12-31" in _leer(vault, semana)
-    assert _leer(vault, semana).index("2026-10-22") < _leer(vault, semana).index("2026-10-21")
+    assert registro in read(vault, semana)
+    assert "Rodolfo" not in read(vault, "AHORA.md")
+    assert "from: 2026-01-01\nto: 2026-12-31" in read(vault, semana)
+    assert read(vault, semana).index("2026-10-22") < read(vault, semana).index("2026-10-21")
 
-    foto = _foto(vault)
+    foto = bytes_snapshot(vault)
     assert _tuku(vault, LUNES_2, *crear, "--body", "llamé a Rodolfo") == EXITO
-    assert _foto(vault) == foto, "repetir el registro antiguo no cambia nada"
+    assert bytes_snapshot(vault) == foto, "repetir el registro antiguo no cambia nada"
 
     actualizar = ("entry", "update", "2026-10-21", "--match", "Rodolfo")
     assert _tuku(vault, LUNES_2, *actualizar, "--body", "llamé a don Rodolfo") == EXITO
     mover = ("entry", "move", "2026-10-21", "--match", "Rodolfo", "--scope", "casa")
     assert _tuku(vault, LUNES_2, *mover) == EXITO
-    assert "- [casa](../../ambitos/casa/casa.md): (09:00) llamé a don Rodolfo" in _leer(
+    assert "- [casa](../../ambitos/casa/casa.md): (09:00) llamé a don Rodolfo" in read(
         vault, semana
     )
 
 
 def test_un_dia_futuro_se_rechaza_y_no_deja_nada(vault: Path) -> None:
-    foto = _foto(vault)
+    foto = bytes_snapshot(vault)
     futuro = ("entry", "create", "--at", "2026-11-20 09:00", "--body", "x")
     assert _tuku(vault, LUNES_2, *futuro) != EXITO
-    archivado = {k: v for k, v in _foto(vault).items() if k not in foto}
+    archivado = {k: v for k, v in bytes_snapshot(vault).items() if k not in foto}
     assert archivado == {} or all(k.startswith("reportes/bitacoras/") for k in archivado)
 
 
@@ -328,11 +320,11 @@ def test_doctor_archive_avisa_de_dias_antiguos_y_ciclos_sin_archivarlos(
     assert _tuku(vault, LUNES_2, "doctor", "archive") == EXITO
     salida = capsys.readouterr()
     assert "aviso: el día 2026-10-28 es anterior a la ventana" in salida.out + salida.err
-    assert "del miércoles" in _leer(vault, "AHORA.md")
+    assert "del miércoles" in read(vault, "AHORA.md")
 
     ahora = vault / "AHORA.md"
     ahora.write_text(
-        _leer(vault, "AHORA.md").replace(
+        read(vault, "AHORA.md").replace(
             "type: Logbook\n",
             "type: Logbook\ncycle: semana\nfrom: 2026-10-26\nto: 2026-11-01\n",
         ),
@@ -344,7 +336,7 @@ def test_doctor_archive_avisa_de_dias_antiguos_y_ciclos_sin_archivarlos(
     assert "`cycle`, `from` o `to`" in salida.out + salida.err
 
     assert _tuku(vault, SEMANA_1, "entry", "create", "--body", "hoy") == EXITO
-    assert "cycle:" not in _leer(vault, "AHORA.md") and "hoy" in _leer(vault, "AHORA.md")
+    assert "cycle:" not in read(vault, "AHORA.md") and "hoy" in read(vault, "AHORA.md")
 
 
 def archive_sin_sello(texto: str) -> str:

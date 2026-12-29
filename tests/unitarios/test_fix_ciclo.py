@@ -5,15 +5,15 @@ from __future__ import annotations
 from datetime import datetime
 from pathlib import Path
 
-from tuku import fix, init
+from conftest import seed
+from tuku import fix
 
-RAIZ_REPO = Path(__file__).resolve().parent.parent.parent
 AHORA = datetime(2026, 8, 10, 9, 0)
 
 
 def _vault(tmp_path: Path) -> Path:
     """A fresh vault: what is missing about its author does not make it unhealthy."""
-    return init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
+    return seed(tmp_path, AHORA)
 
 
 def test_un_vault_sano_es_una_linea_y_exito(tmp_path: Path) -> None:

@@ -5,10 +5,16 @@ from __future__ import annotations
 import sys
 from datetime import datetime
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parent / "tutorial" / "scripts"))
+if TYPE_CHECKING:
+    from tuku.agentic_core import Task
+
+RAIZ_REPO = Path(__file__).resolve().parent.parent
+
+sys.path.insert(0, str(RAIZ_REPO / "tests" / "tutorial" / "scripts"))
 
 
 @pytest.fixture(autouse=True)
@@ -69,3 +75,56 @@ def tarea_de_periodo(vault: Path, nombre: str, vence: str, detalle: str | None =
     detalle = period.with_field(detalle or f"iniciar {nombre}", nombre)
     fila = agentic_core.Task("abierta", vence.split()[0], "conserje", 0, detalle).line()
     ruta.write_text(ruta.read_text("utf-8").rstrip("\n") + "\n" + fila + "\n", encoding="utf-8")
+
+
+def seed(tmp_path: Path, now: datetime | None = AHORA) -> Path:
+    """A new vault in `tmp_path / "v"`, seeded from the checkout's template."""
+    from tuku import init
+
+    return init.init(tmp_path / "v", home=RAIZ_REPO, now=now)
+
+
+@pytest.fixture
+def vault(tmp_path: Path) -> Path:
+    return seed(tmp_path)
+
+
+def cli(vault: Path, *argv: str, now: datetime = AHORA) -> int:
+    from tuku.cli import main
+
+    return main([*argv, "--vault", str(vault)], now=now)
+
+
+def write_files(root: Path, files: dict[str, str]) -> Path:
+    for relative, content in files.items():
+        path = root / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+    return root
+
+
+def read(vault: Path, *parts: str) -> str:
+    return vault.joinpath(*parts).read_text(encoding="utf-8")
+
+
+def bytes_snapshot(vault: Path) -> dict[str, bytes]:
+    return {str(p.relative_to(vault)): p.read_bytes() for p in vault.rglob("*") if p.is_file()}
+
+
+def md_snapshot(vault: Path) -> dict[str, str]:
+    return {p.relative_to(vault).as_posix(): p.read_text("utf-8") for p in vault.rglob("*.md")}
+
+
+def tasks_of(vault: Path) -> list[Task]:
+    """The rows of `tuku/agents/TAREAS.md`."""
+    from tuku import agentic_core
+
+    text = (vault / agentic_core.TASKS_FILE).read_text("utf-8")
+    return agentic_core.parse_tasks(text)
+
+
+def write_tasks(vault: Path, *rows: str) -> None:
+    from tuku import agentic_core
+
+    text = agentic_core.EMPTY_TASKS + "".join(f"{row}\n" for row in rows)
+    (vault / agentic_core.TASKS_FILE).write_text(text, encoding="utf-8")

@@ -8,11 +8,11 @@ from pathlib import Path
 
 import pytest
 
-from tuku import archive, archivo, init
+from conftest import read, seed
+from tuku import archive, archivo
 from tuku.cli import EXITO, RECHAZO, USO, main
 from tuku.entry import leer_tabla
 
-RAIZ_REPO = Path(__file__).resolve().parent.parent.parent
 HOY = datetime(2026, 12, 15, 9, 0)
 ANIO = "reportes/bitacoras/2026.md"
 P = "[personal](ambitos/personal/personal.md)"
@@ -20,15 +20,11 @@ P = "[personal](ambitos/personal/personal.md)"
 
 @pytest.fixture
 def vault(tmp_path: Path) -> Path:
-    return init.init(tmp_path / "v", home=RAIZ_REPO, now=HOY)
+    return seed(tmp_path, HOY)
 
 
 def _tuku(vault: Path, *argv: str, ahora: datetime = HOY) -> int:
     return main([*argv, "--vault", str(vault)], now=ahora)
-
-
-def _leer(vault: Path, ruta: str) -> str:
-    return (vault / ruta).read_text(encoding="utf-8")
 
 
 def _lote(vault: Path, tabla: str, dia: str = "2026-12-14") -> int:
@@ -92,7 +88,7 @@ def test_lotes_del_mismo_dia_se_ordenan_se_intercalan_y_son_idempotentes(
     vault: Path,
 ) -> None:
     assert _lote(vault, TABLA) == EXITO
-    assert _dia(_leer(vault, "AHORA.md"), "## Lunes 14 de diciembre") == [
+    assert _dia(read(vault, "AHORA.md"), "## Lunes 14 de diciembre") == [
         f"- {P}: (21:42) **Señal:** el banco responde lento.",
         f"- {P}: (tarde) Dediqué la tarde a ordenar la bodega.",
         f"- {P}: Revisé el correo.",
@@ -103,7 +99,7 @@ def test_lotes_del_mismo_dia_se_ordenan_se_intercalan_y_son_idempotentes(
         "| 12:30 | personal | Almorcé con Carmen. |\n| noche | personal | Cené en casa. |\n"
     )
     assert _lote(vault, segundo) == EXITO
-    assert _dia(_leer(vault, "AHORA.md"), "## Lunes 14 de diciembre") == [
+    assert _dia(read(vault, "AHORA.md"), "## Lunes 14 de diciembre") == [
         f"- {P}: (21:42) **Señal:** el banco responde lento.",
         f"- {P}: (noche) Cené en casa.",
         f"- {P}: (tarde) Dediqué la tarde a ordenar la bodega.",
@@ -111,15 +107,15 @@ def test_lotes_del_mismo_dia_se_ordenan_se_intercalan_y_son_idempotentes(
         f"- {P}: Revisé el correo.",
         f"- {P}: (09:10) Llamé al banco por los reembolsos.",
     ]
-    antes = (_leer(vault, "AHORA.md"), _leer(vault, ANIO))
+    antes = (read(vault, "AHORA.md"), read(vault, ANIO))
     assert _lote(vault, segundo) == EXITO
-    assert (_leer(vault, "AHORA.md"), _leer(vault, ANIO)) == antes
+    assert (read(vault, "AHORA.md"), read(vault, ANIO)) == antes
 
 
 def test_un_lote_con_un_error_no_escribe_nada_y_los_lista_todos(
     vault: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    antes = _leer(vault, "AHORA.md")
+    antes = read(vault, "AHORA.md")
     tabla = (
         "| 09:00 | peuma | Reunión de socios. |\n"
         "| 10:00 | personal | **Pendiente:** enviar la cotización |\n"
@@ -130,13 +126,13 @@ def test_un_lote_con_un_error_no_escribe_nada_y_los_lista_todos(
     assert "línea 1" in err and "«peuma»" in err and "Pregunta al autor" in err
     assert "hay: personal" in err
     assert "línea 2" in err and "tuku todo open" in err
-    assert _leer(vault, "AHORA.md") == antes
-    assert not (vault / ANIO).exists() or "Este sí" not in _leer(vault, ANIO)
+    assert read(vault, "AHORA.md") == antes
+    assert not (vault / ANIO).exists() or "Este sí" not in read(vault, ANIO)
 
 
 def test_el_ambito_se_normaliza_y_cae_al_scope_cuando_la_fila_no_trae(vault: Path) -> None:
     assert _lote(vault, "| 08:00 | PERSONAL | Madrugué. |\n") == EXITO
-    assert f"- {P}: (08:00) Madrugué." in _leer(vault, "AHORA.md")
+    assert f"- {P}: (08:00) Madrugué." in read(vault, "AHORA.md")
 
     archivo_tabla = vault.parent / "lote.md"
     archivo_tabla.write_text("| 08:30 | | Desayuné. |\n", encoding="utf-8")
@@ -154,7 +150,7 @@ def test_el_ambito_se_normaliza_y_cae_al_scope_cuando_la_fila_no_trae(vault: Pat
         )
         == EXITO
     )
-    assert f"- {P}: (08:30) Desayuné." in _leer(vault, "AHORA.md")
+    assert f"- {P}: (08:30) Desayuné." in read(vault, "AHORA.md")
 
 
 def test_el_lote_pide_body_o_table_un_dia_sin_hora_y_rechaza_futuro(vault: Path) -> None:
@@ -177,7 +173,7 @@ def test_un_registro_con_hora_vaga_se_escribe_y_se_ordena(vault: Path) -> None:
         == EXITO
     )
     cuerpos = [
-        x.split(": ", 1)[1] for x in _dia(_leer(vault, "AHORA.md"), "## Lunes 14 de diciembre")
+        x.split(": ", 1)[1] for x in _dia(read(vault, "AHORA.md"), "## Lunes 14 de diciembre")
     ]
     assert cuerpos == ["(tarde) Ordené la bodega", "(08:00) Desayuné"]
 
@@ -189,7 +185,7 @@ def test_cada_cambio_copia_el_dia_entero_a_la_bitacora_del_año_y_la_protege(
     vault: Path,
 ) -> None:
     assert _lote(vault, TABLA) == EXITO
-    anual = _leer(vault, ANIO)
+    anual = read(vault, ANIO)
     assert "## Diciembre\n\n### 2026-12-15" in anual and "### 2026-12-14" in anual
     registros = _dia(anual, "### 2026-12-14")
     assert (
@@ -216,8 +212,8 @@ def test_un_cambio_con_entry_update_llega_a_la_bitacora(vault: Path) -> None:
         )
         == EXITO
     )
-    assert "Contesté el correo." in _leer(vault, ANIO)
-    assert "Revisé el correo" not in _leer(vault, ANIO)
+    assert "Contesté el correo." in read(vault, ANIO)
+    assert "Revisé el correo" not in read(vault, ANIO)
 
 
 def test_los_dias_fuera_de_la_ventana_salen_de_ahora_y_quedan_en_el_historico(
@@ -237,9 +233,9 @@ def test_los_dias_fuera_de_la_ventana_salen_de_ahora_y_quedan_en_el_historico(
         )
         == EXITO
     )
-    assert "## Lunes 14 de diciembre" not in _leer(vault, "AHORA.md")
-    assert "Revisé el correo" in _leer(vault, "reportes/bitacoras/2026.md")
-    assert "Un mes después" in _leer(vault, "reportes/bitacoras/2027.md")
+    assert "## Lunes 14 de diciembre" not in read(vault, "AHORA.md")
+    assert "Revisé el correo" in read(vault, "reportes/bitacoras/2026.md")
+    assert "Un mes después" in read(vault, "reportes/bitacoras/2027.md")
 
 
 # --- el período del día en la bitácora ---------------------------------------------
@@ -250,10 +246,10 @@ def test_period_marca_el_dia_en_la_bitacora_en_registro_y_en_lote(vault: Path) -
         _tuku(vault, "entry", "create", "--body", "Abrí el local", "--period", "semana laboral")
         == EXITO
     )
-    anual = _leer(vault, ANIO)
+    anual = read(vault, ANIO)
     assert "### 2026-12-15 (semana laboral)" in anual
     assert _tuku(vault, "entry", "create", "--body", "Cerré la caja") == EXITO
-    anual = _leer(vault, ANIO)
+    anual = read(vault, ANIO)
     assert anual.count("### 2026-12-15") == 1, "el día no se duplica por llevar período"
     assert "Abrí el local" in anual and "Cerré la caja" in anual
     assert archive.lint_history({ANIO: anual}) == []
@@ -274,13 +270,13 @@ def test_period_marca_el_dia_en_la_bitacora_en_registro_y_en_lote(vault: Path) -
         )
         == EXITO
     )
-    assert "### 2026-12-14 (fin de semana)" in _leer(vault, ANIO)
+    assert "### 2026-12-14 (fin de semana)" in read(vault, ANIO)
 
 
 def test_period_fuera_de_periods_se_rechaza_y_no_escribe(
     vault: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    antes = _leer(vault, "AHORA.md")
+    antes = read(vault, "AHORA.md")
     assert _tuku(vault, "entry", "create", "--body", "x", "--period", "feriado") != EXITO
     assert "periods" in capsys.readouterr().err
-    assert _leer(vault, "AHORA.md") == antes
+    assert read(vault, "AHORA.md") == antes

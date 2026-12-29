@@ -10,13 +10,12 @@ import os
 from datetime import date, datetime
 from pathlib import Path
 
-from conftest import AHORA
-from tuku import entry, init, note, todo
+from conftest import AHORA, seed
+from tuku import entry, note, todo
 from tuku.plan import Change, State, apply
 from tuku.resultado import Resultado
 from tuku.scope_tree import Tree
 
-RAIZ_REPO = Path(__file__).resolve().parent.parent.parent
 DIA = date(2026, 8, 11)
 PERSONAL = "[personal](ambitos/personal/personal.md)"
 BODEGA = "[bodega](ambitos/bodega/bodega.md)"
@@ -399,7 +398,7 @@ def test_a_record_before_the_window_goes_to_the_logbook_of_its_year_with_its_lin
 
 
 def test_apply_writes_only_what_differs_and_regenerates(tmp_path: Path) -> None:
-    vault = init.init(tmp_path / "v", home=RAIZ_REPO)
+    vault = seed(tmp_path, None)
 
     def abrir(
         body: str = "pagar la patente", *, regenerar: bool = True, due: str = ""

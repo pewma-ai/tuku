@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from conftest import AHORA
+from conftest import AHORA, RAIZ_REPO, seed, write_files
 from tuku import doctor, entry, init, todo
 from tuku.cli import EXITO, main
 from tuku.doctor import (
@@ -18,8 +18,6 @@ from tuku.doctor import (
     revisar_frontmatter,
     tipo_declarado,
 )
-
-RAIZ_REPO = Path(__file__).resolve().parent.parent.parent
 
 SANA = Revision("values", "values: 5 valores revisados.", True)
 AVISO = Revision("stylebook", "stylebook: aviso: le falta un capítulo.", True, aviso=True)
@@ -44,14 +42,6 @@ def test_el_reporte_solo_trae_hallazgos_y_avisos_sin_verbose() -> None:
     assert "values:" in formatear([SANA, ROTA_LINK], verbose=True)
 
 
-def _vault(tmp: Path, archivos: dict[str, str]) -> Path:
-    for relativo, contenido in archivos.items():
-        destino = tmp / relativo
-        destino.parent.mkdir(parents=True, exist_ok=True)
-        destino.write_text(contenido, encoding="utf-8")
-    return tmp
-
-
 COMPLETO = {
     "AHORA.md": "---\ntype: Logbook\n---\n",
     "PENDIENTES.md": "---\ntype: Todo\n---\n",
@@ -70,7 +60,7 @@ def test_el_vault_sembrado_y_una_pregunta_del_lint_no_fallan(tmp_path: Path) -> 
     assert r.mensaje.splitlines()[-1] == "doctor: el vault está sano."
     assert "files:" not in r.mensaje
 
-    vault = init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
+    vault = seed(tmp_path)
     entry.add_al_vault(
         vault,
         body="**Cachureo:** ordené los cables",
@@ -88,7 +78,7 @@ def test_el_vault_sembrado_y_una_pregunta_del_lint_no_fallan(tmp_path: Path) -> 
 
 
 def test_un_vault_completo_esta_sano_y_uno_con_defectos_los_nombra(tmp_path: Path) -> None:
-    vault = _vault(tmp_path, COMPLETO)
+    vault = write_files(tmp_path, COMPLETO)
 
     assert revisar_archivos(vault).sano
     revision = revisar_frontmatter(vault, tipos_validos=VALIDOS)
@@ -96,20 +86,20 @@ def test_un_vault_completo_esta_sano_y_uno_con_defectos_los_nombra(tmp_path: Pat
     assert "AGENTS.md" not in revision.salida
 
     sin_type = revisar_frontmatter(
-        _vault(tmp_path / "a", {**COMPLETO, "notas/suelta.md": "# Sin frontmatter\n"}),
+        write_files(tmp_path / "a", {**COMPLETO, "notas/suelta.md": "# Sin frontmatter\n"}),
         tipos_validos=VALIDOS,
     )
     assert not sin_type.sano
     assert "notas/suelta.md" in sin_type.salida and "no declara `type`" in sin_type.salida
 
     raro = revisar_frontmatter(
-        _vault(tmp_path / "b", {**COMPLETO, "ambitos/raro.md": "---\ntype: Cosa\n---\n"}),
+        write_files(tmp_path / "b", {**COMPLETO, "ambitos/raro.md": "---\ntype: Cosa\n---\n"}),
         tipos_validos=VALIDOS,
     )
     assert not raro.sano and "`type: Cosa`" in raro.salida
 
     faltante = {k: v for k, v in COMPLETO.items() if k != "AGENTS.md"}
-    sin_archivo = revisar_archivos(_vault(tmp_path / "c", faltante))
+    sin_archivo = revisar_archivos(write_files(tmp_path / "c", faltante))
     assert not sin_archivo.sano
     assert "AGENTS.md: error: falta el archivo." in sin_archivo.salida
 
@@ -125,14 +115,14 @@ def test_el_type_solo_cuenta_en_el_frontmatter_y_una_revision_ausente_falla() ->
 def test_cada_tema_de_doctor_es_el_nombre_de_una_revision(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    vault = init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
+    vault = seed(tmp_path)
     for tema in doctor.TEMAS:
         assert main(["doctor", tema, "--vault", str(vault)], now=AHORA) == EXITO, tema
         assert capsys.readouterr().out.strip() == f"doctor {tema}: sin hallazgos."
 
 
 def test_doctor_scope_reporta_solo_el_lint_de_ambitos(tmp_path: Path) -> None:
-    vault = init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
+    vault = seed(tmp_path)
     pagina = vault / "ambitos" / "personal" / "personal.md"
     pagina.write_text("x [[roto]]\n", encoding="utf-8")
 
@@ -142,7 +132,7 @@ def test_doctor_scope_reporta_solo_el_lint_de_ambitos(tmp_path: Path) -> None:
 
 
 def test_el_bloque_de_pendientes_atrasado_por_el_calendario_es_un_aviso(tmp_path: Path) -> None:
-    vault = init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
+    vault = seed(tmp_path)
     resultado = todo.abrir_en_vault(
         vault,
         body="pagar el seguro",
@@ -161,7 +151,7 @@ def test_el_bloque_de_pendientes_atrasado_por_el_calendario_es_un_aviso(tmp_path
 
 
 def test_agent_skills_follow_convention_and_dispatch_checks_skill_files(tmp_path: Path) -> None:
-    vault = init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
+    vault = seed(tmp_path)
     expected = {
         "asistente": {"registrar", "pendientes", "libro", "ritmo", "entrevista"},
         "conserje": {
@@ -206,7 +196,7 @@ def test_agent_skills_follow_convention_and_dispatch_checks_skill_files(tmp_path
 
 
 def test_skill_origin_validation_in_frontmatter(tmp_path: Path) -> None:
-    ok_vault = _vault(
+    ok_vault = write_files(
         tmp_path / "ok",
         {
             **COMPLETO,
@@ -221,7 +211,7 @@ def test_skill_origin_validation_in_frontmatter(tmp_path: Path) -> None:
     )
     assert revisar_frontmatter(ok_vault, tipos_validos=VALIDOS).sano
 
-    bad_vault = _vault(
+    bad_vault = write_files(
         tmp_path / "bad",
         {
             **COMPLETO,

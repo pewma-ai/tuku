@@ -7,13 +7,13 @@ from pathlib import Path
 
 import pytest
 
+from conftest import RAIZ_REPO
 from tuku import agentic_core as core
 from tuku import cadence, period
 from tuku.plan import Change, State
 from tuku.resultado import Resultado
 from tuku.scope_tree import Tree
 
-RAIZ_REPO = Path(__file__).resolve().parent.parent.parent
 TEMPLATE = RAIZ_REPO / "template" / "vanilla"
 PERIODS = ("semana laboral", "fin de semana", "vacaciones")
 FRI = datetime(2026, 10, 9, 7, 0)

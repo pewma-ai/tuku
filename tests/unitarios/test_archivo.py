@@ -10,8 +10,6 @@ import pytest
 from tuku import archivo, cli
 from tuku.cli import RECHAZO
 
-RAIZ_REPO = Path(__file__).resolve().parent.parent.parent
-
 
 def test_escribe_de_una_vez_conserva_permisos_y_puede_conservar_la_fecha(
     tmp_path: Path,

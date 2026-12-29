@@ -4,12 +4,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from conftest import AHORA
-from tuku import init, regenerate
+from conftest import AHORA, seed
+from tuku import regenerate
 from tuku.cli import EXITO, main
 from tuku.regenerate import TEMAS, regenerar
 
-RAIZ_REPO = Path(__file__).resolve().parent.parent.parent
 A_MANO = "- [personal](ambitos/personal/personal.md): (10:00) escrito a mano"
 VISTA = Path("ambitos") / "RESUMEN-AMBITOS.md"
 PAGINA = Path("ambitos") / "personal" / "personal.md"
@@ -17,7 +16,7 @@ PAGINA = Path("ambitos") / "personal" / "personal.md"
 
 def _desfasado(tmp_path: Path) -> Path:
     """Un vault donde cada derivado está atrasado respecto de su fuente."""
-    v = init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
+    v = seed(tmp_path)
     ahora = v / "AHORA.md"
     ahora.write_text(
         ahora.read_text(encoding="utf-8") + f"\n## Martes 11 de agosto\n{A_MANO}\n",
@@ -74,7 +73,7 @@ def test_cada_canonico_rehace_solo_los_temas_que_dependen_de_el() -> None:
 def test_regenerate_todo_pone_la_ventana_y_la_segunda_corrida_no_cambia_nada(
     tmp_path: Path,
 ) -> None:
-    v = init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
+    v = seed(tmp_path)
     tabla = v / "PENDIENTES.md"
     tabla.write_text(
         tabla.read_text(encoding="utf-8")
@@ -97,7 +96,7 @@ def test_regenerate_todo_pone_la_ventana_y_la_segunda_corrida_no_cambia_nada(
 def test_regenerate_index_genera_indices_preserva_frontmatter_y_es_idempotente(
     tmp_path: Path,
 ) -> None:
-    v = init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
+    v = seed(tmp_path)
     (v / "index.md").write_text(
         '---\nokf_version: "0.3"\ntitle: Mi Vault\ndescription: Custom desc.\n---\n\nviejo\n',
         encoding="utf-8",
@@ -160,7 +159,7 @@ def test_regenerate_index_genera_indices_preserva_frontmatter_y_es_idempotente(
 
 
 def test_scope_changes_update_the_index_and_keep_the_chapter_list(tmp_path: Path) -> None:
-    v = init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
+    v = seed(tmp_path)
     chapters = [
         x for x in (v / "index.md").read_text("utf-8").splitlines() if x.startswith("  * ")
     ]
@@ -183,7 +182,7 @@ def test_scope_changes_update_the_index_and_keep_the_chapter_list(tmp_path: Path
 
 
 def test_the_index_lists_active_scopes_and_links_as_okf(tmp_path: Path) -> None:
-    v = init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
+    v = seed(tmp_path)
     for scope, status in (("casa", "pausado"), ("obra", "activo")):
         assert main(["scope", "create", scope, "--vault", str(v)]) == EXITO
         page = v / "ambitos" / scope / f"{scope}.md"
@@ -206,7 +205,7 @@ def test_the_index_lists_active_scopes_and_links_as_okf(tmp_path: Path) -> None:
 
 
 def test_creating_and_renaming_a_note_updates_both_indexes(tmp_path: Path) -> None:
-    v = init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
+    v = seed(tmp_path)
 
     def read(rel: str) -> str:
         return (v / rel).read_text("utf-8")

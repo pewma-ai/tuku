@@ -7,11 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from conftest import AHORA, tarea_de_periodo
-from tuku import agentic, agentic_core, init, period
+from conftest import md_snapshot, tarea_de_periodo, tasks_of
+from tuku import agentic, agentic_core, period
 from tuku.cli import EXITO, main
-
-RAIZ_REPO = Path(__file__).resolve().parent.parent.parent
 
 CADENCES = """\
 ---
@@ -31,14 +29,9 @@ SAT = datetime(2026, 10, 10, 8, 30)
 
 
 @pytest.fixture
-def vault(tmp_path: Path) -> Path:
-    v = init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
-    (v / "ambitos" / "personal" / "CADENCIAS.md").write_text(CADENCES, encoding="utf-8")
-    return v
-
-
-def snapshot(vault: Path) -> dict[str, str]:
-    return {p.relative_to(vault).as_posix(): p.read_text("utf-8") for p in vault.rglob("*.md")}
+def vault(vault: Path) -> Path:
+    (vault / "ambitos" / "personal" / "CADENCIAS.md").write_text(CADENCES, encoding="utf-8")
+    return vault
 
 
 def run(vault: Path, now: datetime, *args: str) -> int:
@@ -47,10 +40,6 @@ def run(vault: Path, now: datetime, *args: str) -> int:
 
 def ahora_period(vault: Path) -> str | None:
     return period.read((vault / "AHORA.md").read_text("utf-8"))
-
-
-def tasks_of(vault: Path) -> list[agentic_core.Task]:
-    return agentic_core.parse_tasks((vault / agentic_core.TASKS_FILE).read_text("utf-8"))
 
 
 def test_the_chain_runs_from_a_friday_decision_to_the_saturday_tick(vault: Path) -> None:
@@ -68,9 +57,9 @@ def test_the_chain_runs_from_a_friday_decision_to_the_saturday_tick(vault: Path)
     # las vistas rehechas y el archivo siguen sanos con `period` en el frontmatter
     assert main(["doctor", "--vault", str(vault)], now=SAT) == EXITO
 
-    before = snapshot(vault)
+    before = md_snapshot(vault)
     assert agentic.day_in_vault(vault, now=datetime(2026, 10, 10, 21, 0)).ok
-    assert snapshot(vault) == before
+    assert md_snapshot(vault) == before
 
 
 def test_the_period_survives_archiving_and_other_commands(vault: Path) -> None:

@@ -5,9 +5,9 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path
 
-from tuku import init, scope
+from conftest import seed
+from tuku import scope
 
-RAIZ_REPO = Path(__file__).resolve().parent.parent.parent
 ENLACE = "[colegio-los-robles](ambitos/colegio-los-robles/colegio-los-robles.md)"
 
 
@@ -18,7 +18,7 @@ def _bitacora(desde: str, hasta: str, dias: str) -> str:
 def test_agrupa_por_mes_del_mas_reciente_al_mas_antiguo_y_deja_fuera_lo_anterior_a_scope_days(
     tmp_path: Path,
 ) -> None:
-    v = init.init(tmp_path / "v", home=RAIZ_REPO)
+    v = seed(tmp_path, None)
     scope.crear(v, "colegio-los-robles")
     (v / "reportes" / "bitacoras").mkdir(parents=True, exist_ok=True)
     tope = "".join(f"- {ENLACE}: (08:{i:02d}) registro {i}\n" for i in range(18))
@@ -58,7 +58,7 @@ def test_agrupa_por_mes_del_mas_reciente_al_mas_antiguo_y_deja_fuera_lo_anterior
 
 
 def test_la_ventana_de_la_pagina_es_scope_days_y_se_cambia_en_el_libro(tmp_path: Path) -> None:
-    v = init.init(tmp_path / "v", home=RAIZ_REPO)
+    v = seed(tmp_path, None)
     scope.crear(v, "colegio-los-robles")
     (v / "reportes" / "bitacoras").mkdir(parents=True, exist_ok=True)
     (v / "reportes" / "bitacoras" / "bitacora-2026-09-28-2026-10-04.md").write_text(
@@ -89,7 +89,7 @@ def test_la_ventana_de_la_pagina_es_scope_days_y_se_cambia_en_el_libro(tmp_path:
 def test_update_pages_matches_single_page_update_and_is_idempotent(tmp_path: Path) -> None:
     from tuku import scope_tree
 
-    v = init.init(tmp_path / "v", home=RAIZ_REPO)
+    v = seed(tmp_path, None)
     scope.crear(v, "colegio-los-robles")
     (v / "reportes" / "bitacoras").mkdir(parents=True, exist_ok=True)
     (v / "reportes" / "bitacoras" / "bitacora-2026-09-28-2026-10-04.md").write_text(

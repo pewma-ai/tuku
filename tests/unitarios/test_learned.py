@@ -7,12 +7,10 @@ from pathlib import Path
 
 import pytest
 
-from conftest import AHORA
-from tuku import init
+from conftest import RAIZ_REPO
 from tuku import learned_core as lc
 from tuku.cli import EXITO, main
 
-RAIZ_REPO = Path(__file__).resolve().parent.parent.parent
 TEMPLATE = RAIZ_REPO / "template" / "vanilla"
 SEED = (TEMPLATE / "tuku" / "agents" / "APRENDIDO.md").read_text("utf-8")
 NOW = datetime(2026, 10, 26, 7, 0)
@@ -88,11 +86,6 @@ def test_new_format_without_evidence_is_still_an_error() -> None:
 
 
 # ----------------------------------------------------------------- over a vault
-
-
-@pytest.fixture
-def vault(tmp_path: Path) -> Path:
-    return init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
 
 
 def run(vault: Path, *args: str) -> int:

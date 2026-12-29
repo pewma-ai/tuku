@@ -7,9 +7,8 @@ from pathlib import Path
 
 import pytest
 
+from conftest import RAIZ_REPO
 from tuku.init import DestinoProhibido, init
-
-RAIZ_REPO = Path(__file__).resolve().parent.parent.parent
 
 
 @pytest.fixture

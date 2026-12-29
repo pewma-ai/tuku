@@ -7,15 +7,14 @@ from pathlib import Path
 
 import pytest
 
-from conftest import AHORA, tarea_de_periodo
-from tuku import agentic, agentic_core, capitulos, config, init, report, todo
+from conftest import RAIZ_REPO, md_snapshot, tarea_de_periodo
+from tuku import agentic, agentic_core, capitulos, config, report, todo
 from tuku import report_core as core
 from tuku.cli import EXITO, main
 from tuku.plan import Change, State
 from tuku.resultado import Resultado
 from tuku.scope_tree import Tree
 
-RAIZ_REPO = Path(__file__).resolve().parent.parent.parent
 TEMPLATE = RAIZ_REPO / "template" / "vanilla"
 
 LOG = """\
@@ -193,18 +192,13 @@ description: "Lo que vuelve en personal."
 
 
 @pytest.fixture
-def vault(tmp_path: Path) -> Path:
-    v = init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
-    (v / "ambitos" / "personal" / "CADENCIAS.md").write_text(CADENCES, encoding="utf-8")
-    return v
+def vault(vault: Path) -> Path:
+    (vault / "ambitos" / "personal" / "CADENCIAS.md").write_text(CADENCES, encoding="utf-8")
+    return vault
 
 
 def run(vault: Path, now: datetime, *args: str) -> int:
     return main([*args, "--vault", str(vault)], now=now)
-
-
-def snapshot(vault: Path) -> dict[str, str]:
-    return {p.relative_to(vault).as_posix(): p.read_text("utf-8") for p in vault.rglob("*.md")}
 
 
 def tasks_of(vault: Path) -> list[str]:
@@ -266,9 +260,9 @@ def test_plan_lists_items_opens_the_review_and_keeps_what_was_written(vault: Pat
         open_todos(vault).count("revisar el plan del período semana laboral (desde 2026-10-23)")
         == 1
     )
-    before = snapshot(vault)
+    before = md_snapshot(vault)
     assert run(vault, FRI, "agents", "plan", "--agent", "reportero") == EXITO
-    assert snapshot(vault) == before
+    assert md_snapshot(vault) == before
     assert main(["doctor", "--vault", str(vault)], now=FRI) == EXITO
 
     assert (
@@ -281,9 +275,9 @@ def test_plan_lists_items_opens_the_review_and_keeps_what_was_written(vault: Pat
     assert 'x-tuku-authors: ["agent:reportero"]\n' in planned
     assert "to: 2026-10-22" in planned and "Plan del período" in planned
     path.write_text(planned.replace(core.TO_WRITE, "Cuidar la caja.", 1), encoding="utf-8")
-    kept = snapshot(vault)
+    kept = md_snapshot(vault)
     assert run(vault, FRI, "agents", "plan", "--period", "fin de semana") == EXITO
-    assert snapshot(vault) == kept
+    assert md_snapshot(vault) == kept
     assert "Cuidar la caja." in path.read_text("utf-8")
 
 

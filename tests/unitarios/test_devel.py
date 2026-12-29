@@ -3,13 +3,12 @@
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
+from conftest import RAIZ_REPO
 from tuku import cli as tuku_cli
 from tuku.doctor import inexistentes
 
-RAIZ = Path(__file__).resolve().parents[2]
-DEVEL = (RAIZ / "DEVEL.md").read_text(encoding="utf-8")
+DEVEL = (RAIZ_REPO / "DEVEL.md").read_text(encoding="utf-8")
 
 
 def test_lo_que_devel_nombra_existe() -> None:
@@ -19,7 +18,7 @@ def test_lo_que_devel_nombra_existe() -> None:
     # A link that leaves the repo (`../AGENTS.md`, `../work_sessions/`) points at the
     # MaC workspace, which another checkout or CI does not have.
     propios = [e for e in enlaces if "://" not in e and not e.startswith("../")]
-    faltan = [e for e in propios if not (RAIZ / e).exists()]
+    faltan = [e for e in propios if not (RAIZ_REPO / e).exists()]
     faltan += inexistentes([c.removeprefix("tuku ") for c in sorted(comandos)], cli)
     assert any(f.startswith("| `PENDIENTES.md`") for f in DEVEL.splitlines())
     assert not faltan, faltan

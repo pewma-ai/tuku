@@ -14,12 +14,11 @@ from pathlib import Path
 
 import pytest
 
-from conftest import AHORA
-from tuku import cli, init
+from conftest import AHORA, seed
+from tuku import cli
 from tuku.cli import EXITO, RECHAZO, USO, main
 from tuku.cli.opciones import Momento
 
-RAIZ_REPO = Path(__file__).resolve().parent.parent.parent
 HOY = "2026-08-11"
 MARTES = "## Martes 11 de agosto"
 MIERCOLES = "## Miércoles 12 de agosto"
@@ -125,7 +124,7 @@ def test_los_errores_de_uso_salen_con_el_codigo_de_uso(
 @pytest.fixture
 def vault(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """Un vault sembrado, y el directorio actual dentro de él."""
-    v = init.init(tmp_path / "v", home=RAIZ_REPO)
+    v = seed(tmp_path, None)
     monkeypatch.chdir(v)
     return v
 

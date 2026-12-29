@@ -6,34 +6,16 @@ from pathlib import Path
 
 import pytest
 
-from conftest import AHORA
-from tuku import init, scope
-from tuku.cli import EXITO, RECHAZO, main
+from conftest import bytes_snapshot, cli, read
+from tuku import scope
+from tuku.cli import EXITO, RECHAZO
 
-RAIZ_REPO = Path(__file__).resolve().parent.parent.parent
 HOY = "2026-08-11"
 CUERPO = "presentar el marco"
 
 
-@pytest.fixture
-def vault(tmp_path: Path) -> Path:
-    return init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
-
-
-def _tuku(vault: Path, *argv: str) -> int:
-    return main([*argv, "--vault", str(vault)], now=AHORA)
-
-
 def _crear(vault: Path, nombre: str, *extra: str) -> int:
-    return _tuku(vault, "scope", "create", nombre, "--at", f"{HOY} 18:45", *extra)
-
-
-def _foto(vault: Path) -> dict[str, bytes]:
-    return {str(p.relative_to(vault)): p.read_bytes() for p in vault.rglob("*") if p.is_file()}
-
-
-def _leer(vault: Path, *partes: str) -> str:
-    return vault.joinpath(*partes).read_text(encoding="utf-8")
+    return cli(vault, "scope", "create", nombre, "--at", f"{HOY} 18:45", *extra)
 
 
 def _con_faena(vault: Path) -> None:
@@ -46,14 +28,14 @@ def _con_registros(vault: Path) -> None:
     assert _crear(vault, "faena") == EXITO
     assert _crear(vault, "faena-ai") == EXITO
     assert (
-        _tuku(
+        cli(
             vault, "entry", "create", "--scope", "faena-ai", "--at", f"{HOY} 19:00",
             "--body", "**nota**: revisé el marco",
         )
         == EXITO
     )  # fmt: skip
     assert (
-        _tuku(
+        cli(
             vault, "todo", "open", "--scope", "faena-ai", "--at", f"{HOY} 19:05",
             "--due", "2026-08-12", "--body", CUERPO,
         )
@@ -73,7 +55,7 @@ def _con_ruta_vieja(vault: Path, ruta: str) -> list[str]:
 def _callouts(vault: Path) -> dict[str, list[str]]:
     """Las líneas del callout de cada ámbito en `RESUMEN-AMBITOS.md`, por ancla."""
     salida: dict[str, list[str]] = {}
-    for bloque in _leer(vault, "ambitos", "RESUMEN-AMBITOS.md").split("\n\n"):
+    for bloque in read(vault, "ambitos", "RESUMEN-AMBITOS.md").split("\n\n"):
         lineas = bloque.strip().splitlines()
         if lineas and lineas[0].startswith("> [!todo] Pendientes en"):
             salida[lineas[0].rsplit("^", 1)[1]] = lineas
@@ -112,21 +94,21 @@ def test_un_ambito_bajo_otro_vive_en_su_carpeta_y_se_enlaza_con_su_ruta_completa
         "[faena-ai](ambitos/faena/faena-ai/faena-ai.md): (18:45) "
         "**Decisión:** abrí el ámbito bajo [faena](ambitos/faena/faena.md)"
     )
-    assert constancia in _leer(vault, "AHORA.md")
+    assert constancia in read(vault, "AHORA.md")
 
     argv = ("entry", "create", "--scope", "faena-ai", "--at", f"{HOY} 19:00", "--body", "x")
-    assert _tuku(vault, *argv) == EXITO
+    assert cli(vault, *argv) == EXITO
     registro = "[faena-ai](ambitos/faena/faena-ai/faena-ai.md): (19:00) x"
-    assert registro in _leer(vault, "AHORA.md")
-    assert _tuku(vault, "doctor", "scope") == EXITO
-    assert _tuku(vault, "doctor") == EXITO
+    assert registro in read(vault, "AHORA.md")
+    assert cli(vault, "doctor", "scope") == EXITO
+    assert cli(vault, "doctor") == EXITO
 
 
 def test_el_documento_de_ambitos_sigue_el_arbol_y_cada_callout_lleva_solo_lo_suyo(
     vault: Path,
 ) -> None:
     _con_faena(vault)
-    assert 'x-tuku-status: "activo"' in _leer(
+    assert 'x-tuku-status: "activo"' in read(
         vault, "ambitos", "faena", "faena-ai", "faena-ai.md"
     )
     assert _callouts(vault)["faena-ai"] == [
@@ -134,7 +116,7 @@ def test_el_documento_de_ambitos_sigue_el_arbol_y_cada_callout_lleva_solo_lo_suy
     ], "un ámbito sin pendientes lleva solo el título"
     callouts = [
         linea
-        for linea in _leer(vault, "ambitos", "RESUMEN-AMBITOS.md").splitlines()
+        for linea in read(vault, "ambitos", "RESUMEN-AMBITOS.md").splitlines()
         if linea.startswith("> [!todo]")
     ]
     assert callouts == [
@@ -144,7 +126,7 @@ def test_el_documento_de_ambitos_sigue_el_arbol_y_cada_callout_lleva_solo_lo_suy
     ]
 
     argv = ("todo", "open", "--scope", "faena-ai", "--at", f"{HOY} 19:05", "--body", CUERPO)
-    assert _tuku(vault, *argv) == EXITO
+    assert cli(vault, *argv) == EXITO
     bloques = _callouts(vault)
     assert CUERPO in "\n".join(bloques["faena-ai"])
     assert bloques["faena"] == [
@@ -155,15 +137,15 @@ def test_el_documento_de_ambitos_sigue_el_arbol_y_cada_callout_lleva_solo_lo_suy
 def test_crear_bajo_el_mismo_padre_es_idempotente_y_lo_imposible_se_rechaza_sin_escribir(
     vault: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    antes = _foto(vault)
+    antes = bytes_snapshot(vault)
     assert _crear(vault, "faena-ai", "--parent", "faena") == RECHAZO
     assert "tuku scope create faena" in capsys.readouterr().err, "el padre tiene que existir"
-    assert _foto(vault) == antes
+    assert bytes_snapshot(vault) == antes
 
     _con_faena(vault)
-    antes = _foto(vault)
+    antes = bytes_snapshot(vault)
     assert _crear(vault, "faena-ai", "--parent", "faena") == EXITO
-    assert _foto(vault) == antes
+    assert bytes_snapshot(vault) == antes
 
     assert _crear(vault, "otro") == EXITO
     for argv, dice in [
@@ -174,57 +156,57 @@ def test_crear_bajo_el_mismo_padre_es_idempotente_y_lo_imposible_se_rechaza_sin_
         (("scope", "move", "faena-ai", "--parent", "no-existe"), "tuku scope create no-existe"),
         (("scope", "move", "faena", "--parent", "faena-ai"), "dentro de sí mismo"),
     ]:
-        antes = _foto(vault)
-        assert _tuku(vault, *argv) == RECHAZO, argv
+        antes = bytes_snapshot(vault)
+        assert cli(vault, *argv) == RECHAZO, argv
         assert dice in capsys.readouterr().err, argv
-        assert _foto(vault) == antes, argv
+        assert bytes_snapshot(vault) == antes, argv
 
-    antes = _foto(vault)
+    antes = bytes_snapshot(vault)
     assert _crear(vault, "otro", "--parent", "faena") == RECHAZO
     assert "tuku scope move otro --parent faena" in capsys.readouterr().err
-    assert _foto(vault) == antes
+    assert bytes_snapshot(vault) == antes
 
 
 def test_mover_un_ambito_arrastra_todo_es_idempotente_y_se_deshace_sin_padre(
     vault: Path,
 ) -> None:
     _con_registros(vault)
-    plano = _foto(vault)
-    assert _tuku(vault, "scope", "move", "faena-ai", "--parent", "faena") == EXITO
+    plano = bytes_snapshot(vault)
+    assert cli(vault, "scope", "move", "faena-ai", "--parent", "faena") == EXITO
 
     assert not (vault / "ambitos" / "faena-ai").exists()
     pagina = vault / "ambitos" / "faena" / "faena-ai" / "faena-ai.md"
     assert "![[../../RESUMEN-AMBITOS.md#^faena-ai]]" in pagina.read_text(encoding="utf-8")
     for archivo in ("AHORA.md", "PENDIENTES.md"):
-        texto = _leer(vault, archivo)
+        texto = read(vault, archivo)
         assert "ambitos/faena-ai/" not in texto, archivo
         assert "ambitos/faena/faena-ai/faena-ai.md" in texto, archivo
     assert _con_ruta_vieja(vault, "ambitos/faena-ai/") == []
-    assert _tuku(vault, "doctor") == EXITO
+    assert cli(vault, "doctor") == EXITO
 
-    movido = _foto(vault)
-    assert _tuku(vault, "scope", "move", "faena-ai", "--parent", "faena") == EXITO
-    assert _foto(vault) == movido
+    movido = bytes_snapshot(vault)
+    assert cli(vault, "scope", "move", "faena-ai", "--parent", "faena") == EXITO
+    assert bytes_snapshot(vault) == movido
 
-    assert _tuku(vault, "scope", "move", "faena-ai") == EXITO
+    assert cli(vault, "scope", "move", "faena-ai") == EXITO
     assert (vault / "ambitos" / "faena-ai" / "faena-ai.md").is_file()
     assert not (vault / "ambitos" / "faena" / "faena-ai").exists()
-    assert _foto(vault) == plano
-    assert _tuku(vault, "doctor") == EXITO
+    assert bytes_snapshot(vault) == plano
+    assert cli(vault, "doctor") == EXITO
 
 
 def test_renombrar_un_ambito_anidado_arrastra_todo(vault: Path) -> None:
     _con_registros(vault)
-    assert _tuku(vault, "scope", "move", "faena-ai", "--parent", "faena") == EXITO
-    assert _tuku(vault, "scope", "rename", "faena-ai", "faena-ia") == EXITO
+    assert cli(vault, "scope", "move", "faena-ai", "--parent", "faena") == EXITO
+    assert cli(vault, "scope", "rename", "faena-ai", "faena-ia") == EXITO
 
     assert (vault / "ambitos" / "faena" / "faena-ia" / "faena-ia.md").is_file()
     assert not (vault / "ambitos" / "faena" / "faena-ai").exists()
     assert _colgando(vault, "faena-ai") == []
-    assert "ambitos/faena/faena-ia/faena-ia.md" in _leer(vault, "AHORA.md")
-    assert _tuku(vault, "doctor") == EXITO
+    assert "ambitos/faena/faena-ia/faena-ia.md" in read(vault, "AHORA.md")
+    assert cli(vault, "doctor") == EXITO
 
-    assert _tuku(vault, "scope", "rename", "faena", "trabajo") == EXITO
+    assert cli(vault, "scope", "rename", "faena", "trabajo") == EXITO
     assert _hijos(vault, "ambitos", "trabajo", "trabajo.md") == [
         "> [!abstract]+ En **trabajo**:",
         "> <!-- Autogenerado desde las carpetas de ambitos/ -->",
@@ -234,7 +216,7 @@ def test_renombrar_un_ambito_anidado_arrastra_todo(vault: Path) -> None:
 
 def _hijos(vault: Path, *ruta: str) -> list[str]:
     """Las líneas del callout "En X:" de una página, o `[]` si no lo tiene."""
-    lineas = _leer(vault, *ruta).splitlines()
+    lineas = read(vault, *ruta).splitlines()
     inicio = next((i for i, x in enumerate(lineas) if x.startswith("> [!abstract]+ En ")), None)
     if inicio is None:
         return []
@@ -255,7 +237,7 @@ def test_la_pagina_del_padre_lista_sus_hijos_directos_y_los_sigue_al_moverlos(
         "> - [faena-ai](faena-ai/faena-ai.md)",
         "> - [faena-uno](faena-uno/faena-uno.md)",
     ]
-    assert _leer(vault, *pagina).index("![[") < _leer(vault, *pagina).index("> [!abstract]")
+    assert read(vault, *pagina).index("![[") < read(vault, *pagina).index("> [!abstract]")
     assert _hijos(vault, "ambitos", "faena", "faena-ai", "faena-ai.md") == [
         "> [!abstract]+ En **faena-ai**:",
         "> <!-- Autogenerado desde las carpetas de ambitos/ -->",
@@ -263,14 +245,14 @@ def test_la_pagina_del_padre_lista_sus_hijos_directos_y_los_sigue_al_moverlos(
     ]
     assert _hijos(vault, "ambitos", "personal", "personal.md") == []
 
-    antes = _foto(vault)
+    antes = bytes_snapshot(vault)
     assert _crear(vault, "faena-uno", "--parent", "faena") == EXITO
-    assert _foto(vault) == antes
+    assert bytes_snapshot(vault) == antes
 
-    assert _tuku(vault, "scope", "rename", "faena-uno", "faena-dos") == EXITO
+    assert cli(vault, "scope", "rename", "faena-uno", "faena-dos") == EXITO
     assert "> - [faena-dos](faena-dos/faena-dos.md)" in _hijos(vault, *pagina)
 
-    assert _tuku(vault, "scope", "move", "faena-dos", "--parent", "faena-ai") == EXITO
+    assert cli(vault, "scope", "move", "faena-dos", "--parent", "faena-ai") == EXITO
     assert _hijos(vault, *pagina) == [
         "> [!abstract]+ En **faena**:",
         "> <!-- Autogenerado desde las carpetas de ambitos/ -->",
@@ -281,10 +263,10 @@ def test_la_pagina_del_padre_lista_sus_hijos_directos_y_los_sigue_al_moverlos(
         vault, "ambitos", "faena", "faena-ai", "faena-ai.md"
     )
 
-    assert _tuku(vault, "scope", "move", "faena-ai") == EXITO
-    assert _tuku(vault, "scope", "move", "faena-dos") == EXITO
+    assert cli(vault, "scope", "move", "faena-ai") == EXITO
+    assert cli(vault, "scope", "move", "faena-dos") == EXITO
     assert _hijos(vault, *pagina) == []
-    assert _tuku(vault, "doctor") == EXITO
+    assert cli(vault, "doctor") == EXITO
 
 
 def test_al_abrir_el_callout_entran_los_hijos_que_ya_tenia_el_padre(vault: Path) -> None:
@@ -306,7 +288,7 @@ def test_al_abrir_el_callout_entran_los_hijos_que_ya_tenia_el_padre(vault: Path)
 def test_regenerate_scope_recrea_la_lista_de_hijos_de_cada_padre(vault: Path) -> None:
     _con_faena(vault)
     assert _crear(vault, "faena-dos", "--parent", "faena") == EXITO
-    sano = _foto(vault)
+    sano = bytes_snapshot(vault)
     padre = vault / "ambitos" / "faena" / "faena.md"
     texto = padre.read_text(encoding="utf-8")
     padre.write_text(
@@ -324,14 +306,14 @@ def test_regenerate_scope_recrea_la_lista_de_hijos_de_cada_padre(vault: Path) ->
         encoding="utf-8",
     )
 
-    assert _tuku(vault, "regenerate", "todo") == EXITO
-    assert "viejo" in _leer(vault, "ambitos", "faena", "faena.md")
+    assert cli(vault, "regenerate", "todo") == EXITO
+    assert "viejo" in read(vault, "ambitos", "faena", "faena.md")
 
-    assert _tuku(vault, "regenerate", "scope") == EXITO
-    assert _foto(vault) == sano
+    assert cli(vault, "regenerate", "scope") == EXITO
+    assert bytes_snapshot(vault) == sano
 
-    assert _tuku(vault, "regenerate", "scope") == EXITO
-    assert _foto(vault) == sano
+    assert cli(vault, "regenerate", "scope") == EXITO
+    assert bytes_snapshot(vault) == sano
 
 
 def test_el_callout_lista_los_ambitos_y_despues_las_categorias_anidadas_y_plegables(
@@ -368,23 +350,23 @@ def test_el_callout_lista_los_ambitos_y_despues_las_categorias_anidadas_y_plegab
     assert _hijos(vault, *pagina) == esperado
 
     # lo que deja `create` es lo que rehace `regenerate scope`, en cualquier orden de creación
-    sano = _foto(vault)
-    assert _tuku(vault, "regenerate", "scope") == EXITO
-    assert _foto(vault) == sano
+    sano = bytes_snapshot(vault)
+    assert cli(vault, "regenerate", "scope") == EXITO
+    assert bytes_snapshot(vault) == sano
 
     # mover y renombrar mantienen el orden y las categorías
-    assert _tuku(vault, "scope", "rename", "bodega", "almacen") == EXITO
+    assert cli(vault, "scope", "rename", "bodega", "almacen") == EXITO
     assert _hijos(vault, *pagina)[2] == "> - [almacen](almacen/almacen.md)"
-    assert _tuku(vault, "scope", "move", "jardin-semillita", "--parent", "proveedores") == EXITO
+    assert cli(vault, "scope", "move", "jardin-semillita", "--parent", "proveedores") == EXITO
     assert "> > - [jardin-semillita](proveedores/jardin-semillita/jardin-semillita.md)" in (
         _hijos(vault, *pagina)
     )
-    assert _tuku(vault, "regenerate", "scope") == EXITO
-    assert _tuku(vault, "doctor") == EXITO
+    assert cli(vault, "regenerate", "scope") == EXITO
+    assert cli(vault, "doctor") == EXITO
 
 
 def _parent(vault: Path, *ruta: str) -> str | None:
-    return scope.parent_de(_leer(vault, *ruta))
+    return scope.parent_de(read(vault, *ruta))
 
 
 def test_cada_ambito_hijo_declara_en_su_frontmatter_la_carpeta_en_que_cuelga(
@@ -401,31 +383,31 @@ def test_cada_ambito_hijo_declara_en_su_frontmatter_la_carpeta_en_que_cuelga(
         _parent(vault, "ambitos", "negocio", "clientes", "colegio", "colegio.md")
         == "negocio/clientes"
     )
-    assert "parent:" not in _leer(vault, "ambitos", "personal", "personal.md")
+    assert "parent:" not in read(vault, "ambitos", "personal", "personal.md")
 
     # renombrar un ámbito cambia el parent de sus descendientes; mover, el del movido
-    assert _tuku(vault, "scope", "rename", "negocio", "pyme") == EXITO
+    assert cli(vault, "scope", "rename", "negocio", "pyme") == EXITO
     assert _parent(vault, "ambitos", "pyme", "bodega", "bodega.md") == "pyme"
-    assert _tuku(vault, "doctor") == EXITO, "los links de los descendientes siguen a la carpeta"
-    assert "ambitos/pyme/bodega/bodega.md" in _leer(vault, "AHORA.md")
-    assert _tuku(vault, "scope", "move", "colegio", "--parent", "bodega") == EXITO
+    assert cli(vault, "doctor") == EXITO, "los links de los descendientes siguen a la carpeta"
+    assert "ambitos/pyme/bodega/bodega.md" in read(vault, "AHORA.md")
+    assert cli(vault, "scope", "move", "colegio", "--parent", "bodega") == EXITO
     assert _parent(vault, "ambitos", "pyme", "bodega", "colegio", "colegio.md") == "pyme/bodega"
-    assert _tuku(vault, "scope", "move", "colegio") == EXITO
+    assert cli(vault, "scope", "move", "colegio") == EXITO
     assert _parent(vault, "ambitos", "colegio", "colegio.md") is None
-    assert _tuku(vault, "doctor") == EXITO
+    assert cli(vault, "doctor") == EXITO
 
     # el desfase se reporta y `regenerate scope` lo repara
     pagina = vault / "ambitos" / "pyme" / "bodega" / "bodega.md"
     texto = pagina.read_text(encoding="utf-8")
     pagina.write_text(texto.replace("parent: pyme", "parent: otro"), "utf-8")
     capsys.readouterr()
-    assert _tuku(vault, "doctor", "scope") == RECHAZO
+    assert cli(vault, "doctor", "scope") == RECHAZO
     salida = capsys.readouterr()
     assert "parent: otro" in salida.err + salida.out
     assert "tuku regenerate scope" in salida.err + salida.out
-    assert _tuku(vault, "regenerate", "scope") == EXITO
+    assert cli(vault, "regenerate", "scope") == EXITO
     assert _parent(vault, "ambitos", "pyme", "bodega", "bodega.md") == "pyme"
-    assert _tuku(vault, "doctor", "scope") == EXITO
+    assert cli(vault, "doctor", "scope") == EXITO
 
 
 def test_la_constancia_enlaza_al_ambito_padre_y_nombra_las_categorias_del_camino(
@@ -438,7 +420,7 @@ def test_la_constancia_enlaza_al_ambito_padre_y_nombra_las_categorias_del_camino
     assert _crear(vault, "bodega", "--parent", "negocio") == EXITO
     assert _crear(vault, "huerfano", "--parent", "suelta") == EXITO
 
-    lineas = _leer(vault, "AHORA.md").splitlines()
+    lineas = read(vault, "AHORA.md").splitlines()
     negocio = "[negocio](ambitos/negocio/negocio.md)"
     nota = "**Decisión:** abrí el ámbito"
     esperadas = [
@@ -462,38 +444,38 @@ def test_parent_acepta_la_ruta_y_la_exige_si_el_nombre_es_ambiguo(
         "negocio/clientes"
     )
     assert not (vault / "ambitos" / "negocio" / "clientes" / "clientes.md").exists()
-    assert "> > [!abstract]+ clientes" in _leer(vault, "ambitos", "negocio", "negocio.md")
+    assert "> > [!abstract]+ clientes" in read(vault, "ambitos", "negocio", "negocio.md")
     assert any(
         x.endswith(
             "**Decisión:** abrí el ámbito bajo [negocio](ambitos/negocio/negocio.md), "
             "en clientes"
         )
-        for x in _leer(vault, "AHORA.md").splitlines()
+        for x in read(vault, "AHORA.md").splitlines()
     )
 
     assert _crear(vault, "jardin", "--parent", "negocio/clientes") == EXITO
     assert (vault / "ambitos" / "negocio" / "clientes" / "jardin" / "jardin.md").is_file()
 
-    antes = _foto(vault)
+    antes = bytes_snapshot(vault)
     assert _crear(vault, "colegio-nuevo", "--parent", "pyme/clientes") == RECHAZO
-    assert _foto(vault) == antes, "un padre que no existe no escribe nada"
+    assert bytes_snapshot(vault) == antes, "un padre que no existe no escribe nada"
 
     assert _crear(vault, "casa") == EXITO
     assert _crear(vault, "taller", "--parent", "casa/clientes") == EXITO
-    antes = _foto(vault)
+    antes = bytes_snapshot(vault)
     capsys.readouterr()
     assert _crear(vault, "huerta", "--parent", "clientes") == RECHAZO
     salida = capsys.readouterr()
     assert "casa/clientes" in salida.err + salida.out
     assert "negocio/clientes" in salida.err + salida.out
-    assert _foto(vault) == antes
+    assert bytes_snapshot(vault) == antes
     assert _crear(vault, "huerta", "--parent", "casa/clientes") == EXITO
     assert (vault / "ambitos" / "casa" / "clientes" / "huerta" / "huerta.md").is_file()
 
     assert _crear(vault, "oficina") == EXITO
-    assert _tuku(vault, "scope", "move", "oficina", "--parent", "negocio/clientes") == EXITO
+    assert cli(vault, "scope", "move", "oficina", "--parent", "negocio/clientes") == EXITO
     assert (vault / "ambitos" / "negocio" / "clientes" / "oficina" / "oficina.md").is_file()
-    assert _tuku(vault, "doctor") == EXITO
+    assert cli(vault, "doctor") == EXITO
 
 
 def test_scope_archive_mueve_a_archivados_y_scope_tree_lo_ignora(
@@ -512,20 +494,20 @@ def test_scope_archive_mueve_a_archivados_y_scope_tree_lo_ignora(
 
     _con_faena(vault)
     assert (
-        _tuku(
+        cli(
             vault, "todo", "open", "--scope", "faena-ai", "--at", f"{HOY} 19:05",
             "--due", "2026-08-12", "--body", CUERPO,
         )
         == EXITO
     )  # fmt: skip
 
-    assert _tuku(vault, "scope", "archive", "personal") == RECHAZO
+    assert cli(vault, "scope", "archive", "personal") == RECHAZO
     assert "scope_default" in capsys.readouterr().err
-    assert _tuku(vault, "scope", "archive", "faena") == RECHAZO
+    assert cli(vault, "scope", "archive", "faena") == RECHAZO
     assert "faena-ai" in capsys.readouterr().err
 
     capsys.readouterr()
-    assert _tuku(vault, "scope", "archive", "faena-ai") == EXITO
+    assert cli(vault, "scope", "archive", "faena-ai") == EXITO
     salida = capsys.readouterr()
     assert "pendiente(s) abierto(s)" in salida.out + salida.err
 
@@ -538,9 +520,9 @@ def test_scope_archive_mueve_a_archivados_y_scope_tree_lo_ignora(
 
     assert "faena-ai" not in scope.read_tree(vault).names
     assert "faena-ai" not in _callouts(vault)
-    assert "> [!abstract]" not in _leer(vault, "ambitos", "faena", "faena.md")
-    assert "ambitos/ARCHIVADOS/faena-ai/faena-ai.md" in _leer(vault, "AHORA.md")
-    assert "**Decisión:** archivé el ámbito faena-ai" in _leer(vault, "AHORA.md")
-    assert "ambitos/ARCHIVADOS/faena-ai/faena-ai.md" in _leer(vault, "PENDIENTES.md")
+    assert "> [!abstract]" not in read(vault, "ambitos", "faena", "faena.md")
+    assert "ambitos/ARCHIVADOS/faena-ai/faena-ai.md" in read(vault, "AHORA.md")
+    assert "**Decisión:** archivé el ámbito faena-ai" in read(vault, "AHORA.md")
+    assert "ambitos/ARCHIVADOS/faena-ai/faena-ai.md" in read(vault, "PENDIENTES.md")
     assert _con_ruta_vieja(vault, "ambitos/faena/faena-ai/") == []
-    assert _tuku(vault, "doctor") == EXITO
+    assert cli(vault, "doctor") == EXITO

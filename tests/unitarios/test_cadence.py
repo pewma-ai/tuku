@@ -8,10 +8,9 @@ from pathlib import Path
 import pytest
 
 from conftest import AHORA
-from tuku import cadence, context, init, todo
+from tuku import cadence, context, todo
 from tuku.resultado import Resultado
 
-RAIZ_REPO = Path(__file__).resolve().parent.parent.parent
 HOY = AHORA.date()  # miércoles 2026-08-12
 
 
@@ -134,10 +133,9 @@ def test_parse_reads_fields_and_cursor_is_added_and_replaced() -> None:
 
 
 @pytest.fixture
-def vault(tmp_path: Path) -> Path:
-    v = init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
-    (v / "ambitos" / "personal" / "CADENCIAS.md").write_text(CADENCES, encoding="utf-8")
-    return v
+def vault(vault: Path) -> Path:
+    (vault / "ambitos" / "personal" / "CADENCIAS.md").write_text(CADENCES, encoding="utf-8")
+    return vault
 
 
 def pending_bodies(vault: Path) -> list[tuple[str, str]]:

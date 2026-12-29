@@ -7,13 +7,12 @@ from pathlib import Path
 
 import pytest
 
-from conftest import AHORA, resolver_el_libro
-from tuku import archive, config, context, init, period, stylebook
+from conftest import AHORA, RAIZ_REPO, resolver_el_libro
+from tuku import archive, config, context, period, stylebook
 from tuku.cli import EXITO, RECHAZO, main
 from tuku.doctor import revisar_periodo, revisar_stylebook
 from tuku.resultado import Resultado
 
-RAIZ_REPO = Path(__file__).resolve().parent.parent.parent
 TEMPLATE = RAIZ_REPO / "template" / "vanilla"
 
 FRONT = "---\ntype: Logbook\nstatus: draft\n---\n# Actividad diaria\n"
@@ -125,10 +124,9 @@ def test_archiving_and_without_cycle_keep_period() -> None:
 
 
 @pytest.fixture
-def vault(tmp_path: Path) -> Path:
-    v = init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
-    resolver_el_libro(v)
-    return v
+def vault(vault: Path) -> Path:
+    resolver_el_libro(vault)
+    return vault
 
 
 def test_context_without_a_topic_says_the_period_in_course(vault: Path) -> None:

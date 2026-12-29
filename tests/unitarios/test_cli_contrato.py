@@ -15,7 +15,6 @@ from tuku.init import version_de_tuku
 from tuku.lint import lint
 from tuku.resultado import Resultado
 
-RAIZ = Path(__file__).resolve().parent.parent.parent
 PERSONAL = "[personal](ambitos/personal/personal.md)"
 
 

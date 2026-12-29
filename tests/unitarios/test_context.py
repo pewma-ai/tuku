@@ -7,22 +7,20 @@ from pathlib import Path
 
 import pytest
 
-from conftest import AHORA, resolver_el_libro
-from tuku import context, entry, init, scope, todo
+from conftest import AHORA, resolver_el_libro, seed
+from tuku import context, entry, scope, todo
 from tuku.cli import EXITO, main
 
-RAIZ_REPO = Path(__file__).resolve().parent.parent.parent
 HOY = AHORA.date()
 DIA = date(2026, 8, 10)
 
 
 @pytest.fixture
-def vault(tmp_path: Path) -> Path:
-    v = init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
-    resolver_el_libro(v)
-    scope.crear(v, "colegio-los-robles", palabras=["don Rodolfo", "LR"])
-    (v / "reportes" / "bitacoras").mkdir(parents=True, exist_ok=True)
-    (v / "reportes" / "bitacoras" / "bitacora-2026-08-03-2026-08-09.md").write_text(
+def vault(vault: Path) -> Path:
+    resolver_el_libro(vault)
+    scope.crear(vault, "colegio-los-robles", palabras=["don Rodolfo", "LR"])
+    (vault / "reportes" / "bitacoras").mkdir(parents=True, exist_ok=True)
+    (vault / "reportes" / "bitacoras" / "bitacora-2026-08-03-2026-08-09.md").write_text(
         "---\ntype: Logbook\nstatus: stable\nfrom: 2026-08-03\nto: 2026-08-09\n---\n\n"
         "## Sábado 8 de agosto\n\n- [personal](../ambitos/personal/personal.md): (10:00) "
         "entregué los cuadernos\n\n"
@@ -31,7 +29,7 @@ def vault(tmp_path: Path) -> Path:
         encoding="utf-8",
     )
     entry.add_al_vault(
-        v,
+        vault,
         body=(
             "llamé a don Rodolfo y revisé [la minuta](notas/minuta.md), "
             "[otra vieja](notas/ARCHIVADOS/vieja.md), "
@@ -43,7 +41,7 @@ def vault(tmp_path: Path) -> Path:
         now=AHORA,
     )
     todo.abrir_en_vault(
-        v,
+        vault,
         body="enviar la cotización",
         scope="personal",
         due="2026-08-11",
@@ -51,7 +49,7 @@ def vault(tmp_path: Path) -> Path:
         hour="09:00",
         now=AHORA,
     )
-    return v
+    return vault
 
 
 def test_since_es_un_numero_de_dias_o_una_fecha() -> None:
@@ -220,7 +218,7 @@ def test_style_entrega_un_capitulo_del_libro_o_lista_los_que_hay(vault: Path) ->
 def test_a_new_vault_brings_the_first_conversation_and_the_whole_context(
     tmp_path: Path,
 ) -> None:
-    v = init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
+    v = seed(tmp_path)
     text = context.del_vault(v, now=AHORA).mensaje
     assert text.startswith("# Primera conversación")
     assert "Quién soy, Cuánto intervienen, Mi ritmo" in text
@@ -229,7 +227,7 @@ def test_a_new_vault_brings_the_first_conversation_and_the_whole_context(
 
 
 def test_what_is_answered_or_postponed_is_not_announced_again(tmp_path: Path) -> None:
-    v = init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
+    v = seed(tmp_path)
     book = v / "LIBRO-DE-ESTILO.md"
     text = book.read_text(encoding="utf-8")
     for name in ("Quién soy", "Cuánto intervienen", "Mi ritmo"):

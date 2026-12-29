@@ -8,11 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from conftest import AHORA
+from conftest import AHORA, RAIZ_REPO, md_snapshot, tasks_of, write_tasks
 from tuku import agentic, agentic_core, init, todo
 from tuku.cli import EXITO, main
-
-RAIZ_REPO = Path(__file__).resolve().parent.parent.parent
 
 CADENCES = """\
 ---
@@ -29,14 +27,9 @@ description: "Lo que vuelve en personal."
 
 
 @pytest.fixture
-def vault(tmp_path: Path) -> Path:
-    v = init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
-    (v / "ambitos" / "personal" / "CADENCIAS.md").write_text(CADENCES, encoding="utf-8")
-    return v
-
-
-def snapshot(vault: Path) -> dict[str, str]:
-    return {p.relative_to(vault).as_posix(): p.read_text("utf-8") for p in vault.rglob("*.md")}
+def vault(vault: Path) -> Path:
+    (vault / "ambitos" / "personal" / "CADENCIAS.md").write_text(CADENCES, encoding="utf-8")
+    return vault
 
 
 def pending_bodies(vault: Path) -> list[tuple[str, str]]:
@@ -47,15 +40,6 @@ def pending_bodies(vault: Path) -> list[tuple[str, str]]:
 
 def log_of(vault: Path) -> str:
     return (vault / agentic_core.LOG_FILE).read_text("utf-8")
-
-
-def tasks_of(vault: Path) -> list[agentic_core.Task]:
-    return agentic_core.parse_tasks((vault / agentic_core.TASKS_FILE).read_text("utf-8"))
-
-
-def write_tasks(vault: Path, *rows: str) -> None:
-    text = agentic_core.EMPTY_TASKS + "\n".join(rows) + "\n"
-    (vault / agentic_core.TASKS_FILE).write_text(text, encoding="utf-8")
 
 
 def test_init_seeds_the_corner_and_the_doctor_accepts_it(vault: Path) -> None:
@@ -74,10 +58,10 @@ def test_the_tick_opens_the_pending_logs_it_and_leaves_no_trace_the_second_time(
     log = log_of(vault)
     assert "**Último día procesado:** 2026-09-05" in log
     assert main(["doctor", "--vault", str(vault)], now=now) == EXITO
-    before = snapshot(vault)
+    before = md_snapshot(vault)
     again = agentic.day_in_vault(vault, now=datetime(2026, 9, 5, 18, 40))
     assert again.ok and "ya estaba al día" in again.mensaje
-    assert snapshot(vault) == before
+    assert md_snapshot(vault) == before
 
 
 def test_the_tick_works_in_a_vault_without_the_corner_and_creates_it(vault: Path) -> None:
@@ -145,7 +129,7 @@ def test_due_groups_filters_and_returns_json_without_writing(vault: Path) -> Non
         "| en curso | 2026-08-11 | reportero | 0 | ya tomada |",
         "| abierta | 2026-08-13 | escribiente | 0 | futura |",
     )
-    before = snapshot(vault)
+    before = md_snapshot(vault)
     result = agentic.due_in_vault(vault, now=AHORA)
     assert result.ok
     assert result.mensaje == (
@@ -172,7 +156,7 @@ def test_due_groups_filters_and_returns_json_without_writing(vault: Path) -> Non
     assert agentic.due_in_vault(vault, now=AHORA, agente="escribiente").mensaje == (
         "sin tareas vencidas."
     )
-    assert snapshot(vault) == before
+    assert md_snapshot(vault) == before
 
 
 def test_take_and_release_apply_only_real_changes(vault: Path) -> None:
@@ -189,10 +173,10 @@ def test_take_and_release_apply_only_real_changes(vault: Path) -> None:
         ("de otro agente", "abierta"),
         ("ya tomada", "en curso"),
     ]
-    before = snapshot(vault)
+    before = md_snapshot(vault)
     repeated = agentic.take_in_vault(vault, level="conserje", now=AHORA)
     assert repeated.ok and repeated.mensaje == "sin tareas vencidas que tomar."
-    assert snapshot(vault) == before
+    assert md_snapshot(vault) == before
 
     released = agentic.release_in_vault(vault, level="conserje")
     assert released.ok and released.mensaje == "conserje: 2 tarea(s) devueltas a abierta."
@@ -201,10 +185,10 @@ def test_take_and_release_apply_only_real_changes(vault: Path) -> None:
         ("de otro agente", "abierta"),
         ("ya tomada", "abierta"),
     ]
-    before = snapshot(vault)
+    before = md_snapshot(vault)
     repeated = agentic.release_in_vault(vault, level="conserje")
     assert repeated.ok and repeated.mensaje == "sin tareas en curso que liberar."
-    assert snapshot(vault) == before
+    assert md_snapshot(vault) == before
 
 
 @pytest.mark.parametrize("flag", ["--agent", "--agente"])

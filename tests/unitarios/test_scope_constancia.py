@@ -5,11 +5,9 @@ from __future__ import annotations
 from datetime import date, datetime
 from pathlib import Path
 
-from conftest import AHORA
+from conftest import AHORA, seed
 from tuku import init, scope
 from tuku.cli import EXITO, main
-
-RAIZ_REPO = Path(__file__).resolve().parent.parent.parent
 
 
 def test_la_constancia_lleva_la_ruta_del_ambito_y_dice_donde_quedo() -> None:
@@ -54,7 +52,7 @@ def test_scope_crear_writes_authorship_only_when_today_is_given(tmp_path: Path) 
 
 
 def test_cli_scope_create_agent_flag_and_idempotency(tmp_path: Path) -> None:
-    v = init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
+    v = seed(tmp_path)
     hoy = AHORA.date().isoformat()
     assert main(["scope", "create", "casa", "--vault", str(v)], now=AHORA) == EXITO
     casa = (v / "ambitos" / "casa" / "casa.md").read_text(encoding="utf-8")

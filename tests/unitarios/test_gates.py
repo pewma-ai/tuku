@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from conftest import write_tasks
 from tuku import agentic_core, gates
 from tuku.cli import main
 
@@ -24,11 +25,6 @@ def gate(vault: Path, skill: str) -> str:
     result = gates.gate_in_vault(vault, skill=skill, now=NOW)
     assert result.ok
     return result.mensaje
-
-
-def write_tasks(vault: Path, *rows: str) -> None:
-    text = agentic_core.EMPTY_TASKS + "".join(f"{r}\n" for r in rows)
-    (vault / agentic_core.TASKS_FILE).write_text(text, "utf-8")
 
 
 def record(vault: Path, body: str, day: str) -> None:

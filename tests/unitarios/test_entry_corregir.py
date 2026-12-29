@@ -7,10 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from conftest import AHORA
-from tuku import entry, init, scope, todo
+from conftest import AHORA, seed
+from tuku import entry, scope, todo
 
-RAIZ_REPO = Path(__file__).resolve().parent.parent.parent
 DIA = date(2026, 8, 11)
 
 TRES = """---
@@ -35,7 +34,7 @@ to: 2026-08-16
 
 @pytest.fixture
 def vault(tmp_path: Path) -> Path:
-    v = init.init(tmp_path / "v", home=RAIZ_REPO)
+    v = seed(tmp_path, None)
     scope.crear(v, "colegio-los-robles")
     return v
 
@@ -232,7 +231,7 @@ def _add(v: Path, cuerpo: str, hora: str, ambito: str = "faena") -> None:
 
 
 def _vault_faena(tmp_path: Path) -> Path:
-    v = init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
+    v = seed(tmp_path)
     scope.crear(v, "faena")
     return v
 

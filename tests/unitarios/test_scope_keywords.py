@@ -6,25 +6,15 @@ from pathlib import Path
 
 import pytest
 
-from conftest import AHORA
-from tuku import init, scope
+from conftest import cli
+from tuku import scope
 from tuku.cli import EXITO, RECHAZO, main
 
-RAIZ_REPO = Path(__file__).resolve().parent.parent.parent
 HOY = "2026-08-11"
 
 
-@pytest.fixture
-def vault(tmp_path: Path) -> Path:
-    return init.init(tmp_path / "v", home=RAIZ_REPO, now=AHORA)
-
-
-def _tuku(vault: Path, *argv: str) -> int:
-    return main([*argv, "--vault", str(vault)], now=AHORA)
-
-
 def _crear(vault: Path, nombre: str, *extra: str) -> int:
-    return _tuku(vault, "scope", "create", nombre, "--at", f"{HOY} 18:45", *extra)
+    return cli(vault, "scope", "create", nombre, "--at", f"{HOY} 18:45", *extra)
 
 
 def _keywords(vault: Path, *ruta: str) -> list[str]:
@@ -59,7 +49,7 @@ def test_una_keyword_no_modifica_ni_enlaza_lo_ya_escrito(vault: Path) -> None:
     """Las keywords sirven para elegir el ámbito de lo que el autor dice, no para enlazar."""
     assert _crear(vault, "paranal") == EXITO
     assert (
-        _tuku(
+        cli(
             vault, "entry", "create", "--at", f"{HOY} 19:00", "--scope", "personal",
             "--body", "revisé el LCU del VLTI",
         )
@@ -67,20 +57,20 @@ def test_una_keyword_no_modifica_ni_enlaza_lo_ya_escrito(vault: Path) -> None:
     )  # fmt: skip
     antes = _ahora(vault)
     assert (
-        _tuku(vault, "scope", "update", "paranal", "--keyword", "lcu,vlti", "--keyword", "TCS")
+        cli(vault, "scope", "update", "paranal", "--keyword", "lcu,vlti", "--keyword", "TCS")
         == EXITO
     )
     assert _keywords(vault, "paranal", "paranal.md") == ["lcu", "vlti", "tcs"]
     assert _ahora(vault) == antes, "una keyword no modifica ni enlaza el body"
     assert (
-        _tuku(vault, "scope", "update", "paranal", "--keyword", "LCU", "--keyword", "tcs")
+        cli(vault, "scope", "update", "paranal", "--keyword", "LCU", "--keyword", "tcs")
         == EXITO
     )
     assert _keywords(vault, "paranal", "paranal.md") == ["lcu", "vlti", "tcs"]
 
     body = "hablé de arriendo con Viana en el depto centro"
     assert (
-        _tuku(
+        cli(
             vault, "entry", "create", "--at", f"{HOY} 20:00", "--scope", "personal",
             "--body", body,
         )
@@ -91,39 +81,37 @@ def test_una_keyword_no_modifica_ni_enlaza_lo_ya_escrito(vault: Path) -> None:
     assert "[depto centro]" not in _ahora(vault)
 
     assert (
-        _tuku(
+        cli(
             vault, "todo", "open", "--at", f"{HOY} 21:00", "--scope", "personal",
             "--body", "pagar los gastos comunes del depto centro",
         )
         == EXITO
     )  # fmt: skip
-    assert (
-        _tuku(vault, "scope", "update", "depto-centro", "--keyword", "gastos comunes") == EXITO
-    )
+    assert cli(vault, "scope", "update", "depto-centro", "--keyword", "gastos comunes") == EXITO
     assert "pagar los gastos comunes del depto centro" in _ahora(vault), (
         "el pendiente queda en la ventana de AHORA.md, no como registro"
     )
-    assert _tuku(vault, "doctor", "todo") == EXITO
-    assert _tuku(vault, "doctor") == EXITO
+    assert cli(vault, "doctor", "todo") == EXITO
+    assert cli(vault, "doctor") == EXITO
 
 
 def test_las_keywords_se_normalizan_y_no_se_repiten(vault: Path) -> None:
     assert _crear(vault, "paranal", "--keyword", "casa matriz") == EXITO
     pagina = vault / "ambitos" / "paranal" / "paranal.md"
     antes = pagina.read_bytes()
-    assert _tuku(vault, "scope", "update", "paranal", "--keyword", "Casa-Matriz") == EXITO
+    assert cli(vault, "scope", "update", "paranal", "--keyword", "Casa-Matriz") == EXITO
     assert pagina.read_bytes() == antes, "otra grafía de la misma keyword no escribe"
 
     assert (
         _crear(vault, "cerro", "--keyword", "Los Robles, vlti", "--keyword", "gravity") == EXITO
     )
     assert _keywords(vault, "cerro", "cerro.md") == ["los-robles", "vlti", "gravity"]
-    assert _tuku(vault, "scope", "update", "cerro", "--keyword", "Paula  Reyes,LCU") == EXITO
+    assert cli(vault, "scope", "update", "cerro", "--keyword", "Paula  Reyes,LCU") == EXITO
     assert _keywords(vault, "cerro", "cerro.md")[-2:] == ["paula-reyes", "lcu"]
 
     assert _crear(vault, "casa-matriz", "--keyword", "Casa Matriz, sede") == EXITO
     assert _keywords(vault, "casa-matriz", "casa-matriz.md") == ["sede"]
-    assert _tuku(vault, "scope", "update", "casa-matriz", "--keyword", "CASA-MATRIZ") == EXITO
+    assert cli(vault, "scope", "update", "casa-matriz", "--keyword", "CASA-MATRIZ") == EXITO
     assert _keywords(vault, "casa-matriz", "casa-matriz.md") == ["sede"]
 
 
@@ -135,9 +123,7 @@ def test_una_keyword_que_ya_nombra_a_otro_ambito_avisa_y_escribe(
     assert _crear(vault, "escuela-los-maitenes") == EXITO
     capsys.readouterr()
 
-    assert (
-        _tuku(vault, "scope", "update", "escuela-los-maitenes", "--keyword", "Paula") == EXITO
-    )
+    assert cli(vault, "scope", "update", "escuela-los-maitenes", "--keyword", "Paula") == EXITO
     err = capsys.readouterr().err
     assert "warning" in err and "'paula'" in err and "catalogo-marzo" in err
     assert _keywords(vault, "escuela-los-maitenes", "escuela-los-maitenes.md") == ["paula"]
@@ -145,7 +131,7 @@ def test_una_keyword_que_ya_nombra_a_otro_ambito_avisa_y_escribe(
     assert _crear(vault, "liceo", "--keyword", "paula") == EXITO
     assert "catalogo-marzo y escuela-los-maitenes" in capsys.readouterr().err
 
-    assert _tuku(vault, "scope", "update", "liceo", "--keyword", "paula") == EXITO
+    assert cli(vault, "scope", "update", "liceo", "--keyword", "paula") == EXITO
     assert capsys.readouterr().err == "", "lo que ya estaba no vuelve a avisar"
 
     assert _crear(vault, "bodega") == EXITO
@@ -178,7 +164,7 @@ def test_keywords_rechaza_lo_que_no_cabe_o_no_existe(
         (("scope", "update", "paranal"), "nada que actualizar"),
     ]
     for argv, dice in casos:
-        assert _tuku(vault, *argv) == RECHAZO, argv
+        assert cli(vault, *argv) == RECHAZO, argv
         assert dice in capsys.readouterr().err, argv
     assert _keywords(vault, "paranal", "paranal.md") == []
 
@@ -194,7 +180,7 @@ def test_scope_update_fija_el_foco_sin_tocar_prioridades_de_ahora(vault: Path) -
         ),
         encoding="utf-8",
     )
-    assert _tuku(vault, "scope", "update", "paranal", "--focus", "cerrar el turno") == EXITO
+    assert cli(vault, "scope", "update", "paranal", "--focus", "cerrar el turno") == EXITO
     assert 'x-tuku-focus: "cerrar el turno"' in pagina.read_text(encoding="utf-8")
     assert 'keywords: ["vlti"]' in pagina.read_text(encoding="utf-8")
     assert "x-tuku-priorities" not in _ahora(vault)
@@ -207,18 +193,18 @@ def test_scope_update_fija_el_foco_sin_tocar_prioridades_de_ahora(vault: Path) -
         ),
         encoding="utf-8",
     )
-    assert _tuku(vault, "scope", "update", "paranal", "--focus", "cerrar turno VLTI") == EXITO
+    assert cli(vault, "scope", "update", "paranal", "--focus", "cerrar turno VLTI") == EXITO
     assert "El foco de mis prioridades:" in _ahora(vault) and "cerrar turno VLTI" in _ahora(
         vault
     )
 
     antes = (pagina.read_text(encoding="utf-8"), _ahora(vault))
-    assert _tuku(vault, "scope", "update", "paranal", "--focus", "cerrar turno VLTI") == EXITO
+    assert cli(vault, "scope", "update", "paranal", "--focus", "cerrar turno VLTI") == EXITO
     assert (pagina.read_text(encoding="utf-8"), _ahora(vault)) == antes, (
         "segunda corrida: delta vacío"
     )
 
-    assert _tuku(vault, "scope", "update", "paranal", "--focus", "") == EXITO
+    assert cli(vault, "scope", "update", "paranal", "--focus", "") == EXITO
     assert "x-tuku-focus" not in pagina.read_text(encoding="utf-8")
     assert 'x-tuku-priorities: ["paranal"]' in _ahora(vault), "no quita de prioridades"
     assert _keywords(vault, "paranal", "paranal.md") == ["vlti"], "las keywords quedan"
@@ -226,8 +212,8 @@ def test_scope_update_fija_el_foco_sin_tocar_prioridades_de_ahora(vault: Path) -
 
 def test_scope_update_rechaza_un_foco_malo_o_sin_nada_que_hacer(vault: Path) -> None:
     assert _crear(vault, "paranal") == EXITO
-    assert _tuku(vault, "scope", "update", "paranal", "--focus", "una " * 31) == RECHAZO
-    assert _tuku(vault, "scope", "update", "paranal", "--focus", "a\nb") == RECHAZO
-    assert _tuku(vault, "scope", "update", "paranal") == RECHAZO
-    assert _tuku(vault, "scope", "update", "no-existe", "--focus", "x") == RECHAZO
+    assert cli(vault, "scope", "update", "paranal", "--focus", "una " * 31) == RECHAZO
+    assert cli(vault, "scope", "update", "paranal", "--focus", "a\nb") == RECHAZO
+    assert cli(vault, "scope", "update", "paranal") == RECHAZO
+    assert cli(vault, "scope", "update", "no-existe", "--focus", "x") == RECHAZO
     assert "x-tuku-focus" not in (vault / "AHORA.md").read_text(encoding="utf-8")
