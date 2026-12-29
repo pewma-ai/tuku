@@ -44,7 +44,7 @@ Todo son archivos Markdown en una carpeta tuya. Los lees con Obsidian o con cual
 | Ver los comandos | [El comando `tuku`](tuku.md) |
 | Saber adónde van mis datos | [Privacidad](privacidad.md) |
 
-Esta es la versión 0.1.0, la primera: puede tener fallas. El código está en [GitHub](https://github.com/pewma-ai/tuku) con licencia Apache 2.0.
+Tuku está en sus primeras versiones: puede tener fallas. [Qué cambió en cada una](https://github.com/pewma-ai/tuku/releases). El código está en [GitHub](https://github.com/pewma-ai/tuku) con licencia Apache 2.0.
 
 Tuku es un proyecto de [PEWMA.AI](https://pewma.ai). Su mantenedor principal es [Juan Pablo Gil Ramírez](https://github.com/jpgil).
 

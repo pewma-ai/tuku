@@ -18,7 +18,7 @@ El resto de la documentación está en [tuku.pewma.ai](https://tuku.pewma.ai/). 
 
 ## Estado
 
-Tuku 0.1.0 es la primera versión: puede tener fallas. Está probada en macOS; los comandos para Linux y Windows existen, pero siguen sin probar. Si algo falla, cuéntalo en [Issues](https://github.com/pewma-ai/tuku/issues).
+Tuku está en sus primeras versiones: puede tener fallas. Está probada en macOS; los comandos para Linux y Windows existen, pero siguen sin probar. Si algo falla, cuéntalo en [Issues](https://github.com/pewma-ai/tuku/issues).
 
 Antes de instalar, lee [adónde van tus datos](https://tuku.pewma.ai/privacidad/). Los cambios de cada versión están en el [CHANGELOG](CHANGELOG.md).
 

@@ -38,6 +38,6 @@ El [tutorial](tutorial/README.md) sigue desde aquí.
 
 ## Lo que conviene saber
 
-- Tuku 0.1.0 es la primera versión: puede tener fallas. Si algo sale mal, cuéntalo en [Issues](https://github.com/pewma-ai/tuku/issues).
+- Tuku está en sus primeras versiones: puede tener fallas. Si algo sale mal, cuéntalo en [Issues](https://github.com/pewma-ai/tuku/issues).
 - Lo que le cuentas a tu agente viaja al proveedor de ese agente. [Privacidad](privacidad.md) dice qué sale de tu equipo y qué queda en él.
 - Para respaldar, copia la carpeta completa del vault. Ahí están tus textos, las reglas y el programa.

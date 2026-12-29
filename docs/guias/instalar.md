@@ -24,7 +24,7 @@ Sin instalar ni cambiar nada, averigua lo que el plan necesita:
 
 Un mensaje con dos partes y una pregunta al final:
 
-1. **En simple,** dos o tres frases para cualquier persona: qué va a quedar, dónde, que es la primera versión y puede tener fallas, y que lo que le cuente a su agente viaja al proveedor del agente ([Privacidad](../privacidad.md)).
+1. **En simple,** dos o tres frases para cualquier persona: qué va a quedar, dónde, que está en sus primeras versiones y puede tener fallas, y que lo que le cuente a su agente viaja al proveedor del agente ([Privacidad](../privacidad.md)).
 2. **En detalle,** la lista completa de lo que harás, para que alguien técnico pueda decidir. Cada punto lleva el valor real de ese equipo:
     - el arnés: «Usamos Claude Code», el que está en curso, que se cambia si la persona nombra otro;
     - la carpeta del vault, con su ruta completa, si se crea y qué archivos hay ya en ella, que pasan a ser del vault y se adaptan a sus reglas sin perder contenido;
