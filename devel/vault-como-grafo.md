@@ -1,12 +1,11 @@
 ---
-type: "Draft"
+type: "Design"
 title: "El vault como grafo"
 description: "El vault como grafo que ayuda a encontrar información: nodos gratis, aristas en el texto y tuku context como su consulta."
-status: "en evaluación"
+status: "en diseño"
 progress: "55"   # % estimado: nodos, índices OKF y aristas de ámbito y Ver además en uso; faltan las inversas, recorrer el grafo desde tuku context y la identidad estable del día
 Created: "2026-11-18"
 Updated: "2026-12-29"
-related: ["../src/tuku/context.py", "../src/tuku/index.py"]
 ---
 
 # El vault como grafo
@@ -49,3 +48,10 @@ Tuku es el pasado, presente y futuro de los ámbitos de la vida del autor. El va
 - **Una sola ventana.** Los pendientes miran `window_days` (7) hacia adelante, `tuku context` lee `context_since_days` (2) hacia atrás, `AHORA.md` guarda `archive_weeks` (2) y la página del ámbito, `scope_days` (30).
 
 Las preguntas sin decidir están en la [lista de TODO](../TODO.md#grafo).
+
+## Historial del documento
+
+- **2026-10-15 (autor).** Enlaces Markdown en lugar de wikilinks.
+- **2026-11-18.** Nace la idea: los nodos son archivos y secciones, el enlace es la arista y la línea que enlaza es información.
+- **2026-12-15 (autor).** El vault como grafo es la meta de Tuku, con `tuku context` como pieza central.
+- **2026-12-29.** El borrador se condensa en este documento y sus preguntas abiertas pasan a `TODO.md`.

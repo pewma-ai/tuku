@@ -1,6 +1,6 @@
 # TODO de Tuku
 
-Lo que hay que hacer y lo que falta decidir, que va marcado **Decidir:**. Se lee al partir. Desde el 2026-12-13 Tuku se construye desde el uso: un ítem sale de aquí cuando se hace, se decide o deja de importar. Los diseños en curso están en [`devel/`](devel): [el equipo de agentes](devel/agentes.md) y [el vault como grafo](devel/grafo.md).
+Lo que hay que hacer y lo que falta decidir, que va marcado **Decidir:**. Se lee al partir. Desde el 2026-12-13 Tuku se construye desde el uso: un ítem sale de aquí cuando se hace, se decide o deja de importar. Lo ya pensado, aplicado o descartado está en [`devel/`](devel/README.md), y los diseños abiertos son [el equipo de agentes](devel/equipo-de-agentes.md) y [el vault como grafo](devel/vault-como-grafo.md).
 
 ## Instalación y entorno
 
@@ -10,7 +10,14 @@ Lo que hay que hacer y lo que falta decidir, que va marcado **Decidir:**. Se lee
 ## Código
 
 - **Buenas prácticas de Python:** escribirlas (por ejemplo, modelar con `pydantic`, declarado y sin usar), para quien desarrolla Tuku y para el agente que cambia un script en el vault.
-- **Fallos pequeños de pendientes y enlaces:** siete casos con su corrección propuesta, en [`devel/hypothesis.md`](devel/hypothesis.md#pendientes-pequeños).
+- **Fallos pequeños de pendientes y enlaces:** siete casos, con su corrección propuesta.
+  - `|` en el cuerpo rompe la fila: rechazarlo al escribir.
+  - `~~texto~~` dentro de un pendiente corta el cierre: admitir pares `~~` completos.
+  - `cerrar`, `reemplazar_cuerpo` y `cambiar_ambito` buscan en todo el archivo: limitar a la tabla.
+  - `abrir` convierte un U+2028 ajeno a la tabla en salto de línea: partir solo por `\n`.
+  - Un ámbito llamado `a|b` pierde sus filas: rechazar `|` en `scope create`.
+  - `fix link` no convierte `[[nota|alias]]` dentro de una tabla: tratar `\|` como separador del alias.
+  - `rebasar` no recalcula imágenes `![x](ruta)`: incluirlas.
 
 ## CLI
 
@@ -19,7 +26,7 @@ Lo que hay que hacer y lo que falta decidir, que va marcado **Decidir:**. Se lee
 
 ## Grafo
 
-El diseño está en [`devel/grafo.md`](devel/grafo.md).
+El diseño está en [`devel/vault-como-grafo.md`](devel/vault-como-grafo.md).
 
 - **Decidir: cómo recorrer el grafo desde `tuku context`.** Partir de un nodo (una nota, una persona, un ámbito) y devolver su vecindad, con las aristas de salida y de entrada y la línea que las lleva. Falta la forma del pedido y si la inversa se calcula al leer (propuesta del agente) o se materializa como `## Menciones` en cada archivo.
 

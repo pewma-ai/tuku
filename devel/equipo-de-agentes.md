@@ -1,11 +1,10 @@
 ---
-type: "Draft"
+type: "Design"
 title: "El equipo de agentes"
 description: "Cómo debería funcionar el equipo, cómo funciona hoy y cómo se llegó hasta aquí."
-status: "borrador"
+status: "en diseño"
 Created: "2026-12-14"
 Updated: "2026-12-29"
-related: ["../docs/tuku.md", "../template/vanilla/tuku/agents/GUIA_DE_AGENTES.md", "../src/tuku/auto.py"]
 ---
 
 # El equipo de agentes
@@ -45,13 +44,13 @@ El trabajo de fondo viene apagado; sin él, el asistente toma las tareas en la c
 - **Rastro:** `take` y `release` no dejan línea en `BITACORA.md`.
 - **Cuidado de sus archivos:** `tuku doctor` revisa `APRENDIDO.md`; falta avisar si falta `TAREAS.md`, `BITACORA.md` o `PIZARRA.md`, y si cambió uno que pone Tuku.
 
-## Historia
+## Historial del documento
 
-| Fecha | Qué pasó |
-| --- | --- |
-| 2026-12-15 | Nace el equipo en la plantilla, con su guía. `tuku agents day` queda determinista; salen `task` y `learn` |
-| 2026-12-16 | Despacho determinista por hora (`due`, `take`, `release`). El reporte lo redacta un agente, no un comando |
-| 2026-12-24 | `agents/` pasa a `tuku/agents/`. El asistente toma las tareas del equipo y lanza a los demás |
-| 2026-12-27 | Trabajo automático (`pulse`, `work`, `usage`), primero con una sesión por agente y el mismo día con una sola, filtros sin modelo. Las cadencias y el período se abren solos. Las skills declaran si son de Tuku o de la persona (`x-tuku-origin`) |
-| 2026-12-28 | El contralor pasa a ser el reportero y el escriba, el escribiente. Las tareas se cierran también desde el chat. El trabajo automático se ofrece al tercer día |
-| 2026-12-29 | Las skills cierran sus tareas con `tuku agents done` |
+- **2026-12-15 (autor).** El equipo de seis agentes reemplaza al asistente único.
+- **2026-12-15.** Nace en la plantilla, con su guía. `tuku agents day` queda determinista; salen `task` y `learn`.
+- **2026-12-16.** Despacho determinista por hora (`due`, `take`, `release`). El reporte lo redacta un agente, no un comando.
+- **2026-12-17 (autor).** La pizarra queda sin acuse de recibo ni retorno automático, por ahora.
+- **2026-12-24.** `agents/` pasa a `tuku/agents/`. El asistente toma las tareas del equipo y lanza a los demás.
+- **2026-12-27.** Trabajo automático (`pulse`, `work`, `usage`), primero con una sesión por agente y el mismo día con una sola. Las cadencias y el período se abren solos.
+- **2026-12-28 (autor).** El contralor pasa a ser el reportero y el escriba, el escribiente. El trabajo automático se ofrece al tercer día.
+- **2026-12-29.** Las skills cierran sus tareas con `tuku agents done`.
