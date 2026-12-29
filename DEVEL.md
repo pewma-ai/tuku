@@ -52,6 +52,30 @@ Este repositorio incorpora el cambio y llega a los demás vaults cuando se actua
 - **`template/`, `docs/` y `src/` son producto:** llegan a cada vault cuando se actualiza.
 - **Un archivo nuevo con datos del autor** se agrega a `AUTHOR_DATA` en [`update.py`](src/tuku/update.py).
 
+## Instalar la versión unstable
+
+La versión unstable es el estado actual de la rama `devel`, y puede tener fallas. `TUKU_ORIGEN` fija de dónde se baja. Para un vault nuevo, abre tu agente en la carpeta que será el vault, corre el comando y dile «Sigue tuku-instalador/docs/guias/instalar.md».
+
+macOS y Linux:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/pewma-ai/tuku/devel/instalar/instalar.sh | TUKU_ORIGEN=https://github.com/pewma-ai/tuku/archive/refs/heads/devel.tar.gz sh
+```
+
+Windows, en PowerShell:
+
+```powershell
+$env:TUKU_ORIGEN='https://github.com/pewma-ai/tuku/archive/refs/heads/devel.tar.gz'; irm https://raw.githubusercontent.com/pewma-ai/tuku/devel/instalar/instalar.ps1 | iex
+```
+
+Un vault que ya existe se pasa a `devel` desde su carpeta:
+
+```bash
+tuku update --from https://github.com/pewma-ai/tuku/archive/refs/heads/devel.tar.gz
+```
+
+Muestra la diferencia sin escribir en el vault y nombra la guía que sigue el agente; `tuku update --apply` la aplica.
+
 ## Vaults de simulación
 
 `../tuku-pyme/` y `../tuku-faena/` simulan los perfiles [pyme](corpus/referencia/referencia-pyme.md) y [faena](corpus/referencia/referencia-faena.md) del [corpus](corpus/README.md): la Parte 1 se dicta como lo haría el autor y la Parte 2 dice qué debió quedar escrito.
