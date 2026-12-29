@@ -5,7 +5,7 @@ Lo que hay que hacer y lo que falta decidir, que va marcado **Decidir:**. Se lee
 ## Instalación y entorno
 
 - **Probar la instalación y la actualización en Linux y Windows,** con las guías de [instalar](docs/guias/instalar.md) y [actualizar](docs/guias/actualizar.md) seguidas por un agente nuevo. Hoy están probadas solo en macOS.
-- **Decidir:** cuándo se borran los originales y los entornos de `~/.tuku/` que ningún vault usa.
+- **Decidir:** cuándo se borran los originales de `~/.tuku/originales/` que ningún vault usa. `tuku update` ya borra los respaldos antiguos y los entornos de vaults que no existen.
 
 ## Código
 
@@ -13,10 +13,7 @@ Lo que hay que hacer y lo que falta decidir, que va marcado **Decidir:**. Se lee
 
 ## CLI
 
-- **Defecto: el horizonte se selecciona por texto.** [`regenerate.py`](src/tuku/regenerate.py) busca los pendientes del primer escalón por el literal `esta semana` (`todo_core.ESTA_SEMANA`), y `todo open` lo usa por defecto. Quien renombre el primer horizonte deja la ventana vacía sin aviso. Debe seleccionar por posición.
 - **Cada hallazgo de `doctor` debe bastarse solo.** `tuku` no llama a ningún modelo: el agente del vault arregla con la salida de `doctor` y el libro (`doctor stylebook` ya trae el texto de lo que falta). Revisar que cada hallazgo diga archivo, línea, qué está mal y cómo queda bien, y que el que remite a `tuku fix link` cuente que `fix` sin tema ya lo intentó.
-- **Lo que el libro ya no explica lo dice `tuku`.** El libro de la plantilla quedó en lo mínimo: qué es cada cosa y qué comando la escribe. El resto vive en el `-h` de cada comando y lo verifica `tuku doctor`: el formato exacto de la línea y de la tabla (`| Horizonte | Vence | Creado | Ámbito | Detalle |`, `Creado` nunca futuro), el orden de los días y de los registros, que abrir y cerrar el mismo día deja solo el cierre, los plazos de cada horizonte y cuándo un pendiente está atrasado, las dos vistas derivadas, las secciones de la página del ámbito y el primer registro de la instalación.
-- **Ventana de cadencia acotada a meses:** «del día 1 al día 4 de cada mes, de marzo a diciembre» no se entiende; la gramática acota a meses solo un día suelto.
 - **Decidir: `doctor stylebook` y las fechas.** Hoy avisa un capítulo con `#todo:` desde el primer día; si debe avisar solo «después de unos días de uso».
 
 ## Pendientes y `AHORA.md`
