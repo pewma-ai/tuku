@@ -37,6 +37,7 @@ dev = [
   "types-PyYAML",
   "pre-commit>=3.8",
   "vulture>=2.11",
+  "pytest-xdist>=3",
 ]
 
 # ---------------------------------------------------------------------------
@@ -45,11 +46,8 @@ dev = [
 # `--strict-markers` es deliberado: un marcador mal escrito (`@pytest.mark.agente`
 # en vez de `agentic`) haría que el test se saltara en silencio. Con esto, falla.
 #
-# **El orden de los tests importa y no se debe aleatorizar.** Los capítulos del
-# tutorial son una cadena: cada uno parte del vault que dejó el anterior
-# (`tests/tutorial/scripts/tutorial.py`). No instalar un aleatorizador
-# (`pytest-randomly`) ni paralelizar por test (`pytest-xdist`) sin antes hacer
-# que cada capítulo sepa reconstruir la cadena desde el principio.
+# Los tests de un archivo corren en orden y en un mismo proceso (`loadfile`); entre
+# archivos no hay orden. No instalar un aleatorizador (`pytest-randomly`).
 # ---------------------------------------------------------------------------
 [tool.pytest.ini_options]
 minversion = "8.0"
@@ -58,6 +56,9 @@ addopts = [
   "--strict-markers",
   "--strict-config",
   "-ra",
+  # En paralelo, con cada archivo en un solo proceso. `-n0` corre en serie.
+  "-n", "4",
+  "--dist", "loadfile",
   # Por defecto NO se corren los tests que gastan tokens ni los lentos.
   "-m", "not agentic and not lento",
 ]
