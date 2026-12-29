@@ -10,6 +10,7 @@ Lo que hay que hacer y lo que falta decidir, que va marcado **Decidir:**. Se lee
 ## Código
 
 - **Buenas prácticas de Python:** escribirlas (por ejemplo, modelar con `pydantic`, declarado y sin usar), para quien desarrolla Tuku y para el agente que cambia un script en el vault.
+- **Fallos pequeños de pendientes y enlaces:** siete casos con su corrección propuesta, en [`devel/hypothesis.md`](devel/hypothesis.md#pendientes-pequeños).
 
 ## CLI
 
