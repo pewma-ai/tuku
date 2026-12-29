@@ -55,8 +55,8 @@ def test_update_runs_the_downloaded_code_and_apply_reuses_it(
     assert str(download / latest.GUIDE) in compared.mensaje
     assert "tuku update --apply" in compared.mensaje
     (first, env), (second, _) = runs
-    assert str(download) in first and "--aplicar" not in first
-    assert second[-1] == "--aplicar"
+    assert str(download) in first and "--apply" not in first
+    assert second[-1] == "--apply"
     assert "PYTHONPATH" not in env
 
 

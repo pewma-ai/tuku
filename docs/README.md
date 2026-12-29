@@ -1,6 +1,6 @@
 # Tuku
 
-**Le cuentas tu día a tu Agente. Tuku lo guarda en archivos de texto, lo ordena y te recuerda lo que prometiste.**
+**Le cuentas tu día a tu agente. Tuku lo guarda en archivos de texto, lo ordena y te recuerda lo que prometiste.**
 
 Sirve si llevas trabajo, casa y proyectos a la vez, y hoy todo eso vive en tu cabeza, en cuadernos y en chats contigo mismo.
 
@@ -42,8 +42,11 @@ Todo son archivos Markdown en una carpeta tuya. Los lees con Obsidian o con cual
 | Conocer a los agentes que me atienden | [Guía de agentes](https://tuku.pewma.ai/vault/guia-de-agentes/) |
 | Buscar un término | [Glosario](glosario.md) |
 | Ver los comandos | [El comando `tuku`](tuku.md) |
+| Saber adónde van mis datos | [Privacidad](privacidad.md) |
 
-Tuku está en su versión 0.1.0 y sigue en desarrollo. Lo mantiene [PEWMA.AI](https://pewma.ai) con licencia Apache 2.0, y el código está en [GitHub](https://github.com/pewma-ai/tuku).
+Esta es la versión 0.1.0, la primera: puede tener fallas. El código está en [GitHub](https://github.com/pewma-ai/tuku) con licencia Apache 2.0.
+
+Tuku es un proyecto de [PEWMA.AI](https://pewma.ai). Su mantenedor principal es [Juan Pablo Gil Ramírez](https://github.com/jpgil).
 
 ---
 

@@ -23,6 +23,7 @@ Cómo se verifica Tuku. Hay tres capas, cada una con su comando y su costo.
 ```bash
 uv run pytest                                          # todo lo que no gasta tokens ni es lento
 uv run pytest -m lento                                 # los que esperan procesos reales (unos 5 s)
+uv run pytest -m "not agentic"                         # todo sin modelo, lentos incluidos (lo corre CI en main)
 uv run pytest --unittests                              # solo unitarios (lo corre el pre-commit)
 uv run python tests/tutorial/scripts/test-tui.py tutorial      # los capítulos con agente
 uv run python tests/tutorial/scripts/test-tui.py tutorial 3-6  # un tramo

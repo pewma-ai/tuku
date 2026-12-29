@@ -1,0 +1,16 @@
+# Changelog
+
+Los cambios de cada versión de Tuku. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones, [Semantic Versioning](https://semver.org/lang/es/).
+
+## [0.1.0] - sin publicar
+
+Primera versión.
+
+### Agregado
+
+- Vault de archivos Markdown con bitácora diaria, pendientes, ámbitos, notas, cadencias y reportes por período.
+- Comando `tuku`, que escribe esos archivos, los revisa (`tuku doctor`) y repara enlaces (`tuku fix`).
+- Libro de estilo con las reglas de escritura y los valores que cambia cada persona.
+- Equipo de seis agentes (asistente, conserje, reportero, estratega, escribiente y cuñado) con trabajo automático opcional.
+- Instalación y actualización guiadas por el agente, con un solo permiso y respaldo de lo que cambia.
+- Tutorial de ocho capítulos y [sitio de documentación](https://tuku.pewma.ai/).

@@ -1,6 +1,6 @@
 # Tuku
 
-**Le cuentas tu día a tu Agente. Tuku lo guarda en archivos de texto, lo ordena y te recuerda lo que prometiste.**
+**Le cuentas tu día a tu agente. Tuku lo guarda en archivos de texto, lo ordena y te recuerda lo que prometiste.**
 
 El lunes le dices: «Me llamó don Rodolfo, del Colegio Los Robles. Quieren cotización; se la mando mañana». El agente anota la llamada, propone el pendiente y espera tu sí. El martes, al saludar, te avisa que la cotización vence hoy.
 
@@ -18,24 +18,22 @@ El resto de la documentación está en [tuku.pewma.ai](https://tuku.pewma.ai/). 
 
 ## Estado
 
-Versión 0.1.0, en desarrollo. Está probado en macOS; los comandos para Linux y Windows existen, pero siguen sin probar. Si algo falla, cuéntalo en [Issues](https://github.com/pewma-ai/tuku/issues).
+Tuku 0.1.0 es la primera versión: puede tener fallas. Está probada en macOS; los comandos para Linux y Windows existen, pero siguen sin probar. Si algo falla, cuéntalo en [Issues](https://github.com/pewma-ai/tuku/issues).
 
-Para trabajar en el código, parte por [DEVEL.md](DEVEL.md).
+Antes de instalar, lee [adónde van tus datos](https://tuku.pewma.ai/privacidad/). Los cambios de cada versión están en el [CHANGELOG](CHANGELOG.md).
 
----
+## Participar
 
-## Autor
+[CONTRIBUTING](CONTRIBUTING.md) dice cómo reportar una falla o proponer un cambio, y [SECURITY](SECURITY.md) cómo avisar de un problema de seguridad. Para trabajar en el código, parte por [DEVEL.md](DEVEL.md).
 
-**Juan Pablo Gil Ramírez** — Ingeniero Acústico (UACH), Magíster en Modelación Matemática (UFRO). Deputy Manager of Paranal Software Group en el European Southern Observatory (ESO).
+## PEWMA.AI
 
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Juan_Pablo_Gil-0A66C2?style=flat-square&logo=linkedin)](https://www.linkedin.com/in/juan-gil-r/) [![ORCID](https://img.shields.io/badge/ORCID-0009--0003--6219--1818-A6CE39?style=flat-square&logo=orcid)](https://orcid.org/0009-0003-6219-1818) [![GitHub](https://img.shields.io/badge/GitHub-@jpgil-181717?style=flat-square&logo=github)](https://github.com/jpgil) [![Email](https://img.shields.io/badge/Email-juanpablogil@gmail.com-EA4335?style=flat-square&logo=gmail)](mailto:juanpablogil@gmail.com)
-
-## Acerca de PEWMA.AI
-
-Este proyecto está respaldado por **PEWMA.AI**, un laboratorio de innovación dedicado a la creación de herramientas y soluciones basadas en inteligencia artificial para el Sur Global.
-
-🌐 [pewma.ai](https://pewma.ai)
+Tuku es un proyecto de [PEWMA.AI](https://pewma.ai), una iniciativa en desarrollo para adaptar la inteligencia artificial a los sueños y desafíos del Sur Global.
 
 ## Licencia
 
-Este proyecto está licenciado bajo la licencia **Apache 2.0**. Ver el archivo [LICENSE](LICENSE) para más detalles.
+[Apache 2.0](LICENSE).
+
+## Autor
+
+**Juan Pablo Gil Ramírez**, mantenedor principal. [GitHub](https://github.com/jpgil) · [LinkedIn](https://www.linkedin.com/in/juan-gil-r/) · [ORCID](https://orcid.org/0009-0003-6219-1818)

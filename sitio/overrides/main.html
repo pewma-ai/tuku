@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{#- Lo que ve quien recibe un enlace: título, descripción e imagen de cada página. #}
+{% block extrahead %}
+{#- La página 404 no tiene datos de página. #}
+{% if page and page.canonical_url %}
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ config.site_name }}">
+  <meta property="og:locale" content="es_CL">
+  <meta property="og:title" content="{% if page.canonical_url == config.site_url %}{{ config.site_name }}{% else %}{{ page.title }}{% endif %}">
+  <meta property="og:description" content="{{ page.meta.description | default(config.site_description) }}">
+  <meta property="og:url" content="{{ page.canonical_url }}">
+  <meta property="og:image" content="{{ config.site_url }}og.png">
+  <meta name="twitter:card" content="summary_large_image">
+{% endif %}
+{% endblock %}

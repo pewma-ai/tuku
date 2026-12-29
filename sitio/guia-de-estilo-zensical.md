@@ -75,6 +75,12 @@ Dos cuidados:
 
 - **El `[class]` del selector es necesario:** le da más peso que a los colores que el tema trae para cada tipo.
 
+## Lo que se ve fuera de la página
+
+- **Ícono:** [`favicon.svg`](favicon.svg), la inicial en tinta sobre papel con su filete terracota.
+- **Enlace compartido:** [`overrides/main.html`](overrides/main.html) pone título, descripción e imagen ([`og.png`](og.png), 1200 × 630, en Georgia).
+- **Página que no existe:** [`overrides/404.html`](overrides/404.html).
+
 ## Cambiar el estilo
 
 1. Cambia primero la guía y después `estilo.css`.

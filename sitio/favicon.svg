@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="10" fill="#FDFDFD"/>
+  <text x="32" y="43" font-family="Merriweather, Georgia, serif" font-size="42" text-anchor="middle" fill="#2C3E50">T</text>
+  <rect x="20" y="50" width="24" height="4" fill="#D35400"/>
+</svg>

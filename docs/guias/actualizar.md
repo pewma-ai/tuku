@@ -22,7 +22,7 @@ Desde la carpeta del vault:
 tuku update
 ```
 
-Baja la versión publicada a `~/.tuku/descarga/`, la compara sin escribir en el vault y nombra la guía nueva: sigue esa. Trae el canal `unstable`, que puede tener fallas. Dilo antes de seguir. La versión publicada es la única que se usa, salvo que la persona dé una carpeta o una URL: `tuku update --from ORIGEN`.
+Baja la versión publicada a `~/.tuku/descarga/`, la compara sin escribir en el vault y nombra la guía nueva: sigue esa. Trae la publicación más reciente de Tuku (canal `unstable`), que puede tener fallas. Dilo antes de seguir. La versión publicada es la única que se usa, salvo que la persona dé una carpeta o una URL: `tuku update --from ORIGEN`.
 
 Si `tuku` no conoce `update`, crea tú una carpeta temporal fuera del vault, descarga en ella y compara desde ahí:
 
@@ -67,7 +67,7 @@ Con su sí:
 tuku update --apply
 ```
 
-Si descargaste en una carpeta temporal: `uv run --project tuku-instalador python -m tuku.update RUTA-DEL-VAULT --aplicar`.
+Si descargaste en una carpeta temporal: `uv run --project tuku-instalador python -m tuku.update RUTA-DEL-VAULT --apply`.
 
 La salida nombra la carpeta de respaldo. En `antes/` está cada archivo como estaba en el vault y en `conflictos/`, para cada uno por fusionar, `<archivo>.original` y `<archivo>.nuevo`.
 

@@ -9,7 +9,7 @@ docs_dir = "_build/docs"
 site_dir = "_build/html"
 extra_css = ["estilo.css"]
 extra_javascript = ["analitica.js"]
-copyright = "Mantenido por <a href=\"https://pewma.ai\">PEWMA.AI</a> · Licencia Apache 2.0"
+copyright = "Tuku es un proyecto de <a href=\"https://pewma.ai\">PEWMA.AI</a> · Licencia Apache 2.0"
 
 # El menú. Una página nueva de `docs/` se agrega aquí; `test_sitio.py` avisa si falta.
 nav = [
@@ -31,6 +31,7 @@ nav = [
     { "Guía de agentes" = "vault/guia-de-agentes.md" },
     { "Libro de estilo" = "vault/libro-de-estilo.md" },
     { "Principios" = "principios.md" },
+    { "Privacidad" = "privacidad.md" },
     { "Glosario" = "glosario.md" },
   ] },
   { "Actualizar" = "actualizar.md" },
@@ -45,6 +46,9 @@ nav = [
 variant = "classic"
 language = "es"
 font = false
+logo = "favicon.svg"
+favicon = "favicon.svg"
+custom_dir = "overrides"
 features = [
   "content.code.copy",
   "navigation.footer",
@@ -53,6 +57,9 @@ features = [
   "search.highlight",
   "toc.integrate",
 ]
+
+[project.extra]
+generator = false
 
 [[project.theme.palette]]
 scheme = "default"

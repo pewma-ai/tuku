@@ -27,9 +27,9 @@ El detalle de cada opción está en `tuku … -h`, que dice qué archivos toca y
 
 `tuku SUSTANTIVO VERBO [POSICIONAL] [--opción]`, y cada pieza significa lo mismo en todos los comandos.
 
-- **Sustantivos:** `entry`, `todo`, `cadence`, `scope` y `note` son las cosas del vault, y `agents` es la operación del equipo de agentes. `process`, `context`, `doctor`, `regenerate` y `fix` actúan sobre el vault entero; los cuatro últimos aceptan un `TEMA`.
-- **Verbos:** `create` nace, `open` y `close` abren y cierran lo que tiene ciclo de vida, `update` cambia atributos, `merge` combina, `move` cambia de dónde cuelga, `rename` cambia la identidad y con ella cada link, `archive` saca de circulación sin borrar.
-- **Opciones:** un parámetro tiene un solo significado en todo el CLI, y un comando nuevo usa el que ya existe antes de inventar otro. `--at` es cuándo ocurrió, `--scope` y `--parent` dicen dónde va, `--body` es el contenido, `--match` ubica un registro, `--since` dice desde cuándo leer, `--no-X` omite un efecto colateral. Solo `-h` y `-v` tienen forma corta.
+- **Sustantivos:** `entry`, `todo`, `cadence`, `scope` y `note` son las cosas del vault, y `agents` es la operación del equipo de agentes. `update`, `process`, `context`, `doctor`, `regenerate` y `fix` actúan sobre el vault entero; los cuatro últimos aceptan un `TEMA`.
+- **Verbos:** `create` nace, `open` y `close` abren y cierran lo que tiene ciclo de vida, `update` cambia atributos, `merge` combina, `move` cambia de dónde cuelga, `rename` cambia la identidad y con ella cada link, `archive` saca de circulación sin borrar, `delete` borra sin dejar constancia.
+- **Opciones:** un parámetro tiene un solo significado en todo el CLI, y un comando nuevo usa el que ya existe antes de inventar otro. `--at` es cuándo ocurrió, `--scope` y `--parent` dicen dónde va, `--body` es el contenido, `--match` ubica un registro, `--since` dice desde cuándo leer, `--no-X` omite un efecto colateral. Solo `-h` y `-v` tienen forma corta. `tuku --version` dice la versión del programa que lleva el vault.
 - **`TEMA`** es el nombre de la cosa y significa lo mismo en `doctor`, `fix`, `regenerate` y `context`. Uno desconocido es un error de uso.
 
 ## Salida y códigos
@@ -58,12 +58,14 @@ flowchart LR
         direction TB
         ENTRY["entry"]
         TODO["todo"]
+        CAD["cadence"]
         SCOPE["scope"]
         NOTE["note"]
         PROC["process"]
         CTX["context"]
         AGENTS["agents"]
         MANT["doctor · fix · regenerate"]
+        UPD["update"]
     end
     subgraph VAULT["Vault"]
         direction TB
@@ -74,12 +76,14 @@ flowchart LR
         AG["tuku/agents/ y reportes/"]
         LI["LIBRO-DE-ESTILO.md"]
         DER["Lo derivado"]
+        COD["tuku/src/ y docs"]
     end
 
-    INIT -->|"siembra el vault"| LI
     ENTRY -->|"escribe registros"| AH
     TODO -->|"abre (fila) y cierra (fila)"| PE
     TODO -->|"close deja constancia"| AH
+    CAD -->|"escribe la regla"| AM
+    CAD -->|"abre su fila"| PE
     SCOPE -->|"crea y reorganiza"| AM
     NOTE -->|"escribe"| NO
     AGENTS -->|"tareas, bitácora y plan"| AG
@@ -88,15 +92,17 @@ flowchart LR
     CTX -.->|"lee, sin escribir"| VAULT
     MANT -.->|"doctor revisa"| VAULT
     MANT -->|"regenerate rehace"| DER
+    MANT -.->|"doctor lee las reglas"| LI
+    UPD -->|"actualiza el programa"| COD
 
-    classDef escribe fill:#dcfce7,color:#166534,stroke:#86efac
-    classDef lee fill:#fce7f3,color:#831843,stroke:#f9a8d4
-    classDef archivo fill:#f1f5f9,color:#334155,stroke:#cbd5e1
-    classDef derivado fill:#fef3c7,color:#92400e,stroke:#fcd34d
-    class ENTRY,TODO,SCOPE,NOTE,AGENTS escribe
+    classDef escribe fill:#FBF3EC,color:#2C3E50,stroke:#D35400
+    classDef lee fill:#F8F5F0,color:#2C3E50,stroke:#596A7B
+    classDef archivo fill:#FDFDFD,color:#2C3E50,stroke:#E3DBD0
+    classDef derivado fill:#FBF5E6,color:#2C3E50,stroke:#8A6100
+    class ENTRY,TODO,CAD,SCOPE,NOTE,AGENTS,UPD escribe
     class CTX,PROC lee
     class MANT escribe
-    class AH,PE,AM,NO,AG,LI archivo
+    class AH,PE,AM,NO,AG,LI,COD archivo
     class DER derivado
 ```
 
@@ -106,9 +112,9 @@ flowchart LR
 python -m tuku.install DIR
 ```
 
-Un vault nuevo se crea instalando, no con un comando de `tuku`. Desde el paquete de una versión, `uv run --project PAQUETE/tuku python -m tuku.install DIR` guarda el original en `~/.tuku/originales/<versión>/`, copia el vault a `DIR` sin tocar la red, escribe el primer registro, «Instalé Tuku», en `AHORA.md` y en `log.md`, y deja el lanzador en `~/.tuku/bin/`. `DIR` tiene que estar vacío y no puede ser el home del usuario.
+Un vault nuevo se crea instalando, no con un comando de `tuku`. Desde el paquete de una versión, `uv run --project PAQUETE/tuku python -m tuku.install DIR` guarda el original en `~/.tuku/originales/<versión>/`, copia el vault a `DIR` sin tocar la red, escribe el primer registro, «Instalé Tuku», en `AHORA.md` y en `log.md`, y deja el lanzador en `~/.tuku/bin/`. `DIR` puede tener otros archivos, que pasan a ser del vault: el instalador no pisa ninguno y rechaza la carpeta si tendría que hacerlo. `DIR` no puede ser el home del usuario ni una carpeta que lo contenga.
 
-Un vault se actualiza desde el paquete nuevo, con `uv run --project PAQUETE python -m tuku.update VAULT`: compara original, vault y versión nueva, y con `--aplicar` escribe lo que no choca, con respaldo en `~/.tuku/respaldos/`. La [guía de actualizar](guias/actualizar.md) dice cómo se fusiona el resto.
+Un vault se actualiza desde el paquete nuevo, con `uv run --project PAQUETE python -m tuku.update VAULT`: compara original, vault y versión nueva, y con `--apply` escribe lo que no choca, con respaldo en `~/.tuku/respaldos/`. La [guía de actualizar](guias/actualizar.md) dice cómo se fusiona el resto.
 
 El lanzador `tuku` sube desde la carpeta actual, o desde `--vault`, hasta la primera con `tuku/src/`, y ejecuta ese código con `uv`. El entorno de Python y las cachés de cada vault quedan en `~/.tuku/entornos/<nombre>-<huella>/`.
 

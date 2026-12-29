@@ -2,11 +2,11 @@
 
 `uv run --project PAQUETE python -m tuku.update VAULT` compares three versions of every
 product file (the original the vault came from, the vault, the new original) and prints
-what would happen. With `--aplicar` it does it, except for the files changed on both
+what would happen. With `--apply` it does it, except for the files changed on both
 sides, which are left as they are for the agent to merge with the author.
 
 **Qué lee y escribe:** lee el paquete, el vault y `~/.tuku/originales/<versión>/`; guarda
-`~/.tuku/originales/<nueva>/`. Con `--aplicar` escribe en el vault solo archivos de
+`~/.tuku/originales/<nueva>/`. Con `--apply` escribe en el vault solo archivos de
 producto, rehace `~/.tuku/bin/` y antes copia lo que cambia en
 `~/.tuku/respaldos/<vault>/<fecha>/`.
 **A mano:** comparar las tres carpetas y copiar según la tabla de la guía de actualizar.
@@ -302,10 +302,12 @@ def update(
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m tuku.update", description=__doc__)
     parser.add_argument("vault", type=Path, help="carpeta del vault que se actualiza")
-    parser.add_argument("--aplicar", action="store_true", help="escribe lo que no choca")
+    parser.add_argument("--apply", action="store_true", help="escribe lo que no choca")
+    # Vaults installed before `--apply` run this package with the old name.
+    parser.add_argument("--aplicar", dest="apply", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
     try:
-        text, _ = update(args.vault, write=args.aplicar, now=datetime.now())
+        text, _ = update(args.vault, write=args.apply, now=datetime.now())
     except (NoEsVault, PaqueteInvalido) as error:
         print(f"tuku.update: {error}", file=sys.stderr)
         return 1

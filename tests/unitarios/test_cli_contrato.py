@@ -11,6 +11,7 @@ import pytest
 from tuku import cli
 from tuku.cli import EXITO, RECHAZO, main
 from tuku.cli.helpers import traducir
+from tuku.init import version_de_tuku
 from tuku.lint import lint
 from tuku.resultado import Resultado
 
@@ -76,3 +77,11 @@ def test_los_avisos_proceden_y_alertan_por_stderr(capsys: pytest.CaptureFixture[
     salida = capsys.readouterr()
     assert salida.out == "cierre escrito: x\n"
     assert salida.err == "tuku todo close: warning: no había ningún pendiente\n"
+
+
+def test_version_dice_la_version_y_sale_con_cero(capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit) as salida:
+        cli.main(["--version"])
+
+    assert salida.value.code == 0
+    assert capsys.readouterr().out == f"tuku {version_de_tuku()}\n"

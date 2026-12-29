@@ -41,4 +41,6 @@ Lo que hay que hacer y no bloquea a nadie. Desde el 2026-12-13 Tuku se construye
 
 ## Reglas del vault
 
+- **`reparar-links`:** pasar la skill del escribiente al conserje.
+
 - **El mínimo viable es Deepseek v4.1 Flash.** Es el suelo contra el que se valida el `AGENTS.md` del vault. Una regla que solo obedece un modelo caro se aprovecha de que el modelo adivina, así que ante un fallo con el mínimo la primera hipótesis es que la regla está mal escrita.

@@ -4,7 +4,7 @@ Tuku es un sistema de gestión personal hecho de archivos Markdown. Le hablas a 
 
 Llevar varios frentes a la vez ocurre casi entero en la cabeza: recordar, comparar y decidir qué toca ahora es trabajo caro (el Sistema 2 de Kahneman). Tuku baja esa carga a disco. La promesa es que **lo que entró vuelve solo cuando corresponde**.
 
-El nombre viene de *tukulpan*, que en mapudungun significa recordar, traer a la memoria. Es la variante personal de MaC (Management as Code), la metodología de PEWMA.AI.
+El nombre viene de *tukulpan*, que en mapudungun significa recordar, traer a la memoria. Es un proyecto de [PEWMA.AI](https://pewma.ai) y la variante personal de su metodología, MaC (Management as Code).
 
 ## Para quién
 

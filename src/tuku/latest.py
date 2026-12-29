@@ -6,7 +6,7 @@ that compares and applies (`python -m tuku.update`), with its own guide beside i
 the person approved, and then removes it.
 
 **Qué lee y escribe:** baja el repositorio a `~/.tuku/descarga/`; en el vault escribe
-solo lo que escribe `tuku.update` con `--aplicar`.
+solo lo que escribe `tuku.update` con `--apply`.
 **A mano:** `instalar/instalar.sh` en una carpeta fuera del vault y
 `python -m tuku.update`, como dice la guía de actualizar.
 """
@@ -76,7 +76,7 @@ def update(vault: Path, *, apply: bool, source: str | None = None) -> Resultado:
     command += ["python", "-m", "tuku.update", str(vault)]
     env = {k: v for k, v in os.environ.items() if k not in _OF_THE_VAULT}
     done = subprocess.run(
-        [*command, "--aplicar"] if apply else command,
+        [*command, "--apply"] if apply else command,
         env=env,
         capture_output=True,
         text=True,

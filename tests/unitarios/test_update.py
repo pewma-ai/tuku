@@ -182,3 +182,20 @@ def test_update_carries_the_authors_files_over_a_renamed_agent(tmp_path: Path) -
     assert "(reportero/bitacora/mia.md)" in (agents / "BITACORA.md").read_text("utf-8")
     assert backup is not None
     assert (backup / "antes" / "tuku" / "agents" / "TAREAS.md").is_file()
+
+
+@pytest.mark.parametrize("flag", ["--apply", "--aplicar"])
+def test_both_names_of_the_flag_write(
+    flag: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A vault installed before `--apply` calls the new package with `--aplicar`."""
+    asked: list[bool] = []
+
+    def fake_update(vault: Path, *, write: bool, now: datetime) -> tuple[str, None]:
+        asked.append(write)
+        return "", None
+
+    monkeypatch.setattr(update, "update", fake_update)
+
+    assert update.main([str(tmp_path), flag]) == 0
+    assert asked == [True]

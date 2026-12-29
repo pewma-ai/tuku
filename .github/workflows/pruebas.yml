@@ -1,0 +1,32 @@
+name: pruebas
+
+# Todo lo que no usa un modelo, incluidos los tests lentos. Corre solo en `main`;
+# `workflow_dispatch` permite lanzarlo a mano sobre otra rama.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --extra dev --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run python tests/tipos.py
+      - run: uv run pytest -m "not agentic"
+      - run: uv run sitio/construir.py

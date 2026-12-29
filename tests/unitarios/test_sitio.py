@@ -44,3 +44,8 @@ def test_el_menu_nombra_cada_pagina_una_vez() -> None:
 )
 def test_los_enlaces_de_la_plantilla_apuntan_al_repositorio(text: str, expected: str) -> None:
     assert construir.absolute_links(text) == expected
+
+
+def test_un_enlace_relativo_parte_de_la_carpeta_de_su_pagina() -> None:
+    expected = f"[a]({construir.TEMPLATE}tuku/agents/auto.toml)"
+    assert construir.absolute_links("[a](auto.toml)", "tuku/agents/") == expected

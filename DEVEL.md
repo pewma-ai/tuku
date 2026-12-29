@@ -45,7 +45,7 @@ git worktree add --detach ../tuku-pre-jpg pre-tuku-jpg
 Las guías que sigue el agente son [instalar](docs/guias/instalar.md) y [actualizar](docs/guias/actualizar.md). Cinco cuidados:
 
 - **Un push a `devel` publica.** El canal `unstable` es el estado actual de la rama.
-- **La versión es la de `pyproject.toml`,** hoy `0.1.0`, en desarrollo y sin tag. Al instalar se le suma la huella del contenido (`0.1.0+h1a2b3c4d`), que distingue una descarga de otra.
+- **La versión es la de `pyproject.toml`,** hoy `0.1.0`, sin tag todavía. Al instalar se le suma la huella del contenido (`0.1.0+h1a2b3c4d`), que distingue una descarga de otra, y `tuku --version` la muestra. Cada cambio que nota quien usa Tuku se anota en el [CHANGELOG](CHANGELOG.md).
 - **Un vault instalado corre su propio código.** Un cambio en `src/` le llega cuando se actualiza, también a `tuku-jpgil`.
 - **`template/`, `docs/` y `src/` son producto.** Lo que se agrega en ellos viaja a cada vault.
 - **Un archivo nuevo con datos del autor** se agrega a `AUTHOR_DATA` en [`update.py`](src/tuku/update.py), para que una actualización lo deje como está.
@@ -92,6 +92,8 @@ El template es el vault de simulación `tuku-pyme` recién instalado ([`template
 ## Verificación y pruebas (`tests/`)
 
 Las reglas de los tests, el lenguaje de los escenarios y cómo se corre la suite viven en [`tests/AGENTS.md`](tests/AGENTS.md).
+
+En `main`, [el workflow de pruebas](.github/workflows/pruebas.yml) corre todo lo que no usa un modelo, también los tests lentos.
 
 El sitio lo construye y publica [el workflow](.github/workflows/sitio.yml): tras el push el trabajo está terminado, sin esperar ni revisar la publicación.
 

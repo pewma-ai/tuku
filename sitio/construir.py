@@ -30,8 +30,9 @@ FROM_TEMPLATE = {
 LINK = re.compile(r"`[^`]*`|\]\((?!#|\w+:)")
 
 
-def absolute_links(text: str) -> str:
-    return LINK.sub(lambda m: m[0] + TEMPLATE if m[0] == "](" else m[0], text)
+def absolute_links(text: str, folder: str = "") -> str:
+    base = TEMPLATE + folder
+    return LINK.sub(lambda m: m[0] + base if m[0] == "](" else m[0], text)
 
 
 def prepare() -> None:
@@ -40,8 +41,9 @@ def prepare() -> None:
     (PAGES / "vault").mkdir()
     for source, page in FROM_TEMPLATE.items():
         text = (ROOT / "template" / "vanilla" / source).read_text(encoding="utf-8")
-        (PAGES / "vault" / page).write_text(absolute_links(text), encoding="utf-8")
-    for asset in ("estilo.css", "analitica.js"):
+        folder = source[: source.rfind("/") + 1]
+        (PAGES / "vault" / page).write_text(absolute_links(text, folder), encoding="utf-8")
+    for asset in ("estilo.css", "analitica.js", "favicon.svg", "og.png"):
         shutil.copy(SITE / asset, PAGES)
 
 

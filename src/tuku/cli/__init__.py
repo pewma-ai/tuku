@@ -28,6 +28,7 @@ from tuku.cli.helpers import (
 )
 from tuku.cli.opciones import completar, sin_anio
 from tuku.config import VaultInvalido, exigir_vault
+from tuku.init import version_de_tuku
 from tuku.todo import SinTabla
 
 __all__ = [
@@ -72,6 +73,12 @@ def _construir_parser() -> argparse.ArgumentParser:
             "comando escribe o revisa archivos del vault que también se editan con "
             "cualquier editor; su ayuda dice cuáles y cómo."
         ),
+    )
+    parser.add_argument(
+        "--version",
+        action="version",
+        version=f"tuku {version_de_tuku()}",
+        help="muestra la versión y sale",
     )
     sub = parser.add_subparsers(dest="noun", required=True)
 
