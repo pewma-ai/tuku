@@ -4,7 +4,7 @@ Cómo se verifica Tuku. Hay tres capas, cada una con su comando y su costo.
 
 | Directorio | Naturaleza | Qué prueba | Ejecución |
 |---|---|---|---|
-| [`unitarios/`](unitarios/README.md) | En memoria, o en `tmp_path` | Lo determinista del CLI: el núcleo puro, los planners y el contrato de cada comando | Unos 5 s toda la capa, sin red ni tokens |
+| [`unitarios/`](unitarios/README.md) | En memoria, o en `tmp_path` | Lo determinista del CLI: el núcleo puro, los planners y el contrato de cada comando | Unos 10 s toda la capa, sin red ni tokens |
 | [`tutorial/`](tutorial/scripts/README.md) | Integración | Los capítulos de [`docs/tutorial/`](../docs/tutorial/README.md) corridos por un agente real, y los tests del propio arnés | El arnés gratis; los capítulos cuestan tokens |
 | [`instalacion/`](instalacion/README.md) | Integración | La instalación y la primera entrevista, con un agente real y un usuario de guion | Cuesta tokens; a pedido |
 
@@ -20,11 +20,14 @@ Cómo se verifica Tuku. Hay tres capas, cada una con su comando y su costo.
 
 ## Comandos
 
+`pytest` corre en 4 procesos (`pytest-xdist`), con los tests de cada archivo en uno solo.
+
 ```bash
-uv run pytest                                          # todo lo que no gasta tokens ni es lento
-uv run pytest -m lento                                 # los que esperan procesos reales (unos 5 s)
-uv run pytest -m "not agentic"                         # todo sin modelo, lentos incluidos (lo corre CI en main)
-uv run pytest --unittests                              # solo unitarios (lo corre el pre-commit)
+uv run pytest                                          # todo lo que no gasta tokens ni es lento (unos 10 s)
+uv run pytest -m lento                                 # los que esperan procesos reales (unos 9 s)
+uv run pytest -m "not agentic"                         # todo sin modelo, lentos incluidos (unos 15 s; lo corre CI en main)
+uv run pytest --unittests                              # unitarios/ y vault/ (unos 12 s; lo corre el pre-commit)
+uv run pytest -n0                                      # en serie, para depurar (`-s`, `--pdb`)
 uv run python tests/tutorial/scripts/test-tui.py tutorial      # los capítulos con agente
 uv run python tests/tutorial/scripts/test-tui.py tutorial 3-6  # un tramo
 uv run python tests/instalacion/simular.py correr      # instalación y entrevista con agente
