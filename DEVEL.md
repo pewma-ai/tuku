@@ -1,6 +1,6 @@
 # Desarrollo de Tuku
 
-Este repositorio tiene las dos partes de Tuku: el motor en Python ([`src/`](src)) y los [templates](template/README.md), donde está todo el trabajo agéntico: el `AGENTS.md` del vault y los [agentes con sus skills](template/vanilla/tuku/agents/GUIA_DE_AGENTES.md). Cada vault recibe ambos y corre su propia copia del motor. Antes de esta guía se leen las reglas del workspace, en [`../AGENTS.md`](../AGENTS.md), y las del repositorio, en [`AGENTS.md`](AGENTS.md).
+Este repositorio tiene las dos partes de Tuku: el motor en Python ([`src/`](src)) y los [templates](template/README.md), donde está todo el trabajo agéntico: el `AGENTS.md` del vault y los [agentes con sus skills](template/vanilla/tuku/agents/GUIA_DE_AGENTES.md). Cada vault recibe ambos y corre su propia copia del motor. Antes de esta guía se leen las reglas del repositorio, en [`AGENTS.md`](AGENTS.md).
 
 | Para | Lee |
 | --- | --- |
@@ -12,7 +12,7 @@ Este repositorio tiene las dos partes de Tuku: el motor en Python ([`src/`](src)
 ## Trabajo con el autor
 
 - **Deliberar antes de escribir:** durante el diseño no se modifican archivos; se edita con la solución acordada o por instrucción explícita.
-- **Dictado:** las instrucciones llegan de audio a texto. Se interpreta la intención sin pedir que se reformulen.
+- **Dictado:** si las instrucciones llegan de audio a texto se interpreta la intención sin pedir que se reformulen.
 - **Una sola fuente de verdad:** lo que se necesita en dos sitios se enlaza o se transcluye.
 - **Sesiones:** se parte leyendo la última sesión de `tuku` y las [decisiones abiertas](devel/borradores/README.md#decisiones-abiertas), y se termina actualizando la sesión en [`../work_sessions/`](../work_sessions/AGENTS.md), con las decisiones del autor, lo verificado y lo pendiente.
 
