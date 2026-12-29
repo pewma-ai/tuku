@@ -1,5 +1,5 @@
 # playground
 
-Corridas desechables. Nada de acá se versiona (salvo este archivo) y todo se pisa al volver a correr lo que lo produjo.
+Corridas desechables: nada de aquí se versiona, salvo este archivo.
 
-Un directorio por capítulo del tutorial, con el id del capítulo (`010-NN-slug/`), que deja el arnés de [`../tests/tutorial/`](../tests/tutorial/scripts/README.md). Cada capítulo parte del vault que dejó el anterior, así que volver a correr uno sobrescribe su carpeta en vez de acumular intentos.
+El [arnés del tutorial](../tests/tutorial/scripts/README.md) deja en `tutorial-NN-slug/` el vault y el `conversation-log.md` de cada capítulo que corre. Cada capítulo parte de su propio vault, y volver a correrlo pisa su carpeta.
