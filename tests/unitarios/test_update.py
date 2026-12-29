@@ -33,11 +33,9 @@ def test_classify(
     assert update.classify("tuku/docs/x.md", old, mine, new) == expected
 
 
-def test_a_modified_doctor_is_restored() -> None:
+def test_a_user_skill_is_always_kept_and_a_modified_doctor_is_restored(tmp_path: Path) -> None:
     assert update.classify(update.DOCTOR, b"a", b"mio", b"a") is Action.REPLACE
 
-
-def test_user_origin_skill_is_always_kept(tmp_path: Path) -> None:
     skill = "tuku/agents/asistente/skills/registrar/SKILL.md"
     user_skill = b'---\nname: "registrar"\nx-tuku-origin: "user"\n---\n# Mia\n'
     tuku_v1 = b'---\nname: "registrar"\nx-tuku-origin: "tuku"\n---\n# v1\n'
@@ -69,16 +67,30 @@ def _append(path: Path, line: str) -> None:
     path.write_text(path.read_text("utf-8") + line, encoding="utf-8")
 
 
-def test_update_replaces_keeps_and_leaves_the_clash_to_merge(tmp_path: Path) -> None:
+def test_update_writes_only_with_write_and_replaces_keeps_and_leaves_the_clash(
+    tmp_path: Path,
+) -> None:
     vault = tmp_path / "v"
     old = _dist.build(tmp_path / "old", version="1.0", lock=False)
     new = _dist.build(tmp_path / "new", version="2.0", lock=False)
     install.install(vault, package=old, now=NOW)
+
     _append(vault / "LIBRO-DE-ESTILO.md", "regla del autor\n")
     _append(vault / "AGENTS.md", "del autor\n")
     _append(vault / "tuku" / "agents" / "PIZARRA.md", "aviso del autor\n")
     for rel in ("AGENTS.md", "tuku/docs/brief.md", "tuku/agents/PIZARRA.md"):
         _append(new / rel, "de Tuku 2.0\n")
+
+    (vault / "tuku" / "agents" / "auto.toml").write_text("enabled = true\n", encoding="utf-8")
+    (vault / "tuku" / ".runs").mkdir()
+    (vault / "tuku" / ".runs" / "state.json").write_text("{}\n", encoding="utf-8")
+    (new / "tuku" / "hooks" / "pulse.sh").write_text("#!/bin/sh\necho v2\n", encoding="utf-8")
+    (new / "tuku" / "hooks" / "pulse.sh").chmod(0o755)
+
+    # sin `write` el vault queda como está
+    _, backup = update.update(vault, write=False, now=NOW, package=new)
+    assert backup is None
+    assert 'version = "1.0"' in (vault / "tuku" / "pyproject.toml").read_text("utf-8")
 
     text, backup = update.update(vault, write=True, now=NOW, package=new)
 
@@ -90,32 +102,6 @@ def test_update_replaces_keeps_and_leaves_the_clash_to_merge(tmp_path: Path) -> 
     assert (backup / "conflictos" / "AGENTS.md.original").is_file()
     assert "de Tuku 2.0" not in (vault / "tuku" / "agents" / "PIZARRA.md").read_text("utf-8")
     assert 'version = "2.0"' in (vault / "tuku" / "pyproject.toml").read_text("utf-8")
-
-
-def test_without_apply_the_vault_stays_as_it_is(tmp_path: Path) -> None:
-    vault = tmp_path / "v"
-    old = _dist.build(tmp_path / "old", version="1.0", lock=False)
-    new = _dist.build(tmp_path / "new", version="2.0", lock=False)
-    install.install(vault, package=old, now=NOW)
-
-    _, backup = update.update(vault, write=False, now=NOW, package=new)
-
-    assert backup is None
-    assert 'version = "1.0"' in (vault / "tuku" / "pyproject.toml").read_text("utf-8")
-
-
-def test_update_keeps_auto_toml_ignores_runs_and_preserves_exec_mode(tmp_path: Path) -> None:
-    vault = tmp_path / "v"
-    old = _dist.build(tmp_path / "old", version="1.0", lock=False)
-    new = _dist.build(tmp_path / "new", version="2.0", lock=False)
-    install.install(vault, package=old, now=NOW)
-    (vault / "tuku" / "agents" / "auto.toml").write_text("enabled = true\n", encoding="utf-8")
-    (vault / "tuku" / ".runs").mkdir()
-    (vault / "tuku" / ".runs" / "state.json").write_text("{}\n", encoding="utf-8")
-    (new / "tuku" / "hooks" / "pulse.sh").write_text("#!/bin/sh\necho v2\n", encoding="utf-8")
-    (new / "tuku" / "hooks" / "pulse.sh").chmod(0o755)
-
-    text, _ = update.update(vault, write=True, now=NOW, package=new)
 
     assert ".runs" not in text
     assert (vault / "tuku" / "agents" / "auto.toml").read_text("utf-8") == "enabled = true\n"

@@ -30,9 +30,7 @@ def test_install_keeps_original_creates_vault_and_launcher(tmp_path: Path) -> No
     assert os.access(folder / "tuku", os.X_OK)
     assert (folder / "tuku.py").is_file() and (folder / "tuku.cmd").is_file()
 
-
-def test_a_used_vault_is_not_an_original(tmp_path: Path) -> None:
-    install.install(tmp_path / "v", package=_package(tmp_path, "1.0"), now=NOW)
+    # un vault en uso no sirve de original
     shutil.rmtree(original_dir("1.0"))
 
     with pytest.raises(install.PaqueteInvalido):
@@ -76,7 +74,7 @@ def test_two_versions_run_side_by_side_without_environment_files(tmp_path: Path)
     assert len(list((tuku_home() / "entornos").iterdir())) == 2
 
 
-def test_install_into_the_folder_that_holds_the_installer(tmp_path: Path) -> None:
+def test_install_into_a_folder_with_the_installer_and_files_keeps_them(tmp_path: Path) -> None:
     dest = tmp_path / "v"
     installer = dest / "tuku-instalador"
     shutil.copytree(_package(tmp_path, "1.0"), installer)
@@ -84,7 +82,11 @@ def test_install_into_the_folder_that_holds_the_installer(tmp_path: Path) -> Non
     (dest / ".claude").mkdir()
     (dest / ".claude" / "settings.local.json").write_text("{}", "utf-8")
 
+    (dest / "apuntes.md").write_text("mío", "utf-8")
+
     install.install(dest, package=installer, now=NOW)
+
+    assert (dest / "apuntes.md").read_text("utf-8") == "mío"
 
     assert (dest / "AHORA.md").is_file() and installer.is_dir()
     assert (dest / ".claude" / "settings.local.json").read_text("utf-8") == "{}"
@@ -101,17 +103,6 @@ def test_install_rejects_a_folder_with_something_to_lose(tmp_path: Path, existin
         install.install(tmp_path / "v", package=_package(tmp_path, "1.0"), now=NOW)
 
     assert file.read_text("utf-8") == "mío"
-
-
-def test_install_keeps_the_files_the_folder_already_has(tmp_path: Path) -> None:
-    file = tmp_path / "v" / "apuntes.md"
-    file.parent.mkdir(parents=True)
-    file.write_text("mío", "utf-8")
-
-    install.install(tmp_path / "v", package=_package(tmp_path, "1.0"), now=NOW)
-
-    assert file.read_text("utf-8") == "mío"
-    assert (tmp_path / "v" / "AHORA.md").is_file()
 
 
 @pytest.mark.parametrize(
