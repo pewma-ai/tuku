@@ -1,7 +1,8 @@
 name: pruebas
 
-# Todo lo que no usa un modelo, incluidos los tests lentos. Corre solo en `main`;
-# `workflow_dispatch` permite lanzarlo a mano sobre otra rama.
+# Todo lo que no usa un modelo, incluidos los tests lentos. Corre en los pull
+# requests contra `main` y en los push a `main` hechos a mano; `workflow_dispatch`
+# permite lanzarlo sobre otra rama.
 
 on:
   push:
@@ -24,7 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.2
-      # DEVEL.md, «Versiones»: lo que llega a main lleva un número nuevo y sin `.dev`.
+      # RELEASING.md, «Versiones»: lo que llega a main lleva un número nuevo y sin `.dev`.
       - name: versión publicable
         if: github.ref == 'refs/heads/main' || github.base_ref == 'main'
         run: |

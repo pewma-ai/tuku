@@ -5,7 +5,7 @@
 
 `publicar` also dates the CHANGELOG entry; `abrir` opens the next one (`--next` chooses
 the number instead of the next minor). Both print the version they leave; `notas` prints
-the CHANGELOG entry of the current one. Rules: DEVEL.md, «Versiones y publicación».
+the CHANGELOG entry of the current one. Rules: RELEASING.md.
 """
 
 from __future__ import annotations

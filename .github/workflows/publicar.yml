@@ -1,7 +1,7 @@
 name: publicar
 
 # Libera la versión en desarrollo de `devel`: se lanza a mano desde esa rama.
-# Los pasos están en DEVEL.md, «Versiones y publicación».
+# Los pasos están en RELEASING.md.
 
 on:
   workflow_dispatch:

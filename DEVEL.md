@@ -61,7 +61,7 @@ El código sin uso se busca con `uv run vulture`.
 
 [`_dist.py`](src/tuku/_dist.py) junta `template/vanilla/` con `tuku/`, [`install.py`](src/tuku/install.py) crea el vault y su [lanzador](src/tuku/launcher.py), [`update.py`](src/tuku/update.py) actualiza sin pisar lo del autor y [`doctor.py`](src/tuku/doctor.py) revisa. El agente sigue las guías de [instalar](docs/guias/instalar.md) y [actualizar](docs/guias/actualizar.md).
 
-- **`main` es lo publicado:** de ella bajan el instalador y `tuku update`, y desde ella se publica el [sitio](.github/workflows/sitio.yml) y corre el [workflow de pruebas](.github/workflows/pruebas.yml). Tras el push el trabajo está terminado, sin esperar la publicación.
+- **`main` es lo publicado:** de ella bajan el instalador y `tuku update`, y desde ella se publica el [sitio](.github/workflows/sitio.yml).
 - **`devel` es el desarrollo:** un cambio llega a todos cuando pasa a `main`. Antes se prueba con la [versión unstable](#instalar-la-versión-unstable).
 - **Antes de tocar la versión, `main` o publicar,** lee [`RELEASING.md`](RELEASING.md): ramas, versiones y publicación.
 - **`template/`, `docs/` y `src/` son producto:** llegan a cada vault cuando se actualiza.
