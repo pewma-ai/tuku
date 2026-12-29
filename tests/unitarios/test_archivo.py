@@ -11,9 +11,7 @@ from tuku import archivo, cli
 from tuku.cli import RECHAZO
 
 
-def test_escribe_de_una_vez_conserva_permisos_y_puede_conservar_la_fecha(
-    tmp_path: Path,
-) -> None:
+def test_escribe_de_una_vez_conserva_permisos_y_la_fecha_cuando_toca(tmp_path: Path) -> None:
     ruta = tmp_path / "AHORA.md"
     ruta.write_text("antes\n", encoding="utf-8")
     ruta.chmod(0o640)
@@ -28,6 +26,16 @@ def test_escribe_de_una_vez_conserva_permisos_y_puede_conservar_la_fecha(
     os.utime(ruta, ns=(antes, antes))
     archivo.escribir(ruta, "[x](x.md)\n", conservar_fecha=True)
     assert ruta.stat().st_mtime_ns == antes
+
+    carpeta = tmp_path / "bitacoras"
+    carpeta.mkdir()
+    ruta = carpeta / "2026.md"
+    ruta.write_text("---\ntype: Logbook\n---\n# 2026\n", encoding="utf-8")
+    antes = ruta.stat().st_mtime_ns - 10**9
+    os.utime(ruta, ns=(antes, antes))
+    archivo.escribir(ruta, "---\ntype: Logbook\n---\n# 2026\n\n## Enero\n")
+    assert ruta.stat().st_mtime_ns == antes
+    assert "## Enero" in ruta.read_text(encoding="utf-8")
 
 
 def test_un_cambio_ajeno_se_reintenta_dentro_de_un_intento_y_se_pisa_fuera_de_el(
@@ -80,10 +88,8 @@ def test_tras_tres_reintentos_dice_que_escribio_y_que_falto(tmp_path: Path) -> N
     )
     assert pendientes.read_text(encoding="utf-8").endswith("editado en Obsidian\n")
 
-
-def test_sin_nada_escrito_lo_dice() -> None:
-    error = archivo.SinReintentos(Path("/v/PENDIENTES.md"), ())
-    assert error.mensaje(Path("/v")) == (
+    vacio = archivo.SinReintentos(Path("/v/PENDIENTES.md"), ())
+    assert vacio.mensaje(Path("/v")) == (
         "no escribí nada: otro programa estaba editando PENDIENTES.md. "
         "Corre el mismo comando de nuevo."
     )
@@ -104,15 +110,3 @@ def test_el_cli_rechaza_con_el_mensaje_de_lo_que_falto(
     assert capsys.readouterr().err.startswith(
         "tuku todo open: escribí AHORA.md. Faltó PENDIENTES.md"
     )
-
-
-def test_una_bitacora_conserva_su_fecha_al_reescribirse(tmp_path: Path) -> None:
-    carpeta = tmp_path / "bitacoras"
-    carpeta.mkdir()
-    ruta = carpeta / "2026.md"
-    ruta.write_text("---\ntype: Logbook\n---\n# 2026\n", encoding="utf-8")
-    antes = ruta.stat().st_mtime_ns - 10**9
-    os.utime(ruta, ns=(antes, antes))
-    archivo.escribir(ruta, "---\ntype: Logbook\n---\n# 2026\n\n## Enero\n")
-    assert ruta.stat().st_mtime_ns == antes
-    assert "## Enero" in ruta.read_text(encoding="utf-8")

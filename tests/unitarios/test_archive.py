@@ -83,7 +83,7 @@ def test_la_ventana_empieza_el_lunes_de_la_semana_anterior() -> None:
     assert archive.week_of(date(2026, 10, 25)) == (date(2026, 10, 19), date(2026, 10, 25))
 
 
-def test_el_domingo_conserva_el_lunes_suelta_y_archivar_dos_veces_no_cambia_nada() -> None:
+def test_el_archivado_suelta_lo_anterior_a_la_ventana_y_repetirlo_no_cambia_nada() -> None:
     domingo = _plan(AHORA, date(2026, 11, 8))
     assert "## Lunes 26 de octubre" in domingo.files["AHORA.md"]
     assert "## Domingo 25 de octubre" not in domingo.files["AHORA.md"]
@@ -96,6 +96,15 @@ def test_el_domingo_conserva_el_lunes_suelta_y_archivar_dos_veces_no_cambia_nada
     ahora, history = _aplicar(lunes, AHORA, {})
     otra = _plan(ahora, date(2026, 11, 9), history)
     assert otra.files == {} and otra.message == ""
+
+    plan = _plan(AHORA.partition("## Domingo 25")[0], date(2026, 11, 2))
+    assert set(plan.files) == {ANIO}
+    assert "### 2026-10-26" in plan.files[ANIO]
+
+    vacio = "---\ntype: Logbook\n---\n# Actividad diaria\n\n## Lunes 19 de octubre\n\n"
+    descarte = _plan(vacio, date(2026, 11, 9))
+    assert set(descarte.files) == {"AHORA.md"}
+    assert "## Lunes 19" not in descarte.files["AHORA.md"]
 
 
 def test_cada_dia_se_copia_a_la_bitacora_del_año_por_mes_con_los_links_recalculados() -> None:
@@ -124,17 +133,6 @@ def test_cada_dia_se_copia_a_la_bitacora_del_año_por_mes_con_los_links_recalcul
     assert "## Domingo 1 de noviembre" in ahora and "cena con" in ahora
     assert "## Domingo 25 de octubre" not in ahora and "from:" not in ahora
     assert plan.regenerate == ("AHORA.md", "reportes/bitacoras/")
-
-
-def test_solo_con_dias_de_ventana_solo_copia_y_un_dia_vacio_se_descarta() -> None:
-    plan = _plan(AHORA.partition("## Domingo 25")[0], date(2026, 11, 2))
-    assert set(plan.files) == {ANIO}
-    assert "### 2026-10-26" in plan.files[ANIO]
-
-    vacio = "---\ntype: Logbook\n---\n# Actividad diaria\n\n## Lunes 19 de octubre\n\n"
-    descarte = _plan(vacio, date(2026, 11, 9))
-    assert set(descarte.files) == {"AHORA.md"}
-    assert "## Lunes 19" not in descarte.files["AHORA.md"]
 
 
 def test_la_copia_de_un_dia_reemplaza_a_la_anterior_y_avisa_borrados_y_cambios() -> None:
@@ -275,9 +273,13 @@ def test_los_comandos_que_solo_leen_no_archivan(vault: Path) -> None:
         assert bytes_snapshot(vault) == foto, argv
 
 
-def test_un_registro_antiguo_va_a_su_bitacora_y_entry_update_y_move_lo_encuentran(
-    vault: Path,
-) -> None:
+def test_un_dia_futuro_se_rechaza_y_uno_antiguo_va_a_su_bitacora(vault: Path) -> None:
+    foto = bytes_snapshot(vault)
+    futuro = ("entry", "create", "--at", "2026-11-20 09:00", "--body", "x")
+    assert _tuku(vault, LUNES_2, *futuro) != EXITO
+    archivado = {k: v for k, v in bytes_snapshot(vault).items() if k not in foto}
+    assert archivado == {} or all(k.startswith("reportes/bitacoras/") for k in archivado)
+
     semana = ANIO
     assert _tuku(vault, LUNES_2, "scope", "create", "casa", "--at", "2026-10-22 10:00") == EXITO
     assert "abrí el ámbito" in read(vault, semana)
@@ -302,14 +304,6 @@ def test_un_registro_antiguo_va_a_su_bitacora_y_entry_update_y_move_lo_encuentra
     assert "- [casa](../../ambitos/casa/casa.md): (09:00) llamé a don Rodolfo" in read(
         vault, semana
     )
-
-
-def test_un_dia_futuro_se_rechaza_y_no_deja_nada(vault: Path) -> None:
-    foto = bytes_snapshot(vault)
-    futuro = ("entry", "create", "--at", "2026-11-20 09:00", "--body", "x")
-    assert _tuku(vault, LUNES_2, *futuro) != EXITO
-    archivado = {k: v for k, v in bytes_snapshot(vault).items() if k not in foto}
-    assert archivado == {} or all(k.startswith("reportes/bitacoras/") for k in archivado)
 
 
 def test_doctor_archive_avisa_de_dias_antiguos_y_ciclos_sin_archivarlos(

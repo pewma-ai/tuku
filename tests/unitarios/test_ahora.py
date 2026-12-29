@@ -27,18 +27,14 @@ CICLO = (
 )
 
 
-def test_encabezado_de_da_la_forma_canonica_sin_rellenar_con_cero() -> None:
+def test_lee_el_rango_los_encabezados_y_sus_fechas_de_un_ciclo() -> None:
     assert ahora.encabezado_de(date(2026, 8, 11)) == "## Martes 11 de agosto"
     assert ahora.encabezado_de(date(2026, 8, 3)) == "## Lunes 3 de agosto"
 
-
-def test_rango_lee_el_frontmatter_del_ciclo() -> None:
     assert ahora.rango(CICLO) == (date(2026, 8, 11), date(2026, 8, 17))
     assert ahora.rango("# Sin frontmatter\n\n## Martes 11 de agosto\n") is None
 
-
-def test_fecha_del_dia_usa_el_rango_para_elegir_el_anio_no_para_filtrar() -> None:
-    """Un día fuera del ciclo igual se fecha: `doctor entry` dice *qué* fecha quedó fuera."""
+    # un día fuera del ciclo igual se fecha: `doctor entry` dice qué fecha quedó fuera
     desde, hasta = date(2026, 8, 11), date(2026, 8, 17)
     assert ahora.fecha_del_dia("## Martes 11 de agosto", desde, hasta) == date(2026, 8, 11)
     assert ahora.fecha_del_dia("## Lunes 17 de agosto", desde, hasta) == date(2026, 8, 17)
@@ -46,8 +42,6 @@ def test_fecha_del_dia_usa_el_rango_para_elegir_el_anio_no_para_filtrar() -> Non
     assert ahora.fecha_del_dia("## Una sección cualquiera", desde, hasta) is None
     assert ahora.fecha_del_dia("## Martes 11 de brumario", desde, hasta) is None
 
-
-def test_dias_devuelve_los_encabezados_con_su_fecha() -> None:
     encontrados = ahora.dias(CICLO)
     assert [d[1] for d in encontrados] == [
         "## Martes 11 de agosto",

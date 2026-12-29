@@ -49,19 +49,7 @@ def _seccion(texto: str, dia: str) -> list[str]:
     return texto.split(f"## {dia}\n", 1)[1].split("\n\n", 1)[0].splitlines()
 
 
-def test_la_clave_de_un_registro_sin_hora_es_la_del_mas_antiguo_que_le_sigue() -> None:
-    previas = [
-        "- (23:59) fin",
-        "- llamé a Rodolfo",
-        "- (09:45) registro",
-        "- sin hora al fondo",
-    ]
-    assert claves_de(previas) == [23 * 60 + 59, 9 * 60 + 45, 9 * 60 + 45, 0]
-    with pytest.raises(ValueError, match="un registro empieza con '- '"):
-        add(AHORA, ["09:45 - falta guion inicial"], dia="Lunes 7 de septiembre")
-
-
-def test_add_ordena_por_hora_descendente_y_el_nuevo_queda_arriba_entre_iguales() -> None:
+def test_add_ordena_por_hora_descendente_tambien_lo_que_no_tiene_hora() -> None:
     dia = "Lunes 7 de septiembre"
     texto = add(AHORA, ["- (10:00) **nota**: primero"], dia=dia)
     texto = add(texto, ["- (08:00) **nota**: temprano", "- (11:00) **nota**: después"], dia=dia)
@@ -85,8 +73,6 @@ def test_add_ordena_por_hora_descendente_y_el_nuevo_queda_arriba_entre_iguales()
         "- (09:00) temprano",
     ]
 
-
-def test_un_registro_nuevo_sin_hora_queda_arriba_y_uno_existente_conserva_su_lugar() -> None:
     dia = "Lunes 7 de septiembre"
     base = add(AHORA, ["- (11:00) a", "- (09:00) b"], dia=dia)
     texto = add(base, ["- llamé a Rodolfo"], dia=dia)
@@ -102,8 +88,28 @@ def test_un_registro_nuevo_sin_hora_queda_arriba_y_uno_existente_conserva_su_lug
     ]
     assert add(con_hora, ["- llamé a Rodolfo"], dia=dia) == con_hora, "idempotente"
 
+    previas = [
+        "- (23:59) fin",
+        "- llamé a Rodolfo",
+        "- (09:45) registro",
+        "- sin hora al fondo",
+    ]
+    assert claves_de(previas) == [23 * 60 + 59, 9 * 60 + 45, 9 * 60 + 45, 0]
+    with pytest.raises(ValueError, match="un registro empieza con '- '"):
+        add(AHORA, ["09:45 - falta guion inicial"], dia="Lunes 7 de septiembre")
 
-def test_add_respeta_lo_que_viene_despues_del_dia() -> None:
+
+def test_add_es_idempotente_y_respeta_lo_que_rodea_al_registro() -> None:
+    dia = "Lunes 7 de septiembre"
+    linea = "- (10:00) una línea"
+    primero = add(AHORA, [linea], dia=dia)
+    assert add(primero, [linea], dia=dia) == primero
+    assert primero.count(linea) == 1
+
+    enlazada = "- (18:40) la boleta del [depto-centro](ambitos/depto-centro/depto-centro.md)"
+    con_mencion = add(AHORA, [enlazada], dia=dia)
+    assert add(con_mencion, ["- (18:40) la boleta del depto centro"], dia=dia) == con_mencion
+
     final = "---\n(lo que el autor escriba al final)"
     ultimo = add(AHORA, ["- (09:00) **nota**: cuerpo"], dia="Domingo 13 de septiembre")
     assert "- (09:00) **nota**: cuerpo" in ultimo
@@ -115,20 +121,18 @@ def test_add_respeta_lo_que_viene_despues_del_dia() -> None:
 
     assert add(AHORA, [], dia="Lunes 7 de septiembre") == AHORA
 
-
-def test_add_es_idempotente_y_no_duplica_menciones_enlazadas() -> None:
-    dia = "Lunes 7 de septiembre"
-    linea = "- (10:00) una línea"
-    primero = add(AHORA, [linea], dia=dia)
-    assert add(primero, [linea], dia=dia) == primero
-    assert primero.count(linea) == 1
-
-    enlazada = "- (18:40) la boleta del [depto-centro](ambitos/depto-centro/depto-centro.md)"
-    con_mencion = add(AHORA, [enlazada], dia=dia)
-    assert add(con_mencion, ["- (18:40) la boleta del depto centro"], dia=dia) == con_mencion
+    con_callout = AHORA.replace(
+        "## Lunes 7 de septiembre\n",
+        "## Lunes 7 de septiembre\n> [!todo] Pendientes del día\n> - llamar\n",
+    )
+    texto = add(con_callout, ["- (10:00) r"], dia="Lunes 7 de septiembre")
+    assert (
+        "## Lunes 7 de septiembre\n> [!todo] Pendientes del día\n> - llamar\n\n- (10:00) r"
+        in texto
+    )
 
 
-def test_add_crea_el_dia_en_su_lugar_entre_los_del_mas_nuevo_al_mas_viejo() -> None:
+def test_add_crea_el_dia_en_su_lugar_y_rechaza_si_no_hay_rango() -> None:
     assert add(AHORA, ["- (10:00) r1"], day="Lunes 7 de septiembre") == add(
         AHORA, ["- (10:00) r1"], dia="## Lunes 7 de septiembre"
     )
@@ -149,20 +153,6 @@ def test_add_crea_el_dia_en_su_lugar_entre_los_del_mas_nuevo_al_mas_viejo() -> N
         "## Lunes 7 de septiembre\n- (08:00) r\n\n---\n(lo que el autor escriba al final)\n"
     ), "un día más viejo que todos va antes del cierre del archivo"
 
-
-def test_add_conserva_el_callout_de_pendientes_del_dia() -> None:
-    con_callout = AHORA.replace(
-        "## Lunes 7 de septiembre\n",
-        "## Lunes 7 de septiembre\n> [!todo] Pendientes del día\n> - llamar\n",
-    )
-    texto = add(con_callout, ["- (10:00) r"], dia="Lunes 7 de septiembre")
-    assert (
-        "## Lunes 7 de septiembre\n> [!todo] Pendientes del día\n> - llamar\n\n- (10:00) r"
-        in texto
-    )
-
-
-def test_add_crea_un_dia_fuera_del_rango_y_rechaza_si_no_hay_rango() -> None:
     texto = add(AHORA, ["- (10:00) r"], dia="Martes 22 de septiembre")
     assert texto.index("## Martes 22 de septiembre") < texto.index(
         "## Domingo 13 de septiembre"
