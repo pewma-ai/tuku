@@ -18,8 +18,9 @@ from tuku.resultado import Resultado
 PERSONAL = "[personal](ambitos/personal/personal.md)"
 
 
-def test_rechaza_fuera_de_un_vault_y_nombra_que_falta(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+def test_exige_un_vault_y_lo_nombra_salvo_para_el_lint_de_una_nota(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     for argv in (
         ["doctor"],
@@ -34,10 +35,6 @@ def test_rechaza_fuera_de_un_vault_y_nombra_que_falta(
         assert "AHORA.md" in err and "--vault" in err, "no dice qué falta ni qué hacer"
     assert list(tmp_path.iterdir()) == []
 
-
-def test_note_lint_de_un_archivo_suelto_no_exige_vault(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
     nota = tmp_path / "nota.md"
     nota.write_text("# Nota\n\ncuerpo\n\n## Ver además\n\n", encoding="utf-8")
     assert main(["doctor", "note", str(nota), "--vault", str(tmp_path)]) in (EXITO, RECHAZO)

@@ -42,8 +42,6 @@ def test_renombrar_enlaces_cambia_solo_el_nombre_entero() -> None:
         1,
     )
 
-
-def test_renombrar_enlaces_sin_nada_que_cambiar() -> None:
     assert renombrar_enlaces("[[a]]", "a", "a") == ("[[a]]", 0)
     assert renombrar_enlaces("", "a", "b") == ("", 0)
     assert renombrar_enlaces("[[a]]", "", "b") == ("[[a]]", 0)

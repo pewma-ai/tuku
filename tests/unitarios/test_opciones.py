@@ -12,7 +12,7 @@ from tuku.cli import USO, main
 from tuku.cli.opciones import Momento, momento_con_hora, momento_futuro, momento_pasado
 
 
-def test_at_acepta_fecha_con_hora_solo_fecha_o_solo_hora_y_rechaza_el_resto() -> None:
+def test_at_y_due_aceptan_fecha_hora_o_ambas_y_due_mira_adelante() -> None:
     for valor, dia, hora in [
         ("2026-08-10 09:12", date(2026, 8, 10), "09:12"),
         ("2026-08-10 9:12", date(2026, 8, 10), "09:12"),
@@ -49,8 +49,6 @@ def test_at_acepta_fecha_con_hora_solo_fecha_o_solo_hora_y_rechaza_el_resto() ->
     with pytest.raises(argparse.ArgumentTypeError):
         momento_con_hora("2026-08-10")
 
-
-def test_due_con_solo_hora_es_la_proxima_vez_que_llega_y_la_celda_de_vence() -> None:
     def celda(valor: str) -> str:
         return momento_futuro(valor).con_reloj(AHORA).celda()
 

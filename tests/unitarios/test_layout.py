@@ -26,7 +26,7 @@ FILES = {
 }
 
 
-def test_cada_archivo_va_a_la_carpeta_de_su_tipo_y_los_enlaces_lo_siguen() -> None:
+def test_cada_archivo_va_a_la_carpeta_de_su_tipo_y_lo_dudoso_se_queda() -> None:
     m = layout.plan_migration(FILES)
     assert m.moves == {
         "bitacoras/2026.md": "reportes/bitacoras/2026.md",
@@ -46,8 +46,6 @@ def test_cada_archivo_va_a_la_carpeta_de_su_tipo_y_los_enlaces_lo_siguen() -> No
     migrated = {m.moves.get(k, k): m.texts.get(m.moves.get(k, k), v) for k, v in FILES.items()}
     assert layout.plan_migration(migrated) == layout.Migration()
 
-
-def test_un_destino_distinto_o_un_archivo_sin_tipo_se_quedan() -> None:
     files = {
         "bitacoras/2026.md": "viejo\n",
         "reportes/bitacoras/2026.md": "otro\n",

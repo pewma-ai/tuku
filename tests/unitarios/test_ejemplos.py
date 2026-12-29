@@ -8,7 +8,7 @@ from tuku import cli
 from tuku.cli.ejemplos import EJEMPLOS
 
 
-def test_cada_ejemplo_es_una_invocacion_valida() -> None:
+def test_cada_ejemplo_es_una_invocacion_valida_de_un_comando_que_existe() -> None:
     parser = cli._construir_parser()
     for comando, lista in EJEMPLOS.items():
         for ejemplo in lista:
@@ -21,6 +21,4 @@ def test_cada_ejemplo_es_una_invocacion_valida() -> None:
                     f"el ejemplo no es una invocación válida: {ejemplo}"
                 ) from e
 
-
-def test_los_comandos_de_la_tabla_existen_en_el_cli() -> None:
     assert not [c for c in EJEMPLOS if c not in cli.comandos()]

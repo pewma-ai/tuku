@@ -42,7 +42,9 @@ def _cuerpo(args: argparse.Namespace) -> str:
 # --- En memoria: lo que decide argparse ---------------------------------------
 
 
-def test_las_opciones_llegan_con_su_tipo_en_los_tres_comandos() -> None:
+def test_las_opciones_llegan_con_su_tipo_y_tienen_una_sola_forma_en_ingles(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
     for comando in COMANDOS:
         args = _parsear(comando)
         assert (args.vault, args.scope, args.at) == (Path("."), None, Momento()), comando
@@ -65,9 +67,6 @@ def test_las_opciones_llegan_con_su_tipo_en_los_tres_comandos() -> None:
     sin = _parsear("todo open")
     assert (sin.due, sin.horizon) == (Momento(), None)
 
-
-def test_cada_opcion_tiene_una_sola_forma_en_ingles(capsys: pytest.CaptureFixture[str]) -> None:
-    """Sin alias en español: la sintaxis se estabiliza con un nombre por opción."""
     parser = cli._construir_parser()
     casos = (
         ("todo open --body x", "--cuerpo", "--ambito", "--cuando", "--vence", "--horizonte"),
