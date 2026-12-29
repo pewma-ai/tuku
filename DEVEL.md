@@ -26,7 +26,7 @@ Este repositorio tiene las dos partes de Tuku: el motor en Python ([`src/`](src)
 | [`instalar/`](instalar) | Los scripts de `curl` y PowerShell |
 | [`sitio/`](sitio/construir.py) | El sitio: `docs/` más el libro de estilo y la guía de agentes. Menú en [`zensical.toml`](sitio/zensical.toml), aspecto según la [guía de PEWMA.AI](sitio/guia-de-estilo-pewma.md) y su [aplicación en Zensical](sitio/guia-de-estilo-zensical.md) |
 | [`tests/`](tests/README.md) | La verificación |
-| [`devel/`](devel/roadmap.md) | [Roadmap](devel/roadmap.md), entorno y [borradores](devel/borradores/README.md) de diseño |
+| [`devel/`](devel/borradores/README.md) | Entorno y [borradores](devel/borradores/README.md) de diseño |
 | [`corpus/`](corpus/README.md) | Dictados de referencia para pruebas |
 | `playground/` | Vaults efímeros de los tests, ignorados por git |
 

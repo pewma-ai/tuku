@@ -6,7 +6,7 @@ Lo que hay que hacer y no bloquea a nadie. Desde el 2026-12-13 Tuku se construye
 
 - **Mac, Windows y Linux.** La [instalación](docs/guias/instalar.md) está probada solo en macOS. Claude Code lee el `AGENTS.md` del vault desde la versión 2.1.277 y Codex lo lee de forma nativa. Falta decidir qué hacer con Gemini, que usa `GEMINI.md`.
 - **Probar la instalación y la actualización:** en Linux y Windows, y con las guías de [instalar](docs/guias/instalar.md) y [actualizar](docs/guias/actualizar.md) seguidas por un agente nuevo.
-- **Canal `stable`:** tag y paquete por versión, cuando exista la primera.
+- **Probar la entrevista** con alguien que sabe poco de computadores, con alguien apurado y en un vault recién instalado.
 
 ## Código
 
@@ -29,8 +29,8 @@ Lo que hay que hacer y no bloquea a nadie. Desde el 2026-12-13 Tuku se construye
 - **Pendientes que no son una ventana de días.** «Cuando esté en Santiago» es una condición, «el fin de semana» es una fecha y «próximo turno en el cerro» depende del ritmo del autor. Propuesta: `tuku` entiende solo fechas; el agente traduce el ritmo a un `--due` con lo que dice `CAPACIDAD.md`, y una condición es un horizonte propio que no vence nunca.
 - **`Creado` y las postergaciones:** si `esta semana` son 7 días desde `Creado` o hasta el domingo, y si postergar reinicia la cuenta (quizá la columna deba llamarse `Desde`).
 - **El comienzo de la semana:** lunes fijo o configurable.
-- **Sacar el foco de `AHORA.md`.** El foco es el plan del ciclo siguiente y va con el reporte (hito 2, [roadmap](devel/roadmap.md)). Hoy está en el template, en `ahora.py` y `regenerate.py` y en el libro de estilo. En el hito 1, `AHORA.md` arriba no lleva nada el primer día y solo la ventana de pendientes, declarada derivada, cuando los hay.
-- **Un comando que liste lo que el agente revisa al iniciar.** Los nombres que se repiten en 2 registros dentro de 7 días, con su ámbito actual, y lo registrado desde la última sesión (con un cursor, como el `updated` del [roadmap](devel/roadmap.md)). Contar es mecánico: con un modelo barato (agy) el agente no vio la repetición de «stock» que un modelo caro sí vio. El agente solo propone sobre esa lista.
+- **Sacar el foco de `AHORA.md`.** El foco es el plan del ciclo siguiente y va con el reporte. Hoy está en el template, en `ahora.py` y `regenerate.py` y en el libro de estilo. En el hito 1, `AHORA.md` arriba no lleva nada el primer día y solo la ventana de pendientes, declarada derivada, cuando los hay.
+- **Un comando que liste lo que el agente revisa al iniciar.** Los nombres que se repiten en 2 registros dentro de 7 días, con su ámbito actual, y lo registrado desde la última sesión (con un cursor, como el `updated` de las notas). Contar es mecánico: con un modelo barato (agy) el agente no vio la repetición de «stock» que un modelo caro sí vio. El agente solo propone sobre esa lista.
 - **El texto del ámbito `personal` dice «todo lo que no es trabajo».** Para Andrea, que mezcla casa y negocio, es falso. Propuesta: «lo que todavía no tiene frente propio», y una alarma que salte por un nombre propio ajeno o por un nombre que se repite.
 - **`AHORA.md` canónico con copias derivadas.** El glosario dice las dos cosas. Decidir si la ventana vive en una región marcada o en un archivo aparte.
 

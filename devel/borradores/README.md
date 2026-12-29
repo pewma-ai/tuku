@@ -4,7 +4,7 @@ title: "Borradores"
 description: "Índice de los diseños que todavía se piensan y de la lista única de decisiones abiertas."
 status: "vigente"
 Created: "2026-11-02"
-Updated: "2026-12-27"
+Updated: "2026-12-29"
 ---
 
 # borradores
@@ -15,8 +15,7 @@ Cada borrador lleva en su front matter el `status` (borrador, en evaluación, en
 
 | Documento | Qué explora |
 | --- | --- |
-| [agentes.md](agentes.md) | Lo que falta del equipo de agentes: despacho autónomo, seguridad y cuidado de sus archivos |
-| [entrevista.md](entrevista.md) | La entrevista inicial: qué se pregunta, dónde se guarda y cómo se conversa |
+| [agentes.md](agentes.md) | El equipo de agentes: cómo debería funcionar, cómo funciona hoy y su historia |
 | [reenfoque-grafo.md](reenfoque-grafo.md) | El vault como grafo: nodos gratis, `AHORA.md` con vistas IA, ventanas coherentes con el ámbito |
 | [deuda-cli.md](deuda-cli.md) | Ayuda, docstrings y libro que no calzan con el código, y lo prometido sin implementar |
 
@@ -24,7 +23,6 @@ Cada borrador lleva en su front matter el `status` (borrador, en evaluación, en
 
 Es la única lista de lo que el diseño no decide todavía.
 
-- **Quién abre las cadencias de evento** ([deuda-cli.md](deuda-cli.md#por-implementar)): `tuku agents day` o el agente.
 - **El código dentro del vault:**
   - **Limpieza de `~/.tuku/`:** cuándo se borran los originales y los entornos que ningún vault usa.
 - **El equipo de agentes** ([agentes.md](agentes.md)):
@@ -39,5 +37,4 @@ Es la única lista de lo que el diseño no decide todavía.
   - **Las vistas redactadas por IA en `AHORA.md`** (Plan, Compromisos, Último mes): lo que entró fueron recuadros deterministas. Falta decidir si los párrafos siguen siendo la meta.
   - **Foco u objetivos:** `x-tuku-focus` cubre hoy lo que iba a ser `## Objetivos`. Falta decidir si la sección en prosa sigue en el diseño.
 - **Instalación:**
-  - **La entrevista inicial** ([entrevista.md](entrevista.md)): la estrategia está escrita y se decide simulándola con el autor.
   - **El agente en cada sistema:** cómo se configura en Mac, Windows y Linux ([TODO.md](../../TODO.md#instalación-y-entorno)).
