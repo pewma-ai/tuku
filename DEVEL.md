@@ -31,12 +31,18 @@ Este repositorio tiene las dos partes de Tuku: el motor en Python ([`src/`](src)
 
 ## Cómo se construye
 
-Desde el 2026-12-13 Tuku se construye desde el uso: el autor traspasa su vault a tuku-jpgil, dicta las reglas que descubre y este repositorio las incorpora. El [libro de estilo](template/vanilla/LIBRO-DE-ESTILO.md) dice qué se escribe en el vault, `tuku … -h` qué hace cada comando y [`docs/tuku.md`](docs/tuku.md) los resume: si no coinciden, vale la ayuda.
+Tuku se construye desde el uso, y es la forma recomendada de desarrollarlo:
+
+1. Instala Tuku y trabaja con él.
+2. Cuando veas algo que quieres cambiar, cámbialo en el `tuku/` de tu vault. `tuku doctor src` lista lo que cambiaste en el código.
+3. Con el cambio probado en el uso, crea desde ahí el [issue](https://github.com/pewma-ai/tuku/issues).
+
+Este repositorio incorpora el cambio y llega a los demás vaults cuando se actualizan. El [libro de estilo](template/vanilla/LIBRO-DE-ESTILO.md) dice qué se escribe en el vault, `tuku … -h` qué hace cada comando y [`docs/tuku.md`](docs/tuku.md) los resume: si no coinciden, vale la ayuda.
 
 - **El tutorial guía:** una capacidad nueva parte del capítulo que se le promete al autor, que es su test de integración. Primero lo determinista, lo simple y el caso feliz.
 - **Idempotencia:** la segunda corrida de una operación da un delta vacío.
 
-Lo anterior a esa fecha está en el tag `pre-tuku-jpg`, con un checkout en `../tuku-pre-jpg/`. Se lee para sacar ideas, no se sigue:
+Lo anterior al 2026-12-13 está en el tag `pre-tuku-jpg`, con un checkout en `../tuku-pre-jpg/`. Se lee para sacar ideas, no se sigue:
 
 ```bash
 git worktree add --detach ../tuku-pre-jpg pre-tuku-jpg
@@ -48,7 +54,7 @@ git worktree add --detach ../tuku-pre-jpg pre-tuku-jpg
 
 - **Un push a `devel` publica** el canal `unstable` y el [sitio](.github/workflows/sitio.yml). Tras el push el trabajo está terminado, sin esperar la publicación. En `main` corre además el [workflow de pruebas](.github/workflows/pruebas.yml).
 - **La versión es la de `pyproject.toml`,** hoy `0.1.0`, sin tag. Al instalar se le suma la huella del contenido (`0.1.0+h1a2b3c4d`), que muestra `tuku --version`.
-- **`template/`, `docs/` y `src/` son producto:** llegan a cada vault, también a `tuku-jpgil`, cuando se actualiza.
+- **`template/`, `docs/` y `src/` son producto:** llegan a cada vault cuando se actualiza.
 - **Un archivo nuevo con datos del autor** se agrega a `AUTHOR_DATA` en [`update.py`](src/tuku/update.py).
 
 ## Vaults de simulación

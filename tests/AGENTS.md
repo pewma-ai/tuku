@@ -5,7 +5,7 @@ Las capas, sus límites y cómo se corre la suite están en [`README.md`](README
 ## Lenguaje
 
 - Un capítulo y su test dicen **qué verifican**, nada más. Concisos, directos, sin voseo.
-- **Sin historia:** nada de "antes era", "se fundió", "venía del", fechas de cambios ni tests borrados. La historia va en la sesión de `../../work_sessions/` y en el commit.
+- **Sin historia:** nada de "antes era", "se fundió", "venía del", fechas de cambios ni tests borrados. La historia va en el commit y, si existe `../../work_sessions/`, en su sesión.
 - **Sin justificar de más:** una sección "Por qué existe" o "Qué prueba, y qué no" sobra si los pasos ya lo dicen. Se deja una nota solo si sin ella el test no se entiende.
 - **El docstring de módulo no repite el `.md`:** qué afirma, en una a tres líneas, y cómo se corre.
 - **Un docstring de test** solo cuando la aserción no se explica sola.
