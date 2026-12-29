@@ -16,6 +16,10 @@ ERES programador y arquitecto senior con sentido común; ver algo extraño: **re
 - **Respuesta:** breve, con enlace al archivo y resultado concreto; sin repetir lo escrito en él.
 - **Disculpas:** solo con contenido.
 
+## Límites
+- **Siempre:** al anotar en `### Cambiado` o `### Corregido` del [CHANGELOG](CHANGELOG.md), informar al autor la sección y el número de versión que saldrá ([regla](DEVEL.md#qué-va-en-el-changelog)).
+- **Nunca:** publicar sin haber dicho antes ese número.
+
 ## Desarrollo
 - **Antes de desarrollar:** leer [`DEVEL.md`](DEVEL.md).
 - **Antes de publicar, liberar o tocar la versión de `pyproject.toml` o `main`:** leer [`RELEASING.md`](RELEASING.md).
