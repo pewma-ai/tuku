@@ -25,7 +25,7 @@ from tuku.init import tuku_home
 from tuku.resultado import Resultado
 
 #: The same source the installer downloads; `TUKU_ORIGEN` replaces it in both.
-ORIGIN = "https://github.com/pewma-ai/tuku/archive/refs/heads/devel.tar.gz"
+ORIGIN = "https://github.com/pewma-ai/tuku/archive/refs/heads/main.tar.gz"
 GUIDE = "docs/guias/actualizar.md"
 #: What the launcher sets to run the vault's code; the new package must not see it.
 _OF_THE_VAULT = (

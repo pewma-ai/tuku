@@ -1,12 +1,12 @@
-# Trae Tuku (canal unstable: el estado actual de la rama devel) a .\tuku-instalador\.
+# Trae Tuku (la versión publicada, en la rama main) a .\tuku-instalador\.
 # No instala nada: después un agente sigue la guía.
 #
-#   irm https://raw.githubusercontent.com/pewma-ai/tuku/devel/instalar/instalar.ps1 | iex
+#   irm https://raw.githubusercontent.com/pewma-ai/tuku/main/instalar/instalar.ps1 | iex
 
 & {
     $ErrorActionPreference = 'Stop'
     $origen = if ($env:TUKU_ORIGEN) { $env:TUKU_ORIGEN } else {
-        'https://github.com/pewma-ai/tuku/archive/refs/heads/devel.tar.gz'
+        'https://github.com/pewma-ai/tuku/archive/refs/heads/main.tar.gz'
     }
     $destino = 'tuku-instalador'
 

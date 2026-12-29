@@ -77,7 +77,7 @@ Los términos de Tuku, con una línea para cada uno. El formato de cada cosa est
 | **`tuku`** | El comando, la capa determinista. Es dueño de la forma, nunca del juicio. |
 | **Lanzador** | El `tuku` del PATH: ejecuta el código del vault en que se está. |
 | **Original** | La copia intacta de la versión instalada, en `~/.tuku/originales/`. |
-| **Canal** | De dónde se descarga Tuku. `unstable` es la rama `devel`. |
+| **Canal** | De dónde se descarga Tuku. La versión publicada es la rama `main`, de la que bajan el instalador y `tuku update`; `unstable` es la rama `devel`, con lo que está en desarrollo. |
 | **Equivalente manual** | Cómo hacer con un editor lo que hace un comando. Lo dice su ayuda. |
 | **Asistente** | El agente que conversa con el autor y lanza al resto: conserje, reportero, estratega, escribiente y cuñado. |
 | **Ronda** | El día del conserje: `tuku agents day`, cadencias y tareas. |

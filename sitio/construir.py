@@ -19,7 +19,7 @@ from pathlib import Path
 SITE = Path(__file__).resolve().parent
 ROOT = SITE.parent
 PAGES = SITE / "_build" / "docs"
-TEMPLATE = "https://github.com/pewma-ai/tuku/blob/devel/template/vanilla/"
+TEMPLATE = "https://github.com/pewma-ai/tuku/blob/main/template/vanilla/"
 
 #: Pages every vault receives, published too. Their links point into the vault.
 FROM_TEMPLATE = {

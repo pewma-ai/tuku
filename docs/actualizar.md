@@ -11,7 +11,7 @@ Actualiza Tuku.
 Si responde que no sabe cómo, tu vault es anterior a este comando. Pídele esto, una sola vez:
 
 ```text
-Actualiza Tuku siguiendo https://raw.githubusercontent.com/pewma-ai/tuku/devel/docs/guias/actualizar.md
+Actualiza Tuku siguiendo https://raw.githubusercontent.com/pewma-ai/tuku/main/docs/guias/actualizar.md
 ```
 
 Antes de escribir, el agente guarda una copia de cada archivo que cambia y te dice dónde quedó. Al terminar, abre una sesión nueva en tu vault.

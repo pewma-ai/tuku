@@ -105,3 +105,17 @@ def test_install_keeps_the_files_the_folder_already_has(tmp_path: Path) -> None:
 
     assert file.read_text("utf-8") == "mío"
     assert (tmp_path / "v" / "AHORA.md").is_file()
+
+
+@pytest.mark.parametrize(
+    ("declared", "expected"),
+    [
+        ("0.1.0", "0.1.0"),
+        ("0.2.0.dev0", "0.2.0.dev0+h0b8ea179"),
+        ("0.2.0.dev0+hanterior", "0.2.0.dev0+h0b8ea179"),
+    ],
+)
+def test_only_a_development_version_carries_the_fingerprint(
+    declared: str, expected: str
+) -> None:
+    assert install.installed_version(declared, "0b8ea179ffff") == expected

@@ -15,13 +15,13 @@ Le pegas una frase a tu agente y él hace la instalación: revisa tu equipo, te 
 2. Pega esta frase:
 
     ```text
-    Corre «curl -fsSL https://raw.githubusercontent.com/pewma-ai/tuku/devel/instalar/instalar.sh | sh» en esta carpeta. Después lee tuku-instalador/docs/guias/instalar.md y sigue esa guía conmigo.
+    Corre «curl -fsSL https://raw.githubusercontent.com/pewma-ai/tuku/main/instalar/instalar.sh | sh» en esta carpeta. Después lee tuku-instalador/docs/guias/instalar.md y sigue esa guía conmigo.
     ```
 
     En Windows, pega esta otra:
 
     ```text
-    Corre en PowerShell «irm https://raw.githubusercontent.com/pewma-ai/tuku/devel/instalar/instalar.ps1 | iex» en esta carpeta. Después lee tuku-instalador/docs/guias/instalar.md y sigue esa guía conmigo.
+    Corre en PowerShell «irm https://raw.githubusercontent.com/pewma-ai/tuku/main/instalar/instalar.ps1 | iex» en esta carpeta. Después lee tuku-instalador/docs/guias/instalar.md y sigue esa guía conmigo.
     ```
 
 3. Lee el plan que te muestra: primero en simple y después el detalle de cada cambio en tu equipo. Contesta que sí, o di qué cambiarías.

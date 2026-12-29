@@ -50,7 +50,7 @@ Cada hecho queda indexado por **cuándo** pasó, **sobre qué** es y **qué conc
 | `index.md` y `log.md` | Qué hay en el vault, en formato OKF |
 | `tuku/` | Los agentes con sus skills, el código, la documentación y las pruebas |
 
-El vault recién instalado se puede ver en [GitHub](https://github.com/pewma-ai/tuku/tree/devel/template/vanilla).
+El vault recién instalado se puede ver en [GitHub](https://github.com/pewma-ai/tuku/tree/main/template/vanilla).
 
 ## El equipo de agentes
 
@@ -65,4 +65,4 @@ Por defecto te habla el asistente. A los demás los llamas por su nombre, como e
 | 🪶 Escribiente | Notas, personas, ideas y búsquedas en la web |
 | 🛠️ Cuñado | Los favores que tú le enseñes (skills personales) |
 
-Si activas su trabajo automático, el equipo trabaja mientras tienes la conversación abierta, con sus propias [cadencias](https://github.com/pewma-ai/tuku/blob/devel/template/vanilla/tuku/agents/CADENCIAS_AGENTES.md). De fábrica los períodos son `semana laboral` y `fin de semana`, `AHORA.md` guarda dos semanas y muestra siete días de pendientes. Todo eso se cambia en los `Valores` del libro de estilo.
+Si activas su trabajo automático, el equipo trabaja mientras tienes la conversación abierta, con sus propias [cadencias](https://github.com/pewma-ai/tuku/blob/main/template/vanilla/tuku/agents/CADENCIAS_AGENTES.md). De fábrica los períodos son `semana laboral` y `fin de semana`, `AHORA.md` guarda dos semanas y muestra siete días de pendientes. Todo eso se cambia en los `Valores` del libro de estilo.

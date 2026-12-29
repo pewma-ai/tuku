@@ -24,6 +24,19 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.2
+      # DEVEL.md, «Versiones»: lo que llega a main lleva un número nuevo y sin `.dev`.
+      - name: versión publicable
+        if: github.ref == 'refs/heads/main' || github.base_ref == 'main'
+        run: |
+          version=$(python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
+          case "$version" in
+            *.dev*) echo "::error::$version es de desarrollo: quita .dev de pyproject.toml"; exit 1 ;;
+          esac
+          git fetch -q --tags
+          tagged=$(git rev-list -n1 "v$version" 2>/dev/null || true)
+          if [ -n "$tagged" ] && [ "$tagged" != "$GITHUB_SHA" ]; then
+            echo "::error::$version ya se publicó: sube la versión en pyproject.toml"; exit 1
+          fi
       - run: uv sync --extra dev
       - run: uv run ruff check .
       - run: uv run ruff format --check .

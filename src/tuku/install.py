@@ -56,9 +56,20 @@ def delivered_package(tmp: Path) -> Path:
         return _PAQUETE.parents[2]
     from tuku import _dist
 
-    base = version_de_tuku().split("+")[0]
     probe = _dist.build(tmp / "probe", version="0", lock=False)
-    return _dist.build(tmp / "paquete", version=f"{base}+h{huella(probe)[:8]}")
+    version = installed_version(version_de_tuku(), huella(probe))
+    return _dist.build(tmp / "paquete", version=version)
+
+
+def installed_version(declared: str, fingerprint: str) -> str:
+    """The version a vault gets: a release keeps its number, a `.devN` adds its content.
+
+    `tuku update` and the originals tell two trees apart only by this string.
+    """
+    base = declared.split("+")[0]
+    if re.search(r"\.dev\d+$", base):
+        return f"{base}+h{fingerprint[:8]}"
+    return base
 
 
 def keep_original(package: Path) -> Path:

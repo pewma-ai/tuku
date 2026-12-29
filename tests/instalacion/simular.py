@@ -183,8 +183,8 @@ def package(root: Path, *, published: bool) -> None:
     """The version under test: the tarball the installer downloads, and a copy to read."""
     target = root / SOURCE
     if published:
-        subprocess.run(["git", "fetch", "-q", "origin", "devel"], cwd=REPO, check=True)
-        archive = ["git", "archive", "--prefix=tuku/", "-o", str(target), "origin/devel"]
+        subprocess.run(["git", "fetch", "-q", "origin", "main"], cwd=REPO, check=True)
+        archive = ["git", "archive", "--prefix=tuku/", "-o", str(target), "origin/main"]
         subprocess.run(archive, cwd=REPO, check=True)
     else:
         names = subprocess.run(
@@ -361,7 +361,7 @@ def main(argv: list[str] | None = None) -> int:
     sub = commands.add_parser("correr", help="una simulación completa")
     sub.add_argument("--perfil", choices=sorted(personas.PROFILES))
     sub.add_argument("--semilla", type=int)
-    sub.add_argument("--publicado", action="store_true", help="instala lo publicado en devel")
+    sub.add_argument("--publicado", action="store_true", help="instala lo publicado en main")
     args = parser.parse_args(argv)
     if args.command == "listar":
         for key, value in personas.PROFILES.items():

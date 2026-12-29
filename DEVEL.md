@@ -46,11 +46,28 @@ Este repositorio incorpora el cambio y llega a los demás vaults cuando se actua
 
 [`_dist.py`](src/tuku/_dist.py) junta `template/vanilla/` con `tuku/`, [`install.py`](src/tuku/install.py) crea el vault y su [lanzador](src/tuku/launcher.py), [`update.py`](src/tuku/update.py) actualiza sin pisar lo del autor y [`doctor.py`](src/tuku/doctor.py) revisa. El agente sigue las guías de [instalar](docs/guias/instalar.md) y [actualizar](docs/guias/actualizar.md).
 
-- **El sitio se publica solo desde `main`,** con [su workflow](.github/workflows/sitio.yml). En `main` corre además el [workflow de pruebas](.github/workflows/pruebas.yml). Tras el push el trabajo está terminado, sin esperar la publicación.
-- **Un push a `devel` llega a quien instala o actualiza:** hoy el instalador y `tuku update` bajan de esa rama, el canal `unstable`.
-- **La versión es la de `pyproject.toml`,** hoy `0.1.0`, sin tag. Al instalar se le suma la huella del contenido (`0.1.0+h1a2b3c4d`), que muestra `tuku --version`.
+- **`main` es lo publicado:** de ella bajan el instalador y `tuku update`, y desde ella se publica el [sitio](.github/workflows/sitio.yml) y corre el [workflow de pruebas](.github/workflows/pruebas.yml). Tras el push el trabajo está terminado, sin esperar la publicación.
+- **`devel` es el desarrollo:** un cambio llega a todos cuando pasa a `main`. Antes se prueba con la [versión unstable](#instalar-la-versión-unstable).
+- **La versión es la de `pyproject.toml`,** y cambiarla sigue [una disciplina](#versiones-y-publicación).
 - **`template/`, `docs/` y `src/` son producto:** llegan a cada vault cuando se actualiza.
 - **Un archivo nuevo con datos del autor** se agrega a `AUTHOR_DATA` en [`update.py`](src/tuku/update.py).
+
+## Versiones y publicación
+
+`tuku update` distingue dos entregas solo por su versión: con el mismo número responde «ya está en la versión» aunque el contenido cambie.
+
+| En `pyproject.toml` | Cuándo | `tuku --version` |
+| --- | --- | --- |
+| `0.2.0.dev0` | En `devel`, mientras se desarrolla | `tuku 0.2.0.dev0+h0b8ea179`, con la huella del contenido |
+| `0.2.0` | En el commit que se publica en `main` | `tuku 0.2.0` |
+
+Para publicar:
+
+1. En `devel`, quita `.dev0` de la versión y fecha su entrada en el [CHANGELOG](CHANGELOG.md).
+2. Avanza `main` hasta ese commit y crea el tag y el release `vX.Y.Z`.
+3. Enseguida, en `devel`, sube a la siguiente versión con `.dev0`.
+
+Todo cambio en `devel` posterior a un commit sin `.dev0` lo agrega de vuelta. El [workflow de pruebas](.github/workflows/pruebas.yml) rechaza en `main` una versión con `.dev` o ya publicada.
 
 ## Instalar la versión unstable
 
@@ -74,7 +91,7 @@ Un vault que ya existe se pasa a `devel` desde su carpeta:
 tuku update --from https://github.com/pewma-ai/tuku/archive/refs/heads/devel.tar.gz
 ```
 
-Muestra la diferencia sin escribir en el vault y nombra la guía que sigue el agente; `tuku update --apply` la aplica.
+Muestra la diferencia sin escribir en el vault y nombra la guía que sigue el agente; `tuku update --apply` la aplica. Sin `--from`, `tuku update` baja de `main`.
 
 ## Vaults de simulación
 

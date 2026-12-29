@@ -1,12 +1,12 @@
 #!/bin/sh
-# Trae Tuku (canal unstable: el estado actual de la rama devel) a ./tuku-instalador/.
+# Trae Tuku (la versión publicada, en la rama main) a ./tuku-instalador/.
 # No instala nada: después un agente sigue la guía.
 #
-#   curl -fsSL https://raw.githubusercontent.com/pewma-ai/tuku/devel/instalar/instalar.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/pewma-ai/tuku/main/instalar/instalar.sh | sh
 
 main() {
     set -eu
-    origen="${TUKU_ORIGEN:-https://github.com/pewma-ai/tuku/archive/refs/heads/devel.tar.gz}"
+    origen="${TUKU_ORIGEN:-https://github.com/pewma-ai/tuku/archive/refs/heads/main.tar.gz}"
     destino="tuku-instalador"
 
     if [ -e "$destino" ]; then
