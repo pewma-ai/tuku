@@ -2,10 +2,17 @@
 
 from __future__ import annotations
 
+import contextlib
+import io
 import json
+import subprocess
 import sys
+import traceback
+import warnings
 from datetime import datetime, timedelta
 from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
 
 import pytest
 
@@ -73,8 +80,58 @@ class Clock:
         self.now += timedelta(seconds=seconds)
 
 
-def work(vault: Path, *scripts: str) -> tuple[Clock, int]:
-    """Runs the worker; session N runs `scripts[N]` (the last one repeats)."""
+class InProcess:
+    """Stands in for `Popen`: runs a `python -c` session here, without a new interpreter."""
+
+    def __init__(self, argv: list[str], **options: Any) -> None:
+        log = io.TextIOWrapper(options["stdout"], encoding="utf-8", write_through=True)
+        with (
+            pytest.MonkeyPatch.context() as patch,
+            warnings.catch_warnings(),
+            contextlib.redirect_stdout(log),
+            contextlib.redirect_stderr(log),
+        ):
+            # A script may leave a file for the interpreter to close when it exits.
+            warnings.simplefilter("ignore", ResourceWarning)
+            patch.chdir(options["cwd"])
+            patch.setenv(auto.RUN_VAR, options["env"][auto.RUN_VAR])
+            self.code = self._run(argv[2])
+            if sys.stdout is not log:
+                sys.stdout.close()
+        log.detach()
+
+    @staticmethod
+    def _run(script: str) -> int:
+        try:
+            exec(script, {"__name__": "__main__"})
+        except SystemExit as end:
+            if isinstance(end.code, str):
+                print(end.code, file=sys.stderr)
+                return 1
+            return end.code if isinstance(end.code, int) else 0
+        except Exception:
+            traceback.print_exc()
+            return 1
+        return 0
+
+    def wait(self, timeout: float | None = None) -> int:
+        return self.code
+
+
+IN_PROCESS = SimpleNamespace(
+    Popen=InProcess,
+    run=subprocess.run,
+    DEVNULL=subprocess.DEVNULL,
+    STDOUT=subprocess.STDOUT,
+    TimeoutExpired=subprocess.TimeoutExpired,
+)
+
+
+def work(vault: Path, *scripts: str, real: bool = False) -> tuple[Clock, int]:
+    """Runs the worker; session N runs `scripts[N]` (the last one repeats).
+
+    With `real`, each session is a process of its own.
+    """
     clock = Clock()
     opened: list[str] = []
 
@@ -82,7 +139,10 @@ def work(vault: Path, *scripts: str) -> tuple[Clock, int]:
         opened.append(scripts[min(len(opened), len(scripts) - 1)])
         return [sys.executable, "-c", f"V={str(vault)!r};{opened[-1]}"]
 
-    auto.Worker(vault, clock, sleep=clock.sleep, build=build).run()
+    with pytest.MonkeyPatch.context() as patch:
+        if not real:
+            patch.setattr(auto, "subprocess", IN_PROCESS)
+        auto.Worker(vault, clock, sleep=clock.sleep, build=build).run()
     return clock, len(opened)
 
 
@@ -116,7 +176,7 @@ def test_one_session_does_the_work_of_every_agent_in_order(vault: Path) -> None:
     write_tasks(vault, OTHER, ROW)
     post(vault, "- (2026-08-12 08:30, 🔭 → 🧹) revisa el radar")
     said = f"import sys; sys.stdout=open(V+'/said','w');{ALL}"
-    clock, opened = work(vault, said)
+    clock, opened = work(vault, said, real=True)
     assert (tasks(vault), opened, clock.slept) == ([], 1, [])
     text = (vault / "said").read_text("utf-8")
     parts = [
