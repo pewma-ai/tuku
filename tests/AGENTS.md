@@ -13,4 +13,4 @@
 - **Unicidad:** cada test afirma algo que ningún otro; fundir los solapados.
 - **Determinista:** en [`unitarios/`](unitarios) (funciones puras, parsers, regex, validaciones), con caso nominal, vacío y malformado.
 - **Capítulo del tutorial:** probar solo lo que ve quien invoca `tuku`: códigos de salida, archivos y delta.
-- **Capítulo con agente:** partir del vault que dejó un paso determinista o el capítulo anterior; nunca de cero.
+- **Capítulo con agente:** partir del vault que [`estados.py`](tutorial/scripts/estados.py) arma para ese capítulo, sin modelo; correr suelto.
