@@ -53,7 +53,7 @@ def table(*rows: str) -> str:
     return core.EMPTY_TASKS + "\n".join(rows) + "\n"
 
 
-def test_due_at_reads_an_explicit_time_and_gives_a_bare_date_the_start_of_the_day() -> None:
+def test_due_at_reads_dates_and_times_and_rejects_the_unreadable() -> None:
     bare_date = core.Task("abierta", "2026-09-05", "conserje", 0, "sin hora")
     assert bare_date.due_at(START) == NOW.replace(hour=6)
     assert bare_date.due_at(time(8, 30)) == datetime(2026, 9, 5, 8, 30)
@@ -61,8 +61,6 @@ def test_due_at_reads_an_explicit_time_and_gives_a_bare_date_the_start_of_the_da
         START
     ) == datetime(2026, 9, 5, 8, 30)
 
-
-def test_due_at_rejects_unreadable_dates_and_times() -> None:
     for due in ("ayer", "2026-02-30", "2026-09-05 6:00", "2026-09-05 25:00"):
         assert core.Task("abierta", due, "conserje", 0, "mal").due_at(START) is None
 
@@ -93,7 +91,7 @@ def test_due_rows_only_returns_open_rows_whose_instant_has_arrived() -> None:
     ]
 
 
-def test_claim_and_release_transition_only_their_agent_and_are_idempotent() -> None:
+def test_claim_and_release_with_and_without_skill() -> None:
     tasks = table(
         "| abierta | 2026-09-05 06:00 | conserje | 0 | tomar |",
         "| abierta | 2026-09-05 06:00 | asistente | 0 | de otro agente |",
@@ -119,6 +117,25 @@ def test_claim_and_release_transition_only_their_agent_and_are_idempotent() -> N
         ("futura", "abierta"),
     ]
     assert core.release(released, level="conserje") == (released, 0)
+
+    tasks = (
+        core.EMPTY_TASKS
+        + "| abierta  | 2026-09-05 06:00 | conserje  | 0 | `ronda-del-dia` |  |\n"
+        + "| abierta  | 2026-09-05 07:00 | estratega | 0 | `plan`          | descanso |\n"
+    )
+    rows = core.parse_tasks(tasks)
+    assert [(r.level, r.skill, r.detail, r.summary) for r in rows] == [
+        ("conserje", "`ronda-del-dia`", "", "`ronda-del-dia`"),
+        ("estratega", "`plan`", "descanso", "`plan`: descanso"),
+    ]
+    claimed, count = core.claim(
+        tasks, level="conserje", now=datetime(2026, 9, 5, 8, 0), day_starts=START
+    )
+    assert count == 1
+    assert core.parse_tasks(claimed)[0].state == "en curso"
+    released, count = core.release(claimed, level="conserje")
+    assert count == 1
+    assert core.parse_tasks(released)[0].state == "abierta"
 
 
 # --------------------------------------------------------------------------- log
@@ -149,27 +166,6 @@ def test_the_cursor_is_read_added_and_replaced() -> None:
     assert bare == '---\ntype: "Agent Log"\n---\n\n**Último día procesado:** 2026-09-05\n'
 
 
-def test_six_column_tasks_with_skill_are_parsed_claimed_and_released() -> None:
-    tasks = (
-        core.EMPTY_TASKS
-        + "| abierta  | 2026-09-05 06:00 | conserje  | 0 | `ronda-del-dia` |  |\n"
-        + "| abierta  | 2026-09-05 07:00 | estratega | 0 | `plan`          | descanso |\n"
-    )
-    rows = core.parse_tasks(tasks)
-    assert [(r.level, r.skill, r.detail, r.summary) for r in rows] == [
-        ("conserje", "`ronda-del-dia`", "", "`ronda-del-dia`"),
-        ("estratega", "`plan`", "descanso", "`plan`: descanso"),
-    ]
-    claimed, count = core.claim(
-        tasks, level="conserje", now=datetime(2026, 9, 5, 8, 0), day_starts=START
-    )
-    assert count == 1
-    assert core.parse_tasks(claimed)[0].state == "en curso"
-    released, count = core.release(claimed, level="conserje")
-    assert count == 1
-    assert core.parse_tasks(released)[0].state == "abierta"
-
-
 # ---------------------------------------------------------------------- the tick
 
 
@@ -189,13 +185,11 @@ def run(
     )
 
 
-def test_before_the_hour_the_day_has_not_started_and_nothing_is_decided() -> None:
+def test_the_tick_waits_for_day_starts_and_is_idempotent() -> None:
     early = run(datetime(2026, 9, 5, 5, 59))
     assert isinstance(early, Resultado) and early.ok and "06:00" in early.mensaje
     assert isinstance(run(datetime(2026, 9, 5, 6, 0)), Change)
 
-
-def test_the_tick_opens_logs_moves_cursor_and_is_idempotent() -> None:
     plan = run(NOW)
     assert isinstance(plan, Change)
     assert plan.regenerate == ("AHORA.md", "PENDIENTES.md")

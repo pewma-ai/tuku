@@ -41,15 +41,11 @@ def log_of(vault: Path) -> str:
     return (vault / agentic_core.LOG_FILE).read_text("utf-8")
 
 
-def test_init_seeds_the_corner_and_the_doctor_accepts_it(vault: Path) -> None:
+def test_the_tick_logs_the_day_once_and_creates_the_corner_when_missing(vault: Path) -> None:
     assert (vault / "tuku" / "agents" / "TAREAS.md").is_file()
     assert (vault / "tuku" / "agents" / "BITACORA.md").is_file()
     assert main(["doctor", "--vault", str(vault)], now=AHORA) == EXITO
 
-
-def test_the_tick_opens_the_pending_logs_it_and_leaves_no_trace_the_second_time(
-    vault: Path,
-) -> None:
     now = datetime(2026, 9, 5, 6, 0)
     result = agentic.day_in_vault(vault, now=now)
     assert result.ok and "día 2026-09-05 procesado" in result.mensaje
@@ -62,8 +58,6 @@ def test_the_tick_opens_the_pending_logs_it_and_leaves_no_trace_the_second_time(
     assert again.ok and "ya estaba al día" in again.mensaje
     assert md_snapshot(vault) == before
 
-
-def test_the_tick_works_in_a_vault_without_the_corner_and_creates_it(vault: Path) -> None:
     for name in ("TAREAS.md", "BITACORA.md"):
         (vault / "tuku" / "agents" / name).unlink()
     assert agentic.day_in_vault(vault, now=datetime(2026, 9, 5, 6, 0)).ok
@@ -71,14 +65,12 @@ def test_the_tick_works_in_a_vault_without_the_corner_and_creates_it(vault: Path
     assert tasks_of(vault) == []
 
 
-def test_the_tick_reads_day_starts_from_the_book(vault: Path) -> None:
+def test_the_tick_and_a_task_without_hour_follow_day_starts(vault: Path) -> None:
     book = vault / "LIBRO-DE-ESTILO.md"
     book.write_text(book.read_text("utf-8").replace('"06:00"', '"08:00"'), encoding="utf-8")
     assert "no empieza" in agentic.day_in_vault(vault, now=datetime(2026, 9, 5, 7, 59)).mensaje
     assert "procesado" in agentic.day_in_vault(vault, now=datetime(2026, 9, 5, 8, 0)).mensaje
 
-
-def test_a_task_without_hour_falls_due_at_day_starts(vault: Path) -> None:
     book = vault / "LIBRO-DE-ESTILO.md"
     book.write_text(book.read_text("utf-8").replace('"06:00"', '"08:00"'), encoding="utf-8")
     write_tasks(vault, "| abierta | 2026-09-05 | conserje | 0 | revisar |")
@@ -136,7 +128,7 @@ def test_log_by_hand_writes_one_line_and_does_not_repeat_it(vault: Path) -> None
     assert "- (07:00) no pude abrir el portal" in log
 
 
-def test_due_groups_filters_and_returns_json_without_writing(vault: Path) -> None:
+def test_due_only_reads_and_take_and_release_apply_only_real_changes(vault: Path) -> None:
     write_tasks(
         vault,
         "| abierta | 2026-08-12 06:00 | conserje | 2 | revisar cadencias |",
@@ -162,8 +154,6 @@ def test_due_groups_filters_and_returns_json_without_writing(vault: Path) -> Non
     )
     assert md_snapshot(vault) == before
 
-
-def test_take_and_release_apply_only_real_changes(vault: Path) -> None:
     write_tasks(
         vault,
         "| abierta | 2026-08-12 06:00 | conserje | 0 | revisar cadencias |",

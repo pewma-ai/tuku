@@ -166,21 +166,10 @@ def test_calendar_emission_routes_events_and_free_text_to_agent_prompt() -> None
 # --------------------------------------------------------------- tareas de período
 
 
-def test_a_period_task_ends_its_detail_with_the_field_and_is_due_that_day() -> None:
-    text = tasks_with(("2026-10-10", "fin de semana", "iniciar el fin de semana"))
-    [task] = core.parse_tasks(text)
-    assert task.detail == "iniciar el fin de semana (período: fin de semana)"
-    assert (task.period, task.due, task.due_day()) == (
-        "fin de semana",
-        "2026-10-10",
-        date(2026, 10, 10),
-    )
-
-
 # --------------------------------------------------------------------- el tick
 
 
-def test_the_tick_applies_the_period_task_and_is_idempotent() -> None:
+def test_the_tick_applies_a_period_task_once_and_starts_the_chain() -> None:
     tasks = tasks_with(("2026-10-10", "fin de semana", "iniciar el fin de semana"))
     first = files_of(day(SAT, ahora=ahora_with("semana laboral"), tasks=tasks))
     assert period.read(first["AHORA.md"]) == "fin de semana"
@@ -193,6 +182,23 @@ def test_the_tick_applies_the_period_task_and_is_idempotent() -> None:
     assert again.files[core.TASKS_FILE] == first[core.TASKS_FILE]
     assert again.files[core.LOG_FILE] == first[core.LOG_FILE]
     assert "ya estaba al día" in again.message
+
+    text = tasks_with(("2026-10-10", "fin de semana", "iniciar el fin de semana"))
+    [task] = core.parse_tasks(text)
+    assert task.detail == "iniciar el fin de semana (período: fin de semana)"
+    assert (task.period, task.due, task.due_day()) == (
+        "fin de semana",
+        "2026-10-10",
+        date(2026, 10, 10),
+    )
+
+    empty = files_of(day(SAT, ahora=ahora_with(None)))
+    assert core.parse_tasks(empty[core.TASKS_FILE]) == []
+    assert "AHORA.md" not in empty
+    tasks = tasks_with(("2026-10-10", "fin de semana", "iniciar el fin de semana"))
+    started = files_of(day(SAT, ahora=ahora_with(None), tasks=tasks))
+    assert period.read(started["AHORA.md"]) == "fin de semana"
+    assert "período: fin de semana desde 2026-10-10\n" in started[core.LOG_FILE]
 
 
 def test_tick_keeps_period_without_transition_and_opens_no_tasks() -> None:
@@ -226,16 +232,6 @@ def test_tick_keeps_period_without_transition_and_opens_no_tasks() -> None:
         "volver (período: semana laboral)"
     ]
     assert "AHORA.md" not in future
-
-
-def test_vault_without_period_gets_no_decision_until_a_task_starts_the_chain() -> None:
-    empty = files_of(day(SAT, ahora=ahora_with(None)))
-    assert core.parse_tasks(empty[core.TASKS_FILE]) == []
-    assert "AHORA.md" not in empty
-    tasks = tasks_with(("2026-10-10", "fin de semana", "iniciar el fin de semana"))
-    started = files_of(day(SAT, ahora=ahora_with(None), tasks=tasks))
-    assert period.read(started["AHORA.md"]) == "fin de semana"
-    assert "período: fin de semana desde 2026-10-10\n" in started[core.LOG_FILE]
 
 
 def test_latest_due_period_task_wins_and_missed_task_applies_from_its_day() -> None:
@@ -286,7 +282,7 @@ def test_a_period_the_book_no_longer_declares_blocks_its_task_and_logs_it() -> N
 # ------------------------------------------------------------ cadencias de evento
 
 
-def test_entering_a_period_emits_its_events_once_and_ignores_other_periods() -> None:
+def test_entering_a_period_emits_its_events_once_and_never_in_the_past() -> None:
     texts = {EVENTS_PATH: EVENTS}
     scopes = {EVENTS_PATH: "personal"}
     other_state, other_emission, _ = cadence.plan_events(
@@ -335,8 +331,6 @@ def test_entering_a_period_emits_its_events_once_and_ignores_other_periods() -> 
     assert not again_emission.opened
     assert again_state.todo == first_state.todo
 
-
-def test_an_event_fired_late_is_never_due_in_the_past() -> None:
     after, emission, _ = cadence.plan_events(
         state(ahora_with("vacaciones")),
         {EVENTS_PATH: EVENTS},

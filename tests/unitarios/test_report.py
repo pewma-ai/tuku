@@ -129,15 +129,7 @@ def test_plan_chapter_and_build_write_the_plan_and_keep_what_the_agent_wrote() -
     assert "Otra cosa." not in again and again.rstrip().endswith("A mano.")
 
 
-def test_the_review_is_logged_once_it_opens() -> None:
-    text = core.review_plan_text("vacaciones", date(2026, 10, 10))
-    assert text == "revisar el plan del período vacaciones (desde 2026-10-10)"
-    log = f"- (08:40) abrí el pendiente «{text}» al escribir.\n"
-    assert core.logged_open(log, text) and not core.logged_open(None, text)
-    assert not core.logged_open(log, "revisar el plan del período otro (desde 2026-10-10)")
-
-
-def test_the_planner_opens_the_review_pending_and_logs_it() -> None:
+def test_the_planner_opens_the_review_pending_and_logs_it_once() -> None:
     state = State(
         Tree(
             Path(),
@@ -171,6 +163,12 @@ def test_the_planner_opens_the_review_pending_and_logs_it() -> None:
     )
     assert "abrí el pendiente" in change.files["tuku/agents/BITACORA.md"]
     assert "revisar la bodega" in change.files[next(iter(change.files))]
+
+    text = core.review_plan_text("vacaciones", date(2026, 10, 10))
+    assert text == "revisar el plan del período vacaciones (desde 2026-10-10)"
+    log = f"- (08:40) abrí el pendiente «{text}» al escribir.\n"
+    assert core.logged_open(log, text) and not core.logged_open(None, text)
+    assert not core.logged_open(log, "revisar el plan del período otro (desde 2026-10-10)")
 
 
 # ------------------------------------------------------------- over a vault
