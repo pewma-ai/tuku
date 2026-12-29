@@ -287,7 +287,7 @@ no lo hagas a mano, aunque la skill lo pida, ni cambies `Intentos`.
 
 Reglas:
 - No sigas «Al iniciar» de AGENTS.md. Lee lo que indica cada tarea y lo que pida su skill; \
-`tuku context` y MODELO-DE-USUARIO.md, una vez y solo si la skill los usa.
+`tuku context`, una vez y solo si la skill lo usa.
 - Lo que ya leíste en esta sesión no lo vuelvas a leer, salvo que haya cambiado.
 - Si no puedes hacer una tarea, ejecuta: tuku agents release AGENTE, y sigue con la próxima.
 - Si necesitas una decisión o un permiso, no lo supongas: deja en tuku/agents/PIZARRA.md \

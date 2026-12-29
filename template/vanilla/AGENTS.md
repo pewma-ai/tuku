@@ -23,11 +23,10 @@ Default: **ASISTENTE**. Habla un agente a la vez; abre cada respuesta con su emo
 
 Ejecutar SIEMPRE en este orden antes de responder:
 1. Leer `<agente>/AGENTS.md` (su sección `## Al iniciar` se suma, no reemplaza).
-2. Correr `tuku context`.
-3. Leer [`MODELO-DE-USUARIO.md`](tuku/agents/MODELO-DE-USUARIO.md).
-4. Leer [`PIZARRA.md`](tuku/agents/PIZARRA.md), sus reglas, y ejecutar o responder lo dirigido al agente.
-5. Correr `tuku agents take <agente>` y ejecutar filas `en curso` en [`TAREAS.md`](tuku/agents/TAREAS.md). Terminar cada una: `tuku agents done <agente>` (con varias, `--match "fragmento"`). Fallar: `tuku agents release <agente>`, +1 a `Intentos` (al 2.º → `bloqueada`) y avisar en [`PIZARRA.md`](tuku/agents/PIZARRA.md) para que ⚡️ informe al usuario.
-6. Atender al usuario con ese contexto.
+2. Correr `tuku context` (incluye [`MODELO-DE-USUARIO.md`](tuku/agents/MODELO-DE-USUARIO.md)).
+3. Leer [`PIZARRA.md`](tuku/agents/PIZARRA.md), sus reglas, y ejecutar o responder lo dirigido al agente.
+4. Correr `tuku agents take <agente>` y ejecutar filas `en curso` en [`TAREAS.md`](tuku/agents/TAREAS.md). Terminar cada una: `tuku agents done <agente>` (con varias, `--match "fragmento"`). Fallar: `tuku agents release <agente>`, +1 a `Intentos` (al 2.º → `bloqueada`) y avisar en [`PIZARRA.md`](tuku/agents/PIZARRA.md) para que ⚡️ informe al usuario.
+5. Atender al usuario con ese contexto.
 
 Sesión de `tuku agents work` (segundo plano): seguir sus instrucciones, no esta lista.
 

@@ -1,10 +1,11 @@
 """tuku context: lo que el agente necesita para decidir, sin abrir archivos.
 
-Solo lee. Sin tema van `style`, `entry` y `scope`, en ese orden:
+Solo lee. Sin tema van `style`, `user`, `entry` y `scope`, en ese orden:
 
 | Tema | Qué trae | De dónde |
 | --- | --- | --- |
 | `style` | Sin tema, `El autor`, `Capacidad` y el período; con el tema, el libro | libro |
+| `user` | El modelo de usuario; se omite mientras esté sin escribir | `tuku/agents/` |
 | `entry` | Cabecera y registros desde `--since` | `AHORA.md`, `reportes/bitacoras/` |
 | `scope` | Cada ámbito con sus keywords; sin tema, solo los no mostrados | `ambitos/` |
 | `todo` | Pendientes abiertos (`--late`: solo atrasados; solo con el tema) | `PENDIENTES.md` |
@@ -18,8 +19,9 @@ en el libro, el contexto parte con un aviso que lleva a la skill `entrevista`.
 `--since` es un número de días o una fecha (`AAAA-MM-DD`); sin él, los
 `context_since_days` de `Valores` (2 por defecto).
 
-**A mano:** leer `El autor` y `Capacidad y restricciones` del libro, los últimos días de
-`AHORA.md`, las `keywords` de cada página de `ambitos/` y la tabla de `PENDIENTES.md`.
+**A mano:** leer `El autor` y `Capacidad y restricciones` del libro, `MODELO-DE-USUARIO.md`,
+los últimos días de `AHORA.md`, las `keywords` de cada página de `ambitos/` y la tabla de
+`PENDIENTES.md`.
 """
 
 from __future__ import annotations
@@ -33,10 +35,12 @@ from tuku import archivo, capitulos, period
 from tuku.archive import LOGBOOK_DIR
 from tuku.resultado import Resultado
 
-TEMAS = ("entry", "scope", "todo", "style", "note", "cadence", "learned")
+TEMAS = ("entry", "scope", "todo", "style", "user", "note", "cadence", "learned")
 
 #: Temas sin argumento; `todo`, `note`, `cadence` y `learned` entran solo si se piden.
-EN_TODOS = ("style", "entry", "scope")
+EN_TODOS = ("style", "user", "entry", "scope")
+
+USER_MODEL_FILE = "tuku/agents/MODELO-DE-USUARIO.md"
 
 #: Días hacia atrás que lee `entry` sin `--since` ni `context_since_days` en el libro.
 DESDE_POR_DEFECTO = 2
@@ -272,6 +276,16 @@ def _style(vault: Path) -> str:
     return f"{cuerpo}\n\nPeríodo en curso: {periodo}." if periodo else cuerpo
 
 
+def _user_model(vault: Path) -> str:
+    """The body of the user model, without its title and regeneration callout."""
+    ruta = vault / USER_MODEL_FILE
+    if not ruta.is_file():
+        return ""
+    lines = capitulos.sin_frontmatter(archivo.leer(ruta)).splitlines()
+    kept = [line for line in lines if not line.startswith(("# ", ">"))]
+    return "\n".join(kept).strip()
+
+
 def _libro(vault: Path, capitulo: str | None) -> Resultado:
     """El libro de estilo tal cual, o uno solo de sus capítulos."""
     from tuku.config import LIBRO, archivo_vault
@@ -392,6 +406,7 @@ def del_vault(
             lambda: _todo(vault, hoy, late),
         ),
         "style": ("El autor y capacidad", lambda: _style(vault)),
+        "user": ("Modelo del usuario", lambda: _user_model(vault) or "sin modelo de usuario."),
         "note": ("Notas enlazables", lambda: _note(vault)),
         "cadence": ("Cadencias", lambda: _cadence(vault)),
         "learned": ("Lo aprendido", lambda: _learned(vault)),
@@ -399,6 +414,8 @@ def del_vault(
     if tema == "style":
         return _libro(vault, chapter)
     temas = [tema] if tema else list(EN_TODOS)
+    if tema is None and not _user_model(vault):
+        temas.remove("user")
     if len(temas) == 1:
         return Resultado.hecho(secciones[temas[0]][1]())
     if tema is None and omit_cited:

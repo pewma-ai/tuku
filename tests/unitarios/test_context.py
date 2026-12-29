@@ -248,3 +248,17 @@ def test_entry_day_returns_only_that_day_and_validates_usage(vault: Path) -> Non
     assert not context.del_vault(vault, "entry", now=AHORA, day="invalido").ok
     with pytest.raises(SystemExit):
         main(["context", "todo", "--day", "ayer", "--vault", str(vault)], now=AHORA)
+
+
+def test_user_model_is_part_of_the_context_once_written(vault: Path) -> None:
+    assert "# Modelo del usuario" not in context.del_vault(vault, now=AHORA).mensaje
+    assert context.del_vault(vault, "user", now=AHORA).mensaje == "sin modelo de usuario."
+
+    path = vault / context.USER_MODEL_FILE
+    path.write_text(
+        path.read_text(encoding="utf-8") + "\n**Rol:** vende insumos escolares.\n",
+        encoding="utf-8",
+    )
+    sin_tema = context.del_vault(vault, now=AHORA).mensaje
+    assert "# Modelo del usuario\n\n**Rol:** vende insumos escolares." in sin_tema
+    assert "Cómo regenerar" not in sin_tema

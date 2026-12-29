@@ -8,6 +8,10 @@ Los cambios de cada versión de Tuku. El formato sigue [Keep a Changelog](https:
 
 - `update_channel` en los `Valores` del libro de estilo: cada vault elige si `tuku update` sigue la versión publicada (`main`) o la de desarrollo (`devel`).
 
+### Cambiado
+
+- `tuku context` entrega también el modelo de usuario (`tuku context user`), que antes el agente leía aparte.
+
 ## [0.1.0] - 2026-12-29
 
 Primera versión.
