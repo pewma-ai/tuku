@@ -83,7 +83,8 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         description=(
             "Una nota es una idea que vale más allá de un día, en `notas/`, cerrada con `## "
             "Ver además`. Estos comandos crean notas registrándolas en la bitácora, las "
-            "renombran sin romper sus links y revisan su estructura."
+            "renombran y archivan sin romper sus links. Su estructura la revisa "
+            "`tuku doctor note`."
         ),
     )
     note_v = note_p.add_subparsers(dest="verb", required=True)
@@ -120,7 +121,7 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         metavar="NOMBRE",
         help=(
             "otro nombre con que se nombra la nota (repetible, o varios separados por coma); "
-            "agrega `aliases` al frontmatter, y `tuku context note` los ofrece al agente"
+            "agrega `aliases` al frontmatter"
         ),
     )
     note_create_p.add_argument(

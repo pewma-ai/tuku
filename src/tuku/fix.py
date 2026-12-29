@@ -6,7 +6,7 @@ es una línea y código 0; con hallazgos que `tuku` no puede resolver, sale por
 `stdout` con código 1, listo para pasárselo a un agente que arregle con el
 libro del vault.
 
-Verificar y reparar son operaciones distintas (`spec/cli.md`): el doctor informa
+Verificar y reparar son operaciones distintas: el doctor informa
 y este módulo escribe. Cada tema tiene su `fix`, y un hallazgo del tema nombra
 `tuku fix TEMA` como corrección.
 
@@ -17,7 +17,7 @@ ser un agente, y esas decisiones no son suyas.
 
 **Qué lee y escribe:** todos los `.md` del vault, incluidos los ciclos cerrados
 de `reportes/bitacoras/`: convertir un link cambia el formato sin agregar enlaces, así
-que repara y no enriquece el pasado (`spec/ambitos.md`). Escribe solo los
+que repara y no enriquece el pasado. Escribe solo los
 archivos que cambian, y les conserva la fecha de modificación, porque una
 conversión de forma no es una edición del autor.
 **A mano:** buscar cada `[[nombre]]` y reemplazarlo por `[nombre](ruta/hasta/nombre.md)`,

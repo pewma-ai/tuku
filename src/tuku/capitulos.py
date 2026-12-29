@@ -1,6 +1,6 @@
 """Chapters of the style book: `##` headings with at most one table.
 
-`spec/vault.md` ("El libro de estilo") fixes the contract the commands read: a
+The style book fixes the contract the commands read: a
 chapter is a `##` section, and it holds at most one table, so a command asks for
 a chapter by name and takes its only table. Headings and rows inside a code
 fence are examples, not structure, and are skipped.

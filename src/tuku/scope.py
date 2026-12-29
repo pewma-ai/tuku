@@ -1,7 +1,7 @@
 """tuku scope create / tuku doctor scope: el árbol de ámbitos.
 
 Versión mínima. Lo que distingue a cada
-nodo de `ambitos/` es qué carga, no dónde está (`spec/ambitos.md`):
+nodo de `ambitos/` es qué carga, no dónde está:
 
 | Rol | Cómo se reconoce |
 | --- | --- |
@@ -192,7 +192,7 @@ def crear(
 ) -> Path:
     """Crea el ámbito `name` en la carpeta `padre`, o bajo `ambitos/`. Idempotente.
 
-    Si ya existe no toca nada: `spec/ambitos.md` no admite dos ámbitos con el
+    Si ya existe no toca nada: no se admiten dos ámbitos con el
     mismo nombre, y volver a crearlo no es un error del autor. Las `palabras`
     son las `keywords` de la página nueva; el nombre no va en la lista, porque ya es
     el de la carpeta. `today` fecha la sección de actividad and the `generated`
@@ -1249,8 +1249,8 @@ def _aviso_de_palabra(palabra: str, duenos: Sequence[str], de: str | None = None
 def avisos_de_keywords(vault: Path, nombre: str, palabras: Sequence[str]) -> tuple[str, ...]:
     """Un aviso por cada una de `palabras` que ya nombra a otro ámbito distinto de `nombre`.
 
-    Avisa y no rechaza: una palabra compartida puede ser a propósito
-    (`spec/ambitos.md`), y `tuku doctor scope` la vuelve a nombrar como pregunta.
+    Avisa y no rechaza: una palabra compartida puede ser a propósito, y
+    `tuku doctor scope` la vuelve a nombrar como pregunta.
     """
     claves = _claves_de(vault)
     avisos = []
@@ -1537,7 +1537,7 @@ def mover_en_vault(
     Un ámbito movido cambia de ruta, y la ruta está en cada link que lo nombra,
     en los links de sus propios archivos hacia afuera y en la transclusión de su
     página. Se recalculan todos, también en las bitácoras cerradas: reparar un
-    link que dejaría de resolver no es enriquecer el pasado (`spec/ambitos.md`).
+    link que dejaría de resolver no es enriquecer el pasado.
 
     **Se rechaza antes de tocar nada:** un ámbito o un padre que no existen, un
     padre que cuelga del propio ámbito, un destino ocupado o una tabla de

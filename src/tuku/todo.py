@@ -1,12 +1,12 @@
 """tuku todo open / tuku todo close: las dos consecuencias deterministas.
 
-`**Pendiente:** ~~texto~~ explicación` cierra (`spec/bitacora.md`). El cuerpo es
+`**Pendiente:** ~~texto~~ explicación` cierra. El cuerpo es
 el mismo texto en la fila de `PENDIENTES.md` y en el registro de cierre. **Abrir
 es copiar a la tabla, cerrar es encontrar y borrar.** Ninguna de las dos
 interpreta nada, y por eso este paso no necesita LLM.
 
-`PENDIENTES.md` es fuente de verdad y no se regenera desde las bitácoras
-(`spec/pendientes.md`, regla 7): un reconciliador borraría los pendientes
+`PENDIENTES.md` es fuente de verdad y no se regenera desde las bitácoras: un
+reconciliador borraría los pendientes
 abiertos en semanas ya archivadas que `AHORA.md` ya no menciona. La idempotencia
 se paga a mano: abrir comprueba que la fila no esté, cerrar que la pareja exista.
 
@@ -159,7 +159,7 @@ def avisos_de_plazo(
     """Lo raro de un vencimiento, que no lo impide: ya pasó, o es anterior a la promesa.
 
     Registrar algo que ya venció es legítimo ("se me pasó pagar la luz"), y
-    estar atrasado se calcula (`spec/pendientes.md`): el pendiente se abre y el
+    estar atrasado se calcula: el pendiente se abre y el
     comando alerta.
     """
     if not due:
@@ -303,13 +303,13 @@ def abrir_en_vault(
 
     Regenerar es parte de abrir: si la vista quedara para un segundo comando, el
     pendiente existiría sin aparecer en su día, que es la falla silenciosa que
-    `spec/pendientes.md` persigue. `regenerar=False` es la escotilla del lote,
+    más cuesta notar. `regenerar=False` es la escotilla del lote,
     que regenera una sola vez al final. Con `batch=True`, además omite regenerar
     las vistas.
 
     `day` y `hour` son cuándo se prometió y `due`, para cuándo es, como se
-    escribe en la columna `Vence`: `AAAA-MM-DD` o `AAAA-MM-DD HH:MM`
-    (`spec/pendientes.md`). Un `day` posterior a HOY (el de `now`) se rechaza: el
+    escribe en la columna `Vence`: `AAAA-MM-DD` o `AAAA-MM-DD HH:MM`.
+    Un `day` posterior a HOY (el de `now`) se rechaza: el
     registro de algo que todavía no se dijo no existe, y la fecha del pendiente va
     en `due`. `Creado` lleva el día de `--at` (`now` si falta) y no se modifica
     después. Con `due`, el horizonte es `con fecha`; sin ninguno de los dos, el

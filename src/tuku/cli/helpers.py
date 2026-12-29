@@ -11,7 +11,7 @@ from typing import Any
 from tuku.resultado import Resultado
 
 #: Códigos de salida. Son contrato con quien invoca, persona o agente, y están
-#: fijados en `spec/cli.md`. El 2 queda reservado a argparse, que lo emite ante
+#: fijados en `docs/tuku.md`. El 2 queda reservado a argparse, que lo emite ante
 #: una invocación mal formada: ningún comando puede devolverlo por otra causa,
 #: o quien invoca no puede distinguir "me equivoqué al escribir el comando" de
 #: "el comando se negó".

@@ -141,7 +141,7 @@ def rutas(vault: Path) -> dict[str, str]:
     Es lo que `link` necesita para componer el enlace a un ámbito anidado con
     su ruta completa: la página del ámbito, el archivo de una actividad, o la
     carpeta de una categoría. Si dos nombres chocan manda el primero en orden,
-    y `spec/ambitos.md` no admite que choquen.
+    y no se admite que choquen.
     """
     return dict(read_tree(vault).paths)
 

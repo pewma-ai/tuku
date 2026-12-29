@@ -1,7 +1,7 @@
 """tuku doctor entry: revisa los registros de `AHORA.md` y reporta. Nunca escribe.
 
 Las dos ontologías de
-`spec/bitacora.md` se tratan distinto en la misma zona de la línea:
+registro se tratan distinto en la misma zona de la línea:
 
 - **Cerrada, de Tuku** (`**Pendiente:**`, `**cadencia**`): estricta.
   Una marca que solo difiere en mayúsculas o en una letra es un error, porque
@@ -11,7 +11,7 @@ Las dos ontologías de
   que rechaza vocabulario nuevo impide que la organización emerja.
 
 **Qué lee y escribe:** lee `AHORA.md` y las clasificaciones del libro de estilo. **No escribe.**
-Verificar y corregir son operaciones distintas (`spec/cli.md`).
+Verificar y corregir son operaciones distintas.
 **A mano:** leer los registros comparando las marcas contra el libro
 de estilo.
 """
@@ -24,7 +24,7 @@ from dataclasses import dataclass
 from tuku import ahora as _ahora
 from tuku import link
 
-#: La ontología cerrada, tal como `spec/bitacora.md` la fija. Crece solo cuando
+#: La ontología cerrada, tal como el libro de estilo la fija. Crece solo cuando
 #: Tuku incorpora una consecuencia nueva, nunca por uso del autor.
 CERRADA = ("**Pendiente:**", "**cadencia**")
 
@@ -37,7 +37,7 @@ PREGUNTA = "pregunta"
 
 @dataclass(frozen=True)
 class Hallazgo:
-    """Un hallazgo del lint. `correccion` no es opcional: `spec/cli.md` exige
+    """Un hallazgo del lint. `correccion` no es opcional: `docs/tuku.md` exige
     que toda salida nombre el defecto y qué hacer con él."""
 
     linea: int
@@ -74,7 +74,7 @@ def lint(ahora: str, *, abiertos: list[str]) -> list[Hallazgo]:
         if linea.startswith("## "):
             continue
 
-        # Un registro sin hora es válido en un día pasado (`spec/bitacora.md`).
+        # Un registro sin hora es válido en un día pasado.
         if not (_HORA.match(linea) or (en_dia and linea.startswith("- "))):
             continue
 

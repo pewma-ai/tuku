@@ -1,21 +1,21 @@
-"""The core of `assistant`: the tasks table, the assistant's log and the daily tick, as text.
+"""The core of the agents' work: the tasks table, the agents' log and the daily tick, as text.
 
-Pure functions from text to text: they read no disk and no clock. `assistant` holds the
+Pure functions from text to text: they read no disk and no clock. `agentic` holds the
 use cases that read the vault, call these planners and hand the `Change` to `plan.apply`.
 
-The assistant's corner is `tuku/agents/`:
+The agents' corner is `tuku/agents/`:
 
-- `TAREAS.md`: its work plan, one table with the columns `Estado`, `Vence`, `Nivel`,
-  `Intentos` and `Detalle`. A done task leaves the table and stays in the log.
-- `BITACORA.md`: what ran, when, and what failed or surprised it, one `## AAAA-MM-DD`
+- `TAREAS.md`: their work plan, one table with the columns `Estado`, `Vence`, `Agente`,
+  `Intentos`, `Skill` and `Detalle`. A done task leaves the table and stays in the log.
+- `BITACORA.md`: what ran, when, and what failed or surprised them, one `## AAAA-MM-DD`
   section per day. `- [ ]` marks what needs the author until he ticks it. A visible
-  cursor, `**Último día procesado:** AAAA-MM-DD`, tells where the tick stopped.
+  cursor, `**Último día procesado:** AAAA-MM-DD`, tells the last day the tick ran.
+- `PIZARRA.md`: the notices; the tick prunes the old ones.
 
-**The tick** (`plan_day`) processes today and nothing before it: it runs the cadence
-emission, logs what the emission opened or left waiting, and moves the cursor. If the
-cursor is two or more days behind (Tuku slept), the days in between are not emitted: the
-log says how many did not run and a task asks how much to catch up. Without a cursor
-(the first run) nothing is behind.
+**The tick** (`plan_day`, `tuku agents day`) applies the period, prunes the log and the
+board, moves the cursor, asks to regenerate `AHORA.md` and `PENDIENTES.md`, and reports
+what is wrong in `TAREAS.md`. It emits no cadence: the event ones are opened by `agentic`
+when a period is entered, and the calendar ones by `tuku agents cadences`.
 
 **The periods.** A task whose `Detalle` ends with `(período: descanso)` is a period task,
 due the day the period starts. The tick applies the latest one due today or before: it
@@ -25,8 +25,8 @@ period task the weekly rhythm of the book rules (`period_starts`: `semana labora
 Monday); a vault without one keeps yesterday's period. The days nobody opened the vault are
 replayed, so the log says when each period began. `plan_switch` writes the period tasks.
 
-**What it reads and writes:** `tuku/agents/TAREAS.md` and `tuku/agents/BITACORA.md`, `AHORA.md`
-(its `period`) and what the cadence emission touches. **By hand:** add or delete a row of
+**What it reads and writes:** `tuku/agents/TAREAS.md`, `tuku/agents/BITACORA.md`,
+`tuku/agents/PIZARRA.md` and `AHORA.md` (its `period`). **By hand:** add or delete a row of
 the table, write the line of the log under its day, and set the cursor.
 """
 
@@ -85,9 +85,6 @@ description: "Qué hizo el equipo de agentes, cuándo, y lo que falló o lo sorp
 
 **Último día procesado:** nunca
 """
-
-CATCH_UP_TASK = "preguntar cuánto ponerse al día"
-DECIDE_PERIOD_TASK = "decidir el período de hoy"
 
 #: Failed attempts after which a task is blocked and waits for the author.
 MAX_ATTEMPTS = 2

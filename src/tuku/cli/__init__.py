@@ -2,7 +2,7 @@
 
 `tuku <noun> <verb>`, todo en inglés. La lógica no vive acá: cada comando llama
 a una función importable de `tuku/` y traduce su resultado a texto y a un código
-de salida. El contrato de esa traducción está en `spec/cli.md`.
+de salida. El contrato de esa traducción está en `docs/tuku.md`.
 """
 
 from __future__ import annotations

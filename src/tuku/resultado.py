@@ -7,7 +7,7 @@ salida.
 
 `Resultado` es la costura entre las dos. Un caso de uso devuelve si la operación
 procedió y qué hay que decir; [`cli/`](cli/__init__.py) traduce eso a texto y a un
-código de `spec/cli.md`. La consecuencia práctica es que la regla se puede
+código de `docs/tuku.md`. La consecuencia práctica es que la regla se puede
 probar sin capturar `stdout` ni montar un escenario completo:
 
     r = note.crear_con_constancia(vault, title="...", body="...")
@@ -51,7 +51,7 @@ class Resultado:
     def rechazo(cls, mensaje: str, *, error: bool = True) -> Resultado:
         """La operación se negó por el estado del vault.
 
-        `spec/cli.md` exige que el mensaje nombre el defecto **y** la corrección.
+        `docs/tuku.md` exige que el mensaje nombre el defecto **y** la corrección.
         Con `error=False` el rechazo se reporta por `stdout`, que es lo que hacen
         los lint: informan de lo que encontraron sin que sea un fallo de
         invocación.

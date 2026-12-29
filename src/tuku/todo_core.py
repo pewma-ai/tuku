@@ -2,7 +2,7 @@
 
 Funciones puras de texto a texto: no leen disco ni el reloj. `todo` las reexporta
 junto a los casos de uso `abrir_en_vault` y `cerrar_en_vault`, que son los que
-leen, escriben y regeneran (`spec/pendientes.md`).
+leen, escriben y regeneran.
 """
 
 from __future__ import annotations
@@ -60,8 +60,8 @@ DIAS_SEGUNDO_ESCALON = 14
 
 
 #: La escalera del template vanilla, y solo el punto de partida: los escalones
-#: son del autor y salen de `horizons` en los Valores del libro de estilo
-#: (`spec/pendientes.md`). Quien opera sobre un vault pasa la del autor con
+#: son del autor y salen de `horizons` en los Valores del libro de estilo.
+#: Quien opera sobre un vault pasa la del autor con
 #: `escalera_de`; esta queda como el valor por defecto de las funciones puras,
 #: que no leen disco.
 ESCALERA = (
@@ -336,7 +336,7 @@ def abrir(
 ) -> str:
     """Copia el cuerpo del registro como fila. Idempotente.
 
-    `spec/pendientes.md`: todo pendiente nuevo va a la tabla única de
+    Todo pendiente nuevo va a la tabla única de
     `PENDIENTES.md`, ordenado por escalón y por fecha.
 
     `created` es cuándo se prometió (`AAAA-MM-DD HH:MM` o `AAAA-MM-DD`) y queda
@@ -538,7 +538,7 @@ def sin_consecuencia(
 
 
 def duplicados(pendientes: str) -> list[str]:
-    """Detalles que aparecen en más de una fila. Regla 1 de `spec/pendientes.md`.
+    """Detalles que aparecen en más de una fila.
 
     Es lo que reporta `tuku doctor todo`: un pendiente está en exactamente una
     fila, siempre. La misma tarea en dos horizontes es el error que el vault

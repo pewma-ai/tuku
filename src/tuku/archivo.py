@@ -1,7 +1,7 @@
 """Leer y escribir archivos del vault sin pisar lo que otro programa cambió entretanto.
 
-El autor edita en Obsidian mientras un agente o un cron corre `tuku` (`spec/cli.md`,
-"Escribir con el vault abierto en otro editor"). Dentro de un intento, `leer` recuerda
+El autor edita en Obsidian mientras un agente o un cron corre `tuku` (escribir con el vault
+abierto en otro editor). Dentro de un intento, `leer` recuerda
 el texto que había y `escribir` reemplaza el archivo de una vez (un temporal y
 `os.replace`), solo si en disco sigue ese texto. Si cambió, levanta `Conflicto`, y
 `con_reintentos` vuelve a correr el comando entero: todo mutador es idempotente, así

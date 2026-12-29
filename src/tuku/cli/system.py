@@ -185,16 +185,17 @@ def registrar(
         description=(
             "Solo lee. `entry`: los registros desde `--since`, de `AHORA.md` y de las "
             "bitácoras de `reportes/bitacoras/` que cruza. `scope`: cada ámbito de "
-            "`ambitos/` con "
-            "su ruta y sus keywords. `todo`: los pendientes de `PENDIENTES.md`, con los "
-            "atrasados marcados (con `--late`, solo esos). `style`: `LIBRO-DE-ESTILO.md` "
-            "tal cual, o un capítulo con `--chapter`; sin tema, solo su capítulo `El autor`. "
-            "`note`: nada todavía, las notas no están en el libro. `cadence`: las cadencias "
-            "de todo `ambitos/`, cada una con su `CADENCIAS.md`. `learned`: las inferencias "
-            "de `tuku/agents/APRENDIDO.md`, cada una con su estado y los registros que la "
-            "sostienen; solo con el tema. Sin TEMA: `El autor`, "
-            "`entry`, `scope` y `todo`. Sin `--since`, los `context_since_days` del bloque "
-            "`Valores` del libro."
+            "`ambitos/`, sangrado bajo el que lo contiene, con sus keywords. `todo`: los "
+            "pendientes de `PENDIENTES.md`, con los atrasados marcados (con `--late`, solo "
+            "esos). `style`: `LIBRO-DE-ESTILO.md` tal cual, o un capítulo con `--chapter`; "
+            "sin tema, solo sus capítulos `El autor` y `Capacidad y restricciones`, más el "
+            "período en curso. `note`: nada todavía, las notas no están en el libro. "
+            "`cadence`: las cadencias de todo `ambitos/`, cada una con su `CADENCIAS.md`. "
+            "`learned`: las inferencias de `tuku/agents/APRENDIDO.md`, cada una con su "
+            "estado y los registros que la sostienen; solo con el tema. Sin TEMA: `style`, "
+            "`entry` y `scope`; los pendientes atrasados y los que vencen dentro de "
+            "`window_days` días llegan en el encabezado de `AHORA.md`, con `entry`. Sin "
+            "`--since`, los `context_since_days` del bloque `Valores` del libro."
         ),
     )
     context_p.add_argument(

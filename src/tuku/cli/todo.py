@@ -150,8 +150,8 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
                 "--batch",
                 action="store_true",
                 help=(
-                    "modo lote: solo escribe en PENDIENTES.md, sin registrar en AHORA.md "
-                    "ni regenerar vistas"
+                    "modo lote: solo escribe la fila en PENDIENTES.md, sin regenerar las "
+                    "vistas ni archivar; `todo open` nunca registra en AHORA.md"
                 ),
             )
 

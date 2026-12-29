@@ -1,7 +1,7 @@
 """tuku entry create: coloca líneas de bitácora ya formadas en su día.
 
 No interpreta ni reformatea: recibe
-líneas que ya cumplen `spec/bitacora.md` y las inserta bajo el encabezado del
+líneas que ya cumplen el capítulo Registro del libro y las inserta bajo el encabezado del
 día indicado, ordenadas por hora, sin reescribir ninguna que ya estuviera.
 
 **Qué lee y escribe:** solo `AHORA.md`. Si toca `PENDIENTES.md`, el corte de
@@ -924,7 +924,7 @@ def mover_en_vault(
     """Cambia el ámbito de un registro, en `AHORA.md` o en una bitácora.
 
     El caso de uso de `tuku entry move`. Sirve para lo escrito antes de abrir un
-    ámbito (`spec/ambitos.md`): el registro pasa al ámbito nuevo con su cuerpo
+    ámbito: el registro pasa al ámbito nuevo con su cuerpo
     intacto. Una bitácora admite la corrección. Si el registro es un
     pendiente abierto, su fila en `PENDIENTES.md` cambia de ámbito con él.
     """

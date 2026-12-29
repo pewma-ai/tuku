@@ -9,7 +9,7 @@ Solo lee. Sin tema van `style`, `entry` y `scope`, en ese orden:
 | `scope` | Cada ámbito con sus keywords; sin tema, solo los no mostrados | `ambitos/` |
 | `todo` | Pendientes abiertos (`--late`: solo atrasados; solo con el tema) | `PENDIENTES.md` |
 | `note` | Nada todavía: las notas no están en el libro (solo con el tema) | — |
-| `cadence` | Cadencias vivas y su origen (solo con el tema) | `tuku/agents/`, `ambitos/` |
+| `cadence` | Cadencias vivas y su origen (solo con el tema) | `ambitos/` |
 | `learned` | Inferencias del asistente con su evidencia (solo con el tema) | `tuku/agents/` |
 
 Sin tema, mientras `Quién soy`, `Mi ritmo` o `Cuánto intervienen` sigan como `(falta: …)`

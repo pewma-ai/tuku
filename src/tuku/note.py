@@ -2,7 +2,7 @@
 
 Versión mínima: crear una nota a petición y
 enlazarla. Las notas tipadas con plantilla y el destilado del histórico no
-entran acá (`spec/notas.md`).
+entran acá.
 
 Crear una nota **es un hecho de la vida del autor**, que la pidió, así que deja
 constancia en la bitácora. Mover un pendiente de escalón es un hecho del

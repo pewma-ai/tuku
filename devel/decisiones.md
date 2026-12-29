@@ -15,7 +15,7 @@ Diseño que todavía se está pensando. Nada de aquí es norma: el uso real lo m
 | --- | --- |
 | [agentes.md](agentes.md) | El equipo de agentes: cómo debería funcionar, cómo funciona hoy y su historia |
 | [grafo.md](grafo.md) | El vault como grafo, el objetivo final de Tuku |
-| [deuda-cli.md](deuda-cli.md) | Ayuda, docstrings y libro que no calzan con el código, y lo prometido sin implementar |
+| [deuda-cli.md](deuda-cli.md) | La validación del `type` y las incoherencias del CLI que esperan decisión |
 
 ## Decisiones abiertas
 

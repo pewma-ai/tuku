@@ -40,10 +40,10 @@ change is applied and the new period is the one named:
 The pending is due the day the period starts or, with a weekday, the first such weekday
 from the start on (the start itself counts), so within the first 7 days. `PERÍODO` must
 be in `periods` of the style book. An event is emitted once per entry, and never by
-`cadence emit`: the entry is applied once, so no cursor is needed.
+`tuku agents cadences`: the entry is applied once, so no cursor is needed.
 
-**What it reads and writes:** `CADENCIAS.md` of `tuku/agents/` and of every living scope
-(`ambitos/`, not `ARCHIVADOS`), `AHORA.md`, `PENDIENTES.md` and `reportes/bitacoras/`; it writes
+**What it reads and writes:** `CADENCIAS.md` of every living scope (`ambitos/`, not
+`ARCHIVADOS`), `AHORA.md`, `PENDIENTES.md` and `reportes/bitacoras/`; it writes
 those same files. **By hand:** open the pending with `tuku todo open --due` and write
 the date in `**Emitida hasta:**`.
 """
@@ -348,7 +348,7 @@ def plan_emit(
     now: datetime,
     periods: tuple[str, ...] = (),
 ) -> tuple[Change, Emission]:
-    """The change of `tuku agents cadence emit`, and what it opened and left blocked.
+    """The change of `tuku agents cadences`, and what it opened and left blocked.
 
     For each cadence with a calendar `Cuándo` and `Emite: pendiente con fecha`, every
     occurrence due today or later, opening up to `today + horizon` and after the cursor,

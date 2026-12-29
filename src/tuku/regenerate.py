@@ -16,7 +16,7 @@ Cada mutador termina en `rehacer`, que mira `DEPENDENCIAS` y rehace solo los
 temas que dependen de lo que tocó.
 
 **Las vistas de `PENDIENTES.md`.** `PENDIENTES.md` es fuente de verdad y nada más
-lo es (`spec/pendientes.md`).
+lo es.
 Todo lo que muestre un pendiente fuera de él es derivado, y se **regenera** en
 vez de repararse: regenerar es una función pura de la tabla contra su salida, y
 por eso correrlo dos veces da el mismo texto y sobre un vault cuadrado no
