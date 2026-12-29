@@ -6,6 +6,7 @@ Lo que hay que hacer y lo que falta decidir, que va marcado **Decidir:**. Se lee
 
 - **Probar la instalación y la actualización en Linux y Windows,** con las guías de [instalar](docs/guias/instalar.md) y [actualizar](docs/guias/actualizar.md) seguidas por un agente nuevo. Hoy están probadas solo en macOS.
 - **Decidir:** cuándo se borran los originales de `~/.tuku/originales/` que ningún vault usa. `tuku update` ya borra los respaldos antiguos y los entornos de vaults que no existen.
+- **Decidir: cuántos respaldos se conservan.** `tuku update --apply` deja los cinco últimos de cada vault, borra el resto sin preguntar y la [guía de actualizar](docs/guias/actualizar.md) no lo dice. Con varias actualizaciones seguidas, los cinco cubren apenas unas horas, y un vault puede no tener git. Propuesta del agente: conservar además todo lo de los últimos 30 días.
 
 ## Código
 
