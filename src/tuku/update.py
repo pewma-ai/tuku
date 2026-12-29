@@ -26,6 +26,7 @@ from pathlib import Path
 
 import yaml
 
+from tuku import renamed
 from tuku.init import original_dir, package_version, tuku_home
 from tuku.install import PaqueteInvalido, delivered_package, keep_original, write_launcher
 
@@ -123,6 +124,18 @@ def _read(root: Path | None, rel: str) -> bytes | None:
     return (root / rel).read_bytes()
 
 
+def _read_old(old: Path | None, rel: str) -> bytes | None:
+    """The installed original of `rel`, under the name its agent had then."""
+    content = _read(old, rel)
+    return content if content is not None else _read(old, renamed.former_path(rel))
+
+
+def _read_mine(vault: Path, rel: str) -> bytes | None:
+    """The vault's file, still under the former folder until the rename is applied."""
+    content = _read(vault, rel)
+    return content if content is not None else _read(vault, renamed.former_path(rel))
+
+
 def _write(target: Path, content: bytes) -> None:
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_bytes(content)
@@ -130,10 +143,11 @@ def _write(target: Path, content: bytes) -> None:
 
 def plan(old: Path | None, vault: Path, new: Path) -> list[Step]:
     """The steps to take `vault` to `new`. Files only the vault has are the author's."""
-    paths = product_files(new) | (product_files(old) if old else set())
+    paths = product_files(new)
+    paths |= {renamed.current_path(rel) for rel in product_files(old)} if old else set()
     steps = []
     for rel in sorted(paths):
-        action = classify(rel, _read(old, rel), _read(vault, rel), _read(new, rel))
+        action = classify(rel, _read_old(old, rel), _read_mine(vault, rel), _read(new, rel))
         if action is not None:
             steps.append(Step(rel, action))
     return steps
@@ -148,7 +162,8 @@ def apply(steps: list[Step], old: Path | None, vault: Path, new: Path, backup: P
         if mine is not None:
             _write(backup / "antes" / step.path, mine)
         if step.action is Action.MERGE:
-            for suffix, content in ((".original", _read(old, step.path)), (".nuevo", theirs)):
+            original = _read_old(old, step.path)
+            for suffix, content in ((".original", original), (".nuevo", theirs)):
                 if content is not None:
                     _write(backup / "conflictos" / f"{step.path}{suffix}", content)
         elif theirs is None:
@@ -249,16 +264,25 @@ def update(
             f"\naviso: falta el original de {current}; todo lo que difiere se fusiona "
             "y no se retira nada."
         )
+    backup = tuku_home() / "respaldos" / vault.name / f"{now:%Y-%m-%d_%H%M%S}"
+    moved: list[str] = []
+    if write:
+        backup.mkdir(parents=True)
+        moved = renamed.migrate(vault, new, backup)
+    else:
+        moved = [
+            f"Agente renombrado: {a} → {b}; al aplicar se mueven su carpeta, sus tareas, "
+            "sus marcas y sus enlaces."
+            for a, b in renamed.pending(vault, new)
+        ]
     steps = plan(old, vault, new)
-    text = f"{header}\n{report(steps)}"
+    text = "\n".join([header, *moved, report(steps)])
     if not write:
         if old is not None:
             text += (
                 f"\nPara comparar tú: el original instalado está en {old} y el nuevo en {kept}."
             )
         return f"{text}\nNo se escribió en el vault.", None
-    backup = tuku_home() / "respaldos" / vault.name / f"{now:%Y-%m-%d_%H%M%S}"
-    backup.mkdir(parents=True)
     apply(steps, old, vault, new, backup)
     make_logbooks(vault, new)
     remove_retired_agents(old, vault, new)

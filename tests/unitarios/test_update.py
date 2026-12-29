@@ -159,3 +159,25 @@ def test_a_renamed_agent_leaves_no_empty_folder_and_the_new_one_has_its_logbook(
     assert not (now_there / "escribiente").exists()
     assert mine.read_text("utf-8") == "mía"
     assert not (now_there / "reportero" / "skills").exists()
+
+
+def test_update_carries_the_authors_files_over_a_renamed_agent(tmp_path: Path) -> None:
+    vault = tmp_path / "v"
+    old = _dist.build(tmp_path / "old", version="1.0", lock=False)
+    new = _dist.build(tmp_path / "new", version="2.0", lock=False)
+    (old / "tuku" / "agents" / "reportero").rename(old / "tuku" / "agents" / "contralor")
+    install.install(vault, package=old, now=NOW)
+    agents = vault / "tuku" / "agents"
+    (agents / "contralor" / "bitacora" / "mia.md").write_text("mía", "utf-8")
+    _append(agents / "TAREAS.md", "| abierta | 2026-08-13 | contralor | 0 |  | consumo |\n")
+    _append(agents / "BITACORA.md", "- [b](contralor/bitacora/mia.md)\n")
+
+    text, backup = update.update(vault, write=True, now=NOW, package=new)
+
+    assert "contralor → reportero" in text and "0 por fusionar" in text
+    assert not (agents / "contralor").exists()
+    assert (agents / "reportero" / "bitacora" / "mia.md").read_text("utf-8") == "mía"
+    assert "| reportero | 0 |" in (agents / "TAREAS.md").read_text("utf-8")
+    assert "(reportero/bitacora/mia.md)" in (agents / "BITACORA.md").read_text("utf-8")
+    assert backup is not None
+    assert (backup / "antes" / "tuku" / "agents" / "TAREAS.md").is_file()
