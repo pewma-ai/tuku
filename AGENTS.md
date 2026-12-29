@@ -15,6 +15,7 @@ ERES un programador y arquitecto senior con fuerte sentido común, si ves algo e
 - Sin disculpas vacías.
 ## Desarrollo
 - Antes de cualquier tarea de desarrollo, leer [`DEVEL.md`](DEVEL.md)
+- Antes de publicar una versión, liberar, tocar la versión de `pyproject.toml` o la rama `main`, leer [`RELEASING.md`](RELEASING.md).
 - Si las instrucciones llegan dictadas (audio a texto), interpreta la intención sin pedir que se reformulen.
 ## Entorno del autor
 Aplica solo si existe lo que se nombra, fuera de este repositorio.
