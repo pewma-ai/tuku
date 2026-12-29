@@ -16,10 +16,6 @@ Lo que hay que hacer y lo que falta decidir, que va marcado **Decidir:**. Se lee
 - **Cada hallazgo de `doctor` debe bastarse solo.** `tuku` no llama a ningún modelo: el agente del vault arregla con la salida de `doctor` y el libro (`doctor stylebook` ya trae el texto de lo que falta). Revisar que cada hallazgo diga archivo, línea, qué está mal y cómo queda bien, y que el que remite a `tuku fix link` cuente que `fix` sin tema ya lo intentó.
 - **Decidir: `doctor stylebook` y las fechas.** Hoy avisa un capítulo con `#todo:` desde el primer día; si debe avisar solo «después de unos días de uso».
 
-## Agente
-
-- **Un comando que liste lo que el agente revisa al iniciar.** Los nombres que se repiten en 2 registros dentro de 7 días, con su ámbito actual, y lo registrado desde la última sesión (con un cursor, como el `updated` de las notas). Contar es mecánico: con un modelo barato (agy) el agente no vio la repetición de «stock» que un modelo caro sí vio. El agente solo propone sobre esa lista.
-
 ## Grafo
 
 El diseño está en [`devel/grafo.md`](devel/grafo.md).
