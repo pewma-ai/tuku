@@ -22,7 +22,7 @@ Desde la carpeta del vault:
 tuku update
 ```
 
-Baja la versión publicada a `~/.tuku/descarga/`, la compara sin escribir en el vault y nombra la guía nueva: sigue esa. Trae la última versión publicada de Tuku, la de la rama `main`. La versión publicada es la única que se usa, salvo que la persona dé una carpeta o una URL: `tuku update --from ORIGEN`.
+Baja Tuku a `~/.tuku/descarga/`, lo compara sin escribir en el vault y nombra la guía nueva: sigue esa. Trae la versión publicada, la de la rama `main`, o la de desarrollo si el libro del vault dice `update_channel: devel`. El canal y el origen los decide la persona: cambia `update_channel` o usa `tuku update --from ORIGEN` solo si lo pide.
 
 Si `tuku` no conoce `update`, crea tú una carpeta temporal fuera del vault, descarga en ella y compara desde ahí:
 

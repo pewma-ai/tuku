@@ -89,7 +89,9 @@ Un vault que ya existe se pasa a `devel` desde su carpeta:
 tuku update --from https://github.com/pewma-ai/tuku/archive/refs/heads/devel.tar.gz
 ```
 
-Muestra la diferencia sin escribir en el vault y nombra la guía que sigue el agente; `tuku update --apply` la aplica. Sin `--from`, `tuku update` baja de `main`.
+Muestra la diferencia sin escribir en el vault y nombra la guía que sigue el agente; `tuku update --apply` la aplica.
+
+Para que el vault siga siempre `devel`, pon `update_channel: devel` en los `Valores` de su libro de estilo. Sin `--from`, `tuku update` baja esa rama; sin la línea, `main`.
 
 ## Artefactos, libro y código
 

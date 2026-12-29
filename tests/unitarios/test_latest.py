@@ -65,3 +65,61 @@ def test_update_that_cannot_download_runs_nothing(tmp_path: Path, runs: Runs) ->
 
     assert not said.ok and "no se pudo bajar" in said.mensaje
     assert not runs
+
+
+def _book(vault: Path, values: str) -> Path:
+    vault.mkdir(parents=True, exist_ok=True)
+    book = f"## Valores\n\n```yaml\n{values}\n```\n"
+    (vault / "LIBRO-DE-ESTILO.md").write_text(book, "utf-8")
+    return vault
+
+
+@pytest.mark.parametrize(
+    ("values", "origin_env", "branch"),
+    [
+        ("window_days: 7", None, "main"),
+        ("update_channel: devel", None, "devel"),
+        ("update_channel: devel", "file:///elsewhere.tar.gz", None),
+    ],
+)
+def test_the_origin_is_tuku_origen_or_the_channel_of_the_book(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    runs: Runs,
+    values: str,
+    origin_env: str | None,
+    branch: str | None,
+) -> None:
+    monkeypatch.delenv("TUKU_ORIGEN", raising=False)
+    if origin_env:
+        monkeypatch.setenv("TUKU_ORIGEN", origin_env)
+    asked: list[str] = []
+    monkeypatch.setattr(latest, "download", lambda origin, target: asked.append(origin))
+    tuku_home().mkdir(parents=True, exist_ok=True)
+
+    latest.update(_book(tmp_path / "vault", values), apply=False)
+
+    assert asked == [latest.BRANCH.format(branch) if branch else origin_env]
+
+
+def test_a_misspelled_channel_downloads_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, runs: Runs
+) -> None:
+    monkeypatch.delenv("TUKU_ORIGEN", raising=False)
+
+    said = latest.update(_book(tmp_path / "vault", "update_channel: dvel"), apply=False)
+
+    assert not said.ok and "`update_channel` debe ser" in said.mensaje
+    assert not runs
+
+
+def test_apply_refuses_the_download_compared_for_another_vault(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, runs: Runs
+) -> None:
+    monkeypatch.setenv("TUKU_ORIGEN", _tarball(tmp_path))
+    latest.update(tmp_path / "one", apply=False)
+
+    said = latest.update(tmp_path / "two", apply=True)
+
+    assert not said.ok and str((tmp_path / "one").resolve()) in said.mensaje
+    assert len(runs) == 1

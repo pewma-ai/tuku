@@ -115,11 +115,12 @@ def registrar(
 ) -> dict[tuple[str, str | None], Handler]:
     update_p = sub.add_parser(
         "update",
-        help="actualiza Tuku en el vault con la versión publicada",
+        help="actualiza Tuku en el vault con la versión de su canal",
         description=(
-            "Baja la versión publicada a `~/.tuku/descarga/` y la compara con el vault sin "
-            "escribir en él; con `--apply` aplica lo que no choca, con respaldo, usando esa "
-            "misma descarga. Dice qué guía seguir."
+            "Baja Tuku a `~/.tuku/descarga/` y lo compara con el vault sin escribir en él; "
+            "con `--apply` aplica lo que no choca, con respaldo, usando esa misma descarga. "
+            "Dice qué guía seguir. Baja la rama de `update_channel`, en los `Valores` del "
+            "libro: `main`, la publicada, o `devel`; `TUKU_ORIGEN` y `--from` la reemplazan."
         ),
     )
     update_p.add_argument(
@@ -130,7 +131,7 @@ def registrar(
         dest="source",
         metavar="ORIGEN",
         default=None,
-        help="carpeta del repositorio o URL de un .tar.gz, en vez de la versión publicada",
+        help="carpeta del repositorio o URL de un .tar.gz, en vez del canal del vault",
     )
     Opciones(update_p).vault("vault a actualizar")
 

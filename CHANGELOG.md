@@ -4,6 +4,10 @@ Los cambios de cada versión de Tuku. El formato sigue [Keep a Changelog](https:
 
 ## [0.2.0] - sin publicar
 
+### Agregado
+
+- `update_channel` en los `Valores` del libro de estilo: cada vault elige si `tuku update` sigue la versión publicada (`main`) o la de desarrollo (`devel`).
+
 ## [0.1.0] - 2026-12-29
 
 Primera versión.

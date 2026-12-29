@@ -121,6 +121,10 @@ DIAS_DE_AMBITO_POR_DEFECTO = 30
 #: Cuándo sugerir un ámbito sin `scope_suggestion`: menciones y días.
 SUGERENCIA_POR_DEFECTO = (2, 7)
 
+#: The branches `tuku update` may follow. Names, never a URL: what is downloaded is run,
+#: so a line of the book cannot point anywhere else.
+UPDATE_CHANNELS = ("main", "devel")
+
 
 class ValoresInvalidos(ValueError):
     """The `Valores` block of the book is not YAML, or not a mapping."""
@@ -215,6 +219,7 @@ CLAVES_DE_VALORES = (
     "day_starts",
     "periods",
     "period_starts",
+    "update_channel",
     "reports",  # obsoleta: ya no se usa; se acepta para no romper libros que la traen
 )
 
@@ -254,6 +259,11 @@ def problemas_de_valores(datos: dict[str, Any]) -> list[str]:
         problemas.append(
             '`day_starts` debe ser una hora entre comillas, como `day_starts: "06:00"`.'
         )
+    if "update_channel" in datos and datos["update_channel"] not in UPDATE_CHANNELS:
+        problemas.append(
+            "`update_channel` debe ser `main` (la versión publicada) o `devel` (la de "
+            "desarrollo), como `update_channel: main`."
+        )
     if "periods" in datos and not _es_lista_de_textos(datos["periods"]):
         problemas.append(
             "`periods` debe ser una lista de textos, como `periods: [turno, descanso]`."
@@ -284,6 +294,21 @@ def problemas_de_valores(datos: dict[str, Any]) -> list[str]:
             "`scope_suggestion` debe ser `{mentions: 2, days: 7}`, con enteros positivos."
         )
     return problemas
+
+
+def update_channel(vault: Path) -> str:
+    """The `update_channel` of `vault`'s book, `main` without one.
+
+    Unlike the other values it has no silent default when wrong: following `main` by a
+    typo would offer to take a `devel` vault backwards. Raises `ValoresInvalidos`.
+    """
+    ruta = vault / LIBRO
+    datos = valores_del_libro(archivo.leer(ruta) if ruta.is_file() else "")
+    if "update_channel" not in datos:
+        return UPDATE_CHANNELS[0]
+    if problemas := problemas_de_valores({"update_channel": datos["update_channel"]}):
+        raise ValoresInvalidos(problemas[0])
+    return str(datos["update_channel"])
 
 
 def leer_preferencias(vault: Path | None = None, *, texto: str | None = None) -> Preferencias:

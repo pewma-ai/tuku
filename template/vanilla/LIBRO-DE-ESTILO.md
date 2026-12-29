@@ -184,4 +184,5 @@ scope_suggestion: {mentions: 2, days: 7}   # cuándo sugerir un ámbito nuevo
 day_starts: "06:00"                # desde qué hora cuenta el día nuevo para el equipo de agentes
 periods: [semana laboral, fin de semana, vacaciones]   # los períodos que vives; AHORA.md dice en cuál estás
 period_starts: {semana laboral: lunes, fin de semana: sábado}   # qué día empieza cada uno, si el ritmo es semanal
+update_channel: main             # de qué rama baja `tuku update`: main (publicada) o devel (en desarrollo)
 ```
