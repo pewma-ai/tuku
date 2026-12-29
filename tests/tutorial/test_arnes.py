@@ -257,6 +257,7 @@ def test_el_turno_entrega_cada_evento_cuando_llega(
     monkeypatch.setenv("TUKU_AGENTE", "agy")
     monkeypatch.setenv("TUKU_AGENTE_BIN", str(falso))
     monkeypatch.setenv("TUKU_AGENTE_MODELO", "falso")
+    _agy_permitido(tmp_path / "home", monkeypatch)
     llegadas: list[tuple[float, str]] = []
     inicio = time.monotonic()
 
@@ -285,6 +286,7 @@ def test_el_stderr_del_arnes_llega_a_en_error(
     monkeypatch.setenv("TUKU_AGENTE", "agy")
     monkeypatch.setenv("TUKU_AGENTE_BIN", str(falso))
     monkeypatch.setenv("TUKU_AGENTE_MODELO", "falso")
+    _agy_permitido(tmp_path / "home", monkeypatch)
     errores: list[str] = []
     t = agente.turno(tmp_path, "hola", en_vivo=lambda _: None, en_error=errores.append)
     assert errores == ["aviso del arnés"]
@@ -310,6 +312,7 @@ def test_si_el_turno_se_interrumpe_el_arnes_no_queda_corriendo(
     monkeypatch.setenv("TUKU_AGENTE", "agy")
     monkeypatch.setenv("TUKU_AGENTE_BIN", str(falso))
     monkeypatch.setenv("TUKU_AGENTE_MODELO", "falso")
+    _agy_permitido(tmp_path / "home", monkeypatch)
 
     def interrumpir(_: str) -> None:
         raise KeyboardInterrupt
@@ -332,6 +335,12 @@ def _ajustes_de_agy(home: Path, permitidas: list[str] | None) -> None:
     ruta.parent.mkdir(parents=True)
     if permitidas is not None:
         ruta.write_text(json.dumps({"permissions": {"allow": permitidas}}), encoding="utf-8")
+
+
+def _agy_permitido(home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Un `HOME` propio, para no depender de los ajustes de la máquina."""
+    monkeypatch.setenv("HOME", str(home))
+    _ajustes_de_agy(home, ["command(tuku)"])
 
 
 def test_agy_sin_la_regla_de_tuku_no_esta_disponible(
