@@ -202,7 +202,7 @@ Lo que el agente necesita para decidir, sin abrir archivos. Solo lee.
 
 ```text
 tuku agents day
-tuku agents due [--agente AGENTE] [--json]
+tuku agents due [--agent AGENTE] [--json]
 tuku agents take AGENTE
 tuku agents release AGENTE [--delay MIN]
 tuku agents pulse [--hook ARNÉS] [--check] [--resume]

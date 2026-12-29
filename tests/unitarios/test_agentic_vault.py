@@ -207,14 +207,17 @@ def test_take_and_release_apply_only_real_changes(vault: Path) -> None:
     assert snapshot(vault) == before
 
 
-def test_due_take_and_release_commands(vault: Path, capsys: pytest.CaptureFixture[str]) -> None:
+@pytest.mark.parametrize("flag", ["--agent", "--agente"])
+def test_due_take_and_release_commands(
+    flag: str, vault: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     write_tasks(vault, "| abierta | 2026-08-12 06:00 | conserje | 4 | revisar |")
     assert (
         main(
             [
                 "agents",
                 "due",
-                "--agente",
+                flag,
                 "conserje",
                 "--json",
                 "--vault",

@@ -209,19 +209,22 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         description=(
             "Lee `tuku/agents/TAREAS.md` (si falta, lo considera vacío) y muestra las filas "
             "`abierta` cuyo `Vence` ya llegó, agrupadas por agente. Una fecha sin hora "
-            "vence a las 06:00. No escribe nada. `--agente` limita la lista a un agente "
+            "vence a las 06:00. No escribe nada. `--agent` limita la lista a un agente "
             "y `--json` entrega objetos con `agente` y sus `tareas` (`vence`, `detalle`, "
             "`intentos`)."
         ),
     )
     Opciones(due_p).vault()
     due_p.add_argument(
-        "--agente",
+        "--agent",
+        dest="agente",
         choices=agentic_core.LEVELS,
         default=None,
         metavar="AGENTE",
         help="solo las tareas de este agente",
     )
+    # The former name of `--agent`, still accepted.
+    due_p.add_argument("--agente", choices=agentic_core.LEVELS, help=argparse.SUPPRESS)
     due_p.add_argument(
         "--json",
         action="store_true",
