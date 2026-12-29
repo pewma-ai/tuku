@@ -1,95 +1,43 @@
-# Logs
-logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
-
-# Node / Vite dependencies and output
-node_modules/
-dist/
-dist-ssr/
-.cache
-.vitepress/cache
-
-# Environment files
-.env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-
-# Python Byte-compiled / optimized / DLL files
+# Python
 __pycache__/
 *.py[cod]
-*$py.class
-*.so
-
-# Python distribution / packaging
-build/
-develop-eggs/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-share/python-wheels/
 *.egg-info/
-.installed.cfg
-*.egg
-MANIFEST
+build/
+dist/
+.venv/
+uv.lock
 
-# Python Virtual Environments
-.env
-.venv
-env/
-venv/
-ENV/
-env.bak/
-venv.bak/
-
-# Testing & Coverage
-coverage/
-.nyc_output
+# Pruebas y herramientas
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
 .coverage
 htmlcov/
+*.log
 
-# OS / IDE generated files
+# Secretos
+.env
+.env.*
+!.env.example
+
+# Sistema, editores y agentes
 .DS_Store
-.DS_Store?
-._*
-.Spotlight-V100
-.Trashes
-ehthumbs.db
 Thumbs.db
-.idea/
-.vscode/
 *.swp
 *.swo
-uv.lock
+.idea/
+.vscode/
 .obsidian
-# La semilla del template sí se versiona (spec/markdown.md).
-!template/vanilla/.obsidian
-.ruff_cache/
-.mypy_cache/
 .claude
-!template/vanilla/.claude
 .gemini
+# La plantilla sí versiona los suyos.
+!template/vanilla/.obsidian
+!template/vanilla/.claude
 
-# Playground: experimentos locales de Tuku, no se versionan
+# Playground: experimentos locales, no se versionan
 playground/*
 !playground/.gitkeep
 !playground/README.md
-
-# Árbol del wheel de versiones anteriores; si quedó en el checkout, se puede borrar.
-src/tuku/_home/
 
 # Sitio generado (sitio/construir.py)
 sitio/_build/
