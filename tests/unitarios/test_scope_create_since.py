@@ -26,7 +26,9 @@ def vault(tmp_path: Path) -> Path:
     return v
 
 
-def test_lista_quienes_nombran_al_nuevo_y_al_repetir_no_crea(vault: Path) -> None:
+def test_lista_por_nombre_o_keyword_quienes_nombran_al_ambito_y_admite_since(
+    vault: Path,
+) -> None:
     r = scope.crear_con_constancia(vault, "colegio-los-robles", now=AHORA)
     assert r.ok
     hoy = AHORA.date().isoformat()
@@ -39,27 +41,21 @@ def test_lista_quienes_nombran_al_nuevo_y_al_repetir_no_crea(vault: Path) -> Non
     assert "ya existe" in r.mensaje and "entregué 40 cuadernos" in r.mensaje
     assert (vault / "AHORA.md").read_bytes() == antes
 
-
-def test_una_keyword_tambien_nombra_y_el_ya_movido_no_se_lista(vault: Path) -> None:
+    # una keyword también nombra, y lo ya movido no se lista
     entry.add_al_vault(
         vault, body="llamó don Rodolfo", scope="personal", hour="15:00", now=AHORA
     )
-    r = scope.crear_con_constancia(
-        vault, "colegio-los-robles", palabras=["don Rodolfo"], now=AHORA
-    )
+    r = scope.crear_con_constancia(vault, "liceo", palabras=["don Rodolfo"], now=AHORA)
     assert "llamó don Rodolfo" in r.mensaje
-    entry.mover_en_vault(vault, match="don Rodolfo", scope="colegio-los-robles")
-    again = scope.crear_con_constancia(vault, "colegio-los-robles", now=AHORA)
+    entry.mover_en_vault(vault, match="don Rodolfo", scope="liceo")
+    again = scope.crear_con_constancia(vault, "liceo", now=AHORA)
     assert "llamó don Rodolfo" not in again.mensaje
 
-
-def test_since_busca_mas_atras_y_una_fecha_mala_se_rechaza(
-    vault: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+    # `--since`
     ayer = (AHORA.date() - timedelta(days=1)).isoformat()
     assert (
         main(
-            ["scope", "create", "colegio-los-robles", "--since", ayer, "--vault", str(vault)],
+            ["scope", "create", "jardin", "--since", ayer, "--vault", str(vault)],
             now=AHORA,
         )
         == EXITO

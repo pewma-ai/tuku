@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from conftest import cli
+from conftest import cli, read
 from tuku import scope
 from tuku.cli import EXITO, RECHAZO, main
 
@@ -25,10 +25,42 @@ def _ahora(vault: Path) -> str:
     return (vault / "AHORA.md").read_text(encoding="utf-8")
 
 
-def test_las_keywords_se_piden_si_faltan_se_normalizan_y_no_se_repiten(
+def test_las_keywords_se_piden_se_normalizan_y_la_repetida_avisa(
     vault: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
+    assert _crear(vault, "catalogo-marzo", "--keyword", "paula") == EXITO
+    assert capsys.readouterr().err == ""
+    assert _crear(vault, "escuela-los-maitenes") == EXITO
+    capsys.readouterr()
+
+    assert cli(vault, "scope", "update", "escuela-los-maitenes", "--keyword", "Paula") == EXITO
+    err = capsys.readouterr().err
+    assert "warning" in err and "'paula'" in err and "catalogo-marzo" in err
+    assert _keywords(vault, "escuela-los-maitenes", "escuela-los-maitenes.md") == ["paula"]
+
+    # doctor lo pregunta sin fallar
+    from tuku import doctor
+
+    r = doctor.revisar_vault(vault, tema="scope")
+    assert r.ok, "una pregunta no hace fallar"
+    assert "scope: pregunta:" in r.mensaje and "'paula'" in r.mensaje
+    assert "1 pregunta(s)" in r.mensaje
+    assert main(["doctor", "scope", "--vault", str(vault)]) == EXITO
+    capsys.readouterr()
+
+    assert _crear(vault, "liceo", "--keyword", "paula") == EXITO
+    assert "catalogo-marzo y escuela-los-maitenes" in capsys.readouterr().err
+
+    assert cli(vault, "scope", "update", "liceo", "--keyword", "paula") == EXITO
+    assert capsys.readouterr().err == "", "lo que ya estaba no vuelve a avisar"
+
+    assert _crear(vault, "bodega") == EXITO
+    avisos = scope.avisos_de_keywords(vault, "paranal", ["bodega"])
+    assert len(avisos) == 1 and "bodega" in avisos[0], "el nombre de un ámbito también cuenta"
+    assert scope.avisos_de_keywords(vault, "bodega", ["bodega"]) == ()
+
+    capsys.readouterr()
     assert _crear(vault, "paranal") == EXITO
     salida = capsys.readouterr().out
     assert "Pregunta al autor" in salida
@@ -115,44 +147,9 @@ def test_una_keyword_no_modifica_ni_enlaza_lo_ya_escrito(vault: Path) -> None:
     assert cli(vault, "doctor") == EXITO
 
 
-def test_una_keyword_repetida_avisa_escribe_y_doctor_la_pregunta(
+def test_scope_update_rechaza_keywords_y_foco_que_no_caben_o_no_existen(
     vault: Path,
     capsys: pytest.CaptureFixture[str],
-) -> None:
-    assert _crear(vault, "catalogo-marzo", "--keyword", "paula") == EXITO
-    assert capsys.readouterr().err == ""
-    assert _crear(vault, "escuela-los-maitenes") == EXITO
-    capsys.readouterr()
-
-    assert cli(vault, "scope", "update", "escuela-los-maitenes", "--keyword", "Paula") == EXITO
-    err = capsys.readouterr().err
-    assert "warning" in err and "'paula'" in err and "catalogo-marzo" in err
-    assert _keywords(vault, "escuela-los-maitenes", "escuela-los-maitenes.md") == ["paula"]
-
-    # doctor lo pregunta sin fallar
-    from tuku import doctor
-
-    r = doctor.revisar_vault(vault, tema="scope")
-    assert r.ok, "una pregunta no hace fallar"
-    assert "scope: pregunta:" in r.mensaje and "'paula'" in r.mensaje
-    assert "1 pregunta(s)" in r.mensaje
-    assert main(["doctor", "scope", "--vault", str(vault)]) == EXITO
-    capsys.readouterr()
-
-    assert _crear(vault, "liceo", "--keyword", "paula") == EXITO
-    assert "catalogo-marzo y escuela-los-maitenes" in capsys.readouterr().err
-
-    assert cli(vault, "scope", "update", "liceo", "--keyword", "paula") == EXITO
-    assert capsys.readouterr().err == "", "lo que ya estaba no vuelve a avisar"
-
-    assert _crear(vault, "bodega") == EXITO
-    avisos = scope.avisos_de_keywords(vault, "paranal", ["bodega"])
-    assert len(avisos) == 1 and "bodega" in avisos[0], "el nombre de un ámbito también cuenta"
-    assert scope.avisos_de_keywords(vault, "bodega", ["bodega"]) == ()
-
-
-def test_keywords_rechaza_lo_que_no_cabe_o_no_existe(
-    vault: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     assert _crear(vault, "paranal") == EXITO
     capsys.readouterr()
@@ -166,6 +163,12 @@ def test_keywords_rechaza_lo_que_no_cabe_o_no_existe(
         assert cli(vault, *argv) == RECHAZO, argv
         assert dice in capsys.readouterr().err, argv
     assert _keywords(vault, "paranal", "paranal.md") == []
+
+    assert cli(vault, "scope", "update", "paranal", "--focus", "una " * 31) == RECHAZO
+    assert cli(vault, "scope", "update", "paranal", "--focus", "a\nb") == RECHAZO
+    assert cli(vault, "scope", "update", "paranal") == RECHAZO
+    assert cli(vault, "scope", "update", "no-existe", "--focus", "x") == RECHAZO
+    assert "x-tuku-focus" not in read(vault, "ambitos", "paranal", "paranal.md")
 
 
 def test_scope_update_fija_el_foco_sin_tocar_prioridades_de_ahora(vault: Path) -> None:
@@ -207,12 +210,3 @@ def test_scope_update_fija_el_foco_sin_tocar_prioridades_de_ahora(vault: Path) -
     assert "x-tuku-focus" not in pagina.read_text(encoding="utf-8")
     assert 'x-tuku-priorities: ["paranal"]' in _ahora(vault), "no quita de prioridades"
     assert _keywords(vault, "paranal", "paranal.md") == ["vlti"], "las keywords quedan"
-
-
-def test_scope_update_rechaza_un_foco_malo_o_sin_nada_que_hacer(vault: Path) -> None:
-    assert _crear(vault, "paranal") == EXITO
-    assert cli(vault, "scope", "update", "paranal", "--focus", "una " * 31) == RECHAZO
-    assert cli(vault, "scope", "update", "paranal", "--focus", "a\nb") == RECHAZO
-    assert cli(vault, "scope", "update", "paranal") == RECHAZO
-    assert cli(vault, "scope", "update", "no-existe", "--focus", "x") == RECHAZO
-    assert "x-tuku-focus" not in (vault / "AHORA.md").read_text(encoding="utf-8")

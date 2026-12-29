@@ -160,8 +160,9 @@ def test_late_deja_solo_los_pendientes_cuyo_vence_ya_paso(vault: Path) -> None:
     )
 
 
-def test_late_y_chapter_piden_su_tema_respectivo(
-    vault: Path, capsys: pytest.CaptureFixture[str]
+def test_late_y_chapter_piden_su_tema_y_style_entrega_el_capitulo(
+    vault: Path,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     with pytest.raises(SystemExit) as e:
         main(["context", "scope", "--late", "--vault", str(vault)])
@@ -174,6 +175,12 @@ def test_late_y_chapter_piden_su_tema_respectivo(
     assert e.value.code == 2
     assert "--chapter solo vale con el tema `style`" in capsys.readouterr().err
     assert main(["context", "style", "--chapter", "Pendientes", "--vault", str(vault)]) == EXITO
+
+    pendientes = context.del_vault(vault, "style", now=AHORA, chapter="Pendientes").mensaje
+    assert pendientes.startswith("## Pendientes") and "## Registro" not in pendientes
+
+    r = context.del_vault(vault, "style", now=AHORA, chapter="Nada")
+    assert not r.ok and "Registro" in r.mensaje, "el rechazo lista los capítulos que hay"
 
 
 def test_sin_tema_trae_todos_omite_ambitos_mostrados_cierra_con_hora_y_since_malo_rechaza(
@@ -207,15 +214,7 @@ def test_sin_tema_trae_todos_omite_ambitos_mostrados_cierra_con_hora_y_since_mal
     assert main(["context", "scope", "--vault", str(vault)]) == EXITO
 
 
-def test_style_entrega_un_capitulo_del_libro_o_lista_los_que_hay(vault: Path) -> None:
-    pendientes = context.del_vault(vault, "style", now=AHORA, chapter="Pendientes").mensaje
-    assert pendientes.startswith("## Pendientes") and "## Registro" not in pendientes
-
-    r = context.del_vault(vault, "style", now=AHORA, chapter="Nada")
-    assert not r.ok and "Registro" in r.mensaje, "el rechazo lista los capítulos que hay"
-
-
-def test_a_new_vault_brings_the_first_conversation_and_the_whole_context(
+def test_a_new_vault_announces_what_is_missing_until_answered_or_postponed(
     tmp_path: Path,
 ) -> None:
     v = seed(tmp_path)
@@ -225,9 +224,6 @@ def test_a_new_vault_brings_the_first_conversation_and_the_whole_context(
     assert "## Capacidad y restricciones" in text and "# AHORA.md" in text
     assert (v / context.INTERVIEW_SKILL).is_file()
 
-
-def test_what_is_answered_or_postponed_is_not_announced_again(tmp_path: Path) -> None:
-    v = seed(tmp_path)
     book = v / "LIBRO-DE-ESTILO.md"
     text = book.read_text(encoding="utf-8")
     for name in ("Quién soy", "Cuánto intervienen", "Mi ritmo"):
