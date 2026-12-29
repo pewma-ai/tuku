@@ -21,7 +21,7 @@ Tuku es el pasado, presente y futuro de los ámbitos de la vida del autor. El va
 - **Los nodos son los archivos Markdown y sus secciones.** No hay otra construcción: el grafo ya está en el texto.
 - **El enlace es la arista, y la línea que enlaza es información.** «Decidí postergar la [mudanza](ambitos/casa.md#mudanza) hasta marzo» lleva la relación, el motivo y la fecha (por la sección del día). Sin tipos de arista ni sintaxis propia: Markdown estándar.
 - **Nadie crea los nodos.** Las reglas de escritura los producen gratis: escribir bajo el encabezado de un día hace del día un nodo. El diseño de Tuku se reduce a qué reglas de escritura producen los nodos útiles.
-- **Una IA extrae información recorriendo el grafo.** OKF ([okf-v03.md](../okf-v03.md)) ayuda a descubrir desde el frontmatter, sin abrir el cuerpo.
+- **Una IA extrae información recorriendo el grafo.** [OKF](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md) ayuda a descubrir desde el frontmatter, sin abrir el cuerpo.
 
 ## OKF en secciones
 

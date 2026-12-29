@@ -36,5 +36,9 @@ Es la única lista de lo que el diseño no decide todavía.
   - **Recorrer el grafo desde `tuku context`:** partir de un nodo (una nota, una persona, un ámbito) y devolver su vecindad, con las aristas de salida y de entrada y la línea que las lleva. Falta decidir la forma del pedido y si la inversa se calcula al leer (propuesta del agente) o se materializa como `## Menciones` en cada archivo.
   - **Las vistas redactadas por IA en `AHORA.md`** (Plan, Compromisos, Último mes): lo que entró fueron recuadros deterministas. Falta decidir si los párrafos siguen siendo la meta.
   - **Foco u objetivos:** `x-tuku-focus` cubre hoy lo que iba a ser `## Objetivos`. Falta decidir si la sección en prosa sigue en el diseño.
+- **[OKF](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md):**
+  - **`verified`:** quién revisó lo que escribió un agente, por ejemplo un reporte.
+  - **`sources`:** de qué registros sale una nota o el resumen de un ámbito.
+  - **Claves sin prefijo:** `from`, `to` y `scope` pueden chocar con una versión futura, que solo respeta las `x-`.
 - **Instalación:**
   - **El agente en cada sistema:** cómo se configura en Mac, Windows y Linux ([TODO.md](../../TODO.md#instalación-y-entorno)).
