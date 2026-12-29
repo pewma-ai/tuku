@@ -2,7 +2,7 @@
 
 Los cambios de cada versión de Tuku. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones, [Semantic Versioning](https://semver.org/lang/es/).
 
-## [0.2.0] - sin publicar
+## [0.2.0] - 2026-12-29
 
 ### Agregado
 
