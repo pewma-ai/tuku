@@ -42,6 +42,10 @@ def test_renombrar_enlaces_cambia_solo_el_nombre_entero() -> None:
         1,
     )
 
+    assert renombrar_enlaces(
+        "[depto-(centro)](ambitos/depto-(centro)/depto-(centro).md)", "depto-(centro)", "depto"
+    ) == ("[depto](ambitos/depto/depto.md)", 1)
+
     assert renombrar_enlaces("[[a]]", "a", "a") == ("[[a]]", 0)
     assert renombrar_enlaces("", "a", "b") == ("", 0)
     assert renombrar_enlaces("[[a]]", "", "b") == ("[[a]]", 0)

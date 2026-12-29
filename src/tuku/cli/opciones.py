@@ -149,7 +149,8 @@ def cuerpo_de_registro(valor: str) -> str:
     """Un registro es una línea: ni vacío ni con saltos, que se perderían."""
     if not valor.strip():
         raise argparse.ArgumentTypeError("el cuerpo está vacío")
-    if "\n" in valor or "\r" in valor:
+    # `splitlines` also breaks on separators a paste brings along, such as U+2028.
+    if valor.splitlines() != [valor]:
         raise argparse.ArgumentTypeError(
             "el cuerpo tiene saltos de línea y un registro es una sola línea: "
             "júntalo en una, o escribe una nota con `tuku note create`"

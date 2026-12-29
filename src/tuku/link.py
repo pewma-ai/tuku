@@ -35,8 +35,12 @@ from urllib.parse import unquote
 # Reconocer
 # ---------------------------------------------------------------------------
 
-#: Un link Markdown. El destino no lleva espacios (se escriben como `%20`).
-_MD = re.compile(r"(?<!!)\[(?P<texto>[^\]\n]*)\]\((?P<destino>[^)\s]+)\)")
+#: The destination of a Markdown link. It has no spaces (written as `%20`) and may
+#: hold parentheses in pairs, as in `reunión%20(1).md`.
+DESTINO = r"(?:\([^()\s]*\)|[^)\s])+"
+
+#: Un link Markdown.
+_MD = re.compile(rf"(?<!!)\[(?P<texto>[^\]\n]*)\]\((?P<destino>{DESTINO})\)")
 
 #: Un wikilink, sin la transclusión: el `!` delante lo excluye.
 _WIKI = re.compile(r"(?<!!)\[\[(?P<crudo>[^\[\]\n]+)\]\]")
@@ -50,7 +54,7 @@ _INLINE = re.compile(r"`[^`\n]+`")
 
 #: Un enlace en cualquiera de los dos formatos, para los lectores que solo
 #: necesitan saber a qué apunta. Sin transclusiones.
-ENLACE = r"(?:(?<!!)\[\[[^\[\]\n]+\]\]|(?<!!)\[[^\]\n]*\]\([^)\s]+\))"
+ENLACE = rf"(?:(?<!!)\[\[[^\[\]\n]+\]\]|(?<!!)\[[^\]\n]*\]\({DESTINO}\))"
 
 #: A record line: `- [scope](path): (HH:MM) body`. The scope and the hour are optional.
 #: Las horas vagas que valen como hora de un registro, con el minuto del día que las
@@ -86,7 +90,7 @@ REGISTRO = re.compile(
 )
 
 _LECTOR = re.compile(
-    r"\[\[(?P<wiki>[^\]|#\n]+)(?:[#|][^\]\n]*)?\]\]|\[[^\]\n]*\]\((?P<ruta>[^)\s]+)\)"
+    rf"\[\[(?P<wiki>[^\]|#\n]+)(?:[#|][^\]\n]*)?\]\]|\[[^\]\n]*\]\((?P<ruta>{DESTINO})\)"
 )
 
 _EXTERNO = re.compile(r"^(?:[a-zA-Z][a-zA-Z0-9+.-]*:|#|/|//)")
@@ -366,21 +370,23 @@ def rebasar(texto: str, desde: str, hacia: str) -> str:
     """Recalcula las rutas de los links de `texto` al moverlo del archivo `desde` a `hacia`.
 
     Una línea copiada de `AHORA.md` a la página de un ámbito deja de resolver si
-    sus rutas relativas no se recalculan. Los links externos y de ancla quedan
-    como están.
+    sus rutas relativas no se recalculan. Los links externos, los de ancla y el
+    código quedan como están.
     """
     if posixpath.dirname(desde) == posixpath.dirname(hacia):
         return texto
 
-    def cambiar(m: re.Match[str]) -> str:
+    salida = texto
+    for m in reversed(list(_MD.finditer(_sin_codigo(texto)))):
         local = _ruta_local(m.group("destino"), desde)
         if local is None:
-            return m.group()
+            continue
         ancla = m.group("destino").partition("#")[2]
         href = relativa(hacia, local)
-        return md(m.group("texto"), f"{href}#{ancla}" if ancla else href)
-
-    return _MD.sub(cambiar, texto)
+        etiqueta = texto[m.start("texto") : m.end("texto")]
+        nuevo = md(etiqueta, f"{href}#{ancla}" if ancla else href)
+        salida = salida[: m.start()] + nuevo + salida[m.end() :]
+    return salida
 
 
 def reubicar(texto: str, desde_viejo: str, desde_nuevo: str, movidos: Mapping[str, str]) -> str:

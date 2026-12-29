@@ -49,7 +49,7 @@ def renombrar_enlaces(texto: str, viejo: str, nuevo: str) -> tuple[str, int]:
     return texto, wikis + mds
 
 
-_MD = re.compile(r"(?<!!)\[(?P<texto>[^\]\n]*)\]\((?P<destino>[^)\s]+)\)")
+_MD = re.compile(rf"(?<!!)\[(?P<texto>[^\]\n]*)\]\((?P<destino>{link.DESTINO})\)")
 
 
 def _renombrar_md(texto: str, viejo: str, nuevo: str) -> tuple[str, int]:

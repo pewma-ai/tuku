@@ -254,6 +254,21 @@ def test_un_pipe_en_el_cuerpo_no_rompe_la_tabla() -> None:
     assert hubo_pareja and todo.cuerpos(sin_fila) == ["comprar pan"]
 
 
+def test_el_mismo_detalle_en_dos_ambitos_son_dos_pendientes() -> None:
+    texto = VACIA
+    for ambito in ("casa", "depto (centro)", "casa", "depto (centro)"):
+        texto = todo.abrir(texto, todo.Marca(todo.ABRE, ambito, "pagar la luz"), created=HOY)
+    assert [f.ambito for f in todo.filas(texto)] == ["casa", "depto (centro)"]
+
+
+def test_abrir_pone_lo_fechado_antes_que_lo_sin_fecha_en_el_mismo_horizonte() -> None:
+    texto = VACIA
+    for cuerpo, vence in [("sin fecha", ""), ("el 12", "2026-08-12"), ("el 10", "2026-08-10")]:
+        marca = todo.Marca(todo.ABRE, None, cuerpo)
+        texto = todo.abrir(texto, marca, horizon="esta semana", due=vence, created=HOY)
+    assert todo.cuerpos(texto) == ["el 10", "el 12", "sin fecha"]
+
+
 # --- lint: lo que reporta `tuku doctor todo` -----------------------------------
 
 
@@ -288,6 +303,21 @@ def test_lint_calla_en_una_tabla_sana_y_nombra_el_comando_de_cada_hallazgo() -> 
 
     (hallazgo,) = todo.lint(VACIA, vistas={"ambitos/RESUMEN-AMBITOS.md": (None, "x")})
     assert "tuku regenerate todo" in hallazgo
+
+
+def test_lint_nombra_la_fila_que_no_se_lee_y_oculta_las_siguientes() -> None:
+    tabla = _con(
+        "| esta semana |  |  |  |  | una cosa |",
+        "| esta semana |  |  |  | le falta una celda |",
+        "| esta semana |  |  |  |  | otra cosa |",
+    )
+    assert todo.cuerpos(tabla) == ["una cosa"]
+    (hallazgo,) = todo.lint(tabla)
+    linea = tabla.splitlines().index("| esta semana |  |  |  | le falta una celda |") + 1
+    assert hallazgo.startswith(f"PENDIENTES.md:{linea}: error:")
+    assert todo.lint(_con("", "| otra | tabla |")) == [], (
+        "tras una línea en blanco es otra tabla"
+    )
 
 
 # --- Creado y plazos --------------------------------------------------------

@@ -537,6 +537,20 @@ def sin_consecuencia(
     ]
 
 
+def filas_rotas(pendientes: str) -> list[int]:
+    """The line number of a table line that cannot be read, which hides the rows after it.
+
+    The table ends at the first line that is not a row; if that line still starts
+    with `|`, it is a broken row and not the end of the table.
+    """
+    lineas = pendientes.splitlines()
+    try:
+        _, fin = _rango_tabla(lineas)
+    except SinTabla:
+        return []
+    return [fin + 1] if fin < len(lineas) and lineas[fin].lstrip().startswith("|") else []
+
+
 def duplicados(pendientes: str) -> list[str]:
     """Detalles que aparecen en más de una fila.
 
@@ -700,17 +714,23 @@ def lint(
 ) -> list[str]:
     """Los hallazgos de `tuku doctor todo`, cada uno con su corrección. No lee disco.
 
-    Tres revisiones:
+    Cuatro revisiones:
 
-    1. Un detalle en más de una fila (regla 1).
-    2. Un cierre de `ahora` cuya fila sigue en `PENDIENTES.md`
+    1. Una fila que no se puede leer (`filas_rotas`).
+    2. Un detalle en más de una fila (regla 1).
+    3. Un cierre de `ahora` cuya fila sigue en `PENDIENTES.md`
        (`sin_consecuencia`): se escribió a mano, sin pasar por `tuku todo close`.
        La corrección es el comando original, que es idempotente.
-    3. Una vista derivada que no es la que la tabla produce (regla 7). `vistas`
+    4. Una vista derivada que no es la que la tabla produce (regla 7). `vistas`
        mapea cada archivo a su texto actual y al que `tuku regenerate todo`
        escribiría; si difieren, la que está mal es la vista.
     """
     hallazgos = [
+        f"PENDIENTES.md:{n}: error: la fila no se puede leer, y tampoco las que la siguen. "
+        "Déjale sus seis celdas entre `|`: horizonte, vence, creado, autor, ámbito y detalle."
+        for n in filas_rotas(pendientes)
+    ]
+    hallazgos += [
         f"PENDIENTES.md: error: {cuerpo!r} aparece en más de una fila. "
         f"Déjalo en una sola: un pendiente está en exactamente un horizonte."
         for cuerpo in duplicados(pendientes)

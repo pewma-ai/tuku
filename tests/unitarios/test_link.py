@@ -156,6 +156,19 @@ def test_rebasar_recalcula_las_rutas_al_mover_la_linea() -> None:
     )
     assert link.rebasar("[a](a.md)", "x/uno.md", "x/dos.md") == "[a](a.md)"
 
+    codigo = "`[a](a.md)`\n```\n[b](b.md)\n```\n"
+    assert link.rebasar(f"{codigo}[`c`](c.md)", "AHORA.md", "ambitos/p/p.md") == (
+        f"{codigo}[`c`](../../c.md)"
+    ), "lo escrito dentro de código queda tal cual"
+
+
+def test_un_nombre_con_parentesis_se_enlaza_y_se_lee_de_vuelta() -> None:
+    assert link.nombre_de(link.enlace_ambito("depto (centro)")) == "depto (centro)"
+    nota = "notas/reunión (1).md"
+    texto = link.convertir("ver [[reunión (1)]].", "AHORA.md", link.indice([nota])).texto
+    assert texto == "ver [reunión (1)](notas/reunión%20(1).md)."
+    assert link.rotos(texto, "AHORA.md", {nota}.__contains__) == []
+
 
 MOVIDO = {"ambitos/a": "ambitos/g/a"}
 

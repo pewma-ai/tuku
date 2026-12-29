@@ -9,7 +9,20 @@ import pytest
 
 from conftest import AHORA
 from tuku.cli import USO, main
-from tuku.cli.opciones import Momento, momento_con_hora, momento_futuro, momento_pasado
+from tuku.cli.opciones import (
+    Momento,
+    cuerpo_de_registro,
+    momento_con_hora,
+    momento_futuro,
+    momento_pasado,
+)
+
+
+def test_el_cuerpo_de_un_registro_es_una_sola_linea() -> None:
+    assert cuerpo_de_registro("pagar la luz") == "pagar la luz"
+    for valor in ["", "  ", "uno\ndos", "uno\r\ndos", "uno\u2028dos", "uno\x85dos", "uno\n"]:
+        with pytest.raises(argparse.ArgumentTypeError):
+            cuerpo_de_registro(valor)
 
 
 def test_at_y_due_aceptan_fecha_hora_o_ambas_y_due_mira_adelante() -> None:
