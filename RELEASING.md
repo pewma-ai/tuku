@@ -18,11 +18,13 @@ Siguen [Semantic Versioning](https://semver.org/lang/es/) y viven en `pyproject.
 
 `tuku --version` responde dentro de un vault: la versión es la del código que el vault lleva.
 
-El número no se edita a mano: lo mueve el workflow. La excepción es elegir otro antes de publicar, por ejemplo `0.1.1.dev0` para una corrección. [`uv.lock`](uv.lock) guarda también el número: después de editarlo, `uv lock`.
+El número sale de las [secciones del CHANGELOG](DEVEL.md#qué-va-en-el-changelog): al publicar, el workflow sube la versión menor respecto de la última publicada si hay **Agregado**, **Cambiado**, **Obsoleto** o **Eliminado**, y el parche si solo hay **Corregido** o **Seguridad**. `devel` se abre como parche, así que el número puede subir al publicar, y nunca baja.
+
+La versión mayor, como la 1.0.0, la decide el autor: se escribe a mano en `pyproject.toml` (`1.0.0.dev0`) y en el título «sin publicar» del CHANGELOG, y después `uv lock`, porque [`uv.lock`](uv.lock) guarda también el número.
 
 ## Mientras se desarrolla
 
-Cada cambio que nota quien usa Tuku se anota en el [CHANGELOG](CHANGELOG.md), bajo la versión «sin publicar» (la fecha la pone el workflow), con el formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
+Cada cambio que nota quien usa Tuku se anota en el CHANGELOG, como dice [DEVEL](DEVEL.md#qué-va-en-el-changelog). La fecha y el número definitivo los pone el workflow.
 
 ## Publicar
 
@@ -34,7 +36,7 @@ Cada cambio que nota quien usa Tuku se anota en el [CHANGELOG](CHANGELOG.md), ba
     gh workflow run publicar.yml --ref devel
     ```
 
-    Para que `devel` quede en otra versión que la siguiente menor, agrega `-f siguiente=1.0.0`.
+    Para que `devel` quede en otra versión que el siguiente parche, agrega `-f siguiente=1.0.0`.
 4. Comprueba lo publicado:
     - el release en GitHub, con la entrada del CHANGELOG como notas;
     - el workflow `sitio` sobre `main` terminado sin errores, y [tuku.pewma.ai](https://tuku.pewma.ai/) con lo nuevo;
@@ -71,7 +73,7 @@ El sitio se publica desde `main`: el ambiente `github-pages` (`Settings > Enviro
 
 ## Qué hace el workflow
 
-1. [`publicar.py`](.github/publicar.py) quita `.dev0` y fecha la entrada del CHANGELOG.
+1. [`publicar.py`](.github/publicar.py) quita `.dev0`, numera según las secciones y fecha la entrada del CHANGELOG. Se detiene si un cambio está fuera de ellas.
 2. Corre `ruff`, `mypy`, las pruebas sin modelo y la construcción del sitio.
 3. Deja el commit «Publicar X.Y.Z» con el tag `vX.Y.Z`, y encima «Abrir» la siguiente versión con `.dev0`.
 4. Sube todo de una vez: `main` al commit publicado, `devel` al siguiente.

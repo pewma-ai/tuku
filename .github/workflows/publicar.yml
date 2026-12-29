@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       siguiente:
-        description: "Versión que se abre después (X.Y.Z). Vacío: la siguiente menor."
+        description: "Versión que se abre después (X.Y.Z). Vacío: el siguiente parche."
         required: false
         type: string
 

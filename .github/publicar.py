@@ -1,11 +1,12 @@
 """The version edits of a release, for the workflow `publicar`. Standard library only.
 
-    python3 .github/publicar.py publicar --date 2026-12-29   # 0.1.0.dev0 -> 0.1.0
-    python3 .github/publicar.py abrir                        # 0.1.0 -> 0.2.0.dev0
+    python3 .github/publicar.py publicar --date 2026-12-29   # 0.1.1.dev0 -> 0.2.0
+    python3 .github/publicar.py abrir                        # 0.2.0 -> 0.2.1.dev0
 
-`publicar` also dates the CHANGELOG entry; `abrir` opens the next one (`--next` chooses
-the number instead of the next minor). Both print the version they leave; `notas` prints
-the CHANGELOG entry of the current one. Rules: RELEASING.md.
+`publicar` takes the number from the sections of the CHANGELOG entry and dates it;
+`abrir` opens the next one (`--next` chooses the number instead of the next patch). Both
+print the version they leave; `notas` prints the CHANGELOG entry of the current one.
+Rules: RELEASING.md.
 """
 
 from __future__ import annotations
@@ -16,6 +17,10 @@ import sys
 from pathlib import Path
 
 _VERSION = re.compile(r'(?m)^version = "([^"]+)"$')
+_RELEASED = re.compile(r"(?m)^## \[(\d+)\.(\d+)\.(\d+)\] - \d{4}-\d{2}-\d{2}")
+#: The sections of an entry and the part of X.Y.Z each one raises.
+_MINOR = ("Agregado", "Cambiado", "Obsoleto", "Eliminado")
+_PATCH = ("Corregido", "Seguridad")
 
 
 class NotPublishable(Exception):
@@ -43,14 +48,48 @@ def entry(changelog: str, version: str) -> str:
     return found[1].strip()
 
 
+def _numbers(version: str) -> tuple[int, int, int]:
+    found = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", version)
+    if found is None:
+        raise NotPublishable(f"{version} no es una versión X.Y.Z.")
+    return int(found[1]), int(found[2]), int(found[3])
+
+
+def required(changelog: str, version: str) -> str:
+    """The lowest number the entry of `version` can be released with.
+
+    Counted from the last release: a new minor with any of `_MINOR`, a new patch with
+    only `_PATCH`. Without a previous release it is `version`.
+    """
+    text = entry(changelog, version)
+    sections = re.findall(r"(?m)^### (.+?)\s*$", text)
+    unknown = [s for s in sections if s not in _MINOR + _PATCH]
+    loose = re.search(r"(?m)^\s*[-*] ", text.split("\n### ")[0])
+    if unknown or not sections or (loose and not text.startswith("### ")):
+        raise NotPublishable(
+            f"CHANGELOG.md, {version}: cada cambio va bajo una de estas secciones: "
+            f"{', '.join(f'`### {s}`' for s in _MINOR + _PATCH)}."
+        )
+    released = [(int(a), int(b), int(c)) for a, b, c in _RELEASED.findall(changelog)]
+    if not released:
+        return version
+    major, minor, patch = max(released)
+    if any(s in _MINOR for s in sections):
+        return f"{major}.{minor + 1}.0"
+    return f"{major}.{minor}.{patch + 1}"
+
+
 def release(pyproject: str, changelog: str, date: str) -> tuple[str, str, str]:
-    """Drop `.devN` and date the entry; returns the new texts and the version."""
+    """Drop `.devN`, number and date the entry; returns the new texts and the version.
+
+    The declared number is a floor: one raised by hand, such as 1.0.0, is kept.
+    """
     current = declared(pyproject)
-    version, found = re.subn(r"\.dev\d+$", "", current)
+    opened, found = re.subn(r"\.dev\d+$", "", current)
     if not found:
         raise NotPublishable(f"{current} no es una versión de desarrollo (`.dev0`).")
-    entry(changelog, version)
-    heading = rf"(?m)^## \[{re.escape(version)}\].*$"
+    version = max(opened, required(changelog, opened), key=_numbers)
+    heading = rf"(?m)^## \[{re.escape(opened)}\].*$"
     changelog = re.sub(heading, f"## [{version}] - {date}", changelog, count=1)
     return with_version(pyproject, version), changelog, version
 
@@ -60,12 +99,9 @@ def reopen(
 ) -> tuple[str, str, str]:
     """Move to the next `.dev0` and open its entry; returns the new texts and the version."""
     current = declared(pyproject)
-    number = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", current)
-    if number is None:
-        raise NotPublishable(f"{current} no es una versión publicada (X.Y.Z).")
-    following = following or f"{number[1]}.{int(number[2]) + 1}.0"
-    parts = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", following)
-    if parts is None or [int(p) for p in parts.groups()] <= [int(p) for p in number.groups()]:
+    major, minor, patch = _numbers(current)
+    following = following or f"{major}.{minor}.{patch + 1}"
+    if _numbers(following) <= (major, minor, patch):
         raise NotPublishable(f"la siguiente versión debe ser X.Y.Z mayor que {current}.")
     first = changelog.index("\n## [") + 1
     changelog = f"{changelog[:first]}## [{following}] - sin publicar\n\n{changelog[first:]}"

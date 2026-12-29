@@ -43,6 +43,22 @@ Este repositorio incorpora el cambio y llega a los demás vaults cuando se actua
 - **El tutorial guía:** una capacidad nueva parte del capítulo que se le promete al autor, que es su test de integración. Primero lo determinista, lo simple y el caso feliz.
 - **Idempotencia:** la segunda corrida de una operación da un delta vacío.
 
+## Qué va en el CHANGELOG
+
+Quien hace un cambio lo anota en el mismo commit, si lo nota quien usa Tuku: cambia algo en su vault, en lo que hace `tuku`, en cómo se comporta su agente o en la instalación. Las pruebas, los refactors, los workflows y los documentos del repositorio quedan fuera.
+
+Va en el [CHANGELOG](CHANGELOG.md), bajo la versión «sin publicar», en la primera sección que corresponda, con el formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/):
+
+| Pregunta | Sección |
+| --- | --- |
+| ¿Algo dejó de existir? | `### Eliminado` |
+| ¿Fallaba algo que el libro, la ayuda o la documentación prometían? | `### Corregido`, o `### Seguridad` si exponía datos o permitía ejecutar código |
+| ¿Se puede hacer algo que antes no? | `### Agregado` |
+| ¿Lo mismo se hace o se ve de otra forma? | `### Cambiado` |
+| ¿Algo sigue funcionando y se va a quitar? | `### Obsoleto` |
+
+Una línea por cambio, escrita para quien usa Tuku: qué puede hacer o qué dejó de fallar, sin nombres de archivos ni de funciones del código. La sección decide el [número de versión](RELEASING.md#versiones): ante la duda entre dos que den números distintos, pregunta al autor.
+
 ## Instalar desde el checkout
 
 ```bash

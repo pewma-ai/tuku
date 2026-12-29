@@ -46,7 +46,7 @@ Antes de un cambio grande, conversémoslo en un issue.
     uv run pytest -m "not agentic"
     ```
 
-5. Anota el cambio en el [CHANGELOG](CHANGELOG.md) si lo nota quien usa Tuku.
+5. Anota el cambio en el [CHANGELOG](CHANGELOG.md) si lo nota quien usa Tuku, en la [sección que corresponda](DEVEL.md#qué-va-en-el-changelog).
 6. Abre el pull request contra `devel`: GitHub propone `main`, así que cambia la base. `main` es la rama por defecto y guarda las versiones publicadas, como dice [RELEASING](RELEASING.md).
 
 Las pruebas con agente gastan cuota de un modelo y no son obligatorias para enviar un cambio.
