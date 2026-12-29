@@ -2,13 +2,13 @@
 
 Este repositorio tiene las dos partes de Tuku: el motor en Python ([`src/`](src)) y los [templates](template/README.md), donde está todo el trabajo agéntico: el `AGENTS.md` del vault y los [agentes con sus skills](template/vanilla/tuku/agents/GUIA_DE_AGENTES.md). Cada vault recibe ambos y corre su propia copia del motor. Antes de esta guía se leen las reglas del repositorio, en [`AGENTS.md`](AGENTS.md).
 
-| Para | Lee |
-| --- | --- |
-| Preparar el entorno, enviar un cambio y las convenciones de idioma | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
-| Instalar desde el checkout y el determinismo | [`devel/entorno-devel.md`](devel/entorno-devel.md) |
-| Capas de tests, cómo se corren y cómo se escriben | [`tests/README.md`](tests/README.md) y [`tests/AGENTS.md`](tests/AGENTS.md) |
-| Ramas, versiones y publicación | [`RELEASING.md`](RELEASING.md) |
-| Qué cambió en cada versión | [`CHANGELOG.md`](CHANGELOG.md) |
+| Para                                                               | Lee                                                                         |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| Preparar el entorno, enviar un cambio y las convenciones de idioma | [`CONTRIBUTING.md`](CONTRIBUTING.md)                                        |
+| Instalar desde el checkout y el determinismo                       | [`devel/entorno-devel.md`](devel/entorno-devel.md)                          |
+| Capas de tests, cómo se corren y cómo se escriben                  | [`tests/README.md`](tests/README.md) y [`tests/AGENTS.md`](tests/AGENTS.md) |
+| Ramas, versiones y publicación                                     | [`RELEASING.md`](RELEASING.md)                                              |
+| Qué cambió en cada versión                                         | [`CHANGELOG.md`](CHANGELOG.md)                                              |
 
 ## Trabajo con el autor
 
