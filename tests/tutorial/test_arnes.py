@@ -250,7 +250,7 @@ def test_el_turno_entrega_cada_evento_cuando_llega(
         '"response":"Listo."}}\',\n'
         "):\n"
         "    print(linea, flush=True)\n"
-        "    time.sleep(0.4)\n",
+        "    time.sleep(0.2)\n",
         encoding="utf-8",
     )
     falso.chmod(0o755)
@@ -266,7 +266,7 @@ def test_el_turno_entrega_cada_evento_cuando_llega(
 
     t = agente.turno(tmp_path, "hola", en_vivo=anotar)
     assert [json.loads(x)["event"] for _, x in llegadas] == ["init", "step_update", "result"]
-    assert llegadas[-1][0] - llegadas[0][0] > 0.6, "las líneas llegaron juntas, al final"
+    assert llegadas[-1][0] - llegadas[0][0] > 0.2, "las líneas llegaron juntas, al final"
     assert t.stdout == "Listo."
 
 

@@ -54,8 +54,15 @@ def test_launcher_finds_the_vault_from_inside(tmp_path: Path) -> None:
 @pytest.mark.lento
 def test_two_versions_run_side_by_side_without_environment_files(tmp_path: Path) -> None:
     vaults = {}
-    for version in ("1.0", "2.0"):
-        package = _package(tmp_path, version, lock=True)
+    packages = {"1.0": _package(tmp_path, "1.0", lock=True), "2.0": _package(tmp_path, "2.0")}
+    # The second lock differs only in the version of `tuku-vault`: one resolution is enough.
+    lock = (packages["1.0"] / "tuku" / "uv.lock").read_text("utf-8")
+    own = 'name = "tuku-vault"\nversion = "1.0"'
+    assert own in lock
+    (packages["2.0"] / "tuku" / "uv.lock").write_text(
+        lock.replace(own, own.replace("1.0", "2.0")), "utf-8"
+    )
+    for version, package in packages.items():
         folder = install.install(tmp_path / f"v{version}", package=package, now=NOW)
         vaults[version] = tmp_path / f"v{version}"
     for version, vault in vaults.items():
