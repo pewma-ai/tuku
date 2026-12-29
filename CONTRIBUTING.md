@@ -47,7 +47,7 @@ Antes de un cambio grande, conversémoslo en un issue.
     ```
 
 5. Anota el cambio en el [CHANGELOG](CHANGELOG.md) si lo nota quien usa Tuku.
-6. Abre el pull request contra `devel`. `main` guarda las versiones publicadas.
+6. Abre el pull request contra `devel`. `main` guarda las versiones publicadas, como dice [RELEASING](RELEASING.md).
 
 Las pruebas con agente gastan cuota de un modelo y no son obligatorias para enviar un cambio.
 

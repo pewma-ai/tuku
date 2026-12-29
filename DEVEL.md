@@ -7,6 +7,7 @@ Este repositorio tiene las dos partes de Tuku: el motor en Python ([`src/`](src)
 | Preparar el entorno, enviar un cambio y las convenciones de idioma | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
 | Instalar desde el checkout y el determinismo | [`devel/entorno-devel.md`](devel/entorno-devel.md) |
 | Capas de tests, cómo se corren y cómo se escriben | [`tests/README.md`](tests/README.md) y [`tests/AGENTS.md`](tests/AGENTS.md) |
+| Ramas, versiones y publicación | [`RELEASING.md`](RELEASING.md) |
 | Qué cambió en cada versión | [`CHANGELOG.md`](CHANGELOG.md) |
 
 ## Trabajo con el autor
@@ -48,26 +49,9 @@ Este repositorio incorpora el cambio y llega a los demás vaults cuando se actua
 
 - **`main` es lo publicado:** de ella bajan el instalador y `tuku update`, y desde ella se publica el [sitio](.github/workflows/sitio.yml) y corre el [workflow de pruebas](.github/workflows/pruebas.yml). Tras el push el trabajo está terminado, sin esperar la publicación.
 - **`devel` es el desarrollo:** un cambio llega a todos cuando pasa a `main`. Antes se prueba con la [versión unstable](#instalar-la-versión-unstable).
-- **La versión es la de `pyproject.toml`,** y cambiarla sigue [una disciplina](#versiones-y-publicación).
+- **Antes de tocar la versión, `main` o publicar,** lee [`RELEASING.md`](RELEASING.md): ramas, versiones y publicación.
 - **`template/`, `docs/` y `src/` son producto:** llegan a cada vault cuando se actualiza.
 - **Un archivo nuevo con datos del autor** se agrega a `AUTHOR_DATA` en [`update.py`](src/tuku/update.py).
-
-## Versiones y publicación
-
-`tuku update` distingue dos entregas solo por su versión: con el mismo número responde «ya está en la versión» aunque el contenido cambie.
-
-| En `pyproject.toml` | Cuándo | `tuku --version` |
-| --- | --- | --- |
-| `0.2.0.dev0` | En `devel`, mientras se desarrolla | `tuku 0.2.0.dev0+h0b8ea179`, con la huella del contenido |
-| `0.2.0` | En el commit que se publica en `main` | `tuku 0.2.0` |
-
-Para publicar:
-
-1. En `devel`, quita `.dev0` de la versión y fecha su entrada en el [CHANGELOG](CHANGELOG.md).
-2. Avanza `main` hasta ese commit y crea el tag y el release `vX.Y.Z`.
-3. Enseguida, en `devel`, sube a la siguiente versión con `.dev0`.
-
-Todo cambio en `devel` posterior a un commit sin `.dev0` lo agrega de vuelta. El [workflow de pruebas](.github/workflows/pruebas.yml) rechaza en `main` una versión con `.dev` o ya publicada.
 
 ## Instalar la versión unstable
 

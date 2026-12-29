@@ -1,0 +1,67 @@
+name: publicar
+
+# Libera la versión en desarrollo de `devel`: se lanza a mano desde esa rama.
+# Los pasos están en DEVEL.md, «Versiones y publicación».
+
+on:
+  workflow_dispatch:
+    inputs:
+      siguiente:
+        description: "Versión que se abre después (X.Y.Z). Vacío: la siguiente menor."
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: publicar
+
+jobs:
+  publicar:
+    if: github.ref == 'refs/heads/devel'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TZ: America/Santiago
+      GH_TOKEN: ${{ github.token }}
+      SIGUIENTE: ${{ inputs.siguiente }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: devel
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: versión que se publica
+        run: |
+          version=$(python3 .github/publicar.py publicar --date "$(date +%F)")
+          if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
+            echo "::error::el tag v$version ya existe"; exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          python3 .github/publicar.py notas > "$RUNNER_TEMP/notas.md"
+      - name: pruebas
+        run: |
+          uv sync --extra dev
+          uv run ruff check .
+          uv run ruff format --check .
+          uv run python tests/tipos.py
+          uv run pytest -m "not agentic"
+          uv run sitio/construir.py
+      - name: commits, tag y ramas
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "Publicar $VERSION" pyproject.toml CHANGELOG.md
+          git tag -a "v$VERSION" -m "Tuku $VERSION"
+          release=$(git rev-parse HEAD)
+          next=$(python3 .github/publicar.py abrir ${SIGUIENTE:+--next "$SIGUIENTE"})
+          git commit -qm "Abrir $next" pyproject.toml CHANGELOG.md
+          # Todo o nada: main queda en la versión publicada y devel en la siguiente.
+          git push --atomic origin "$release:refs/heads/main" HEAD:refs/heads/devel "v$VERSION"
+      - name: release y sitio
+        run: |
+          gh release create "v$VERSION" --verify-tag --title "Tuku $VERSION" --notes-file "$RUNNER_TEMP/notas.md"
+          # Un push hecho por un workflow no dispara otros: el sitio se lanza aquí.
+          gh workflow run sitio.yml --ref main
