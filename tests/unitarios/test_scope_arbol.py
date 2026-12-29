@@ -73,38 +73,7 @@ def _colgando(vault: Path, viejo: str) -> list[str]:
     ]
 
 
-def test_un_ambito_nuevo_lleva_solo_su_pagina(
-    vault: Path,
-) -> None:
-    assert _crear(vault, "depto-centro") == EXITO
-    nombres = sorted(p.name for p in (vault / "ambitos" / "depto-centro").iterdir())
-    assert nombres == ["depto-centro.md"]
-
-    assert sorted(p.name for p in (vault / "ambitos" / "personal").iterdir()) == ["personal.md"]
-    assert (vault / "ambitos" / "AGENTS.md").is_file()
-
-
-def test_un_ambito_bajo_otro_vive_en_su_carpeta_y_se_enlaza_con_su_ruta_completa(
-    vault: Path,
-) -> None:
-    _con_faena(vault)
-    pagina = vault / "ambitos" / "faena" / "faena-ai" / "faena-ai.md"
-    assert "![[../../RESUMEN-AMBITOS.md#^faena-ai]]" in pagina.read_text(encoding="utf-8")
-    constancia = (
-        "[faena-ai](ambitos/faena/faena-ai/faena-ai.md): (18:45) "
-        "**Decisión:** abrí el ámbito bajo [faena](ambitos/faena/faena.md)"
-    )
-    assert constancia in read(vault, "AHORA.md")
-
-    argv = ("entry", "create", "--scope", "faena-ai", "--at", f"{HOY} 19:00", "--body", "x")
-    assert cli(vault, *argv) == EXITO
-    registro = "[faena-ai](ambitos/faena/faena-ai/faena-ai.md): (19:00) x"
-    assert registro in read(vault, "AHORA.md")
-    assert cli(vault, "doctor", "scope") == EXITO
-    assert cli(vault, "doctor") == EXITO
-
-
-def test_el_documento_de_ambitos_sigue_el_arbol_y_cada_callout_lleva_solo_lo_suyo(
+def test_un_ambito_bajo_otro_vive_en_su_carpeta_y_en_el_documento_de_ambitos(
     vault: Path,
 ) -> None:
     _con_faena(vault)
@@ -132,6 +101,29 @@ def test_el_documento_de_ambitos_sigue_el_arbol_y_cada_callout_lleva_solo_lo_suy
     assert bloques["faena"] == [
         "> [!todo] Pendientes en **faena** ^faena",
     ]
+
+    pagina = vault / "ambitos" / "faena" / "faena-ai" / "faena-ai.md"
+    assert "![[../../RESUMEN-AMBITOS.md#^faena-ai]]" in pagina.read_text(encoding="utf-8")
+    constancia = (
+        "[faena-ai](ambitos/faena/faena-ai/faena-ai.md): (18:45) "
+        "**Decisión:** abrí el ámbito bajo [faena](ambitos/faena/faena.md)"
+    )
+    assert constancia in read(vault, "AHORA.md")
+
+    argv = ("entry", "create", "--scope", "faena-ai", "--at", f"{HOY} 19:00", "--body", "x")
+    assert cli(vault, *argv) == EXITO
+    registro = "[faena-ai](ambitos/faena/faena-ai/faena-ai.md): (19:00) x"
+    assert registro in read(vault, "AHORA.md")
+    assert cli(vault, "doctor", "scope") == EXITO
+    assert cli(vault, "doctor") == EXITO
+
+    # un ámbito sin padre
+    assert _crear(vault, "depto-centro") == EXITO
+    nombres = sorted(p.name for p in (vault / "ambitos" / "depto-centro").iterdir())
+    assert nombres == ["depto-centro.md"]
+
+    assert sorted(p.name for p in (vault / "ambitos" / "personal").iterdir()) == ["personal.md"]
+    assert (vault / "ambitos" / "AGENTS.md").is_file()
 
 
 def test_crear_bajo_el_mismo_padre_es_idempotente_y_lo_imposible_se_rechaza_sin_escribir(
@@ -167,9 +159,7 @@ def test_crear_bajo_el_mismo_padre_es_idempotente_y_lo_imposible_se_rechaza_sin_
     assert bytes_snapshot(vault) == antes
 
 
-def test_mover_un_ambito_arrastra_todo_es_idempotente_y_se_deshace_sin_padre(
-    vault: Path,
-) -> None:
+def test_mover_y_renombrar_un_ambito_arrastra_todo(vault: Path) -> None:
     _con_registros(vault)
     plano = bytes_snapshot(vault)
     assert cli(vault, "scope", "move", "faena-ai", "--parent", "faena") == EXITO
@@ -194,9 +184,6 @@ def test_mover_un_ambito_arrastra_todo_es_idempotente_y_se_deshace_sin_padre(
     assert bytes_snapshot(vault) == plano
     assert cli(vault, "doctor") == EXITO
 
-
-def test_renombrar_un_ambito_anidado_arrastra_todo(vault: Path) -> None:
-    _con_registros(vault)
     assert cli(vault, "scope", "move", "faena-ai", "--parent", "faena") == EXITO
     assert cli(vault, "scope", "rename", "faena-ai", "faena-ia") == EXITO
 
@@ -224,9 +211,7 @@ def _hijos(vault: Path, *ruta: str) -> list[str]:
     return lineas[inicio:fin]
 
 
-def test_la_pagina_del_padre_lista_sus_hijos_directos_y_los_sigue_al_moverlos(
-    vault: Path,
-) -> None:
+def test_la_lista_de_hijos_del_padre_sigue_a_crear_mover_y_regenerar(vault: Path) -> None:
     pagina = ("ambitos", "faena", "faena.md")
     _con_faena(vault)
     assert _crear(vault, "faena-uno", "--parent", "faena") == EXITO
@@ -268,26 +253,21 @@ def test_la_pagina_del_padre_lista_sus_hijos_directos_y_los_sigue_al_moverlos(
     assert _hijos(vault, *pagina) == []
     assert cli(vault, "doctor") == EXITO
 
-
-def test_al_abrir_el_callout_entran_los_hijos_que_ya_tenia_el_padre(vault: Path) -> None:
-    _con_faena(vault)
-    pagina = vault / "ambitos" / "faena" / "faena.md"
-    texto = pagina.read_text(encoding="utf-8")
-    pagina.write_text("\n".join(x for x in texto.splitlines() if not x.startswith(">")) + "\n")
+    # el padre sin callout lo recupera completo
+    assert cli(vault, "scope", "move", "faena-ai", "--parent", "faena") == EXITO
+    padre = vault / "ambitos" / "faena" / "faena.md"
+    texto = padre.read_text(encoding="utf-8")
+    padre.write_text("\n".join(x for x in texto.splitlines() if not x.startswith(">")) + "\n")
     assert _hijos(vault, "ambitos", "faena", "faena.md") == []
 
-    assert _crear(vault, "faena-dos", "--parent", "faena") == EXITO
+    assert _crear(vault, "faena-tres", "--parent", "faena") == EXITO
     assert _hijos(vault, "ambitos", "faena", "faena.md") == [
         "> [!abstract]+ En **faena**:",
         "> <!-- Autogenerado desde las carpetas de ambitos/ -->",
         "> - [faena-ai](faena-ai/faena-ai.md)",
-        "> - [faena-dos](faena-dos/faena-dos.md)",
+        "> - [faena-tres](faena-tres/faena-tres.md)",
     ]
 
-
-def test_regenerate_scope_recrea_la_lista_de_hijos_de_cada_padre(vault: Path) -> None:
-    _con_faena(vault)
-    assert _crear(vault, "faena-dos", "--parent", "faena") == EXITO
     sano = bytes_snapshot(vault)
     padre = vault / "ambitos" / "faena" / "faena.md"
     texto = padre.read_text(encoding="utf-8")
@@ -297,11 +277,11 @@ def test_regenerate_scope_recrea_la_lista_de_hijos_de_cada_padre(vault: Path) ->
         ),
         encoding="utf-8",
     )
-    hoja = vault / "ambitos" / "faena" / "faena-dos" / "faena-dos.md"
+    hoja = vault / "ambitos" / "faena" / "faena-tres" / "faena-tres.md"
     hoja.write_text(
         hoja.read_text(encoding="utf-8").replace(
             "## Últimas 20 actividades",
-            "> [!abstract]+ En **faena-dos**:\n> - [x](x/x.md)\n\n## Últimas 20 actividades",
+            "> [!abstract]+ En **faena-tres**:\n> - [x](x/x.md)\n\n## Últimas 20 actividades",
         ),
         encoding="utf-8",
     )
@@ -410,31 +390,9 @@ def test_cada_ambito_hijo_declara_en_su_frontmatter_la_carpeta_en_que_cuelga(
     assert cli(vault, "doctor", "scope") == EXITO
 
 
-def test_la_constancia_enlaza_al_ambito_padre_y_nombra_las_categorias_del_camino(
+def test_parent_acepta_nombre_o_ruta_y_la_constancia_nombra_el_camino(
     vault: Path,
-) -> None:
-    assert _crear(vault, "negocio") == EXITO
-    (vault / "ambitos" / "negocio" / "clientes").mkdir()
-    (vault / "ambitos" / "suelta").mkdir()
-    assert _crear(vault, "colegio", "--parent", "clientes") == EXITO
-    assert _crear(vault, "bodega", "--parent", "negocio") == EXITO
-    assert _crear(vault, "huerfano", "--parent", "suelta") == EXITO
-
-    lineas = read(vault, "AHORA.md").splitlines()
-    negocio = "[negocio](ambitos/negocio/negocio.md)"
-    nota = "**Decisión:** abrí el ámbito"
-    esperadas = [
-        "[colegio](ambitos/negocio/clientes/colegio/colegio.md): (18:45) "
-        f"{nota} bajo {negocio}, en clientes",
-        f"[bodega](ambitos/negocio/bodega/bodega.md): (18:45) {nota} bajo {negocio}",
-        f"[huerfano](ambitos/suelta/huerfano/huerfano.md): (18:45) {nota} bajo suelta",
-    ]
-    for esperada in esperadas:
-        assert any(x.endswith(esperada) for x in lineas), esperada
-
-
-def test_parent_acepta_la_ruta_y_la_exige_si_el_nombre_es_ambiguo(
-    vault: Path, capsys: pytest.CaptureFixture[str]
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     assert _crear(vault, "negocio") == EXITO
     assert _crear(vault, "colegio", "--parent", "negocio/clientes") == EXITO
@@ -447,6 +405,7 @@ def test_parent_acepta_la_ruta_y_la_exige_si_el_nombre_es_ambiguo(
     assert "> > [!abstract]+ clientes" in read(vault, "ambitos", "negocio", "negocio.md")
     assert any(
         x.endswith(
+            "[colegio](ambitos/negocio/clientes/colegio/colegio.md): (18:45) "
             "**Decisión:** abrí el ámbito bajo [negocio](ambitos/negocio/negocio.md), "
             "en clientes"
         )
@@ -459,6 +418,23 @@ def test_parent_acepta_la_ruta_y_la_exige_si_el_nombre_es_ambiguo(
     antes = bytes_snapshot(vault)
     assert _crear(vault, "colegio-nuevo", "--parent", "pyme/clientes") == RECHAZO
     assert bytes_snapshot(vault) == antes, "un padre que no existe no escribe nada"
+
+    (vault / "ambitos" / "suelta").mkdir()
+    assert _crear(vault, "liceo", "--parent", "clientes") == EXITO
+    assert _crear(vault, "bodega", "--parent", "negocio") == EXITO
+    assert _crear(vault, "huerfano", "--parent", "suelta") == EXITO
+
+    lineas = read(vault, "AHORA.md").splitlines()
+    negocio = "[negocio](ambitos/negocio/negocio.md)"
+    nota = "**Decisión:** abrí el ámbito"
+    esperadas = [
+        "[liceo](ambitos/negocio/clientes/liceo/liceo.md): (18:45) "
+        f"{nota} bajo {negocio}, en clientes",
+        f"[bodega](ambitos/negocio/bodega/bodega.md): (18:45) {nota} bajo {negocio}",
+        f"[huerfano](ambitos/suelta/huerfano/huerfano.md): (18:45) {nota} bajo suelta",
+    ]
+    for esperada in esperadas:
+        assert any(x.endswith(esperada) for x in lineas), esperada
 
     assert _crear(vault, "casa") == EXITO
     assert _crear(vault, "taller", "--parent", "casa/clientes") == EXITO

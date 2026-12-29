@@ -84,9 +84,7 @@ def test_un_pipe_escapado_es_texto_y_cada_error_dice_su_linea() -> None:
 # --- el lote ----------------------------------------------------------------------
 
 
-def test_lotes_del_mismo_dia_se_ordenan_se_intercalan_y_son_idempotentes(
-    vault: Path,
-) -> None:
+def test_un_lote_se_ordena_se_corrige_y_pasa_al_historico(vault: Path) -> None:
     assert _lote(vault, TABLA) == EXITO
     assert _dia(read(vault, "AHORA.md"), "## Lunes 14 de diciembre") == [
         f"- {P}: (21:42) **Señal:** el banco responde lento.",
@@ -110,6 +108,53 @@ def test_lotes_del_mismo_dia_se_ordenan_se_intercalan_y_son_idempotentes(
     antes = (read(vault, "AHORA.md"), read(vault, ANIO))
     assert _lote(vault, segundo) == EXITO
     assert (read(vault, "AHORA.md"), read(vault, ANIO)) == antes
+
+    # la bitácora del año copia el día entero
+    anual = read(vault, ANIO)
+    assert "## Diciembre\n\n### 2026-12-15" in anual and "### 2026-12-14" in anual
+    registros = _dia(anual, "### 2026-12-14")
+    assert (
+        registros[-1]
+        == "- [personal](../../ambitos/personal/personal.md): (09:10) Llamé al banco por los "
+        "reembolsos."
+    )
+    assert not (stat.S_IMODE((vault / ANIO).stat().st_mode) & 0o222), "solo lectura"
+    assert archivo.sello_valido(anual) is True
+
+    # una corrección llega a la bitácora
+    assert (
+        _tuku(
+            vault,
+            "entry",
+            "update",
+            "2026-12-14",
+            "--match",
+            "correo",
+            "--body",
+            "Contesté el correo.",
+        )
+        == EXITO
+    )
+    assert "Contesté el correo." in read(vault, ANIO)
+    assert "Revisé el correo" not in read(vault, ANIO)
+
+    # fuera de la ventana queda solo en el histórico
+    assert (
+        _tuku(
+            vault,
+            "entry",
+            "create",
+            "--body",
+            "Un mes después",
+            "--scope",
+            "personal",
+            ahora=datetime(2027, 1, 20, 9, 0),
+        )
+        == EXITO
+    )
+    assert "## Lunes 14 de diciembre" not in read(vault, "AHORA.md")
+    assert "Contesté el correo" in read(vault, "reportes/bitacoras/2026.md")
+    assert "Un mes después" in read(vault, "reportes/bitacoras/2027.md")
 
 
 def test_un_lote_con_un_error_no_escribe_nada_y_los_lista_todos(
@@ -179,63 +224,6 @@ def test_un_registro_con_hora_vaga_se_escribe_y_se_ordena(vault: Path) -> None:
 
 
 # --- el histórico -----------------------------------------------------------------
-
-
-def test_cada_cambio_copia_el_dia_entero_a_la_bitacora_del_año_y_la_protege(
-    vault: Path,
-) -> None:
-    assert _lote(vault, TABLA) == EXITO
-    anual = read(vault, ANIO)
-    assert "## Diciembre\n\n### 2026-12-15" in anual and "### 2026-12-14" in anual
-    registros = _dia(anual, "### 2026-12-14")
-    assert (
-        registros[-1]
-        == "- [personal](../../ambitos/personal/personal.md): (09:10) Llamé al banco por los "
-        "reembolsos."
-    )
-    assert not (stat.S_IMODE((vault / ANIO).stat().st_mode) & 0o222), "solo lectura"
-    assert archivo.sello_valido(anual) is True
-
-
-def test_un_cambio_con_entry_update_llega_a_la_bitacora(vault: Path) -> None:
-    assert _lote(vault, TABLA) == EXITO
-    assert (
-        _tuku(
-            vault,
-            "entry",
-            "update",
-            "2026-12-14",
-            "--match",
-            "correo",
-            "--body",
-            "Contesté el correo.",
-        )
-        == EXITO
-    )
-    assert "Contesté el correo." in read(vault, ANIO)
-    assert "Revisé el correo" not in read(vault, ANIO)
-
-
-def test_los_dias_fuera_de_la_ventana_salen_de_ahora_y_quedan_en_el_historico(
-    vault: Path,
-) -> None:
-    assert _lote(vault, TABLA) == EXITO
-    assert (
-        _tuku(
-            vault,
-            "entry",
-            "create",
-            "--body",
-            "Un mes después",
-            "--scope",
-            "personal",
-            ahora=datetime(2027, 1, 20, 9, 0),
-        )
-        == EXITO
-    )
-    assert "## Lunes 14 de diciembre" not in read(vault, "AHORA.md")
-    assert "Revisé el correo" in read(vault, "reportes/bitacoras/2026.md")
-    assert "Un mes después" in read(vault, "reportes/bitacoras/2027.md")
 
 
 # --- el período del día en la bitácora ---------------------------------------------

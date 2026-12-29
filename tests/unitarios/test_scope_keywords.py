@@ -25,8 +25,9 @@ def _ahora(vault: Path) -> str:
     return (vault / "AHORA.md").read_text(encoding="utf-8")
 
 
-def test_crear_pide_las_keywords_solo_si_faltan(
-    vault: Path, capsys: pytest.CaptureFixture[str]
+def test_las_keywords_se_piden_si_faltan_se_normalizan_y_no_se_repiten(
+    vault: Path,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     assert _crear(vault, "paranal") == EXITO
     salida = capsys.readouterr().out
@@ -43,6 +44,25 @@ def test_crear_pide_las_keywords_solo_si_faltan(
     assert _crear(vault, "cerro", "--keyword", "vlti", "--keyword", "LCU") == EXITO
     assert "Pregunta al autor" not in capsys.readouterr().out
     assert _keywords(vault, "cerro", "cerro.md") == ["vlti", "lcu"]
+
+    assert _crear(vault, "armazones", "--keyword", "casa matriz") == EXITO
+    pagina = vault / "ambitos" / "armazones" / "armazones.md"
+    antes = pagina.read_bytes()
+    assert cli(vault, "scope", "update", "armazones", "--keyword", "Casa-Matriz") == EXITO
+    assert pagina.read_bytes() == antes, "otra grafía de la misma keyword no escribe"
+
+    assert (
+        _crear(vault, "tololo", "--keyword", "Los Robles, vlti", "--keyword", "gravity")
+        == EXITO
+    )
+    assert _keywords(vault, "tololo", "tololo.md") == ["los-robles", "vlti", "gravity"]
+    assert cli(vault, "scope", "update", "tololo", "--keyword", "Paula  Reyes,LCU") == EXITO
+    assert _keywords(vault, "tololo", "tololo.md")[-2:] == ["paula-reyes", "lcu"]
+
+    assert _crear(vault, "casa-matriz", "--keyword", "Casa Matriz, sede") == EXITO
+    assert _keywords(vault, "casa-matriz", "casa-matriz.md") == ["sede"]
+    assert cli(vault, "scope", "update", "casa-matriz", "--keyword", "CASA-MATRIZ") == EXITO
+    assert _keywords(vault, "casa-matriz", "casa-matriz.md") == ["sede"]
 
 
 def test_una_keyword_no_modifica_ni_enlaza_lo_ya_escrito(vault: Path) -> None:
@@ -95,28 +115,9 @@ def test_una_keyword_no_modifica_ni_enlaza_lo_ya_escrito(vault: Path) -> None:
     assert cli(vault, "doctor") == EXITO
 
 
-def test_las_keywords_se_normalizan_y_no_se_repiten(vault: Path) -> None:
-    assert _crear(vault, "paranal", "--keyword", "casa matriz") == EXITO
-    pagina = vault / "ambitos" / "paranal" / "paranal.md"
-    antes = pagina.read_bytes()
-    assert cli(vault, "scope", "update", "paranal", "--keyword", "Casa-Matriz") == EXITO
-    assert pagina.read_bytes() == antes, "otra grafía de la misma keyword no escribe"
-
-    assert (
-        _crear(vault, "cerro", "--keyword", "Los Robles, vlti", "--keyword", "gravity") == EXITO
-    )
-    assert _keywords(vault, "cerro", "cerro.md") == ["los-robles", "vlti", "gravity"]
-    assert cli(vault, "scope", "update", "cerro", "--keyword", "Paula  Reyes,LCU") == EXITO
-    assert _keywords(vault, "cerro", "cerro.md")[-2:] == ["paula-reyes", "lcu"]
-
-    assert _crear(vault, "casa-matriz", "--keyword", "Casa Matriz, sede") == EXITO
-    assert _keywords(vault, "casa-matriz", "casa-matriz.md") == ["sede"]
-    assert cli(vault, "scope", "update", "casa-matriz", "--keyword", "CASA-MATRIZ") == EXITO
-    assert _keywords(vault, "casa-matriz", "casa-matriz.md") == ["sede"]
-
-
-def test_una_keyword_que_ya_nombra_a_otro_ambito_avisa_y_escribe(
-    vault: Path, capsys: pytest.CaptureFixture[str]
+def test_una_keyword_repetida_avisa_escribe_y_doctor_la_pregunta(
+    vault: Path,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     assert _crear(vault, "catalogo-marzo", "--keyword", "paula") == EXITO
     assert capsys.readouterr().err == ""
@@ -128,6 +129,16 @@ def test_una_keyword_que_ya_nombra_a_otro_ambito_avisa_y_escribe(
     assert "warning" in err and "'paula'" in err and "catalogo-marzo" in err
     assert _keywords(vault, "escuela-los-maitenes", "escuela-los-maitenes.md") == ["paula"]
 
+    # doctor lo pregunta sin fallar
+    from tuku import doctor
+
+    r = doctor.revisar_vault(vault, tema="scope")
+    assert r.ok, "una pregunta no hace fallar"
+    assert "scope: pregunta:" in r.mensaje and "'paula'" in r.mensaje
+    assert "1 pregunta(s)" in r.mensaje
+    assert main(["doctor", "scope", "--vault", str(vault)]) == EXITO
+    capsys.readouterr()
+
     assert _crear(vault, "liceo", "--keyword", "paula") == EXITO
     assert "catalogo-marzo y escuela-los-maitenes" in capsys.readouterr().err
 
@@ -138,18 +149,6 @@ def test_una_keyword_que_ya_nombra_a_otro_ambito_avisa_y_escribe(
     avisos = scope.avisos_de_keywords(vault, "paranal", ["bodega"])
     assert len(avisos) == 1 and "bodega" in avisos[0], "el nombre de un ámbito también cuenta"
     assert scope.avisos_de_keywords(vault, "bodega", ["bodega"]) == ()
-
-
-def test_doctor_scope_pregunta_por_la_keyword_repetida_y_no_falla(vault: Path) -> None:
-    from tuku import doctor
-
-    _crear(vault, "catalogo-marzo", "--keyword", "paula")
-    _crear(vault, "escuela-los-maitenes", "--keyword", "paula")
-    r = doctor.revisar_vault(vault, tema="scope")
-    assert r.ok, "una pregunta no hace fallar"
-    assert "scope: pregunta:" in r.mensaje and "'paula'" in r.mensaje
-    assert "1 pregunta(s)" in r.mensaje
-    assert main(["doctor", "scope", "--vault", str(vault)]) == EXITO
 
 
 def test_keywords_rechaza_lo_que_no_cabe_o_no_existe(

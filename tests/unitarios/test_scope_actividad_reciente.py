@@ -15,7 +15,7 @@ def _bitacora(desde: str, hasta: str, dias: str) -> str:
     return f"---\ntype: Logbook\nstatus: stable\nfrom: {desde}\nto: {hasta}\n---\n\n{dias}"
 
 
-def test_agrupa_por_mes_del_mas_reciente_al_mas_antiguo_y_deja_fuera_lo_anterior_a_scope_days(
+def test_la_pagina_agrupa_las_bitacoras_segun_scope_days_y_es_idempotente(
     tmp_path: Path,
 ) -> None:
     v = seed(tmp_path, None)
@@ -56,20 +56,7 @@ def test_agrupa_por_mes_del_mas_reciente_al_mas_antiguo_y_deja_fuera_lo_anterior
     assert "cotizé la reposición" not in recientes
     assert "esto ya no cuenta" not in recientes
 
-
-def test_la_ventana_de_la_pagina_es_scope_days_y_se_cambia_en_el_libro(tmp_path: Path) -> None:
-    v = seed(tmp_path, None)
-    scope.crear(v, "colegio-los-robles")
-    (v / "reportes" / "bitacoras").mkdir(parents=True, exist_ok=True)
-    (v / "reportes" / "bitacoras" / "bitacora-2026-09-28-2026-10-04.md").write_text(
-        _bitacora(
-            "2026-09-28",
-            "2026-10-04",
-            f"## Jueves 1 de octubre\n\n- {ENLACE}: (10:00) entregué 40 cuadernos\n\n"
-            f"## Lunes 28 de septiembre\n\n- {ENLACE}: (09:00) pedí la factura\n",
-        ),
-        encoding="utf-8",
-    )
+    # la ventana se cambia en el libro
     libro = v / "LIBRO-DE-ESTILO.md"
     libro.write_text(
         libro.read_text(encoding="utf-8").replace("scope_days: 30", "scope_days: 5"),
@@ -85,22 +72,13 @@ def test_la_ventana_de_la_pagina_es_scope_days_y_se_cambia_en_el_libro(tmp_path:
     assert "- **2026-10-01:** entregué 40 cuadernos" in ultimas
     assert "pedí la factura" not in ultimas
 
-
-def test_update_pages_matches_single_page_update_and_is_idempotent(tmp_path: Path) -> None:
+    # `update_pages` hace lo mismo que la página suelta, una sola vez
     from tuku import scope_tree
 
-    v = seed(tmp_path, None)
-    scope.crear(v, "colegio-los-robles")
-    (v / "reportes" / "bitacoras").mkdir(parents=True, exist_ok=True)
-    (v / "reportes" / "bitacoras" / "bitacora-2026-09-28-2026-10-04.md").write_text(
-        _bitacora(
-            "2026-09-28",
-            "2026-10-04",
-            f"## Jueves 1 de octubre\n\n- {ENLACE}: (10:00) entregué 40 cuadernos\n",
-        ),
+    libro.write_text(
+        libro.read_text(encoding="utf-8").replace("scope_days: 5", "scope_days: 30"),
         encoding="utf-8",
     )
-
     rutas = scope_tree.rutas(v)
     changed = scope.update_pages(v, rutas, date(2026, 10, 5))
     assert any(p.name == "colegio-los-robles.md" for p in changed)

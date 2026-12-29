@@ -26,7 +26,7 @@ def vault(tmp_path: Path) -> Path:
     return v
 
 
-def test_lista_los_registros_de_otros_ambitos_que_nombran_al_nuevo(vault: Path) -> None:
+def test_lista_quienes_nombran_al_nuevo_y_al_repetir_no_crea(vault: Path) -> None:
     r = scope.crear_con_constancia(vault, "colegio-los-robles", now=AHORA)
     assert r.ok
     hoy = AHORA.date().isoformat()
@@ -34,9 +34,6 @@ def test_lista_los_registros_de_otros_ambitos_que_nombran_al_nuevo(vault: Path) 
     assert "comí con la Paula" not in r.mensaje
     assert "--scope colegio-los-robles" in r.mensaje
 
-
-def test_sobre_un_ambito_existente_vuelve_a_listar_sin_crear(vault: Path) -> None:
-    scope.crear_con_constancia(vault, "colegio-los-robles", now=AHORA)
     antes = (vault / "AHORA.md").read_bytes()
     r = scope.crear_con_constancia(vault, "colegio-los-robles", now=AHORA)
     assert "ya existe" in r.mensaje and "entregué 40 cuadernos" in r.mensaje
