@@ -47,8 +47,11 @@ def test_lint_de_lo_valido_o_sin_registros_no_tiene_hallazgos() -> None:
     assert lint.lint("# Solo comentarios\n\nTexto libre sin horas.\n", abiertos=[]) == []
     assert {"**Pendiente:**", "**cadencia**"} <= set(CERRADA)
 
+    texto = f"{CABECERA}## Martes 25 de agosto\n- {P}: registro sin hora de un día antiguo\n"
+    assert lint.lint(texto, abiertos=[]) == []
 
-def test_una_marca_cerrada_mal_escrita_es_error_y_dice_como_escribirla() -> None:
+
+def test_una_marca_o_clasificacion_mal_escrita_es_error_y_dice_como_escribirla() -> None:
     texto = (
         f"{CABECERA}{DIA}"
         f"- {P}: (09:00) **pendiente:** comprar pan\n"
@@ -61,8 +64,6 @@ def test_una_marca_cerrada_mal_escrita_es_error_y_dice_como_escribirla() -> None
     assert all("ontología cerrada" in e.defecto for e in errores)
     assert all("Escríbela exactamente" in e.correccion for e in errores)
 
-
-def test_una_clasificacion_del_libro_mal_escrita_es_error() -> None:
     [h] = lint.lint(
         f"{CABECERA}{DIA}- {P}: (09:00) **señal** pierdo ventas\n", abiertos=["Señal:"]
     )
@@ -81,11 +82,6 @@ def test_un_vocabulario_abierto_no_declarado_es_pregunta_y_declarado_no_dice_nad
 
     declarado = f"{CABECERA}{DIA}- {P}: (09:00) **Llamada:** con don Rodolfo\n"
     assert lint.lint(declarado, abiertos=["Llamada:"]) == []
-
-
-def test_un_registro_de_cualquier_dia_es_valido() -> None:
-    texto = f"{CABECERA}## Martes 25 de agosto\n- {P}: registro sin hora de un día antiguo\n"
-    assert lint.lint(texto, abiertos=[]) == []
 
 
 def test_formatear_y_str_de_los_hallazgos() -> None:

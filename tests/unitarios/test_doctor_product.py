@@ -20,12 +20,12 @@ def vault(tmp_path: Path) -> Path:
     return tmp_path / "v"
 
 
-def test_untouched_code_is_healthy(vault: Path) -> None:
+def test_the_code_review_reports_changes_and_fails_on_the_doctor_or_a_missing_original(
+    vault: Path,
+) -> None:
     review = doctor.revisar_src(vault)
     assert review.sano and not review.aviso
 
-
-def test_modified_code_is_reported_but_healthy(vault: Path) -> None:
     (vault / "tuku" / "src" / "tuku" / "note.py").write_text("x = 1\n", encoding="utf-8")
     (vault / "tuku" / "src" / "mine.py").write_text("x = 1\n", encoding="utf-8")
 
@@ -35,8 +35,6 @@ def test_modified_code_is_reported_but_healthy(vault: Path) -> None:
     assert "tuku/src/tuku/note.py: aviso: modificado" in review.salida
     assert "tuku/src/mine.py: aviso: agregado" in review.salida
 
-
-def test_modified_doctor_fails(vault: Path) -> None:
     with (vault / "tuku" / "src" / "tuku" / "doctor.py").open("a") as f:
         f.write("# x\n")
 
@@ -44,8 +42,6 @@ def test_modified_doctor_fails(vault: Path) -> None:
 
     assert not review.sano and "el doctor no es el de la versión 1.0" in review.salida
 
-
-def test_missing_original_names_the_version(vault: Path) -> None:
     original_dir("1.0").rename(original_dir("1.0").with_name("aside"))
 
     review = doctor.revisar_src(vault)
@@ -72,13 +68,10 @@ def test_failing_tests_make_the_vault_unhealthy(
     assert not list(vault.rglob("__pycache__"))
 
 
-def test_a_vault_without_code_skips_both(vault: Path, tmp_path: Path) -> None:
-    assert doctor._check_src(doctor._Check(tmp_path, None, None)) == []
-    assert doctor._check_tests(doctor._Check(tmp_path, None, None)) == []
-
-
 def test_the_whole_check_runs_the_tests_only_if_the_code_changed(
-    vault: Path, monkeypatch: pytest.MonkeyPatch
+    vault: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
 ) -> None:
     ran: list[Path] = []
 
@@ -94,3 +87,6 @@ def test_the_whole_check_runs_the_tests_only_if_the_code_changed(
     (vault / "tuku" / "tests" / "test_mine.py").write_text("x = 1\n", encoding="utf-8")
     doctor.revisar_vault(vault)
     assert len(ran) == 2
+
+    assert doctor._check_src(doctor._Check(tmp_path, None, None)) == []
+    assert doctor._check_tests(doctor._Check(tmp_path, None, None)) == []

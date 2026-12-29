@@ -87,7 +87,7 @@ def test_wikilinks_reconoce_alias_y_ancla_e_ignora_transclusion_codigo_y_malform
 # --- convertir ---------------------------------------------------------------
 
 
-def test_convertir_calcula_la_ruta_desde_donde_esta_el_archivo() -> None:
+def test_convertir_calcula_la_ruta_y_deja_intacto_lo_que_no_debe_tocar() -> None:
     r = link.convertir("- 09:00 - [[depto-centro]] **señal**: algo", "AHORA.md", IDX)
     assert r.texto == (
         "- 09:00 - [depto-centro](ambitos/depto-centro/depto-centro.md) **señal**: algo"
@@ -113,8 +113,6 @@ def test_convertir_calcula_la_ruta_desde_donde_esta_el_archivo() -> None:
         "[Sección uno](#Sección%20uno)"
     )
 
-
-def test_convertir_deja_intacto_lo_ambiguo_lo_inexistente_la_transclusion_y_el_codigo() -> None:
     r = link.convertir("[[personal]]", "AHORA.md", IDX)
     assert (r.convertidos, r.texto) == (0, "[[personal]]")
     [d] = r.decisiones

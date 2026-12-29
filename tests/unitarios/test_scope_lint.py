@@ -7,7 +7,9 @@ from pathlib import Path
 from tuku import scope
 
 
-def test_scope_lint_vault_sano(tmp_path: Path) -> None:
+def test_scope_lint_calla_en_un_vault_sano_y_nombra_el_registro_en_una_categoria(
+    tmp_path: Path,
+) -> None:
     ambitos_dir = tmp_path / "ambitos"
     personal_dir = ambitos_dir / "personal"
     personal_dir.mkdir(parents=True)
@@ -30,6 +32,17 @@ def test_scope_lint_vault_sano(tmp_path: Path) -> None:
     hallazgos = scope.lint(tmp_path)
     assert not hallazgos
 
+    clientes_dir = ambitos_dir / "clientes"
+    clientes_dir.mkdir()  # No tiene clientes.md, por ende es categoría
+    (ambitos_dir / "RESUMEN-AMBITOS.md").write_text("", encoding="utf-8")
+    (tmp_path / "AHORA.md").write_text(
+        "- 10:00 - [[clientes]] reunión\n",
+        encoding="utf-8",
+    )
+
+    hallazgos = scope.lint(tmp_path)
+    assert any("categoría" in h for h in hallazgos)
+
 
 def test_scope_lint_nombra_transclusion_callout_y_archivo_que_faltan(tmp_path: Path) -> None:
     ambitos_dir = tmp_path / "ambitos"
@@ -50,17 +63,3 @@ def test_scope_lint_nombra_transclusion_callout_y_archivo_que_faltan(tmp_path: P
 
     [sin_callout] = scope.lint_callouts(tmp_path)
     assert "falta el callout para el ámbito 'personal'" in sin_callout
-
-
-def test_scope_lint_registro_apunta_a_categoria(tmp_path: Path) -> None:
-    ambitos_dir = tmp_path / "ambitos"
-    clientes_dir = ambitos_dir / "clientes"
-    clientes_dir.mkdir(parents=True)  # No tiene clientes.md, por ende es categoría
-    (ambitos_dir / "RESUMEN-AMBITOS.md").write_text("", encoding="utf-8")
-    (tmp_path / "AHORA.md").write_text(
-        "- 10:00 - [[clientes]] reunión\n",
-        encoding="utf-8",
-    )
-
-    hallazgos = scope.lint(tmp_path)
-    assert any("categoría" in h for h in hallazgos)

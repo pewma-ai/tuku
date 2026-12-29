@@ -100,8 +100,6 @@ def test_un_vault_completo_esta_sano_y_uno_con_defectos_los_nombra(tmp_path: Pat
     assert not sin_archivo.sano
     assert "AGENTS.md: error: falta el archivo." in sin_archivo.salida
 
-
-def test_el_type_solo_cuenta_en_el_frontmatter_y_una_revision_ausente_falla() -> None:
     assert tipo_declarado("# Prosa\n\ntype: Config\n") is None
     assert tipo_declarado("---\ntype: Config\n---\n\ncuerpo\n") == "Config"
 
@@ -109,17 +107,15 @@ def test_el_type_solo_cuenta_en_el_frontmatter_y_una_revision_ausente_falla() ->
     assert not revision.sano and "falta PENDIENTES.md" in revision.salida
 
 
-def test_cada_tema_de_doctor_es_el_nombre_de_una_revision(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+def test_cada_tema_de_doctor_es_una_revision_y_reporta_solo_lo_suyo(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     vault = seed(tmp_path)
     for tema in doctor.TEMAS:
         assert main(["doctor", tema, "--vault", str(vault)], now=AHORA) == EXITO, tema
         assert capsys.readouterr().out.strip() == f"doctor {tema}: sin hallazgos."
 
-
-def test_doctor_scope_reporta_solo_el_lint_de_ambitos(tmp_path: Path) -> None:
-    vault = seed(tmp_path)
     pagina = vault / "ambitos" / "personal" / "personal.md"
     pagina.write_text("x [[roto]]\n", encoding="utf-8")
 

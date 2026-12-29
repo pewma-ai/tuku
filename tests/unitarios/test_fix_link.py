@@ -40,7 +40,9 @@ def test_doctor_link_reporta_wikilinks_y_rotos_e_ignora_transclusiones_y_codigo(
     assert "link: sin wikilinks ni links rotos." in detallado.mensaje
 
 
-def test_fix_convierte_conserva_la_fecha_y_es_idempotente(tmp_path: Path) -> None:
+def test_fix_convierte_tambien_los_ciclos_cerrados_conserva_la_fecha_y_es_idempotente(
+    tmp_path: Path,
+) -> None:
     v = write_files(
         tmp_path,
         {"AHORA.md": "- 09:00 - [[x]] algo\n", "ambitos/x/x.md": "# x\n![[../P.md#^x]]\n"},
@@ -59,6 +61,17 @@ def test_fix_convierte_conserva_la_fecha_y_es_idempotente(tmp_path: Path) -> Non
     segunda = fix.fix_link(v)
     assert segunda.ok and "nada que convertir" in segunda.mensaje
     assert ahora.stat().st_mtime_ns == antes
+
+    v = write_files(
+        tmp_path / "cerrado",
+        {"reportes/bitacoras/b.md": "- 09:00 - [[x]]\n", "ambitos/x/x.md": "# x\n"},
+    )
+    assert fix.corregir(v, "link", now=datetime(2026, 8, 5, 9, 0)).ok
+    assert (v / "reportes/bitacoras/b.md").read_text(encoding="utf-8") == (
+        "- 09:00 - [x](../../ambitos/x/x.md)\n"
+    )
+    with pytest.raises(KeyError):
+        fix.corregir(v, "inexistente", now=datetime(2026, 8, 5, 9, 0))
 
 
 def test_fix_con_hallazgos_mixtos_aplica_lo_determinista_y_lista_las_decisiones(
@@ -83,19 +96,7 @@ def test_fix_con_hallazgos_mixtos_aplica_lo_determinista_y_lista_las_decisiones(
     assert "[[fantasma]]" in r.mensaje and "ambiguo" in r.mensaje and "no/esta.md" in r.mensaje
 
 
-def test_fix_alcanza_los_ciclos_cerrados_y_corregir_despacha_por_tema(tmp_path: Path) -> None:
-    v = write_files(
-        tmp_path, {"reportes/bitacoras/b.md": "- 09:00 - [[x]]\n", "ambitos/x/x.md": "# x\n"}
-    )
-    assert fix.corregir(v, "link", now=datetime(2026, 8, 5, 9, 0)).ok
-    assert (v / "reportes/bitacoras/b.md").read_text(encoding="utf-8") == (
-        "- 09:00 - [x](../../ambitos/x/x.md)\n"
-    )
-    with pytest.raises(KeyError):
-        fix.corregir(v, "inexistente", now=datetime(2026, 8, 5, 9, 0))
-
-
-def test_repair_link_redirige_o_marca_roto_y_conserva_mtime(tmp_path: Path) -> None:
+def test_repair_link_redirige_o_marca_roto_y_rechaza_lo_que_no_calza(tmp_path: Path) -> None:
     v = write_files(
         tmp_path,
         {
@@ -129,8 +130,6 @@ def test_repair_link_redirige_o_marca_roto_y_conserva_mtime(tmp_path: Path) -> N
         'y "Fantasma" (link roto) y `[no](../../perdida.md)`\n'
     )
 
-
-def test_repair_link_rechaza_destino_inexistente_o_sin_coincidencia(tmp_path: Path) -> None:
     v = write_files(tmp_path, {"AHORA.md": "- [a](roto.md)\n"})
     assert not fix.repair_link(v, file_rel="AHORA.md", target="roto.md", to="no/existe.md").ok
     assert not fix.repair_link(v, file_rel="AHORA.md", target="otro.md", broken=True).ok

@@ -16,13 +16,11 @@ def _vault(tmp_path: Path) -> Path:
     return seed(tmp_path, AHORA)
 
 
-def test_un_vault_sano_es_una_linea_y_exito(tmp_path: Path) -> None:
-    r = fix.ciclo(_vault(tmp_path), now=AHORA)
+def test_el_ciclo_repara_lo_determinista_y_deja_para_el_agente_lo_demas(tmp_path: Path) -> None:
+    v = _vault(tmp_path)
+    r = fix.ciclo(v, now=AHORA)
     assert r.ok and r.mensaje == "doctor: el vault está sano."
 
-
-def test_lo_que_tuku_repara_se_nombra_y_no_queda_para_el_agente(tmp_path: Path) -> None:
-    v = _vault(tmp_path)
     with (v / "AHORA.md").open("a", encoding="utf-8") as f:
         f.write("- [[personal]]: (09:30) Pagué la luz.\n")
     r = fix.ciclo(v, now=AHORA)
@@ -31,11 +29,6 @@ def test_lo_que_tuku_repara_se_nombra_y_no_queda_para_el_agente(tmp_path: Path) 
     assert "[[" not in (v / "AHORA.md").read_text(encoding="utf-8")
     assert fix.ciclo(v, now=AHORA).mensaje == "doctor: el vault está sano."
 
-
-def test_lo_que_tuku_no_decide_sale_para_el_agente_con_codigo_de_rechazo(
-    tmp_path: Path,
-) -> None:
-    v = _vault(tmp_path)
     with (v / "AHORA.md").open("a", encoding="utf-8") as f:
         f.write("- [personal](ambitos/personal/personal.md): (09:30) Ver [x](notas/x.md).\n")
     r = fix.ciclo(v, now=AHORA)

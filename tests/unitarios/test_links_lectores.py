@@ -10,7 +10,7 @@ from tuku import doctor, entry, regenerate, scope, todo
 MD = "[personal](ambitos/personal/personal.md)"
 
 
-def test_los_lectores_leen_el_link_markdown_y_sacan_el_ambito_de_su_nombre() -> None:
+def test_lectores_y_escritores_usan_el_link_markdown() -> None:
     md = todo.parsear(f"- {MD}: (14:20) **Pendiente:** comprar pan")
     assert md is not None and md.ambito == "personal"
 
@@ -24,8 +24,6 @@ def test_los_lectores_leen_el_link_markdown_y_sacan_el_ambito_de_su_nombre() -> 
         ("09:00", "personal", "**Señal:** algo")
     ]
 
-
-def test_los_escritores_producen_markdown_con_la_ruta_completa() -> None:
     fila = todo.Fila("esta semana", "", "2026-08-05", "personal", "comprar pan")
     assert fila.linea() == f"| esta semana |  | 2026-08-05 |  | {MD} | comprar pan |"
     cabecera = f"{todo.CABECERA}\n| - | - | - | - | - | - |"
