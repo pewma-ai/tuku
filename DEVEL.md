@@ -77,14 +77,6 @@ tuku update --from https://github.com/pewma-ai/tuku/archive/refs/heads/devel.tar
 
 Muestra la diferencia sin escribir en el vault y nombra la guía que sigue el agente; `tuku update --apply` la aplica. Sin `--from`, `tuku update` baja de `main`.
 
-## Vaults de simulación
-
-`../tuku-pyme/` y `../tuku-faena/` simulan los perfiles [pyme](corpus/referencia/referencia-pyme.md) y [faena](corpus/referencia/referencia-faena.md) del [corpus](corpus/README.md): la Parte 1 se dicta como lo haría el autor y la Parte 2 dice qué debió quedar escrito.
-
-- Son repositorios git. Se rehacen borrando todo salvo `.git` y lo que empieza con `_`, sembrando en una carpeta nueva y moviendo su contenido.
-- Lo que empieza con `_` es del desarrollo: nunca se borra, y el agente del vault nunca lo lee.
-- Lo que el juego descubre vuelve aquí: una regla al libro de estilo o al CLI, un recorrido que valga la pena a un capítulo del tutorial.
-
 ## Artefactos, libro y código
 
 Antes de cambiar un artefacto del vault, mira qué más se toca. Su plantilla es `template/vanilla/<la misma ruta>`, y un archivo derivado se cambia en la función que lo construye.
@@ -100,7 +92,7 @@ Antes de cambiar un artefacto del vault, mira qué más se toca. Su plantilla es
 | `AGENTS.md`, `tuku/agents/` | — | [`doctor.py`](src/tuku/doctor.py) | El autor. `tuku doctor` revisa que sus comandos existan |
 | `index.md`, `notas/index.md`, `log.md` | — | [`init.py`](src/tuku/init.py), [`index.py`](src/tuku/index.py) | La instalación y `tuku regenerate` |
 
-El template es el vault `tuku-pyme` recién instalado ([estado cero](template/README.md#el-estado-cero)). Las notas y la capacidad siguen en el código, sin template.
+El template es un vault recién instalado ([estado cero](template/README.md#el-estado-cero)). Las notas y la capacidad siguen en el código, sin template.
 
 ## Reglas de implementación (`src/`)
 

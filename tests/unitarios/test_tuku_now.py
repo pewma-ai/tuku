@@ -1,4 +1,4 @@
-"""`TUKU_NOW` fija el hoy de un vault de simulación."""
+"""`TUKU_NOW` fija el hoy de una prueba."""
 
 from __future__ import annotations
 

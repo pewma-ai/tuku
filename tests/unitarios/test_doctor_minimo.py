@@ -1,4 +1,4 @@
-"""Lo que `tuku doctor` acepta de un vault como `tuku-pyme`, que no tiene `reglas/`."""
+"""Lo que `tuku doctor` acepta de un vault recién instalado, que no tiene `reglas/`."""
 
 from __future__ import annotations
 

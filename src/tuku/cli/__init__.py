@@ -119,7 +119,7 @@ def main(argv: list[str] | None = None, *, now: datetime | None = None) -> int:
     """Corre un comando. El reloj se lee acá, una vez, y baja como `args.now`.
 
     `now` lo fijan quienes necesitan un día determinado (el arnés de escenarios).
-    Sin él manda `TUKU_NOW` si está, para un vault de simulación; si no, la hora de
+    Sin él manda `TUKU_NOW` si está, para las pruebas; si no, la hora de
     la zona `TZ` del vault, o la del sistema.
     """
     argv = sys.argv[1:] if argv is None else argv

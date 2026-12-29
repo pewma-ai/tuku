@@ -16,7 +16,7 @@ Las variantes futuras se agregan como hermanas de `vanilla/`, nunca como capas e
 
 ## El estado cero
 
-Lo que trae `vanilla/` y nada más: el vault de simulación `tuku-pyme` recién instalado, sin un solo dato sobre la vida de quien lo usa. Es la definición operativa del principio 2.
+Lo que trae `vanilla/` y nada más: un vault recién instalado, sin un solo dato sobre la vida de quien lo usa. Es la definición operativa del principio 2.
 
 | Archivo | Qué trae |
 | --- | --- |

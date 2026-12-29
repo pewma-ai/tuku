@@ -19,7 +19,7 @@ El detalle de cada opción está en `tuku … -h`, que dice qué archivos toca y
 - **Verificar no repara.** `doctor` nombra el defecto y la corrección y no modifica archivos; `fix` aplica lo determinista y devuelve como decisiones lo que requiere juicio.
 - **Lo que deriva solo no cuenta como edición.** Las vistas de `AHORA.md`, las páginas de ámbito, `RESUMEN-AMBITOS.md`, el índice, las bitácoras y el traspaso de días fuera de la ventana conservan la fecha de modificación del archivo (`os.utime`, igual en macOS, Linux y Windows); la fecha de creación y la de cambio del inodo no se pueden fijar. La fecha cambia solo cuando el autor, o un comando que él invoca por su contenido (`entry create`, `todo open`), edita.
 - **Lo que un comando crea dice quién lo creó.** `note create`, `scope create` y `agents plan` escriben en el frontmatter del archivo nuevo `generated: { by, at }` y, con `--agent AGENTE`, `by: "agent:AGENTE"` y `x-tuku-authors`. Sin `--agent`, `by` es `tuku`; `agents plan` usa `estratega`. En un archivo que ya existe, `generated` se conserva tal cual.
-- **El reloj se puede fijar.** `TUKU_NOW` (`AAAA-MM-DD` o `AAAA-MM-DD HH:MM`) reemplaza el ahora, para un vault de simulación.
+- **El reloj se puede fijar.** `TUKU_NOW` (`AAAA-MM-DD` o `AAAA-MM-DD HH:MM`) reemplaza el ahora, para las pruebas.
 - **Fuera de un vault no opera.** Sin ninguno de los archivos requeridos, rechaza con código 1 y no lee ni escribe.
 - **Escribe con el vault abierto en otro editor.** Cada archivo se reemplaza de una vez y solo si no cambió desde que se leyó; si cambió, reintenta y, si sigue chocando, dice qué quedó escrito y que repetir el comando completa el resto.
 
