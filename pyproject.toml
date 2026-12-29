@@ -20,7 +20,7 @@ dependencies = [
 tuku = "tuku.cli:main"
 
 [project.urls]
-Homepage = "https://pewma-ai.github.io/tuku/"
+Homepage = "https://tuku.pewma.ai/"
 Repository = "https://github.com/pewma-ai/tuku"
 Issues = "https://github.com/pewma-ai/tuku/issues"
 

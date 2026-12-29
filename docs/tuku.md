@@ -6,7 +6,7 @@ El detalle de cada opción está en `tuku … -h`, que dice qué archivos toca y
 
 ## Quién manda
 
-1. **El [libro de estilo](https://pewma-ai.github.io/tuku/vault/libro-de-estilo/) manda sobre todo.** Dice qué se escribe y cómo, y cualquier cosa debe ser compatible con él: un comando `tuku`, una persona o un agente. Si un comando lo contradice, el defecto está en el comando.
+1. **El [libro de estilo](https://tuku.pewma.ai/vault/libro-de-estilo/) manda sobre todo.** Dice qué se escribe y cómo, y cualquier cosa debe ser compatible con él: un comando `tuku`, una persona o un agente. Si un comando lo contradice, el defecto está en el comando.
 2. **`tuku … -h` es el detalle**, y los unit tests son el comportamiento verificado. [`test_superficie.py`](https://github.com/pewma-ai/tuku/blob/devel/tests/unitarios/test_superficie.py) compara esta página con los comandos que existen.
 
 ## Qué hace el comando y qué no

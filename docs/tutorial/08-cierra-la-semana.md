@@ -69,6 +69,6 @@ Lee los dos, corrige lo que no te calce y avisa:
 | algo vuelve cada mes | «todos los 10…» |
 | te vas de vacaciones | «mañana parto mis vacaciones hasta el 22» |
 
-La [guía de agentes](https://pewma-ai.github.io/tuku/vault/guia-de-agentes/) presenta al equipo completo. El [libro de estilo](https://pewma-ai.github.io/tuku/vault/libro-de-estilo/) dice cómo se escribe cada cosa y dónde cambiar los valores de fábrica, como las dos semanas de `AHORA.md`.
+La [guía de agentes](https://tuku.pewma.ai/vault/guia-de-agentes/) presenta al equipo completo. El [libro de estilo](https://tuku.pewma.ai/vault/libro-de-estilo/) dice cómo se escribe cada cosa y dónde cambiar los valores de fábrica, como las dos semanas de `AHORA.md`.
 
 Mañana empieza por «Buenos días».

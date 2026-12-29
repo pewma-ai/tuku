@@ -1,6 +1,6 @@
 # Glosario
 
-Los términos de Tuku, con una línea para cada uno. El formato de cada cosa está en el [libro de estilo](https://pewma-ai.github.io/tuku/vault/libro-de-estilo/) y el porqué en los [principios](principios.md).
+Los términos de Tuku, con una línea para cada uno. El formato de cada cosa está en el [libro de estilo](https://tuku.pewma.ai/vault/libro-de-estilo/) y el porqué en los [principios](principios.md).
 
 ## Lo básico
 

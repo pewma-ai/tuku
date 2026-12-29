@@ -35,7 +35,7 @@ Cada hecho queda indexado por **cuándo** pasó, **sobre qué** es y **qué conc
 
 **La organización aparece con el uso.** El primer día el agente te entrevista, y desde ahí anotas. Cuando un nombre o un pago se repite, te propone abrirle página o recordarlo solo.
 
-**Las reglas están en prosa,** en un [libro de estilo](https://pewma-ai.github.io/tuku/vault/libro-de-estilo/) que leen el agente y tú. Si quieres que algo se escriba de otra forma, lo cambias ahí.
+**Las reglas están en prosa,** en un [libro de estilo](https://tuku.pewma.ai/vault/libro-de-estilo/) que leen el agente y tú. Si quieres que algo se escriba de otra forma, lo cambias ahí.
 
 ## Qué trae
 
@@ -54,7 +54,7 @@ El vault recién instalado se puede ver en [GitHub](https://github.com/pewma-ai/
 
 ## El equipo de agentes
 
-Por defecto te habla el asistente. A los demás los llamas por su nombre, como explica la [guía de agentes](https://pewma-ai.github.io/tuku/vault/guia-de-agentes/).
+Por defecto te habla el asistente. A los demás los llamas por su nombre, como explica la [guía de agentes](https://tuku.pewma.ai/vault/guia-de-agentes/).
 
 | Agente | Qué hace |
 | --- | --- |

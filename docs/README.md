@@ -39,7 +39,7 @@ Todo son archivos Markdown en una carpeta tuya. Los lees con Obsidian o con cual
 | --- | --- |
 | Saber si me sirve | [Qué es Tuku](brief.md) |
 | Probarlo | [Instalar](instalar.md) y después el [tutorial](tutorial/README.md) |
-| Conocer a los agentes que me atienden | [Guía de agentes](https://pewma-ai.github.io/tuku/vault/guia-de-agentes/) |
+| Conocer a los agentes que me atienden | [Guía de agentes](https://tuku.pewma.ai/vault/guia-de-agentes/) |
 | Buscar un término | [Glosario](glosario.md) |
 | Ver los comandos | [El comando `tuku`](tuku.md) |
 

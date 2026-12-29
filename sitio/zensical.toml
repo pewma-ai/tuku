@@ -2,7 +2,7 @@
 [project]
 site_name = "Tuku"
 site_description = "Asistente de gestión personal basado en archivos de texto Markdown"
-site_url = "https://pewma-ai.github.io/tuku/"
+site_url = "https://tuku.pewma.ai/"
 repo_url = "https://github.com/pewma-ai/tuku"
 repo_name = "pewma-ai/tuku"
 docs_dir = "_build/docs"

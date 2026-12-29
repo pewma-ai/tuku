@@ -34,7 +34,7 @@ El LLM vive en los extremos: interpretar el dictado (cuántos hechos son, sobre 
 
 ### 5. Las reglas se escriben en prosa, en un solo lugar
 
-Cómo se escribe y organiza el vault vive en el [libro de estilo](https://pewma-ai.github.io/tuku/vault/libro-de-estilo/), que leen la máquina y tú, y de ahí nacen los automatismos. El código viaja en el vault, apartado de lo que escribes: puedes cambiarlo y una actualización respeta tus cambios. Si el código contradice la prosa, el defecto está en el código.
+Cómo se escribe y organiza el vault vive en el [libro de estilo](https://tuku.pewma.ai/vault/libro-de-estilo/), que leen la máquina y tú, y de ahí nacen los automatismos. El código viaja en el vault, apartado de lo que escribes: puedes cambiarlo y una actualización respeta tus cambios. Si el código contradice la prosa, el defecto está en el código.
 
 ### 6. Tres ejes, y un conjunto canónico que no se regenera
 

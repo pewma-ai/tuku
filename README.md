@@ -10,11 +10,11 @@ Todo queda en una carpeta tuya, en Markdown, que puedes abrir con Obsidian o con
 
 | Página | Para qué |
 | --- | --- |
-| [Qué es Tuku](https://pewma-ai.github.io/tuku/brief/) | Saber si te sirve |
-| [Instalar](https://pewma-ai.github.io/tuku/instalar/) | Pegarle una frase a tu agente y responder sus preguntas |
-| [Tutorial](https://pewma-ai.github.io/tuku/tutorial/) | Aprender a usarlo con tus propias cosas |
+| [Qué es Tuku](https://tuku.pewma.ai/brief/) | Saber si te sirve |
+| [Instalar](https://tuku.pewma.ai/instalar/) | Pegarle una frase a tu agente y responder sus preguntas |
+| [Tutorial](https://tuku.pewma.ai/tutorial/) | Aprender a usarlo con tus propias cosas |
 
-El resto de la documentación está en [pewma-ai.github.io/tuku](https://pewma-ai.github.io/tuku/). Necesitas Claude Code u otro agente que lea `AGENTS.md` y corra comandos.
+El resto de la documentación está en [tuku.pewma.ai](https://tuku.pewma.ai/). Necesitas Claude Code u otro agente que lea `AGENTS.md` y corra comandos.
 
 ## Estado
 

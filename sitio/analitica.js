@@ -1,5 +1,5 @@
 // Cloudflare Web Analytics, solo en el sitio publicado: la vista previa local no cuenta.
-if (location.hostname === "pewma-ai.github.io") {
+if (location.hostname === "tuku.pewma.ai") {
   const script = document.createElement("script");
   script.type = "module";
   script.src = "https://static.cloudflareinsights.com/beacon.min.js";
