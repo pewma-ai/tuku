@@ -1,6 +1,6 @@
 # Desarrollo de Tuku
 
-Este repositorio tiene el motor de Tuku en Python. Cada vault lleva en `tuku/` una copia y corre la suya. Antes de esta guía se leen las reglas del workspace, en [`../AGENTS.md`](../AGENTS.md), y las del repositorio, en [`AGENTS.md`](AGENTS.md).
+Este repositorio tiene las dos partes de Tuku: el motor en Python ([`src/`](src)) y los [templates](template/README.md), donde está todo el trabajo agéntico: el `AGENTS.md` del vault y los [agentes con sus skills](template/vanilla/tuku/agents/GUIA_DE_AGENTES.md). Cada vault recibe ambos y corre su propia copia del motor. Antes de esta guía se leen las reglas del workspace, en [`../AGENTS.md`](../AGENTS.md), y las del repositorio, en [`AGENTS.md`](AGENTS.md).
 
 | Para | Lee |
 | --- | --- |
