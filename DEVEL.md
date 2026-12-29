@@ -42,17 +42,12 @@ Este repositorio incorpora el cambio y llega a los demás vaults cuando se actua
 - **El tutorial guía:** una capacidad nueva parte del capítulo que se le promete al autor, que es su test de integración. Primero lo determinista, lo simple y el caso feliz.
 - **Idempotencia:** la segunda corrida de una operación da un delta vacío.
 
-Lo anterior al 2026-12-13 está en el tag `pre-tuku-jpg`, con un checkout en `../tuku-pre-jpg/`. Se lee para sacar ideas, no se sigue:
-
-```bash
-git worktree add --detach ../tuku-pre-jpg pre-tuku-jpg
-```
-
 ## Cómo llega a un vault
 
 [`_dist.py`](src/tuku/_dist.py) junta `template/vanilla/` con `tuku/`, [`install.py`](src/tuku/install.py) crea el vault y su [lanzador](src/tuku/launcher.py), [`update.py`](src/tuku/update.py) actualiza sin pisar lo del autor y [`doctor.py`](src/tuku/doctor.py) revisa. El agente sigue las guías de [instalar](docs/guias/instalar.md) y [actualizar](docs/guias/actualizar.md).
 
-- **Un push a `devel` publica** el canal `unstable` y el [sitio](.github/workflows/sitio.yml). Tras el push el trabajo está terminado, sin esperar la publicación. En `main` corre además el [workflow de pruebas](.github/workflows/pruebas.yml).
+- **El sitio se publica solo desde `main`,** con [su workflow](.github/workflows/sitio.yml). En `main` corre además el [workflow de pruebas](.github/workflows/pruebas.yml). Tras el push el trabajo está terminado, sin esperar la publicación.
+- **Un push a `devel` llega a quien instala o actualiza:** hoy el instalador y `tuku update` bajan de esa rama, el canal `unstable`.
 - **La versión es la de `pyproject.toml`,** hoy `0.1.0`, sin tag. Al instalar se le suma la huella del contenido (`0.1.0+h1a2b3c4d`), que muestra `tuku --version`.
 - **`template/`, `docs/` y `src/` son producto:** llegan a cada vault cuando se actualiza.
 - **Un archivo nuevo con datos del autor** se agrega a `AUTHOR_DATA` en [`update.py`](src/tuku/update.py).
