@@ -17,7 +17,7 @@ import re
 import tomllib
 from collections.abc import Iterable
 from dataclasses import dataclass, field, replace
-from datetime import datetime, timedelta
+from datetime import datetime, time, timedelta
 
 from tuku import agentic_core
 from tuku.agentic_core import Task
@@ -207,18 +207,25 @@ class Job:
     messages: tuple[Message, ...] = ()
 
 
-def job_of(tasks: str, board: str, agent: str, now: datetime) -> Job | None:
-    due = tuple(t for t in agentic_core.due_rows(tasks, now=now) if t.level == agent)
+def job_of(
+    tasks: str, board: str, agent: str, now: datetime, *, day_starts: time
+) -> Job | None:
+    rows = agentic_core.due_rows(tasks, now=now, day_starts=day_starts)
+    due = tuple(t for t in rows if t.level == agent)
     messages = tuple(unread(board, agent, now))
     return Job(agent, due, messages) if due or wakes(messages) else None
 
 
-def jobs_of(tasks: str, board: str, now: datetime) -> list[Job]:
+def jobs_of(tasks: str, board: str, now: datetime, *, day_starts: time) -> list[Job]:
     """The work of every background agent, in the order it is done."""
-    return [job for agent in ORDER if (job := job_of(tasks, board, agent, now))]
+    return [
+        job
+        for agent in ORDER
+        if (job := job_of(tasks, board, agent, now, day_starts=day_starts))
+    ]
 
 
-def next_due(tasks: str, now: datetime) -> datetime | None:
+def next_due(tasks: str, now: datetime, *, day_starts: time) -> datetime | None:
     """When the next open task of a background agent falls due."""
     times = [
         at
@@ -226,7 +233,7 @@ def next_due(tasks: str, now: datetime) -> datetime | None:
         if t.state == "abierta"
         and t.level in EMOJI
         and t.level != FRONT
-        and (at := t.due_at())
+        and (at := t.due_at(day_starts))
         and at > now
     ]
     return min(times, default=None)

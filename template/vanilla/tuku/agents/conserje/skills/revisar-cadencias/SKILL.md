@@ -16,7 +16,7 @@ Revisas cada cadencia definida en `CADENCIAS_AGENTES.md` contra `TAREAS.md`:
 1. Las tareas de calendario del equipo se programan **siempre para el futuro** (nunca hacia atrás).
 2. **Cadencias por evento** (ej. «al abrir cada período productivo», como `plan` y `reporte`): **no** se pre-agendan con fecha en [`TAREAS.md`](../../../TAREAS.md); las emite [`ronda-del-dia`](../ronda-del-dia/SKILL.md) el día en que ocurre el evento.
 3. Si una cadencia de calendario **ya tiene una tarea abierta en el futuro** en [`TAREAS.md`](../../../TAREAS.md), la dejas como está y te saltas esa cadencia.
-4. Si **no tiene ninguna tarea futura**, agregas su fila en [`TAREAS.md`](../../../TAREAS.md) con el plazo mínimo que corresponda a su próxima ocurrencia futura, siempre con fecha y hora `AAAA-MM-DD HH:MM` (si no se especifica otra hora, usa `06:00` por defecto), poniendo el nombre de la skill en `Skill (opcional)` y dejando `Detalle (opcional)` vacío salvo que haga falta contexto adicional.
+4. Si **no tiene ninguna tarea futura**, agregas su fila en [`TAREAS.md`](../../../TAREAS.md) con el plazo mínimo que corresponda a su próxima ocurrencia futura, siempre con fecha y hora `AAAA-MM-DD HH:MM` (si no se especifica otra hora, usa `day_starts` de los Valores), poniendo el nombre de la skill en `Skill (opcional)` y dejando `Detalle (opcional)` vacío salvo que haga falta contexto adicional.
 
 ## Cadencias del usuario
 

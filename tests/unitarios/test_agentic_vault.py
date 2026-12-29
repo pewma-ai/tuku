@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 from datetime import date, datetime
 from pathlib import Path
 
@@ -79,6 +78,22 @@ def test_the_tick_reads_day_starts_from_the_book(vault: Path) -> None:
     assert "procesado" in agentic.day_in_vault(vault, now=datetime(2026, 9, 5, 8, 0)).mensaje
 
 
+def test_a_task_without_hour_falls_due_at_day_starts(vault: Path) -> None:
+    book = vault / "LIBRO-DE-ESTILO.md"
+    book.write_text(book.read_text("utf-8").replace('"06:00"', '"08:00"'), encoding="utf-8")
+    write_tasks(vault, "| abierta | 2026-09-05 | conserje | 0 | revisar |")
+    early, on_time = datetime(2026, 9, 5, 7, 59), datetime(2026, 9, 5, 8, 0)
+    assert agentic.due_in_vault(vault, now=early).mensaje == "sin tareas vencidas."
+    assert agentic.take_in_vault(vault, level="conserje", now=early).ok
+    assert [t.state for t in tasks_of(vault)] == ["abierta"]
+    assert "revisar" in agentic.due_in_vault(vault, now=on_time).mensaje
+
+    assert agentic.switch_in_vault(
+        vault, name="vacaciones", start=date(2026, 9, 10), until=None, then=None, now=on_time
+    ).ok
+    assert "2026-09-10 08:00" in [t.due for t in tasks_of(vault)]
+
+
 def test_cadence_emit_by_hand_logs_only_when_log_exists(
     vault: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -138,21 +153,10 @@ def test_due_groups_filters_and_returns_json_without_writing(vault: Path) -> Non
         "conserje:\n"
         "- 2026-08-12 06:00: revisar cadencias"
     )
-    filtered = agentic.due_in_vault(vault, now=AHORA, agente="conserje", json=True)
-    assert filtered.ok
-    assert json.loads(filtered.mensaje) == [
-        {
-            "agente": "conserje",
-            "tareas": [
-                {
-                    "vence": "2026-08-12 06:00",
-                    "skill": "",
-                    "detalle": "revisar cadencias",
-                    "intentos": 2,
-                }
-            ],
-        }
-    ]
+    filtered = agentic.due_in_vault(vault, now=AHORA, agente="conserje")
+    assert (
+        filtered.ok and filtered.mensaje == "conserje:\n- 2026-08-12 06:00: revisar cadencias"
+    )
     assert agentic.due_in_vault(vault, now=AHORA, agente="escribiente").mensaje == (
         "sin tareas vencidas."
     )
@@ -203,7 +207,6 @@ def test_due_take_and_release_commands(
                 "due",
                 flag,
                 "conserje",
-                "--json",
                 "--vault",
                 str(vault),
             ],
@@ -211,14 +214,7 @@ def test_due_take_and_release_commands(
         )
         == EXITO
     )
-    assert json.loads(capsys.readouterr().out) == [
-        {
-            "agente": "conserje",
-            "tareas": [
-                {"vence": "2026-08-12 06:00", "skill": "", "detalle": "revisar", "intentos": 4}
-            ],
-        }
-    ]
+    assert capsys.readouterr().out == "conserje:\n- 2026-08-12 06:00: revisar\n"
     assert main(["agents", "take", "conserje", "--vault", str(vault)], now=AHORA) == EXITO
     assert capsys.readouterr().out == "conserje: 1 tarea(s) en curso.\n"
     assert [t.state for t in tasks_of(vault)] == ["en curso"]

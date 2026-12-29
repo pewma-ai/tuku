@@ -34,12 +34,6 @@ import yaml
 from tuku import archivo, capitulos
 from tuku.resultado import Resultado
 
-#: Los `type` sin los cuales un vault no se puede describir entero.
-#: El capítulo del libro de estilo que declara los `type` de Tuku.
-TIPOS_DE_TUKU = "Formato OKF"
-
-_FILA = re.compile(r"^\|\s*`([^`]+)`\s*\|")
-
 #: Lo que en un documento del vault se lee como una invocación: algo entre
 #: backticks que empieza por `tuku`. Se mira el archivo entero y no solo la
 #: tabla, porque la prosa que rodea la tabla también nombra comandos.
@@ -74,37 +68,6 @@ class Revision:
     #: Una revisión sana con algo que el autor debería leer (una pregunta del
     #: lint, un vault sembrado con otra versión). Sin `--verbose` se muestra.
     aviso: bool = False
-
-
-def tipos_declarados(types_md: str) -> list[str]:
-    """Los `type` que declara una tabla de tipos (`| `Logbook` | ... |`), en orden.
-
-    Cuenta desde la fila separadora, porque el encabezado de la tabla también
-    lleva `type` entre backticks y si no se descarta se cuenta como un tipo más.
-    Los callouts se saltan: son prosa dirigida al autor, no datos.
-    """
-    tipos: list[str] = []
-    en_tabla = False
-    for linea in types_md.splitlines():
-        recortada = linea.strip()
-        if recortada.startswith(">"):
-            # Un callout es prosa para el autor. La tabla es lo único que se lee.
-            continue
-        if recortada.startswith("|") and set(recortada) <= set("| -: "):
-            en_tabla = True
-            continue
-        if not recortada.startswith("|"):
-            en_tabla = False
-            continue
-        if en_tabla and (m := _FILA.match(recortada)):
-            tipos.append(m.group(1))
-    return tipos
-
-
-def tipos_de_tuku(libro: str) -> list[str]:
-    """Los `type` de Tuku: la tabla del capítulo «Formato OKF» del libro de estilo."""
-    cap = capitulos.capitulo(libro, TIPOS_DE_TUKU)
-    return tipos_declarados("\n".join(cap.cuerpo)) if cap else []
 
 
 def comandos_de_despacho(agents_md: str) -> list[str]:
@@ -251,12 +214,11 @@ def _skill_origin_error(path: str, text: str) -> str | None:
     )
 
 
-def revisar_frontmatter(vault: Path, *, tipos_validos: list[str]) -> Revision:
-    """Revisa que cada archivo del vault declare un `type` que la tabla conozca.
+def revisar_frontmatter(vault: Path) -> Revision:
+    """Revisa que cada archivo del vault declare un `type`.
 
-    Recorre el vault entero. No exige un `type` concreto por carpeta: exige que
-    exista y, si el libro declara una tabla de tipos, que esté en ella. Es lo que
-    hace legible el archivo para cualquier cosa que hable OKF.
+    Recorre el vault entero. Cualquier valor sirve: que exista es lo que hace
+    legible el archivo para cualquier cosa que hable OKF.
 
     Los `AGENTS.md` y los `SKILL.md` quedan fuera del chequeo de `type`: son reglas
     de operación, no conocimiento. En `SKILL.md`, si declara `x-tuku-origin`, se
@@ -278,12 +240,7 @@ def revisar_frontmatter(vault: Path, *, tipos_validos: list[str]) -> Revision:
         if tipo is None:
             problemas.append(
                 f"{ruta}: error: no declara `type` en su frontmatter. "
-                "Agrégalo con uno de los del libro de estilo."
-            )
-        elif tipos_validos and tipo not in tipos_validos:
-            problemas.append(
-                f"{ruta}: error: `type: {tipo}` no está en el libro de estilo. "
-                "Usa uno de su tabla, o agrégalo a ella."
+                "Agrégalo, por ejemplo `type: Note`."
             )
 
     if problemas:
@@ -557,8 +514,7 @@ def _check_files(c: _Check) -> list[Revision]:
 
 
 def _check_frontmatter(c: _Check) -> list[Revision]:
-    libro = c.read("LIBRO-DE-ESTILO.md")
-    return [revisar_frontmatter(c.vault, tipos_validos=tipos_de_tuku(libro) if libro else [])]
+    return [revisar_frontmatter(c.vault)]
 
 
 def _check_dispatch(c: _Check) -> list[Revision]:

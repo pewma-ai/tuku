@@ -65,13 +65,17 @@ def _round(vault: Path, now: datetime) -> str:
     lines += [
         f"- {finding}"
         for finding in agentic_core.diagnose_tasks(
-            tasks, now=now, periods=periodos(vault), rhythm=bool(ritmo(vault))
+            tasks,
+            now=now,
+            day_starts=inicio_del_dia(vault),
+            periods=periodos(vault),
+            rhythm=bool(ritmo(vault)),
         )
         if not finding.startswith("vencida")
     ]
     lines += [
         f"- atrasada desde {t.due} (agente: asistente): {t.summary}"
-        for t in agentic_core.due_rows(tasks, now=now)
+        for t in agentic_core.due_rows(tasks, now=now, day_starts=inicio_del_dia(vault))
         if t.level == "asistente" and (day := t.due_day()) and day < now.date()
     ]
     return "\n".join(lines)

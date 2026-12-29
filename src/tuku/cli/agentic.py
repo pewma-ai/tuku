@@ -19,7 +19,7 @@ def _cmd_agents_cadences(args: argparse.Namespace) -> int:
 def _cmd_agents_due(args: argparse.Namespace) -> int:
     auto.mark_open()
     return traducir(
-        agentic.due_in_vault(args.vault, now=args.now, agente=args.agente, json=args.json),
+        agentic.due_in_vault(args.vault, now=args.now, agente=args.agente),
         "tuku agents due",
     )
 
@@ -208,10 +208,9 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         help="lista las tareas vencidas y abiertas, agrupadas por agente",
         description=(
             "Lee `tuku/agents/TAREAS.md` (si falta, lo considera vacío) y muestra las filas "
-            "`abierta` cuyo `Vence` ya llegó, agrupadas por agente. Una fecha sin hora "
-            "vence a las 06:00. No escribe nada. `--agent` limita la lista a un agente "
-            "y `--json` entrega objetos con `agente` y sus `tareas` (`vence`, `detalle`, "
-            "`intentos`)."
+            "`abierta` cuyo `Vence` ya llegó, agrupadas por agente. Una fecha sin hora vence "
+            "a la hora `day_starts` del libro. No escribe nada. `--agent` limita la lista a "
+            "un agente."
         ),
     )
     Opciones(due_p).vault()
@@ -225,21 +224,16 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
     )
     # The former name of `--agent`, still accepted.
     due_p.add_argument("--agente", choices=agentic_core.LEVELS, help=argparse.SUPPRESS)
-    due_p.add_argument(
-        "--json",
-        action="store_true",
-        help="salida JSON en vez de texto legible",
-    )
 
     take_p = verbs.add_parser(
         "take",
         help="marca como `en curso` las tareas vencidas de un agente",
         description=(
             "Lee `tuku/agents/TAREAS.md` y cambia a `en curso` las filas `abierta` de AGENTE "
-            "cuyo `Vence` ya llegó. Una fecha sin hora vence a las 06:00. Las filas ya "
-            "`en curso` no se vuelven a tomar. Si es lo primero que corre en el día, antes "
-            "hace como `tuku agents day` y `tuku agents cadences`, y lo anota en "
-            "`tuku/.runs/day`."
+            "cuyo `Vence` ya llegó. Una fecha sin hora vence a la hora `day_starts` del "
+            "libro. Las filas ya `en curso` no se vuelven a tomar. Si es lo primero que corre "
+            "en el día, antes hace como `tuku agents day` y `tuku agents cadences`, y lo "
+            "anota en `tuku/.runs/day`."
         ),
     )
     take_p.add_argument(

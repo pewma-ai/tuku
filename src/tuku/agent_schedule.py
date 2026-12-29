@@ -158,7 +158,7 @@ def close(
             task.detail,
         ):
             return False
-        at = row.due_at()
+        at = row.due_at(day_starts)
         late = bool(task.skill) and row.state == "abierta" and at is not None and at <= now
         return row.due == task.due or late
 

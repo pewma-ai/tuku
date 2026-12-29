@@ -9,7 +9,7 @@ import subprocess
 import sys
 import traceback
 import warnings
-from datetime import datetime, timedelta
+from datetime import datetime, time, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -372,9 +372,9 @@ def test_a_note_to_oneself_and_a_message_for_the_user_wake_nobody() -> None:
 
 def test_a_receipt_wakes_nobody_but_is_read_with_the_next_work() -> None:
     text = BOARD + "- (2026-08-12 08:10, 🪶 → 🧹) hecho: quedó en la nota\n"
-    assert auto_core.job_of("", text, "conserje", NOW) is None
+    assert auto_core.job_of("", text, "conserje", NOW, day_starts=time(6)) is None
     text += "- (2026-08-12 08:20, 🔭 → 🧹) revisa el radar\n"
-    job = auto_core.job_of("", text, "conserje", NOW)
+    job = auto_core.job_of("", text, "conserje", NOW, day_starts=time(6))
     assert job is not None and len(job.messages) == 2
 
 

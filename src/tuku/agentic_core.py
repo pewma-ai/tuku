@@ -63,7 +63,8 @@ description: "El trabajo del equipo de agentes: tareas, no pendientes."
 ---
 
 > [!note] Formato
-> Estados: `abierta`, `en curso`, `bloqueada`. Vence: `AAAA-MM-DD HH:MM` (06:00 por defecto).
+> Estados: `abierta`, `en curso`, `bloqueada`. Vence: `AAAA-MM-DD HH:MM` \
+(sin hora: `day_starts`).
 
 {HEADER}
 | ------ | ----- | ------ | -------- | ---------------- | ------------------ |
@@ -139,10 +140,10 @@ class Task:
         except IndexError, ValueError:
             return None
 
-    def due_at(self) -> datetime | None:
-        """The instant of `Vence`, defaulting a bare date to 06:00."""
+    def due_at(self, day_starts: time) -> datetime | None:
+        """The instant of `Vence`; a bare date falls due at `day_starts`."""
         if re.fullmatch(r"\d{4}-\d{2}-\d{2}", self.due):
-            value = f"{self.due} 06:00"
+            value = f"{self.due} {day_starts:%H:%M}"
         elif re.fullmatch(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}", self.due):
             value = self.due
         else:
@@ -520,6 +521,7 @@ def plan_switch(
     current: str | None,
     periods: tuple[str, ...],
     starts: Mapping[int, str],
+    day_starts: time,
 ) -> Change | Resultado:
     """The change of `tuku agents period`: the task that starts `name` and the one that ends it.
 
@@ -569,7 +571,7 @@ def plan_switch(
     added = [
         Task(
             "abierta",
-            f"{day.isoformat()} 06:00",
+            f"{day.isoformat()} {day_starts:%H:%M}",
             "conserje",
             0,
             period_mod.with_field(f"iniciar {p}", p),
@@ -641,8 +643,8 @@ def prune_board(
     return "\n".join(out) + "\n", removed
 
 
-def normalize_task_hours(tasks: str, *, default_hour: str = "06:00") -> tuple[str, int]:
-    """Ensures every dated row in `TAREAS.md` has `HH:MM` (defaulting to `default_hour`)."""
+def normalize_task_hours(tasks: str, *, day_starts: time) -> tuple[str, int]:
+    """Ensures every dated row in `TAREAS.md` has `HH:MM` (defaulting to `day_starts`)."""
     cols = _table_columns(tasks)
     lines = tasks.splitlines()
     changed = 0
@@ -652,18 +654,18 @@ def normalize_task_hours(tasks: str, *, default_hour: str = "06:00") -> tuple[st
             continue
         parts = t.due.split()
         if len(parts) == 1 and t.due_day() is not None:
-            lines[i] = replace(t, due=f"{parts[0]} {default_hour}").line(cols)
+            lines[i] = replace(t, due=f"{parts[0]} {day_starts:%H:%M}").line(cols)
             changed += 1
     if not changed:
         return tasks, 0
     return _joined(lines), changed
 
 
-def due_rows(tasks: str, *, now: datetime) -> list[Task]:
+def due_rows(tasks: str, *, now: datetime, day_starts: time) -> list[Task]:
     """The open rows whose due instant has arrived, in file order."""
     rows = []
     for task in parse_tasks(tasks):
-        due_at = task.due_at()
+        due_at = task.due_at(day_starts)
         if task.state == "abierta" and due_at is not None and due_at <= now:
             rows.append(task)
     return rows
@@ -687,9 +689,10 @@ def _with_state(tasks: str, rows: list[Task], state: str) -> tuple[str, int]:
     return _joined(lines), changed
 
 
-def claim(tasks: str, *, level: str, now: datetime) -> tuple[str, int]:
+def claim(tasks: str, *, level: str, now: datetime, day_starts: time) -> tuple[str, int]:
     """Mark the agent's due rows as `en curso` and return the new text and count."""
-    rows = [task for task in due_rows(tasks, now=now) if task.level == level]
+    due = due_rows(tasks, now=now, day_starts=day_starts)
+    rows = [task for task in due if task.level == level]
     return _with_state(tasks, rows, "en curso")
 
 
@@ -702,7 +705,12 @@ def release(tasks: str, *, level: str) -> tuple[str, int]:
 
 
 def diagnose_tasks(
-    tasks: str, *, now: datetime, periods: tuple[str, ...] = (), rhythm: bool = False
+    tasks: str,
+    *,
+    now: datetime,
+    day_starts: time,
+    periods: tuple[str, ...] = (),
+    rhythm: bool = False,
 ) -> list[str]:
     """Deterministic checks over `TAREAS.md` for the CONSERJE.
 
@@ -716,7 +724,7 @@ def diagnose_tasks(
         if t.level not in LEVELS:
             findings.append(f"sin agente válido («{t.level}»): {t.summary}")
         due_day = t.due_day()
-        due_at = t.due_at()
+        due_at = t.due_at(day_starts)
         if (
             t.period is not None
             and t.state != "bloqueada"
@@ -761,9 +769,7 @@ def plan_day(
     today = now.date()
     cursor = log_cursor(log)
     step = plan_period(tasks, log, ahora, periods=periods, starts=starts, now=now)
-    normalized_tasks, _ = normalize_task_hours(
-        step.tasks, default_hour=day_starts.strftime("%H:%M")
-    )
+    normalized_tasks, _ = normalize_task_hours(step.tasks, day_starts=day_starts)
     files: dict[str, str] = {}
     if step.entered is not None:
         files["AHORA.md"] = period_mod.with_period(ahora, step.entered[0])
@@ -794,6 +800,7 @@ def plan_day(
     findings = diagnose_tasks(
         normalized_tasks,
         now=now,
+        day_starts=day_starts,
         periods=periods,
         rhythm=period_mod.governs(starts or {}, in_course),
     )

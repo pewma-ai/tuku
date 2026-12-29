@@ -11,7 +11,6 @@ emission and the archiving touch (`CADENCIAS.md`, `AHORA.md`, `PENDIENTES.md`,
 
 from __future__ import annotations
 
-import json as json_lib
 import re
 from dataclasses import replace
 from datetime import date, datetime, timedelta
@@ -111,12 +110,10 @@ def message_in_vault(
     return apply(vault, Change({agentic_core.BOARD_FILE: new}, "mensaje dejado en la pizarra."))
 
 
-def due_in_vault(
-    vault: Path, *, now: datetime, agente: str | None = None, json: bool = False
-) -> Resultado:
+def due_in_vault(vault: Path, *, now: datetime, agente: str | None = None) -> Resultado:
     """List due tasks by agent without changing the vault."""
     tasks = _read(vault, agentic_core.TASKS_FILE, agentic_core.EMPTY_TASKS) or ""
-    rows = agentic_core.due_rows(tasks, now=now)
+    rows = agentic_core.due_rows(tasks, now=now, day_starts=inicio_del_dia(vault))
     grouped: list[tuple[str, list[agentic_core.Task]]] = []
     for level in agentic_core.LEVELS:
         if agente is not None and level != agente:
@@ -126,23 +123,6 @@ def due_in_vault(
             grouped.append((level, level_rows))
     if not grouped:
         return Resultado.hecho("sin tareas vencidas.")
-    if json:
-        payload = [
-            {
-                "agente": level,
-                "tareas": [
-                    {
-                        "vence": task.due,
-                        "skill": task.skill,
-                        "detalle": task.detail,
-                        "intentos": task.attempts,
-                    }
-                    for task in level_rows
-                ],
-            }
-            for level, level_rows in grouped
-        ]
-        return Resultado.hecho(json_lib.dumps(payload, ensure_ascii=False))
     lines: list[str] = []
     for level, level_rows in grouped:
         lines.append(f"{level}:")
@@ -153,7 +133,9 @@ def due_in_vault(
 def take_in_vault(vault: Path, *, level: str, now: datetime) -> Resultado:
     """Claim every due task of one agent."""
     tasks = _read(vault, agentic_core.TASKS_FILE, agentic_core.EMPTY_TASKS) or ""
-    new_tasks, count = agentic_core.claim(tasks, level=level, now=now)
+    new_tasks, count = agentic_core.claim(
+        tasks, level=level, now=now, day_starts=inicio_del_dia(vault)
+    )
     if count == 0:
         return Resultado.hecho("sin tareas vencidas que tomar.")
     plan = Change(
@@ -321,6 +303,7 @@ def switch_in_vault(
         current=period_mod.read(_read(vault, "AHORA.md", "") or ""),
         periods=periodos(vault),
         starts=ritmo(vault),
+        day_starts=inicio_del_dia(vault),
     )
     result = apply(vault, plan)
     if result.ok and first <= now.date():

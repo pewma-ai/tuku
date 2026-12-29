@@ -326,7 +326,9 @@ def _spawn(vault: Path) -> None:
 
 def _has_work(vault: Path, now: datetime) -> bool:
     tasks, board = _text(vault, TASKS_FILE), _text(vault, BOARD_FILE)
-    return auto_core.fresh_minute(board, now) or bool(auto_core.jobs_of(tasks, board, now))
+    return auto_core.fresh_minute(board, now) or bool(
+        auto_core.jobs_of(tasks, board, now, day_starts=inicio_del_dia(vault))
+    )
 
 
 def start_day(vault: Path, *, now: datetime) -> str:
@@ -705,7 +707,7 @@ class Worker:
         waits = self.state.get("waits", {})
         early = now.time() < inicio_del_dia(self.vault)
         jobs = []
-        for job in auto_core.jobs_of(tasks, board, now):
+        for job in auto_core.jobs_of(tasks, board, now, day_starts=inicio_del_dia(self.vault)):
             if waits.get(job.agent, "") > now.isoformat():
                 continue
             # The day has not begun: its round and its change of period wait for it.
@@ -720,11 +722,15 @@ class Worker:
         times = []
         if auto_core.fresh_minute(board, now):
             times.append(now.replace(second=1, microsecond=0) + timedelta(minutes=1))
-        if (due := auto_core.next_due(tasks, now)) is not None:
+        if (
+            due := auto_core.next_due(tasks, now, day_starts=inicio_del_dia(self.vault))
+        ) is not None:
             times.append(due + timedelta(seconds=1))
         for agent, until in self.state.get("waits", {}).items():
             at = datetime.fromisoformat(until)
-            if at > now and auto_core.job_of(tasks, board, agent, now):
+            if at > now and auto_core.job_of(
+                tasks, board, agent, now, day_starts=inicio_del_dia(self.vault)
+            ):
                 times.append(at + timedelta(seconds=1))
         if not times or min(times) - now > timedelta(minutes=config.wait_minutes):
             return False
@@ -979,7 +985,7 @@ def status_in_vault(vault: Path, *, now: datetime) -> Resultado:
         lines.append(f"tokens de hoy: {auto_core.usage_line(used)}")
     lines += [
         f"- {job.agent}: {len(job.tasks)} tarea(s), {len(job.messages)} mensaje(s)"
-        for job in auto_core.jobs_of(tasks, board, now)
+        for job in auto_core.jobs_of(tasks, board, now, day_starts=inicio_del_dia(vault))
     ]
     return Resultado.hecho("\n".join(lines))
 

@@ -50,7 +50,6 @@ COMPLETO = {
     "ambitos/personal/personal.md": "---\ntype: Scope\n---\n",
     "ambitos/AGENTS.md": "# Reglas, sin frontmatter a propósito\n",
 }
-VALIDOS = ["Logbook", "Scope", "Style Guide", "Todo"]
 
 
 def test_el_vault_sembrado_y_una_pregunta_del_lint_no_fallan(tmp_path: Path) -> None:
@@ -81,22 +80,20 @@ def test_un_vault_completo_esta_sano_y_uno_con_defectos_los_nombra(tmp_path: Pat
     vault = write_files(tmp_path, COMPLETO)
 
     assert revisar_archivos(vault).sano
-    revision = revisar_frontmatter(vault, tipos_validos=VALIDOS)
+    revision = revisar_frontmatter(vault)
     assert revision.sano
     assert "AGENTS.md" not in revision.salida
 
     sin_type = revisar_frontmatter(
-        write_files(tmp_path / "a", {**COMPLETO, "notas/suelta.md": "# Sin frontmatter\n"}),
-        tipos_validos=VALIDOS,
+        write_files(tmp_path / "a", {**COMPLETO, "notas/suelta.md": "# Sin frontmatter\n"})
     )
     assert not sin_type.sano
     assert "notas/suelta.md" in sin_type.salida and "no declara `type`" in sin_type.salida
 
-    raro = revisar_frontmatter(
-        write_files(tmp_path / "b", {**COMPLETO, "ambitos/raro.md": "---\ntype: Cosa\n---\n"}),
-        tipos_validos=VALIDOS,
+    propio = revisar_frontmatter(
+        write_files(tmp_path / "b", {**COMPLETO, "ambitos/raro.md": "---\ntype: Cosa\n---\n"})
     )
-    assert not raro.sano and "`type: Cosa`" in raro.salida
+    assert propio.sano
 
     faltante = {k: v for k, v in COMPLETO.items() if k != "AGENTS.md"}
     sin_archivo = revisar_archivos(write_files(tmp_path / "c", faltante))
@@ -209,7 +206,7 @@ def test_skill_origin_validation_in_frontmatter(tmp_path: Path) -> None:
             "tuku/agents/cuñado/skills/c/SKILL.md": '---\nname: "c"\n---\n',
         },
     )
-    assert revisar_frontmatter(ok_vault, tipos_validos=VALIDOS).sano
+    assert revisar_frontmatter(ok_vault).sano
 
     bad_vault = write_files(
         tmp_path / "bad",
@@ -221,7 +218,7 @@ def test_skill_origin_validation_in_frontmatter(tmp_path: Path) -> None:
             "tuku/agents/cuñado/skills/y/SKILL.md": '---\nname: "y"\nx-tuku-origin:\n---\n',
         },
     )
-    rev = revisar_frontmatter(bad_vault, tipos_validos=VALIDOS)
+    rev = revisar_frontmatter(bad_vault)
     assert not rev.sano
     assert "tuku/agents/cuñado/skills/x/SKILL.md: error: `x-tuku-origin: otro`" in rev.salida
     assert '"tuku"' in rev.salida and '"user"' in rev.salida
