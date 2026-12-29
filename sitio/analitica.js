@@ -3,6 +3,6 @@ if (location.hostname === "tuku.pewma.ai") {
   const script = document.createElement("script");
   script.type = "module";
   script.src = "https://static.cloudflareinsights.com/beacon.min.js";
-  script.dataset.cfBeacon = '{"token": "4e0dc66f12bf4f47ad8664f4e4bd9d2e"}';
+  script.dataset.cfBeacon = '{"token": "f2b0b9a6ec3b4b01a479db02e60d0905"}';
   document.head.append(script);
 }
