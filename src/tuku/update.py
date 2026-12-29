@@ -153,12 +153,43 @@ def apply(steps: list[Step], old: Path | None, vault: Path, new: Path, backup: P
                     _write(backup / "conflictos" / f"{step.path}{suffix}", content)
         elif theirs is None:
             (vault / step.path).unlink()
+            _remove_empty((vault / step.path).parent, stop=vault / "tuku")
         else:
             target = vault / step.path
             _write(target, theirs)
             mode = (new / step.path).stat().st_mode
             if mode & 0o111:
                 os.chmod(target, mode)
+
+
+def _remove_empty(folder: Path, *, stop: Path) -> None:
+    """Remove `folder` and its parents, below `stop`, while nothing is left in them."""
+    while folder != stop and folder.is_dir():
+        if any(entry.name != ".DS_Store" for entry in folder.iterdir()):
+            return
+        shutil.rmtree(folder)
+        folder = folder.parent
+
+
+def make_logbooks(vault: Path, new: Path) -> None:
+    """Create the `bitacora/` folders of the agents, which are not product files."""
+    for folder in (new / "tuku" / "agents").rglob("bitacora"):
+        if folder.is_dir():
+            (vault / folder.relative_to(new)).mkdir(parents=True, exist_ok=True)
+
+
+def remove_retired_agents(old: Path | None, vault: Path, new: Path) -> None:
+    """Remove the folder of an agent Tuku retired, once nothing of the author is in it."""
+    if old is None:
+        return
+    for agent in (old / "tuku" / "agents").iterdir():
+        mine = vault / "tuku" / "agents" / agent.name
+        if not agent.is_dir() or (new / "tuku" / "agents" / agent.name).is_dir():
+            continue
+        if mine.is_dir() and all(
+            path.is_dir() or path.name in {".gitkeep", ".DS_Store"} for path in mine.rglob("*")
+        ):
+            shutil.rmtree(mine)
 
 
 def report(steps: list[Step]) -> str:
@@ -205,7 +236,7 @@ def update(
     if current is None:
         raise NoEsVault(f"{vault} no es un vault con su código: falta tuku/pyproject.toml.")
     with tempfile.TemporaryDirectory() as tmp:
-        new = keep_original(package or delivered_package(Path(tmp)))
+        new = kept = keep_original(package or delivered_package(Path(tmp)))
     version = package_version(new)
     if version == current:
         return f"El vault ya está en la versión {current}.", None
@@ -221,10 +252,16 @@ def update(
     steps = plan(old, vault, new)
     text = f"{header}\n{report(steps)}"
     if not write:
+        if old is not None:
+            text += (
+                f"\nPara comparar tú: el original instalado está en {old} y el nuevo en {kept}."
+            )
         return f"{text}\nNo se escribió en el vault.", None
     backup = tuku_home() / "respaldos" / vault.name / f"{now:%Y-%m-%d_%H%M%S}"
     backup.mkdir(parents=True)
     apply(steps, old, vault, new, backup)
+    make_logbooks(vault, new)
+    remove_retired_agents(old, vault, new)
     write_launcher()
     if cleaned := clean(tuku_home(), vault.name):
         text = f"{text}\n{cleaned}"

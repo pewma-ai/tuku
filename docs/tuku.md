@@ -178,7 +178,7 @@ Las rutinas con nombre: lista las que el autor escribe en `procesos/`, que el ag
 tuku update [--apply] [--from ORIGEN]
 ```
 
-Actualiza el Tuku del vault con la versión publicada. Baja el repositorio a `~/.tuku/descarga/`, o usa la carpeta o el `.tar.gz` de `--from`, y es el código **nuevo** el que compara: sin `--apply` no escribe en el vault. La salida nombra la [guía de actualizar](guias/actualizar.md) de la versión nueva, que el agente sigue. `--apply` usa la misma descarga que se comparó, respalda en `~/.tuku/respaldos/` y deja sin tocar lo que hay que fusionar. Al terminar limpia: borra la descarga, los respaldos del vault anteriores a los cinco últimos y los entornos de vaults que ya no existen. Los originales de `~/.tuku/originales/` se conservan.
+Actualiza el Tuku del vault con la versión publicada. Baja el repositorio a `~/.tuku/descarga/`, o usa la carpeta o el `.tar.gz` de `--from`, y es el código **nuevo** el que compara: sin `--apply` no escribe en el vault. La salida nombra la [guía de actualizar](guias/actualizar.md) de la versión nueva, que el agente sigue. `--apply` usa la misma descarga que se comparó, respalda en `~/.tuku/respaldos/` y deja sin tocar lo que hay que fusionar. Crea las `bitacora/` de los agentes nuevos y borra las carpetas que quedan vacías, incluida la de un agente retirado sin nada del autor. Al terminar limpia: borra la descarga, los respaldos del vault anteriores a los cinco últimos y los entornos de vaults que ya no existen. Los originales de `~/.tuku/originales/` se conservan.
 
 ## context
 

@@ -136,3 +136,26 @@ def test_clean_keeps_recent_backups_and_environments_of_living_vaults(tmp_path: 
     assert sorted(p.name[:10] for p in (home / "respaldos" / "v").iterdir())[0] == "2026-12-03"
     assert sorted(p.name for p in (home / "entornos").iterdir()) == ["alive", "unknown"]
     assert update.clean(home, "v") is None
+
+
+def test_a_renamed_agent_leaves_no_empty_folder_and_the_new_one_has_its_logbook(
+    tmp_path: Path,
+) -> None:
+    vault = tmp_path / "v"
+    old = _dist.build(tmp_path / "old", version="1.0", lock=False)
+    new = _dist.build(tmp_path / "new", version="2.0", lock=False)
+    agents = new / "tuku" / "agents"
+    (agents / "escribiente").rename(agents / "amanuense")
+    install.install(vault, package=old, now=NOW)
+    mine = vault / "tuku" / "agents" / "reportero" / "bitacora" / "mia.md"
+    mine.write_text("mía", "utf-8")
+    (agents / "reportero").rename(agents / "cronista")
+
+    update.update(vault, write=True, now=NOW, package=new)
+
+    now_there = vault / "tuku" / "agents"
+    assert not (now_there / "escribiente" / "skills").exists()
+    assert (now_there / "amanuense" / "bitacora").is_dir()
+    assert not (now_there / "escribiente").exists()
+    assert mine.read_text("utf-8") == "mía"
+    assert not (now_there / "reportero" / "skills").exists()

@@ -93,9 +93,11 @@ def update(vault: Path, *, apply: bool, source: str | None = None) -> Resultado:
     if "ya está en la versión" not in done.stdout:
         repeat = f" --from {package}" if local is not None and local.is_dir() else ""
         step = (
-            "sigue desde «Fusionar». Al terminar, pide al usuario abrir una sesión nueva."
+            "sigue desde «Fusionar». Falta: aplicar cada cambio de tu plan, adaptar los "
+            "archivos del usuario, dejar `tuku doctor` sin errores nuevos, que el crítico "
+            "revise el vault y pedir al usuario abrir una sesión nueva."
             if apply
-            else "cuenta los cambios al usuario y espera su sí antes de "
+            else "escribe el plan, hazlo revisar por un crítico y espera el sí antes de "
             f"`tuku update --apply{repeat}`."
         )
         lines.append(f"Lee la guía de la versión nueva, {guide}. Después {step}")
