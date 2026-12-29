@@ -158,7 +158,7 @@ def test_open_writes_only_the_row_at_the_first_horizon() -> None:
     ]
 
 
-def test_open_without_day_or_hour_is_now_and_due_sets_the_date_horizon() -> None:
+def test_open_dates_the_row_and_warns_about_an_odd_deadline() -> None:
     plan = change(plan_open(day=None, hour=None))
     assert "AHORA.md" not in plan.files
     assert rows(plan.files["PENDIENTES.md"]) == [
@@ -171,8 +171,6 @@ def test_open_without_day_or_hour_is_now_and_due_sets_the_date_horizon() -> None
     ]
     assert con_fecha.warnings == ()
 
-
-def test_open_warns_when_the_deadline_has_passed_or_precedes_the_promise() -> None:
     (ya_paso,) = change(plan_open(day=None, hour=None, due="2026-08-10")).warnings
     assert "ya pasó" in ya_paso
     (antes,) = change(plan_open(hour="10:00", due="2026-08-11 09:00")).warnings
@@ -197,12 +195,20 @@ def test_open_twice_leaves_one_row_even_if_the_links_differ() -> None:
 # --- todo close ---------------------------------------------------------------
 
 
-def test_close_removes_the_row_and_writes_the_check_mark() -> None:
+def test_close_removes_the_row_or_reports_there_was_none() -> None:
     abierto = change(plan_open())
     plan = change(plan_close(state(rows=abierto.files["PENDIENTES.md"])))
     assert rows(plan.files["PENDIENTES.md"]) == []
     assert plan.message == "pendiente cerrado: pagar la patente"
     assert plan.warnings == ()
+
+    plan = change(plan_close(state(), body="algo que nunca se abrió"))
+    assert plan.message == "cierre escrito: algo que nunca se abrió"
+    assert "palabra por palabra" in plan.warnings[0]
+    assert plan.files["PENDIENTES.md"] == TODO
+    assert records(plan.files["AHORA.md"], "Martes 11 de agosto") == [
+        "- (19:05) **Pendiente:** ~~algo que nunca se abrió~~"
+    ]
 
 
 def test_close_lands_in_the_scope_of_the_row_then_the_default_then_the_given_one() -> None:
@@ -223,16 +229,6 @@ def test_close_lands_in_the_scope_of_the_row_then_the_default_then_the_given_one
     assert por_defecto == f"- {PERSONAL}: (19:05) **Pendiente:** ~~contar el stock~~"
     sin_crear = plan_close(con_fila(None, "casa"), body="contar el stock")
     assert "tuku scope create casa" in rejection(sin_crear)
-
-
-def test_close_without_a_row_reports_it_and_leaves_the_table() -> None:
-    plan = change(plan_close(state(), body="algo que nunca se abrió"))
-    assert plan.message == "cierre escrito: algo que nunca se abrió"
-    assert "palabra por palabra" in plan.warnings[0]
-    assert plan.files["PENDIENTES.md"] == TODO
-    assert records(plan.files["AHORA.md"], "Martes 11 de agosto") == [
-        "- (19:05) **Pendiente:** ~~algo que nunca se abrió~~"
-    ]
 
 
 def test_close_matches_ignoring_links_and_is_idempotent() -> None:
@@ -257,7 +253,7 @@ def test_close_matches_ignoring_links_and_is_idempotent() -> None:
 # --- entry create -------------------------------------------------------------
 
 
-def test_add_takes_the_hour_from_now_only_when_the_day_is_today() -> None:
+def test_add_takes_the_hour_only_today_and_rejects_what_is_not_a_record() -> None:
     plan = change(plan_add(day=None, hour=None))
     assert records(plan.files["AHORA.md"], "Miércoles 12 de agosto") == [
         f"- {PERSONAL}: (09:00) llamé a Rodolfo"
@@ -269,13 +265,9 @@ def test_add_takes_the_hour_from_now_only_when_the_day_is_today() -> None:
         f"- {PERSONAL}: llamé a Rodolfo"
     ]
 
-
-def test_add_rejects_a_future_day_and_an_unknown_scope() -> None:
     assert "todo open --due 2026-08-13" in rejection(plan_add(day=date(2026, 8, 13)))
     assert "tuku scope create casa" in rejection(plan_add(scope="casa"))
 
-
-def test_add_sends_open_and_close_marks_to_their_command() -> None:
     sin_link = "avisar a Carmen de los GGCC"
     abre = rejection(plan_add(body=f"**Pendiente:** {sin_link}", hour="14:20"))
     comando = f"tuku todo open --scope personal --at '2026-08-11 14:20' --body '{sin_link}'"
@@ -312,7 +304,7 @@ def plan_note(
     )
 
 
-def test_note_writes_the_file_its_record_and_asks_for_the_scope_page() -> None:
+def test_note_writes_file_and_record_once_and_rejects_bad_input() -> None:
     plan = change(plan_note())
     texto = plan.files["notas/contrato-del-colegio.md"]
     assert texto.startswith(
@@ -330,8 +322,6 @@ def test_note_writes_the_file_its_record_and_asks_for_the_scope_page() -> None:
     sin_constancia = change(plan_note(record=False))
     assert "AHORA.md" not in sin_constancia.files and sin_constancia.pages == ()
 
-
-def test_note_keeps_an_existing_note_and_does_not_repeat_the_record() -> None:
     primera = change(plan_note())
     ya_hecha = plan_note(
         logbook=primera.files["AHORA.md"], notes=frozenset({"contrato-del-colegio.md"})
@@ -340,8 +330,6 @@ def test_note_keeps_an_existing_note_and_does_not_repeat_the_record() -> None:
     sin_ahora = change(plan_note(logbook=None))
     assert list(sin_ahora.files) == ["notas/contrato-del-colegio.md"]
 
-
-def test_note_rejects_a_bad_title_scope_or_future_day() -> None:
     assert "sin letras ni números" in rejection(plan_note(title="¿?"))
     assert "tuku scope create casa" in rejection(plan_note(scope="casa"))
     assert "todavía no llega" in rejection(plan_note(day=date(2026, 8, 13)))

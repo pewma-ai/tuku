@@ -151,8 +151,6 @@ def test_el_plan_del_periodo_es_el_primer_callout_y_va_plegado() -> None:
     assert "[!abstract]" not in vistas_en_ahora(nuevo, pendientes, hoy=hoy, reportes=sin_plan)
     assert "[!abstract]" not in vistas_en_ahora(nuevo, pendientes, hoy=hoy)
 
-
-def test_el_plan_con_nombre_viejo_sigue_siendo_legible() -> None:
     from datetime import date
 
     from tuku.regenerate import plan_stem

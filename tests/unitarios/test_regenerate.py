@@ -26,15 +26,23 @@ def _desfasado(tmp_path: Path) -> Path:
     return v
 
 
-def test_los_temas_son_tres_y_sin_tabla_se_rechaza(tmp_path: Path) -> None:
+def test_los_temas_son_tres_y_cada_canonico_rehace_los_suyos(tmp_path: Path) -> None:
     assert TEMAS == ("todo", "scope", "index")
     (tmp_path / "PENDIENTES.md").write_text("sin tabla", encoding="utf-8")
     r = regenerar(tmp_path)
     assert not r.ok
     assert "PENDIENTES.md" in r.mensaje
 
+    assert regenerate.temas_afectados(["PENDIENTES.md"]) == ["todo"]
+    assert regenerate.temas_afectados(["AHORA.md"]) == ["todo", "scope"]
+    assert regenerate.temas_afectados(["reportes/bitacoras/bitacora-2026-08-03.md"]) == [
+        "scope"
+    ]
+    assert regenerate.temas_afectados(["ambitos/"]) == ["todo", "scope"]
+    assert regenerate.temas_afectados(["notas/x.md", "LIBRO-DE-ESTILO.md"]) == []
 
-def test_cada_tema_regenera_lo_suyo_y_deja_lo_demas(tmp_path: Path) -> None:
+
+def test_cada_tema_regenera_lo_suyo_y_es_idempotente(tmp_path: Path) -> None:
     v = _desfasado(tmp_path / "todo")
     regenerar(v, tema="todo")
     assert (v / VISTA).is_file()
@@ -50,24 +58,12 @@ def test_cada_tema_regenera_lo_suyo_y_deja_lo_demas(tmp_path: Path) -> None:
     assert (v / VISTA).is_file()
     assert "escrito a mano" in (v / PAGINA).read_text(encoding="utf-8")
 
-
-def test_cada_tema_es_idempotente_y_el_cli_los_acepta(tmp_path: Path) -> None:
     v = _desfasado(tmp_path)
     for tema in TEMAS:
         regenerar(v, tema=tema)
         regenerar(v, tema=tema)
         assert "al día" in regenerar(v, tema=tema).mensaje
         assert main(["regenerate", tema, "--vault", str(v)], now=AHORA) == EXITO
-
-
-def test_cada_canonico_rehace_solo_los_temas_que_dependen_de_el() -> None:
-    assert regenerate.temas_afectados(["PENDIENTES.md"]) == ["todo"]
-    assert regenerate.temas_afectados(["AHORA.md"]) == ["todo", "scope"]
-    assert regenerate.temas_afectados(["reportes/bitacoras/bitacora-2026-08-03.md"]) == [
-        "scope"
-    ]
-    assert regenerate.temas_afectados(["ambitos/"]) == ["todo", "scope"]
-    assert regenerate.temas_afectados(["notas/x.md", "LIBRO-DE-ESTILO.md"]) == []
 
 
 def test_regenerate_todo_pone_la_ventana_y_la_segunda_corrida_no_cambia_nada(

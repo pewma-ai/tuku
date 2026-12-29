@@ -24,7 +24,7 @@ def due_dates(text: str, low: date, high: date) -> list[str]:
     return [o.due.isoformat() for o in schedule(text).occurrences(low, high)]
 
 
-def test_calendar_schedules_produce_expected_due_dates() -> None:
+def test_calendar_and_window_schedules_produce_expected_dates() -> None:
     assert due_dates("el día 10 de cada mes", date(2026, 8, 12), date(2026, 11, 1)) == [
         "2026-09-10",
         "2026-10-10",
@@ -56,8 +56,6 @@ def test_calendar_schedules_produce_expected_due_dates() -> None:
     ]
     assert due_dates("cada miércoles", date(2026, 8, 12), date(2026, 8, 12)) == ["2026-08-12"]
 
-
-def test_window_schedules_open_at_start_and_are_due_at_end() -> None:
     across = schedule("del día 31 al día 4 de cada mes").occurrences(
         date(2026, 8, 12), date(2026, 9, 29)
     )
@@ -298,13 +296,9 @@ def test_create_starts_a_file_that_doctor_accepts_and_numbers_what_follows(
     assert cadence.review(text, "x", ()) == ([], [])
 
 
-def test_create_does_not_open_an_hour_that_already_passed_today(vault: Path) -> None:
-    monday = datetime(2026, 8, 17, 15, 0)
-    assert create(vault, "Caja", "cada lunes a las 12:00", monday).ok
-    assert pending_bodies(vault) == [("cuadrar la caja", "2026-08-24 12:00")]
-
-
-def test_create_rejects_what_it_cannot_schedule(vault: Path) -> None:
+def test_create_rejects_what_it_cannot_schedule_and_skips_an_hour_already_passed(
+    vault: Path,
+) -> None:
     file = vault / "ambitos/personal/CADENCIAS.md"
     before = file.read_text("utf-8")
     for result, said in (
@@ -316,6 +310,10 @@ def test_create_rejects_what_it_cannot_schedule(vault: Path) -> None:
     ):
         assert not result.ok and said in result.mensaje, result.mensaje
     assert file.read_text("utf-8") == before
+
+    monday = datetime(2026, 8, 17, 15, 0)
+    assert create(vault, "Caja", "cada lunes a las 12:00", monday).ok
+    assert pending_bodies(vault) == [("cuadrar la caja", "2026-08-24 12:00")]
 
 
 def test_review_tells_errors_from_what_the_janitor_reads() -> None:

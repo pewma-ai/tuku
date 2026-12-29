@@ -20,14 +20,7 @@ E2 = "2026-10-19: Dejé el plan listo antes de abrir el negocio."
 SECTION = f"\n## {RULE}\n\nEstado: propuesta\nTema: planes\n\nEvidencia:\n- {E1}\n- {E2}\n"
 
 
-def test_the_seed_of_the_file_is_valid_and_empty() -> None:
-    assert lc.parse(SEED) == []
-    assert lc.problems(SEED) == []
-    assert lc.render_context(SEED) == "sin inferencias anotadas."
-    assert lc.render_context(None) == "sin inferencias anotadas."
-
-
-def test_an_inference_is_a_section_with_its_state_topic_and_evidence() -> None:
+def test_an_inference_is_a_section_shown_with_its_state_and_evidence() -> None:
     (found,) = lc.parse(SEED + SECTION)
     assert (found.text, found.status, found.topic) == (RULE, "propuesta", "planes")
     assert [e.day.isoformat() if e.day else None for e in found.evidence] == [
@@ -36,8 +29,11 @@ def test_an_inference_is_a_section_with_its_state_topic_and_evidence() -> None:
     ]
     assert lc.problems(SEED + SECTION) == []
 
+    assert lc.parse(SEED) == []
+    assert lc.problems(SEED) == []
+    assert lc.render_context(SEED) == "sin inferencias anotadas."
+    assert lc.render_context(None) == "sin inferencias anotadas."
 
-def test_context_shows_the_state_and_the_evidence() -> None:
     other = f"\n## Cierra la caja los viernes\n\nEstado: descartada\n\nEvidencia:\n- {E1}\n"
     shown = lc.render_context(SEED + SECTION + other)
     head = f"## {RULE}\n\nestado: propuesta; tema: planes\n\nevidencia:\n"
@@ -62,7 +58,7 @@ NEW_BODY = (
 )
 
 
-def test_new_format_inline_evidence_counts_as_evidence() -> None:
+def test_new_format_needs_inline_evidence_with_or_without_agent_prefix() -> None:
     section = f"\n## {NEW_RULE}\n\n{NEW_BODY}\n"
     (found,) = lc.parse(SEED + section)
     assert (found.text, found.status) == (NEW_RULE, "")
@@ -71,16 +67,12 @@ def test_new_format_inline_evidence_counts_as_evidence() -> None:
     assert "usa subagentes" in found.evidence[0].text
     assert lc.problems(SEED + section) == []
 
-
-def test_new_format_inline_evidence_without_agent_prefix() -> None:
     section = "\n## Una regla\n\nEvidencia: un registro tal cual.\n"
     (found,) = lc.parse(SEED + section)
     assert found.status == ""
     assert [e.text for e in found.evidence] == ["un registro tal cual."]
     assert lc.problems(SEED + section) == []
 
-
-def test_new_format_without_evidence_is_still_an_error() -> None:
     bare = f"# Aprendido\n\n## {NEW_RULE}\n\n🛠️ CUÑADO: Evidencia:\n"
     assert any("no tiene evidencia" in x for x in lc.problems(bare))
 
@@ -92,13 +84,12 @@ def run(vault: Path, *args: str) -> int:
     return main([*args, "--vault", str(vault)], now=NOW)
 
 
-def test_the_vault_starts_with_the_file(vault: Path) -> None:
+def test_the_vault_starts_with_the_file_and_context_gives_it_only_when_asked(
+    vault: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
     assert (vault / lc.LEARNED_FILE).read_text("utf-8") == SEED
 
-
-def test_context_learned_is_only_given_when_asked(
-    vault: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
     (vault / lc.LEARNED_FILE).write_text(SEED + SECTION, encoding="utf-8")
     assert run(vault, "context") == EXITO
     assert RULE not in capsys.readouterr().out

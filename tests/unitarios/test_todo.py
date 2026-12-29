@@ -61,7 +61,7 @@ def test_parsear_reconoce_aperturas_y_cierres_y_es_estricto_con_la_ontologia_cer
         assert todo.parsear(linea) is None, linea
 
 
-def test_abrir_copia_el_cuerpo_literal_es_idempotente_y_con_fecha_va_a_vence() -> None:
+def test_abrir_agrega_la_fila_y_cerrar_la_borra_solo_con_pareja_literal() -> None:
     marca = todo.parsear(f"- {P}: (14:20) **Pendiente:** avisar de los GGCC")
     assert marca is not None
 
@@ -81,8 +81,6 @@ def test_abrir_copia_el_cuerpo_literal_es_idempotente_y_con_fecha_va_a_vence() -
     with pytest.raises(todo.SinTabla):
         todo.abrir("# Pendientes\n\nsin tabla acá.\n", marca, created=HOY)
 
-
-def test_cerrar_borra_la_fila_y_solo_si_hay_pareja_literal() -> None:
     abre = todo.Marca(todo.ABRE, "personal", "avisar de los GGCC")
     cierra = todo.Marca(todo.CIERRA, "personal", "avisar de los GGCC")
     con_fila = todo.abrir(VACIA, abre, created=HOY)
@@ -101,7 +99,7 @@ def test_cerrar_borra_la_fila_y_solo_si_hay_pareja_literal() -> None:
 # --- lectura de la tabla ----------------------------------------------------
 
 
-def test_filas_horizontes_y_duplicados() -> None:
+def test_filas_horizontes_duplicados_y_la_escalera_del_autor() -> None:
     texto = _con(
         "| esta semana |  |  |  |  | una cosa |",
         "| con fecha | 2026-08-12 |  |  |  | otra cosa |",
@@ -119,11 +117,6 @@ def test_filas_horizontes_y_duplicados() -> None:
 
     assert (todo.filas(VACIA), todo.horizontes(VACIA), todo.duplicados(VACIA)) == ([], [], [])
 
-
-# --- vocabulario de horizontes ---------------------------------------------
-
-
-def test_el_horizonte_se_normaliza_y_la_escalera_es_la_del_autor() -> None:
     assert todo.canonico("Esta Semana") == "esta semana"
     assert todo.canonico("  esta semana  ") == "esta semana"
     assert todo.canonico("algún día") == "algún día"
@@ -153,6 +146,9 @@ def test_el_horizonte_se_normaliza_y_la_escalera_es_la_del_autor() -> None:
         escalera=escalera,
     )
     assert [f.horizonte for f in todo.filas(tabla)] == ["esta quincena", "con fecha"]
+
+
+# --- vocabulario de horizontes ---------------------------------------------
 
 
 # --- marcas sin su consecuencia --------------------------------------------
@@ -261,7 +257,7 @@ def test_un_pipe_en_el_cuerpo_no_rompe_la_tabla() -> None:
 # --- lint: lo que reporta `tuku doctor todo` -----------------------------------
 
 
-def test_lint_de_la_tabla_sana_y_de_duplicados() -> None:
+def test_lint_calla_en_una_tabla_sana_y_nombra_el_comando_de_cada_hallazgo() -> None:
     assert todo.lint(_con("| esta semana |  |  |  |  | una cosa |")) == []
     assert todo.lint(VACIA, None) == []
 
@@ -273,8 +269,6 @@ def test_lint_de_la_tabla_sana_y_de_duplicados() -> None:
     )
     assert hallazgo.startswith("PENDIENTES.md: error:") and "una sola" in hallazgo
 
-
-def test_lint_nombra_el_comando_que_corrige_cada_hallazgo() -> None:
     ahora = (
         "---\nfrom: 2026-08-10\nto: 2026-08-16\n---\n"
         f"## Martes 11 de agosto\n\n- {P}: (14:20) **Pendiente:** ~~avisar de los GGCC~~\n"
@@ -305,13 +299,7 @@ def _fila(horizonte: str, creado: str, vence: str = "") -> todo.Fila:
     return todo.Fila(horizonte, vence, creado, None, "algo")
 
 
-def test_la_fila_sin_creado_se_lee_creada_hoy() -> None:
-    (fila,) = todo.filas(_con("| esta semana |  |  |  | [[personal]] | una cosa |"))
-    assert fila.creado_dia is None and todo.plazo(fila, HOY) == HOY + timedelta(days=7)
-    assert not todo.atrasada(fila, HOY + timedelta(days=30)), "sin Creado siempre es de hoy"
-
-
-def test_cada_escalon_vence_por_su_posicion_y_no_por_su_texto() -> None:
+def test_cada_escalon_vence_por_su_posicion_desde_creado() -> None:
     creado = "2026-08-05"
     esperado = {
         "esta quincena": date(2026, 8, 12),
@@ -333,6 +321,10 @@ def test_cada_escalon_vence_por_su_posicion_y_no_por_su_texto() -> None:
     assert todo.plazo(_fila("con fecha", creado), HOY) is None
     assert todo.plazo(_fila("algún día", creado), HOY) is None
 
+    (fila,) = todo.filas(_con("| esta semana |  |  |  | [[personal]] | una cosa |"))
+    assert fila.creado_dia is None and todo.plazo(fila, HOY) == HOY + timedelta(days=7)
+    assert not todo.atrasada(fila, HOY + timedelta(days=30)), "sin Creado siempre es de hoy"
+
 
 def test_atrasada_por_vence_o_por_el_plazo_desde_creado() -> None:
     creado = "2026-08-05"
@@ -349,8 +341,6 @@ def test_atrasada_por_vence_o_por_el_plazo_desde_creado() -> None:
     asi = _fila("esta semana", creado, vence="2026-09-01")
     assert not todo.atrasada(asi, date(2026, 8, 20)), "un Vence manda sobre el escalón"
 
-
-def test_el_plazo_se_calcula_sobre_el_texto_de_la_tabla() -> None:
     tabla = _con(
         "| esta semana |  | 2026-08-01 |  |  | vieja |",
         "| próxima semana |  | 2026-08-01 |  |  | media |",

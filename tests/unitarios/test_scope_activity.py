@@ -47,9 +47,7 @@ def test_extraer_actividad_ambito_omite_hora_y_agrupa_por_dia() -> None:
     assert scope.extraer_actividad_ambito(AHORA_EJEMPLO, "no-existe") == {}
 
 
-def test_actualizar_contenido_pagina_crea_secciones_es_idempotente_y_preserva_el_resumen() -> (
-    None
-):
+def test_actualizar_la_pagina_es_idempotente_y_preserva_lo_propio() -> None:
     base = (
         "---\ntype: Scope\nkeywords: [depto-centro]\n---\n"
         "# depto-centro\n\n![[../RESUMEN-AMBITOS.md#^depto-centro]]"
@@ -75,6 +73,14 @@ def test_actualizar_contenido_pagina_crea_secciones_es_idempotente_y_preserva_el
     assert "- Resumen generado por LLM que debe conservarse intacto." in res
     assert "- **2026-08-11:** le mandé la boleta de gastos comunes del depto-centro" in res
 
+    base = (
+        "---\ntype: Scope\nkeywords: [depto-centro]\n---\n# depto-centro\n\n"
+        "## Actividad reciente\n- Nada por ahora\n\n## Histórico\n- Nada por ahora\n"
+    )
+    una = scope.actualizar_contenido_pagina(base, AHORA_EJEMPLO, "depto-centro", hoy=HOY)
+    otra = scope.actualizar_contenido_pagina(una, AHORA_EJEMPLO, "depto-centro", hoy=HOY)
+    assert otra == una
+
 
 def test_keywords_se_leen_del_frontmatter() -> None:
     pagina = (
@@ -95,13 +101,3 @@ def test_esta_semana_vacia_y_categorias_en_memoria() -> None:
     assert "clientes es una categoría" in hallazgo
     assert "no puede apuntar a una" in hallazgo
     assert scope.lint_categorias(texto, categorias=[]) == []
-
-
-def test_una_pagina_con_secciones_propias_antes_no_crece_al_regenerarse() -> None:
-    base = (
-        "---\ntype: Scope\nkeywords: [depto-centro]\n---\n# depto-centro\n\n"
-        "## Actividad reciente\n- Nada por ahora\n\n## Histórico\n- Nada por ahora\n"
-    )
-    una = scope.actualizar_contenido_pagina(base, AHORA_EJEMPLO, "depto-centro", hoy=HOY)
-    otra = scope.actualizar_contenido_pagina(una, AHORA_EJEMPLO, "depto-centro", hoy=HOY)
-    assert otra == una

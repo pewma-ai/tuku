@@ -20,7 +20,7 @@ from tuku import note  # noqa: E402
 pytestmark = pytest.mark.unitario
 
 
-def test_slug_convierte_el_titulo_en_nombre_de_archivo() -> None:
+def test_el_titulo_da_el_archivo_y_la_constancia_lo_enlaza() -> None:
     assert note.slug("Cómo funciona el cobro de gastos comunes") == (
         "como-funciona-el-cobro-de-gastos-comunes"
     )
@@ -32,8 +32,6 @@ def test_slug_convierte_el_titulo_en_nombre_de_archivo() -> None:
     ]:
         assert note.slug(titulo) == esperado, titulo
 
-
-def test_la_constancia_enlaza_a_la_nota_y_a_su_ambito_si_lo_hay() -> None:
     assert note.registro_de_constancia(
         Path("notas/gastos-comunes.md"), hour="21:15", scope="depto-centro"
     ) == (
@@ -61,7 +59,7 @@ def test_el_lint_pide_un_motivo_por_cada_enlace_de_ver_ademas() -> None:
     assert note.lint(cuerpo) == [], "un enlace del cuerpo no hay que repetirlo en la sección"
 
 
-def test_aliases_en_linea_o_en_bloque() -> None:
+def test_los_aliases_se_leen_en_linea_o_en_bloque_y_compose_los_escribe() -> None:
     from tuku.note import aliases
 
     assert aliases('---\ntype: Note\naliases: [Rodolfo, "don Rodolfo"]\n---\n# R\n') == [
@@ -74,8 +72,6 @@ def test_aliases_en_linea_o_en_bloque() -> None:
     ]
     assert aliases("# sin frontmatter\n") == []
 
-
-def test_compose_escribe_los_aliases_que_context_ofrece_al_agente() -> None:
     from datetime import date
 
     texto = note.compose(
@@ -88,7 +84,7 @@ def test_compose_escribe_los_aliases_que_context_ofrece_al_agente() -> None:
     assert note.aliases(texto) == ["don Rodolfo", "Rodolfo"]
 
 
-def test_compose_sin_ambito_no_escribe_ver_ademas_ni_lista_los_links_del_cuerpo() -> None:
+def test_ver_ademas_lleva_el_ambito_solo_con_su_motivo_y_se_suma_al_del_cuerpo() -> None:
     texto = note.compose(
         title="Patricia Soto", body="De la [imprenta](imprenta.md).", today=date(2026, 8, 21)
     )
@@ -107,17 +103,6 @@ def test_compose_sin_ambito_no_escribe_ver_ademas_ni_lista_los_links_del_cuerpo(
     assert con.rstrip().endswith(": es la contraparte estratégica del ámbito")
     assert note.lint(texto) == [] and note.lint(con) == []
 
-
-def test_el_frontmatter_lleva_scope_y_author_solo_si_los_hay() -> None:
-    con = note.compose(
-        title="Personas", body="x", scope="abasteduc", today=date(2026, 8, 10), autor="jpgil"
-    )
-    assert con.startswith('---\ntype: "Note"\nscope: "abasteduc"\nauthor: "jpgil"\ncreated:')
-    sin = note.compose(title="Personas", body="x", today=date(2026, 8, 10))
-    assert "scope:" not in sin and "author:" not in sin
-
-
-def test_el_enlace_al_ambito_se_suma_al_ver_ademas_del_cuerpo() -> None:
     cuerpo = (
         "Es la contraparte.\n\n## Ver además\n\n* [Cómo cotizo](como-cotizo.md): para cotizarle"
     )
@@ -132,6 +117,25 @@ def test_el_enlace_al_ambito_se_suma_al_ver_ademas_del_cuerpo() -> None:
     assert "(como-cotizo.md): para cotizarle\n* " in texto
     assert texto.rstrip().endswith(": para ver quién compra en abasteduc")
     assert note.lint(texto) == []
+
+
+def test_el_frontmatter_lleva_scope_y_autoria_solo_si_los_hay() -> None:
+    con = note.compose(
+        title="Personas", body="x", scope="abasteduc", today=date(2026, 8, 10), autor="jpgil"
+    )
+    assert con.startswith('---\ntype: "Note"\nscope: "abasteduc"\nauthor: "jpgil"\ncreated:')
+    sin = note.compose(title="Personas", body="x", today=date(2026, 8, 10))
+    assert "scope:" not in sin and "author:" not in sin
+
+    sin_agente = note.compose(title="Sin agente", body="x", today=date(2026, 8, 10))
+    assert 'generated: { by: "tuku", at: 2026-08-10 }\n' in sin_agente
+    assert "x-tuku-authors:" not in sin_agente
+
+    con_agente = note.compose(
+        title="Con agente", body="x", today=date(2026, 8, 10), agent="escribiente"
+    )
+    assert 'generated: { by: "agent:escribiente", at: 2026-08-10 }\n' in con_agente
+    assert 'x-tuku-authors: ["agent:escribiente"]\n' in con_agente
 
 
 def test_archive_note_moves_deprecates_rewrites_links_and_updates_index(tmp_path: Path) -> None:
@@ -183,18 +187,6 @@ def test_archive_note_moves_deprecates_rewrites_links_and_updates_index(tmp_path
     assert "* [vieja](vieja.md)" not in notas_idx
     assert "## Archivadas\n\n* [ARCHIVADOS/](ARCHIVADOS/) - 1 archivada" in notas_idx
     assert note.lint_del_vault(tmp_path).ok
-
-
-def test_compose_writes_authorship_metadata_with_and_without_agent() -> None:
-    sin_agente = note.compose(title="Sin agente", body="x", today=date(2026, 8, 10))
-    assert 'generated: { by: "tuku", at: 2026-08-10 }\n' in sin_agente
-    assert "x-tuku-authors:" not in sin_agente
-
-    con_agente = note.compose(
-        title="Con agente", body="x", today=date(2026, 8, 10), agent="escribiente"
-    )
-    assert 'generated: { by: "agent:escribiente", at: 2026-08-10 }\n' in con_agente
-    assert 'x-tuku-authors: ["agent:escribiente"]\n' in con_agente
 
 
 def test_cli_note_create_agent_flag_and_idempotency(tmp_path: Path) -> None:
