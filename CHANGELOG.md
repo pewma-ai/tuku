@@ -4,6 +4,10 @@ Los cambios de cada versión de Tuku. El formato sigue [Keep a Changelog](https:
 
 ## [0.2.1] - sin publicar
 
+### Cambiado
+
+- La guía de actualizar es más corta: un permiso, fusionar y `tuku doctor`, sin plan escrito ni subagente revisor.
+
 ## [0.2.0] - 2026-12-29
 
 ### Agregado
