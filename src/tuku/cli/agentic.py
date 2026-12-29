@@ -41,7 +41,15 @@ def _cmd_agents_next(args: argparse.Namespace) -> int:
 
 
 def _cmd_agents_done(args: argparse.Namespace) -> int:
-    return traducir(auto.done_in_vault(args.vault, now=args.now), "tuku agents done")
+    result = auto.done_in_vault(args.vault, now=args.now, level=args.agente, match=args.match)
+    return traducir(result, "tuku agents done")
+
+
+def _cmd_agents_message(args: argparse.Namespace) -> int:
+    result = agentic.message_in_vault(
+        args.vault, sender=args.sender, receiver=args.to, body=args.body, now=args.now
+    )
+    return traducir(result, "tuku agents message")
 
 
 def _cmd_agents_gate(args: argparse.Namespace) -> int:
@@ -276,15 +284,52 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
 
     done_p = verbs.add_parser(
         "done",
-        help="cierra la tarea de `tuku agents next` y agenda la próxima",
+        help="cierra una tarea en curso y agenda la próxima",
         description=(
-            "Solo dentro de una sesión de `tuku agents work`. Borra la fila de "
-            "`tuku/agents/TAREAS.md` y, si su skill tiene una cadencia de calendario en "
-            "`tuku/agents/CADENCIAS_AGENTES.md`, agrega la siguiente. Con mensajes, avanza "
-            "`x-tuku-reviewed` en `tuku/agents/PIZARRA.md`."
+            "Borra la fila de la tarea en `tuku/agents/TAREAS.md` y, si su skill tiene una "
+            "cadencia de calendario en `tuku/agents/CADENCIAS_AGENTES.md`, agrega la "
+            "siguiente. En una conversación se nombra al agente; si tiene varias en curso, se "
+            "elige con `--match`. En una sesión de `tuku agents work` va sin argumentos: "
+            "cierra lo que entregó `next` y, con mensajes, avanza `x-tuku-reviewed` en "
+            "`tuku/agents/PIZARRA.md`."
         ),
     )
+    done_p.add_argument(
+        "agente",
+        nargs="?",
+        choices=agentic_core.LEVELS,
+        help="en una conversación, el agente dueño de la tarea",
+    )
+    done_p.add_argument(
+        "--match", default="", help="fragmento de la skill o del detalle de la tarea"
+    )
     Opciones(done_p).vault()
+
+    message_p = verbs.add_parser(
+        "message",
+        help="deja un mensaje en la pizarra, de un agente a otro o al usuario",
+        description=(
+            "Agrega a `tuku/agents/PIZARRA.md` la línea `- (AAAA-MM-DD HH:MM, DE → PARA) "
+            "TEXTO`, con los emojis de los agentes. Sirve para avisar lo visto de paso, "
+            "preguntar o encargar algo. Si el mismo texto ya está, no lo repite."
+        ),
+    )
+    message_p.add_argument(
+        "--from",
+        dest="sender",
+        required=True,
+        choices=agentic_core.LEVELS,
+        help="quién escribe",
+    )
+    message_p.add_argument(
+        "--to",
+        required=True,
+        choices=(*agentic_core.LEVELS, "usuario"),
+        help="a quién va: un agente o `usuario`",
+    )
+    o = Opciones(message_p)
+    o.body("el mensaje, en una frase")
+    o.vault()
 
     gate_p = verbs.add_parser(
         "gate",
@@ -507,6 +552,7 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         ("agents", "release"): _cmd_agents_release,
         ("agents", "next"): _cmd_agents_next,
         ("agents", "done"): _cmd_agents_done,
+        ("agents", "message"): _cmd_agents_message,
         ("agents", "gate"): _cmd_agents_gate,
         ("agents", "period"): _cmd_agents_period,
         ("agents", "pulse"): _cmd_agents_pulse,

@@ -26,7 +26,7 @@ from pathlib import Path
 
 import yaml
 
-from tuku import renamed
+from tuku import agentic, renamed
 from tuku.init import original_dir, package_version, tuku_home
 from tuku.install import PaqueteInvalido, delivered_package, keep_original, write_launcher
 
@@ -286,6 +286,13 @@ def update(
     apply(steps, old, vault, new, backup)
     make_logbooks(vault, new)
     remove_retired_agents(old, vault, new)
+    merges = sum(step.action == Action.MERGE for step in steps)
+    agentic.log_in_vault(
+        vault,
+        body=f"⚡️ tuku update: {current} → {version}, {merges} por fusionar "
+        f"(respaldo {backup.name})",
+        now=now,
+    )
     write_launcher()
     if cleaned := clean(tuku_home(), vault.name):
         text = f"{text}\n{cleaned}"

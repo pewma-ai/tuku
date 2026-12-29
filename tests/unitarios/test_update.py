@@ -157,6 +157,7 @@ def test_a_renamed_agent_leaves_no_empty_folder_and_the_new_one_has_its_logbook(
     assert not (now_there / "escribiente" / "skills").exists()
     assert (now_there / "amanuense" / "bitacora").is_dir()
     assert not (now_there / "escribiente").exists()
+    assert "tuku update: " in (now_there / "BITACORA.md").read_text("utf-8")
     assert mine.read_text("utf-8") == "mía"
     assert not (now_there / "reportero" / "skills").exists()
 

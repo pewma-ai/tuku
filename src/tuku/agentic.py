@@ -17,7 +17,16 @@ from dataclasses import replace
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-from tuku import agentic_core, archive, archivo, cadence, link, report_core, stylebook
+from tuku import (
+    agentic_core,
+    archive,
+    archivo,
+    auto_core,
+    cadence,
+    link,
+    report_core,
+    stylebook,
+)
 from tuku import period as period_mod
 from tuku.config import (
     LIBRO,
@@ -85,6 +94,21 @@ def log_in_vault(vault: Path, *, body: str, now: datetime) -> Resultado:
     log = _read(vault, agentic_core.LOG_FILE, agentic_core.EMPTY_LOG) or ""
     plan = agentic_core.plan_log(log, body=body, now=now)
     return apply(vault, plan, today=now.date())
+
+
+def message_in_vault(
+    vault: Path, *, sender: str, receiver: str, body: str, now: datetime
+) -> Resultado:
+    """`tuku agents message`: a line on the board, from one agent to another or the user."""
+    if not body.strip():
+        return Resultado.rechazo("el mensaje está vacío.")
+    board = _read(vault, agentic_core.BOARD_FILE, None)
+    if board is None:
+        return Resultado.rechazo(f"falta `{agentic_core.BOARD_FILE}`.")
+    new = auto_core.message(board, sender, receiver, body, now)
+    if new == board:
+        return Resultado.hecho("ese mensaje ya estaba en la pizarra.")
+    return apply(vault, Change({agentic_core.BOARD_FILE: new}, "mensaje dejado en la pizarra."))
 
 
 def due_in_vault(

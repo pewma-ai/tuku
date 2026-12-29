@@ -84,7 +84,7 @@ def test_compose_escribe_los_aliases_que_context_ofrece_al_agente() -> None:
         today=date(2026, 8, 11),
         aliases=["don Rodolfo", "Rodolfo"],
     )
-    assert 'type: Note\naliases: ["don Rodolfo", "Rodolfo"]\ncreated: 2026-08-11' in texto
+    assert 'type: "Note"\naliases: ["don Rodolfo", "Rodolfo"]\ncreated: 2026-08-11' in texto
     assert note.aliases(texto) == ["don Rodolfo", "Rodolfo"]
 
 
@@ -96,7 +96,7 @@ def test_compose_sin_ambito_no_escribe_ver_ademas_ni_lista_los_links_del_cuerpo(
     sin_motivo = note.compose(
         title="Patricia Soto", body="x", scope="abasteduc", today=date(2026, 8, 21)
     )
-    assert "scope: abasteduc" in sin_motivo and "## Ver además" not in sin_motivo
+    assert 'scope: "abasteduc"' in sin_motivo and "## Ver además" not in sin_motivo
     con = note.compose(
         title="Patricia Soto",
         body="x",
@@ -112,7 +112,7 @@ def test_el_frontmatter_lleva_scope_y_author_solo_si_los_hay() -> None:
     con = note.compose(
         title="Personas", body="x", scope="abasteduc", today=date(2026, 8, 10), autor="jpgil"
     )
-    assert con.startswith("---\ntype: Note\nscope: abasteduc\nauthor: jpgil\ncreated:")
+    assert con.startswith('---\ntype: "Note"\nscope: "abasteduc"\nauthor: "jpgil"\ncreated:')
     sin = note.compose(title="Personas", body="x", today=date(2026, 8, 10))
     assert "scope:" not in sin and "author:" not in sin
 

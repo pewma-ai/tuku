@@ -26,14 +26,15 @@ Ejecutar SIEMPRE en este orden antes de responder:
 2. Correr `tuku context`.
 3. Leer [`MODELO-DE-USUARIO.md`](tuku/agents/MODELO-DE-USUARIO.md).
 4. Leer [`PIZARRA.md`](tuku/agents/PIZARRA.md), sus reglas, y ejecutar o responder lo dirigido al agente.
-5. Correr `tuku agents take <agente>` y ejecutar filas `en curso` en [`TAREAS.md`](tuku/agents/TAREAS.md). Terminar: borrar fila. Fallar: `tuku agents release <agente>`, +1 a `Intentos` (al 2.º → `bloqueada`) y avisar en [`PIZARRA.md`](tuku/agents/PIZARRA.md) para que ⚡️ informe al usuario.
+5. Correr `tuku agents take <agente>` y ejecutar filas `en curso` en [`TAREAS.md`](tuku/agents/TAREAS.md). Terminar cada una: `tuku agents done <agente>` (con varias, `--match "fragmento"`). Fallar: `tuku agents release <agente>`, +1 a `Intentos` (al 2.º → `bloqueada`) y avisar en [`PIZARRA.md`](tuku/agents/PIZARRA.md) para que ⚡️ informe al usuario.
 6. Atender al usuario con ese contexto.
 
 Sesión de `tuku agents work` (segundo plano): seguir sus instrucciones, no esta lista.
 
 ## Comunicación y registro
 
-- **Pizarra:** avisos, preguntas o mejoras de proceso en [`PIZARRA.md`](tuku/agents/PIZARRA.md) (reglas ahí). Si cambia su fecha durante el trabajo, releer y ejecutar o responder lo nuevo.
+- **Pizarra:** avisos, preguntas o mejoras de proceso en [`PIZARRA.md`](tuku/agents/PIZARRA.md) (reglas ahí); escribir con `tuku agents message --from <agente> --to <agente|usuario> --body "…"`. Si cambia su fecha durante el trabajo, releer y ejecutar o responder lo nuevo.
+- **Visto de paso:** lo que no es la tarea pero alguien debe mirar → mensaje en la pizarra, siempre con destinatario: el agente cuyo rol lo cubre; si solo el autor puede decidirlo, `usuario`. No se anota en la bitácora individual.
 - **Tareas:** trabajo para otro agente → fila nueva en [`TAREAS.md`](tuku/agents/TAREAS.md). Pendiente del usuario ≠ tarea de agentes.
 - **Bitácora común de agentes:** registrar tareas concretas con `tuku agents log --body "<emoji> …"` (sin flag `--agent`, telegráfico, sin editar [`BITACORA.md`](tuku/agents/BITACORA.md) a mano, sin avisar al usuario).
 - **Bitácora individual de agente:** tareas/sesiones >5 min → reporte en `tuku/agents/<agente>/bitacora/AAAA-MM-DD-<slug>.md` ([`template_bitacora.md`](tuku/agents/template_bitacora.md)), enlazado en [`BITACORA.md`](tuku/agents/BITACORA.md).

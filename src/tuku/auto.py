@@ -188,8 +188,32 @@ def _task_of_key(key: list[str]) -> Task:
 
 _ONLY_INSIDE = Resultado.rechazo(
     "solo funciona dentro de una sesión de `tuku agents work`. En una conversación, toma tus "
-    "tareas con `tuku agents take AGENTE` y al terminar borra su fila de `TAREAS.md`."
+    "tareas con `tuku agents take AGENTE` y cierra cada una con `tuku agents done AGENTE`."
 )
+
+
+def _done_in_chat(vault: Path, level: str | None, match: str, now: datetime) -> Resultado:
+    """Closes one task `level` took with `take`, chosen by a fragment of its skill or detail."""
+    if level is None:
+        return Resultado.rechazo("di de quién es la tarea: `tuku agents done AGENTE`.")
+    rows = [
+        task
+        for task in agentic_core.parse_tasks(_text(vault, TASKS_FILE))
+        if task.level == level and task.state == "en curso"
+    ]
+    found = [t for t in rows if match.casefold() in t.summary.casefold()]
+    if not found:
+        return Resultado.rechazo(
+            f"{level} no tiene una tarea en curso que diga «{match}»."
+            if match
+            else f"{level} no tiene tareas en curso: tómalas con `tuku agents take {level}`."
+        )
+    if len(found) > 1:
+        names = "; ".join(t.summary for t in found)
+        return Resultado.rechazo(f"hay {len(found)} en curso ({names}): elige con `--match`.")
+    at = close_task(vault, found[0], now)
+    then = f"; la próxima vence {at:%Y-%m-%d %H:%M}." if at else "."
+    return Resultado.hecho(f"tarea cerrada: {found[0].summary}{then}")
 
 
 def next_in_vault(vault: Path) -> Resultado:
@@ -226,10 +250,12 @@ def next_in_vault(vault: Path) -> Resultado:
     return Resultado.hecho("no queda nada. Termina la sesión.")
 
 
-def done_in_vault(vault: Path, *, now: datetime) -> Resultado:
-    """`tuku agents done`: closes what `next` handed out."""
+def done_in_vault(
+    vault: Path, *, now: datetime, level: str | None = None, match: str = ""
+) -> Resultado:
+    """`tuku agents done`: closes what `next` handed out or, in a chat, what `take` did."""
     if (data := _run_data()) is None:
-        return _ONLY_INSIDE
+        return _done_in_chat(vault, level, match, now)
     if not (item := data["current"]):
         return Resultado.rechazo("no hay una tarea en curso. Pide una con `tuku agents next`.")
     said = "mensajes leídos."

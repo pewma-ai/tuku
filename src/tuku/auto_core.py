@@ -153,10 +153,16 @@ def advance(board: str, agent: str, at: datetime) -> str:
 
 def notice(board: str, text: str, now: datetime) -> str:
     """Adds a message for the user, unless the same text is already on the board."""
+    return message(board, "conserje", "usuario", text, now)
+
+
+def message(board: str, sender: str, receiver: str, text: str, now: datetime) -> str:
+    """Adds a message to the board, unless the same text is already on it."""
     clean = " ".join(text.split())
     if clean in board:
         return board
-    return f"{board.rstrip()}\n- ({now.strftime(MINUTE)}, 🧹 → usuario) {clean}\n"
+    to = EMOJI.get(receiver, receiver)
+    return f"{board.rstrip()}\n- ({now.strftime(MINUTE)}, {EMOJI[sender]} → {to}) {clean}\n"
 
 
 # --------------------------------------------------------------------- the tasks

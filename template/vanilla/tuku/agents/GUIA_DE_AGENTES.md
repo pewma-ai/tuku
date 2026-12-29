@@ -28,7 +28,7 @@ Este vault lo atiende un equipo de seis agentes. Con uno conversas, el ASISTENTE
 
 **Para pedirle algo puntual**, díselo al ASISTENTE («que el ESCRIBIENTE me busque qué dice la nueva ley de cotizaciones»): él se lo encarga y te trae el resultado.
 
-**Para saber qué hizo y por qué**, pregúntaselo a él: «CONSERJE, ¿qué hiciste ayer y por qué así?». Cada uno lleva su propia bitácora con lo que hizo, cómo lo hizo, qué errores encontró y qué vio alrededor, y te responde desde ahí. Si algo no quedó anotado, te lo dice.
+**Para saber qué hizo y por qué**, pregúntaselo a él: «CONSERJE, ¿qué hiciste ayer y por qué así?». Cada uno lleva su propia bitácora con lo que hizo, cómo lo hizo, y qué errores encontró, y te responde desde ahí. Lo que ve de paso lo deja en la pizarra, dirigido a alguien. Si algo no quedó anotado, te lo dice.
 
 Un solo agente habla a la vez. Todos siguen las mismas reglas del vault: ninguno escribe lo que no confirmaste ni cambia algo de fondo sin preguntarte.
 

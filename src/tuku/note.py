@@ -137,14 +137,14 @@ def compose(
         return '"' + item.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
     marca_aliases = f"aliases: [{', '.join(_q(a) for a in aliases)}]\n" if aliases else ""
-    marca_scope = f"scope: {scope}\n" if scope else ""
-    marca_autor = f"author: {autor}\n" if autor else ""
+    marca_scope = f"scope: {_q(scope)}\n" if scope else ""
+    marca_autor = f"author: {_q(autor)}\n" if autor else ""
     creada = today.isoformat()
     by = f"agent:{agent}" if agent else "tuku"
     marca_generated = f'generated: {{ by: "{by}", at: {creada} }}\n'
     marca_authors = f'x-tuku-authors: ["agent:{agent}"]\n' if agent else ""
     return (
-        f"---\ntype: Note\n{marca_aliases}{marca_scope}{marca_autor}"
+        f'---\ntype: "Note"\n{marca_aliases}{marca_scope}{marca_autor}'
         f"created: {creada}\nupdated: {creada}\n{marca_generated}{marca_authors}---\n\n"
         f"# {title}\n\n{body.strip()}\n{ver_ademas}"
     )
