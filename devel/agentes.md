@@ -45,8 +45,6 @@ El trabajo de fondo viene apagado; sin él, el asistente toma las tareas en la c
 - **Rastro:** `take` y `release` no dejan línea en `BITACORA.md`.
 - **Cuidado de sus archivos:** `tuku doctor` revisa `APRENDIDO.md`; falta avisar si falta `TAREAS.md`, `BITACORA.md` o `PIZARRA.md`, y si cambió uno que pone Tuku.
 
-Las preguntas abiertas están en la [lista de TODO](../TODO.md#agente).
-
 ## Historia
 
 | Fecha | Qué pasó |
