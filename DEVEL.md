@@ -59,6 +59,8 @@ Va en el [CHANGELOG](CHANGELOG.md), bajo la versión «sin publicar», en la pri
 
 Una línea por cambio, escrita para quien usa Tuku: qué puede hacer o qué dejó de fallar, sin nombres de archivos ni de funciones del código. La sección decide el [número de versión](RELEASING.md#versiones): ante la duda entre dos que den números distintos, pregunta al autor.
 
+**Informa el impacto:** cada vez que anotes en `### Cambiado` o `### Corregido`, dilo al autor en el chat, con la sección y el número que saldrá al publicar (desde 0.3.0: «Cambiado», publica 0.4.0; «Corregido», 0.3.1).
+
 ## Instalar desde el checkout
 
 ```bash

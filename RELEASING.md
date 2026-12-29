@@ -28,7 +28,7 @@ Cada cambio que nota quien usa Tuku se anota en el CHANGELOG, como dice [DEVEL](
 
 ## Publicar
 
-1. Revisa en `devel` la entrada del CHANGELOG.
+1. Revisa en `devel` la entrada del CHANGELOG y dile al autor qué número saldrá, antes de publicar.
 2. [Prueba en aislado](#probar-en-aislado) la [versión unstable](DEVEL.md#instalar-la-versión-unstable), con `rama=devel`: `tuku --version` muestra `X.Y.Z.dev0+h…` y `tuku doctor` dice que el vault está sano.
 3. Lanza la publicación desde `devel`, con el botón de la pestaña Actions, eligiendo `devel` (viene `main`, la rama por defecto, y desde ella no publica), o con:
 
