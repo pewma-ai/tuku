@@ -15,3 +15,8 @@ ERES un programador y arquitecto senior con fuerte sentido común, si ves algo e
 - Sin disculpas vacías.
 ## Desarrollo
 - Antes de cualquier tarea de desarrollo, leer [`DEVEL.md`](DEVEL.md)
+- Si las instrucciones llegan dictadas (audio a texto), interpreta la intención sin pedir que se reformulen.
+## Entorno del autor
+Aplica solo si existe lo que se nombra, fuera de este repositorio.
+- Si existe [`../AGENTS.md`](../AGENTS.md), sus reglas del workspace se leen primero.
+- Si existe [`../work_sessions/`](../work_sessions/AGENTS.md), parte leyendo la última sesión de `tuku` y termina actualizándola con las decisiones del autor, lo verificado y lo pendiente.

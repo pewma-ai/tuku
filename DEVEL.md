@@ -12,9 +12,8 @@ Este repositorio tiene las dos partes de Tuku: el motor en Python ([`src/`](src)
 ## Trabajo con el autor
 
 - **Deliberar antes de escribir:** durante el diseño no se modifican archivos; se edita con la solución acordada o por instrucción explícita.
-- **Dictado:** si las instrucciones llegan de audio a texto se interpreta la intención sin pedir que se reformulen.
 - **Una sola fuente de verdad:** lo que se necesita en dos sitios se enlaza o se transcluye.
-- **Sesiones:** se parte leyendo la última sesión de `tuku` y las [decisiones abiertas](devel/borradores/README.md#decisiones-abiertas), y se termina actualizando la sesión en [`../work_sessions/`](../work_sessions/AGENTS.md), con las decisiones del autor, lo verificado y lo pendiente.
+- **Decisiones abiertas:** lo que el diseño todavía no decide vive en [una sola lista](devel/borradores/README.md#decisiones-abiertas), que se lee al partir.
 
 ## Dónde vive cada cosa
 
