@@ -5,7 +5,7 @@ Este repositorio tiene las dos partes de Tuku: el motor en Python ([`src/`](src)
 | Para                                                               | Lee                                                                         |
 | ------------------------------------------------------------------ | --------------------------------------------------------------------------- |
 | Preparar el entorno, enviar un cambio y las convenciones de idioma | [`CONTRIBUTING.md`](CONTRIBUTING.md)                                        |
-| Diseño en curso y decisiones abiertas                              | [`devel/decisiones.md`](devel/decisiones.md)                                |
+| Qué falta por hacer y por decidir                                  | [`TODO.md`](TODO.md)                                                        |
 | Capas de tests, cómo se corren y cómo se escriben                  | [`tests/README.md`](tests/README.md) y [`tests/AGENTS.md`](tests/AGENTS.md) |
 | Ramas, versiones y publicación                                     | [`RELEASING.md`](RELEASING.md)                                              |
 | Qué cambió en cada versión                                         | [`CHANGELOG.md`](CHANGELOG.md)                                              |
@@ -14,7 +14,7 @@ Este repositorio tiene las dos partes de Tuku: el motor en Python ([`src/`](src)
 
 - **Deliberar antes de escribir:** durante el diseño no se modifican archivos; se edita con la solución acordada o por instrucción explícita.
 - **Una sola fuente de verdad:** lo que se necesita en dos sitios se enlaza o se transcluye.
-- **Decisiones abiertas:** lo que el diseño todavía no decide vive en [una sola lista](devel/decisiones.md#decisiones-abiertas), que se lee al partir.
+- **Pendientes y decisiones abiertas:** viven en [una sola lista](TODO.md), que se lee al partir.
 
 ## Dónde vive cada cosa
 
@@ -26,7 +26,7 @@ Este repositorio tiene las dos partes de Tuku: el motor en Python ([`src/`](src)
 | [`instalar/`](instalar) | Los scripts de `curl` y PowerShell |
 | [`sitio/`](sitio/construir.py) | El sitio: `docs/` más el libro de estilo y la guía de agentes. Menú en [`zensical.toml`](sitio/zensical.toml), aspecto según la [guía de PEWMA.AI](sitio/guia-de-estilo-pewma.md) y su [aplicación en Zensical](sitio/guia-de-estilo-zensical.md) |
 | [`tests/`](tests/README.md) | La verificación |
-| [`devel/`](devel/decisiones.md) | Diseño en curso y [decisiones abiertas](devel/decisiones.md#decisiones-abiertas) |
+| [`devel/`](devel) | Diseños en curso: [el equipo de agentes](devel/agentes.md) y [el vault como grafo](devel/grafo.md) |
 | [`corpus/`](corpus/README.md) | Dictados de referencia para pruebas |
 | `playground/` | Vaults efímeros de los tests, ignorados por git |
 

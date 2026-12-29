@@ -48,4 +48,4 @@ Tuku es el pasado, presente y futuro de los ámbitos de la vida del autor. El va
 - **Identidad del día.** `## Martes 15 de diciembre` cambia de archivo al archivarse. `tuku` rehace los enlaces, pero el encabezado no es un ancla estable.
 - **Una sola ventana.** Los pendientes miran `window_days` (7) hacia adelante, `tuku context` lee `context_since_days` (2) hacia atrás, `AHORA.md` guarda `archive_weeks` (2) y la página del ámbito, `scope_days` (30).
 
-Las preguntas sin decidir están en la [lista única](decisiones.md#decisiones-abiertas).
+Las preguntas sin decidir están en la [lista de TODO](../TODO.md#grafo).
