@@ -25,4 +25,4 @@ tuku todo delete "<texto o fragmento>"
 
 ## Tareas de cadencias
 
-- **`decidir qué hacer con el pendiente anterior de <cadencia>`:** correr `tuku context cadence`. Si quedó obsoleto → `tuku todo close "<texto>" --reason "no se hizo"` + `tuku agents cadences`. Si se acumula → dejar abierto. Si hay duda → preguntar al usuario en [`PIZARRA.md`](../../../PIZARRA.md). Al terminar, borrar la fila en [`TAREAS.md`](../../../TAREAS.md).
+- **`decidir qué hacer con el pendiente anterior de <cadencia>`:** correr `tuku context cadence`. Si quedó obsoleto → `tuku todo close "<texto>" --reason "no se hizo"` + `tuku agents cadences`. Si se acumula → dejar abierto. Si hay duda → preguntar al usuario en [`PIZARRA.md`](../../../PIZARRA.md). Al terminar, `tuku agents done asistente`.

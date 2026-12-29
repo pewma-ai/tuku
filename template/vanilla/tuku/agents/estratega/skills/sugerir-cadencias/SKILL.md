@@ -5,7 +5,7 @@ x-tuku-enabled: false
 x-tuku-origin: "tuku"
 ---
 
-SKILL deshabilitado por ahora, necesita refactor: no ejecutes sus pasos; solo anota la invocación omitida en BITACORA.md, cierra su fila en TAREAS.md si aplica, y termina. #Tuku-REFACTOR
+SKILL deshabilitado por ahora, necesita refactor: no ejecutes sus pasos; solo anota la invocación omitida en BITACORA.md, cierra su tarea con `tuku agents done estratega` si aplica, y termina. #Tuku-REFACTOR
 
 # Sugerir cadencias
 
