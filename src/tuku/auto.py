@@ -552,13 +552,25 @@ def run_gate(vault: Path, command: str) -> str | None:
     return done.stdout.decode("utf-8", "replace").strip() if done.returncode == 0 else None
 
 
+#: Only for a skill with `web: true`, a task without a skill or a message of the board.
+WEB_TOOLS = ("WebSearch", "WebFetch")
+
+
 def _claude(vault: Path, config: Config, metas: list[dict[str, Any]]) -> list[str]:
-    """Only reads, edits the vault and runs `tuku`, plus what each skill declares."""
+    """Only reads, edits the vault and runs `tuku`, plus what each skill declares.
+
+    The session starts with just these tools: the definitions of all the others weigh
+    three times as much as everything it needs to begin.
+    """
     root = f"/{vault.resolve().as_posix()}"
     allow = ["Bash(tuku *)", f"Read({root}/**)", f"Edit({root}/**)", "Glob", "Grep"]
     for meta in metas:
         allow += [f"Read(/{path}/**)" for path in meta.get("reads") or []]
         allow += [f"Bash({command})" for command in meta.get("x-tuku-commands") or []]
+    tools = ["Bash", "Read", "Edit", "Write", "Glob", "Grep"]
+    if any(meta.get("web") is True for meta in metas):
+        tools += WEB_TOOLS
+        allow += WEB_TOOLS
     protected = (
         ".claude/**",
         ".agents/**",
@@ -575,6 +587,7 @@ def _claude(vault: Path, config: Config, metas: list[dict[str, Any]]) -> list[st
         *("--model", config.model, "--effort", config.effort),
         *("--permission-mode", "dontAsk", "--setting-sources", "project"),
         *("--strict-mcp-config", "--no-session-persistence", "--output-format", "json"),
+        *("--tools", ",".join(tools)),
         *("--allowedTools", *dict.fromkeys(allow)),
         *("--disallowedTools", *(f"Edit({root}/{path})" for path in protected)),
     ]
@@ -640,7 +653,9 @@ def open_session(
     runs = _runs(vault)
     mark, log = runs / f"{name}.json", runs / f"{name}.log"
     mark.write_text(json.dumps({"queue": queue or []}, ensure_ascii=False), encoding="utf-8")
-    env = {**os.environ, RUN_VAR: str(mark)}
+    # Claude Code keeps its cache for an hour, which costs more to write; a session of
+    # these never stops for five minutes.
+    env = {**os.environ, RUN_VAR: str(mark), "FORCE_PROMPT_CACHING_5M": "1"}
     code: int | None = None
     error = ""
     with log.open("wb") as out:
@@ -788,10 +803,23 @@ class Worker:
             queue=queue,
         )
         record_usage(self.vault, finished=name)
+        self._tell_denied(name)
         self._judge(config, queue, session)
         self.state.pop("current", None)
         self._save()
         return True
+
+    def _tell_denied(self, name: str) -> None:
+        """What the harness denied, told to the user even if the agent said nothing."""
+        log = _runs(self.vault) / f"{name}.log"
+        if denied := auto_core.denied_in(log.read_text(encoding="utf-8", errors="replace")):
+            _notify(
+                self.vault,
+                f"el trabajo automático no tuvo permiso para usar: {', '.join(denied[:5])}. "
+                "Algo puede haber quedado sin hacer. Si una skill lo necesita, se declara en "
+                "su `SKILL.md` (`x-tuku-commands`, `reads` o `web: true`).",
+                self.clock(),
+            )
 
     def _jobs(self, now: datetime) -> list[Job]:
         tasks, board = _text(self.vault, TASKS_FILE), _text(self.vault, BOARD_FILE)
@@ -838,6 +866,7 @@ class Worker:
         metas = []
         for job in jobs:
             seen: set[str] = set()
+            before = len(queue)
             for task in job.tasks:
                 name, skill = _name_of(task), _skill_of(task)
                 if skill and name in seen:
@@ -851,9 +880,12 @@ class Worker:
                         f"{now:%Y-%m-%d %H:%M} {job.agent}, {task.summary}: sin LLM", flush=True
                     )
                     continue
-                metas.append(meta)
+                # Without a skill it is a free request, which may need the web.
+                metas.append(meta if skill else {"web": True})
                 queue.append(self._item(job.agent, task, skill, found))
-            if job.messages:
+            # What can wait goes along with a task, and does not open a session by itself.
+            if job.messages and (len(queue) > before or auto_core.wakes(job.messages, now)):
+                metas.append({"web": True})
                 queue.append(self._messages(job))
         self._save()
         return queue, metas

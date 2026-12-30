@@ -46,6 +46,10 @@ _MESSAGE = re.compile(
     r"^- \((?P<day>\d{4}-\d{2}-\d{2})(?: (?P<hour>\d{2}:\d{2}))?(?P<rest>,(?P<who>[^)]*)\).*)$"
 )
 _RECEIPT = re.compile(r"^- \([^)]*\) \**hecho\b", re.I)
+#: How a message that can wait begins (`tuku agents message --later`), and for how long.
+LATER = "sin apuro:"
+_LATER = re.compile(rf"^- \([^)]*\) \**{LATER}", re.I)
+LATER_DAYS = timedelta(days=3)
 _MARKS_LINE = re.compile(rf"^{MARKS_KEY}:.*$", re.M)
 _MARK = re.compile(r'([^\s{,:]+):\s*"(\d{4}-\d{2}-\d{2} \d{2}:\d{2})"')
 
@@ -132,9 +136,19 @@ def unread(board: str, agent: str, now: datetime) -> list[Message]:
     return mine
 
 
-def wakes(messages: Iterable[Message]) -> bool:
-    """Whether they are worth a session. A receipt (`hecho: …`) waits for the next one."""
-    return any(not _RECEIPT.search(m.text) for m in messages)
+def wakes(messages: Iterable[Message], now: datetime) -> bool:
+    """Whether they are worth a session of their own.
+
+    A receipt (`hecho: …`) waits for the agent's next work, and so does a message that can
+    wait (`sin apuro: …`), for at most `LATER_DAYS`.
+    """
+
+    def waits(m: Message) -> bool:
+        if _LATER.search(m.text):
+            return m.at is None or now - m.at < LATER_DAYS
+        return bool(_RECEIPT.search(m.text))
+
+    return any(not waits(m) for m in messages)
 
 
 def fresh_minute(board: str, now: datetime) -> bool:
@@ -142,7 +156,9 @@ def fresh_minute(board: str, now: datetime) -> bool:
     later = now + timedelta(minutes=1)
     minute = now.replace(second=0, microsecond=0)
     return any(
-        wakes(m for m in unread(board, a, later) if m.at == minute) for a in EMOJI if a != FRONT
+        wakes((m for m in unread(board, a, later) if m.at == minute), now)
+        for a in EMOJI
+        if a != FRONT
     )
 
 
@@ -213,7 +229,7 @@ def job_of(
     rows = agentic_core.due_rows(tasks, now=now, day_starts=day_starts)
     due = tuple(t for t in rows if t.level == agent)
     messages = tuple(unread(board, agent, now))
-    return Job(agent, due, messages) if due or wakes(messages) else None
+    return Job(agent, due, messages) if due or wakes(messages, now) else None
 
 
 def jobs_of(tasks: str, board: str, now: datetime, *, day_starts: time) -> list[Job]:
@@ -291,6 +307,9 @@ Reglas:
 `tuku context`, una vez y solo si la skill lo usa.
 - Lo que ya leíste en esta sesión no lo vuelvas a leer, salvo que haya cambiado.
 - Si no puedes hacer una tarea, ejecuta: tuku agents release AGENTE, y sigue con la próxima.
+- Nada falla en silencio. Si te falta una herramienta o un permiso, o un comando da un error \
+que no pudiste resolver, avísale al usuario aunque hayas terminado la tarea: tuku agents \
+message --from AGENTE --to usuario --body "tarea; qué faltó o falló; qué quedó sin hacer".
 - Si necesitas una decisión o un permiso, no lo supongas: deja en tuku/agents/PIZARRA.md \
 `- (AAAA-MM-DD, EMOJI → usuario) pregunta`, con el emoji del agente y sin hora, y \
 cierra la tarea.
@@ -389,6 +408,21 @@ def last_json(log: str) -> dict[str, object]:
     except ValueError:
         return {}
     return data if isinstance(data, dict) else {}
+
+
+def denied_in(log: str) -> list[str]:
+    """What Claude Code did not let the session do, once each: the tool and its command."""
+    found = last_json(log).get("permission_denials")
+    said = []
+    for each in found if isinstance(found, list) else ():
+        if not isinstance(each, dict):
+            continue
+        given = each.get("tool_input")
+        given = given if isinstance(given, dict) else {}
+        what = " ".join(str(given.get("command") or given.get("file_path") or "").split())
+        what = re.sub(r"[`|\[\]]", "", what)[:80]
+        said.append(f"{each.get('tool_name', '?')}" + (f" ({what})" if what else ""))
+    return list(dict.fromkeys(said))
 
 
 def usage_of(session: str, log: str) -> Usage | None:

@@ -47,7 +47,12 @@ def _cmd_agents_done(args: argparse.Namespace) -> int:
 
 def _cmd_agents_message(args: argparse.Namespace) -> int:
     result = agentic.message_in_vault(
-        args.vault, sender=args.sender, receiver=args.to, body=args.body, now=args.now
+        args.vault,
+        sender=args.sender,
+        receiver=args.to,
+        body=args.body,
+        now=args.now,
+        later=args.later,
     )
     return traducir(result, "tuku agents message")
 
@@ -323,6 +328,12 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         required=True,
         choices=(*agentic_core.LEVELS, "usuario"),
         help="a quién va: un agente o `usuario`",
+    )
+    message_p.add_argument(
+        "--later",
+        action="store_true",
+        help="puede esperar: lo lee con su próxima tarea, a lo más en 3 días, sin abrir "
+        "una sesión solo para eso",
     )
     o = Opciones(message_p)
     o.body("el mensaje, en una frase")

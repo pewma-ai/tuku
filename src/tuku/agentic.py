@@ -96,7 +96,7 @@ def log_in_vault(vault: Path, *, body: str, now: datetime) -> Resultado:
 
 
 def message_in_vault(
-    vault: Path, *, sender: str, receiver: str, body: str, now: datetime
+    vault: Path, *, sender: str, receiver: str, body: str, now: datetime, later: bool = False
 ) -> Resultado:
     """`tuku agents message`: a line on the board, from one agent to another or the user."""
     if not body.strip():
@@ -104,6 +104,10 @@ def message_in_vault(
     board = _read(vault, agentic_core.BOARD_FILE, None)
     if board is None:
         return Resultado.rechazo(f"falta `{agentic_core.BOARD_FILE}`.")
+    if later:
+        if receiver == "usuario":
+            return Resultado.rechazo("`--later` es para mensajes entre agentes.")
+        body = f"{auto_core.LATER} {body.strip()}"
     new = auto_core.message(board, sender, receiver, body, now)
     if new == board:
         return Resultado.hecho("ese mensaje ya estaba en la pizarra.")

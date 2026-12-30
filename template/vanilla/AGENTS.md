@@ -32,8 +32,9 @@ Sesión de `tuku agents work` (segundo plano): seguir sus instrucciones, no esta
 
 ## Comunicación y registro
 
-- **Pizarra:** avisos, preguntas o mejoras de proceso en [`PIZARRA.md`](tuku/agents/PIZARRA.md) (reglas ahí); escribir con `tuku agents message --from <agente> --to <agente|usuario> --body "…"`. Si cambia su fecha durante el trabajo, releer y ejecutar o responder lo nuevo.
+- **Pizarra:** avisos, preguntas o mejoras de proceso en [`PIZARRA.md`](tuku/agents/PIZARRA.md) (reglas ahí); escribir con `tuku agents message --from <agente> --to <agente|usuario> --body "…"`; con `--later` si el agente puede leerlo con su próxima tarea. Si cambia su fecha durante el trabajo, releer y ejecutar o responder lo nuevo.
 - **Visto de paso:** lo que no es la tarea pero alguien debe mirar → mensaje en la pizarra, siempre con destinatario: el agente cuyo rol lo cubre; si solo el autor puede decidirlo, `usuario`. No se anota en la bitácora individual.
+- **Errores:** nada falla en silencio. Herramienta, permiso o archivo que falta, o comando que da error sin resolver → mensaje `→ usuario` en la pizarra (en el chat, decirlo ahí): qué tarea, qué faltó y qué quedó sin hacer. Vale también con la tarea terminada.
 - **Tareas:** trabajo para otro agente → fila nueva en [`TAREAS.md`](tuku/agents/TAREAS.md). Pendiente del usuario ≠ tarea de agentes.
 - **Bitácora común de agentes:** registrar tareas concretas con `tuku agents log --body "<emoji> …"` (sin flag `--agent`, telegráfico, sin editar [`BITACORA.md`](tuku/agents/BITACORA.md) a mano, sin avisar al usuario).
 - **Bitácora individual de agente:** tareas/sesiones >5 min → reporte en `tuku/agents/<agente>/bitacora/AAAA-MM-DD-<slug>.md` ([`template_bitacora.md`](tuku/agents/template_bitacora.md)), enlazado en [`BITACORA.md`](tuku/agents/BITACORA.md).

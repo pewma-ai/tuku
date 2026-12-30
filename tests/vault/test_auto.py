@@ -18,7 +18,7 @@ from typing import Any
 
 import pytest
 
-from tuku import agentic_core, auto, auto_core, cadence, context, period, todo
+from tuku import agentic, agentic_core, auto, auto_core, cadence, context, period, todo
 from tuku.cli import main
 from tuku.init import init
 
@@ -387,6 +387,38 @@ def test_a_receipt_wakes_nobody_but_is_read_with_the_next_work() -> None:
     assert job is not None and len(job.messages) == 2
 
 
+def test_a_message_that_can_wait_wakes_somebody_after_three_days(vault: Path) -> None:
+    said = agentic.message_in_vault(
+        vault, sender="asistente", receiver="conserje", body="ojo", now=NOW, later=True
+    )
+    assert said.ok and "→ 🧹) sin apuro: ojo" in board(vault)
+    for days, wakes in ((1, False), (3, True)):
+        later = NOW + timedelta(days=days)
+        job = auto_core.job_of("", board(vault), "conserje", later, day_starts=time(6))
+        assert (job is not None) is wakes
+
+
+@pytest.mark.parametrize(("gate", "opened"), [("true", 0), ("echo algo", 1)])
+def test_what_can_wait_goes_only_with_a_task_that_needs_a_model(
+    vault: Path, gate: str, opened: int
+) -> None:
+    post(vault, "- (2026-08-12 08:30, 🔭 → 🧹) sin apuro: revisa el radar")
+    skill(vault, "conserje", "una", f'x-tuku-gate: "{gate}"')
+    write_tasks(vault, "| abierta | 2026-08-12 06:00 | conserje | 0 | `una` |  |")
+    assert work(vault, ALL)[1] == opened
+
+
+def test_a_denied_permission_reaches_the_user_even_if_the_task_was_closed(
+    vault: Path,
+) -> None:
+    denied = [{"tool_name": "Bash", "tool_input": {"command": f"rm {x}"}} for x in "aab"]
+    said = json.dumps({"permission_denials": [*denied, {"tool_name": "WebFetch"}]})
+    work(vault, ALL + f"print({said!r})")
+    assert tasks(vault) == []
+    (line,) = [x for x in board(vault).splitlines() if "no tuvo permiso" in x]
+    assert "→ usuario" in line and "Bash (rm a), Bash (rm b), WebFetch" in line
+
+
 def test_pruning_also_reads_messages_with_hour() -> None:
     text, removed = agentic_core.prune_board(BOARD, today=NOW.date() + timedelta(days=30))
     assert len(removed) == 1 and "viejo" not in text
@@ -444,6 +476,10 @@ def test_the_session_uses_the_model_of_the_config_and_what_the_skill_declares(
     argv = auto.command(vault, config, "hola", metas)
     assert argv[argv.index("--effort") + 1] == "medium"
     assert "Read(//x/**)" in argv and "Bash(hostname)" in argv and "dontAsk" in argv
+    assert argv[argv.index("--tools") + 1] == "Bash,Read,Edit,Write,Glob,Grep"
+    assert "WebFetch" not in argv
+    web = auto.command(vault, config, "hola", [*metas, {"web": True}])
+    assert web[web.index("--tools") + 1].endswith("WebSearch,WebFetch") and "WebFetch" in web
 
 
 # ------------------------------------------------------------------------- the tokens
