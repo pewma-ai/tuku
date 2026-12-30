@@ -287,10 +287,10 @@ def test_sin_tema_agrupa_por_dia_y_ambito_sin_formato_ni_hora_de_registros(
         "> - Ago/14\n>   - (salud): caminar\n>   - (09:00) llamar a Carmen\n"
     ) in texto
     assert (
-        "- Miércoles 12 de agosto\n"
-        "  - (salud)\n    - Señal: corrí con Emilia en **/snake_case_x\n    - desayuné\n"
-        "  - dormí 5 * 2 horas\n"
-        "  - (casa): Pendiente: ~~regar~~\n"
+        "\n\n## Miércoles 12 de agosto\n\n"
+        "- (salud)\n  - Señal: corrí con Emilia en **/snake_case_x\n  - desayuné\n"
+        "- dormí 5 * 2 horas\n"
+        "- (casa): Pendiente: ~~regar~~\n"
     ) in texto
     con_tema = context.del_vault(tmp_path, "entry", now=AHORA).mensaje
     assert "(salud): (10:20-11:05) **Señal:**" in con_tema, "con el tema va el detalle"

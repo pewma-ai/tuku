@@ -17,7 +17,7 @@ Sin tema, mientras `Quién soy`, `Mi ritmo` o `Cuánto intervienen` sigan como `
 en el libro, el contexto parte con un aviso que lleva a la skill `entrevista`.
 
 Sin tema va compacto: los pendientes y los registros se agrupan por día y ámbito, los
-registros sin la hora, y no hay negritas, cursivas ni backticks.
+registros sin la hora y con el día de subtítulo, y no hay negritas, cursivas ni backticks.
 
 `--since` es un número de días o una fecha (`AAAA-MM-DD`); sin él, los
 `context_since_days` de `Valores` (2 por defecto).
@@ -253,7 +253,8 @@ def _por_dia(vault: Path, inicio: date, hoy: date) -> tuple[list[str], list[str]
             assert m is not None, linea
             ambito = f"{m['ambito']}: " if m["ambito"] else ""
             textos.append(link.sin_formato(_compactar_enlaces(ambito + m["cuerpo"])))
-        registros += [f"- {nombre}", *_por_ambito(textos)]
+        lineas = [x.removeprefix("  ") for x in _por_ambito(textos)]
+        registros += [f"## {nombre}", "", *lineas, ""]
     return cabecera, registros or [f"sin registros desde el {inicio.isoformat()}."]
 
 
