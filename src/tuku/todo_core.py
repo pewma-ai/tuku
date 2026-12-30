@@ -247,13 +247,13 @@ def canonizar(body: str) -> str:
 
 
 def clave(cuerpo: str) -> str:
-    """Con qué se compara el cuerpo de un pendiente: sin links y sin espacios sobrantes.
+    """Con qué se compara el cuerpo de un pendiente: sin links, formato ni espacios.
 
-    El mismo pendiente puede llevar un link en la bitácora y no llevarlo en
-    `PENDIENTES.md`, o al revés. Al buscar cuál cerrar, o si ya existe, lo que
-    cuenta es lo que se lee.
+    El mismo pendiente puede llevar un link o una negrita en la bitácora y no llevarlos en
+    `PENDIENTES.md` ni en `tuku context`, o al revés. Al buscar cuál cerrar, o si ya existe,
+    lo que cuenta es lo que se lee.
     """
-    return " ".join(link.sin_links(cuerpo).split())
+    return " ".join(link.sin_formato(link.sin_links(cuerpo)).split())
 
 
 def _es_separador(linea: str) -> bool:

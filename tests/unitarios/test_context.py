@@ -79,17 +79,17 @@ def test_entry_lee_los_dias_desde_since_tambien_en_un_ciclo_cerrado(vault: Path)
 
     salida = context.del_vault(vault, "entry", "3", now=AHORA).mensaje
     assert "> [!attention] Estoy en turno" in salida
-    assert "[ambito: colegio-los-robles]" in salida
+    assert "(colegio-los-robles)" in salida
     assert "ambitos/colegio-los-robles/colegio-los-robles.md" not in salida
     assert "> [!danger]- Pendientes atrasados" in salida
     assert salida.index("> [!attention] Estoy en turno") < salida.index(
         "## Miércoles 12 de agosto"
     )
     assert "## Domingo 9 de agosto" in salida
-    assert "- [ambito: personal]: (18:00) revisé las cuentas en [nota: balance.md]" in salida
+    assert "- (personal): (18:00) revisé las cuentas en [nota: balance.md]" in salida
     assert "[nota: minuta.md]" in salida
     assert "[nota: ARCHIVADOS/vieja.md]" in salida
-    assert "[ambito: ARCHIVADOS/antiguo]" in salida
+    assert "(ARCHIVADOS/antiguo)" in salida
     assert "[web](https://example.com)" in salida
     assert "llamé a don Rodolfo" in salida
     assert "entregué los cuadernos" not in salida
@@ -183,7 +183,7 @@ def test_late_y_chapter_piden_su_tema_y_style_entrega_el_capitulo(
     assert not r.ok and "Registro" in r.mensaje, "el rechazo lista los capítulos que hay"
 
 
-def test_sin_tema_trae_todos_omite_mostrados_sin_hook_cierra_con_hora_y_since_malo_rechaza(
+def test_sin_tema_trae_todos_sin_hook_cierra_con_hora_y_since_malo_rechaza(
     vault: Path,
 ) -> None:
     sin_tema = context.del_vault(vault, now=AHORA).mensaje
@@ -202,13 +202,9 @@ def test_sin_tema_trae_todos_omite_mostrados_sin_hook_cierra_con_hora_y_since_ma
         "INSTRUCCIÓN AL AGENTE: si la sesión sigue activa pasadas las 10:00, "
         "vuelve a ejecutar tuku context antes de responder"
     ), "la hora de ahora más una"
-    assert "[ambito: colegio-los-robles]" in sin_tema, "el ámbito está en los registros"
+    assert "(colegio-los-robles)" in sin_tema, "el ámbito está en los registros"
     ambitos = sin_tema.split("# Ámbitos y sus keywords")[1]
     assert "don-rodolfo" in ambitos, "por defecto van todos los ámbitos con sus keywords"
-
-    con_omision = context.del_vault(vault, now=AHORA, omit_cited=True).mensaje
-    assert "# Otros ámbitos" in con_omision
-    assert "don-rodolfo" not in con_omision.split("# Otros ámbitos")[1]
 
     solo = context.del_vault(vault, "scope", now=AHORA).mensaje
     assert "colegio-los-robles: don-rodolfo, lr" in solo, "con el tema van todos"
@@ -235,7 +231,7 @@ def test_a_new_vault_announces_what_is_missing_until_answered_or_postponed(
     book.write_text(text, encoding="utf-8")
     said = context.del_vault(v, now=AHORA).mensaje
     assert "Primera conversación" not in said
-    assert "**Cómo me hablan:** (falta:" in said, "lo demás se pregunta cuando haga falta"
+    assert "Cómo me hablan: (falta:" in said, "lo demás se pregunta cuando haga falta"
 
 
 def test_entry_day_returns_only_that_day_and_validates_usage(vault: Path) -> None:
@@ -264,7 +260,7 @@ def test_user_model_is_part_of_the_context_once_written(vault: Path) -> None:
         encoding="utf-8",
     )
     sin_tema = context.del_vault(vault, now=AHORA).mensaje
-    assert "# Modelo del usuario\n\n**Rol:** vende insumos escolares." in sin_tema
+    assert "# Modelo del usuario\n\nRol: vende insumos escolares." in sin_tema
     assert "Cómo regenerar" not in sin_tema
 
 
@@ -287,3 +283,47 @@ def test_el_contexto_cabe_en_un_hook_y_deja_lo_nuevo_y_lo_proximo(tmp_path: Path
     assert "registro 59 " in texto and "registro 10 " not in texto
     assert "número 0 " in texto and "número 199 " not in texto
     assert texto.endswith("`tuku context scope`.")
+
+
+def test_sin_tema_agrupa_por_dia_y_ambito_sin_hora_ni_formato(tmp_path: Path) -> None:
+    salud = "[salud](ambitos/salud/salud.md)"
+    (tmp_path / "AHORA.md").write_text(
+        "# Actividad diaria\n\n> [!todo]- Pendientes de los próximos 7 días\n"
+        f"> - *(Ago/13 10:00)* {salud}: ir al *dentista*\n"
+        f"> - *(Ago/13)* {salud}: comprar `ibuprofeno`\n"
+        f"> - *(Ago/14)* {salud}: caminar\n\n"
+        "## Miércoles 12 de agosto\n\n"
+        f"- {salud}: (10:20-11:05) **Señal:** corrí con _Emilia_ en `**/snake_case_x`\n"
+        "- (tarde) dormí 5 * 2 horas\n"
+        "- [casa](ambitos/casa/casa.md): (09:00) **Pendiente:** ~~regar~~\n"
+        f"- {salud}: (08:00) desayuné\n",
+        "utf-8",
+    )
+    texto = context.del_vault(tmp_path, now=AHORA).mensaje
+    assert (
+        "> - Ago/13\n>   - (salud)\n>     - ir al dentista\n>     - comprar ibuprofeno\n"
+        "> - Ago/14\n>   - (salud): caminar\n"
+    ) in texto
+    assert (
+        "- Miércoles 12 de agosto\n"
+        "  - (salud)\n    - Señal: corrí con Emilia en **/snake_case_x\n    - desayuné\n"
+        "  - dormí 5 * 2 horas\n"
+        "  - (casa): Pendiente: ~~regar~~\n"
+    ) in texto
+    con_tema = context.del_vault(tmp_path, "entry", now=AHORA).mensaje
+    assert "(salud): (10:20-11:05) **Señal:**" in con_tema, "con el tema va el detalle"
+
+
+def test_lo_que_se_copia_del_contexto_ubica_el_registro_y_el_pendiente() -> None:
+    from tuku import entry, todo_core
+
+    ahora = "## Miércoles 12 de agosto\n\n- (10:20) **Señal:** falla `tuku fix` en _Linux_\n"
+    for fragmento in (
+        "Señal: falla tuku fix en Linux",
+        "**Señal:** falla `tuku",
+        "ñal:** falla",
+    ):
+        assert entry.ubicar(ahora, fragmento) is not None, fragmento
+    assert todo_core.clave("correr `tuku fix` **hoy**") == todo_core.clave(
+        "correr tuku fix hoy"
+    )

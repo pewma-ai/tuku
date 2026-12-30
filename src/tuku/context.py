@@ -7,7 +7,7 @@ Solo lee. Sin tema van `style`, `user`, `entry` y `scope`, en ese orden:
 | `style` | Sin tema, `El autor`, `Capacidad` y el período; con el tema, el libro | libro |
 | `user` | El modelo de usuario; se omite mientras esté sin escribir | `tuku/agents/` |
 | `entry` | Cabecera y registros desde `--since` | `AHORA.md`, `reportes/bitacoras/` |
-| `scope` | Cada ámbito con sus keywords; sin tema, solo los no mostrados | `ambitos/` |
+| `scope` | Cada ámbito con sus keywords; sin tema, todos | `ambitos/` |
 | `todo` | Pendientes abiertos (`--late`: solo atrasados; solo con el tema) | `PENDIENTES.md` |
 | `note` | Nada todavía: las notas no están en el libro (solo con el tema) | — |
 | `cadence` | Cadencias vivas y su origen (solo con el tema) | `ambitos/` |
@@ -16,9 +16,11 @@ Solo lee. Sin tema van `style`, `user`, `entry` y `scope`, en ese orden:
 Sin tema, mientras `Quién soy`, `Mi ritmo` o `Cuánto intervienen` sigan como `(falta: …)`
 en el libro, el contexto parte con un aviso que lleva a la skill `entrevista`.
 
-Sin tema nunca pasa de `LIMITE` caracteres. Si no cabe, se van las keywords de los ámbitos,
-cada registro se corta y salen los registros más antiguos y los pendientes más lejanos; los
-capítulos del libro y el modelo de usuario quedan enteros.
+Sin tema va compacto: los pendientes y los registros se agrupan por día y ámbito, sin la
+hora, y no hay negritas, cursivas ni backticks. Tampoco pasa de `LIMITE` caracteres: si no
+cabe, se van las keywords de los ámbitos, cada registro se corta y salen los registros más
+antiguos y los pendientes más lejanos; los capítulos del libro y el modelo de usuario quedan
+enteros.
 
 `--since` es un número de días o una fecha (`AAAA-MM-DD`); sin él, los
 `context_since_days` de `Valores` (2 por defecto).
@@ -33,9 +35,10 @@ from __future__ import annotations
 import re
 from collections.abc import Callable, Iterator
 from datetime import date, datetime, timedelta
+from itertools import groupby
 from pathlib import Path, PurePosixPath
 
-from tuku import archivo, capitulos, period
+from tuku import archivo, capitulos, link, period
 from tuku.archive import LOGBOOK_DIR
 from tuku.resultado import Resultado
 
@@ -175,9 +178,9 @@ def _compactar_enlaces(texto: str) -> str:
                 return match.group(0)
             nombre = PurePosixPath(rel).stem
             if partes[1] == "ARCHIVADOS":
-                return f"[ambito: ARCHIVADOS/{nombre}]"
+                return f"(ARCHIVADOS/{nombre})"
             if partes[-2] == nombre:
-                return f"[ambito: {nombre}]"
+                return f"({nombre})"
             return match.group(0)
         if rel.startswith("notas/"):
             return f"[nota: {rel.removeprefix('notas/')}]"
@@ -212,30 +215,84 @@ def _entry(vault: Path, inicio: date, hoy: date) -> str:
     return _compactar_enlaces(salida)
 
 
-def _entry_corta(vault: Path, inicio: date, hoy: date, sala: int) -> str:
-    """`_entry` en `sala` caracteres: los registros más nuevos y los pendientes más próximos.
+_CON_FECHA = re.compile(r"> - \*\((?P<dia>[^)]*?)(?: \d{2}:\d{2})?\)\* (?P<resto>.*)")
 
-    Se reparten el espacio por mitades, y a cada uno le toca además lo que al otro le sobra.
-    """
-    if len(entera := _entry(vault, inicio, hoy)) <= sala:
-        return entera
-    header = _compactar_enlaces(_ahora_header(vault))
+
+_CON_AMBITO = re.compile(r"(?P<ambito>\([^()]+\)): (?P<cuerpo>.*)")
+
+
+def _por_ambito(textos: list[str]) -> list[str]:
+    """Las viñetas de un día, juntas las de un ámbito; el que tiene una sola va en su línea."""
+    grupos: dict[str, list[str]] = {}
+    for n, texto in enumerate(textos):
+        if m := _CON_AMBITO.fullmatch(texto):
+            grupos.setdefault(m["ambito"], []).append(m["cuerpo"])
+        else:
+            grupos[f"{n}"] = [texto]
     lineas = []
-    for _, dia, registros in registros_desde(vault, inicio, hoy):
-        lineas.append(f"## {dia}")
-        for registro in map(_compactar_enlaces, registros):
-            largo = len(registro) > REGISTRO_CORTO
-            lineas.append(f"{registro[: REGISTRO_CORTO - 1]}…" if largo else registro)
-    dias = _hasta(lineas, max(sala // 2, sala - len(header) - 2))
-    return f"{_hasta(header.splitlines(), sala - len(dias) - 2)}\n\n{dias}"
+    for ambito, cuerpos in grupos.items():
+        if not ambito.startswith("("):
+            lineas.append(f"  - {cuerpos[0]}")
+        elif len(cuerpos) == 1:
+            lineas.append(f"  - {ambito}: {cuerpos[0]}")
+        else:
+            lineas += [f"  - {ambito}", *(f"    - {c}" for c in cuerpos)]
+    return lineas
+
+
+def _por_dia(vault: Path, inicio: date, hoy: date) -> tuple[list[str], list[str]]:
+    """La cabecera y los registros, anidados por día y ámbito y sin la hora."""
+    cabecera = []
+    lineas = _compactar_enlaces(_ahora_header(vault)).splitlines()
+    for dia, grupo in groupby(lineas, lambda x: (m := _CON_FECHA.match(x)) and m["dia"]):
+        textos = [link.sin_formato(_CON_FECHA.sub(r"\g<resto>", x)) for x in grupo]
+        if dia is None:
+            cabecera += textos
+        else:
+            cabecera += [f"> - {dia}", *(f"> {x}" for x in _por_ambito(textos))]
+    registros = []
+    for _, nombre, del_dia in registros_desde(vault, inicio, hoy):
+        textos = []
+        for linea in del_dia:
+            m = link.REGISTRO.match(linea)
+            assert m is not None, linea
+            ambito = f"{m['ambito']}: " if m["ambito"] else ""
+            textos.append(link.sin_formato(_compactar_enlaces(ambito + m["cuerpo"])))
+        registros += [f"- {nombre}", *_por_ambito(textos)]
+    return cabecera, registros or [f"sin registros desde el {inicio.isoformat()}."]
+
+
+def _entry_sin_tema(vault: Path, inicio: date, hoy: date, sala: int | None = None) -> str:
+    """Los pendientes y los registros por día; con `sala`, los que caben en ese largo.
+
+    Quedan los registros más nuevos y los pendientes más próximos. Se reparten el espacio
+    por mitades, y a cada uno le toca además lo que al otro le sobra.
+    """
+    cabecera, registros = _por_dia(vault, inicio, hoy)
+    pendientes, dias = "\n".join(cabecera), "\n".join(registros)
+    if sala is not None and len(pendientes) + len(dias) + 2 > sala:
+        cortos = [
+            f"{r[: REGISTRO_CORTO - 1]}…" if len(r) > REGISTRO_CORTO else r for r in registros
+        ]
+        dias = _hasta(cortos, max(sala // 2, sala - len(pendientes) - 2))
+        pendientes = _hasta(cabecera, sala - len(dias) - 2)
+    return f"{pendientes}\n\n{dias}".strip()
+
+
+def _sangria(linea: str) -> int:
+    sin_cita = linea.removeprefix("> ")
+    return len(sin_cita) - len(sin_cita.lstrip())
 
 
 def _hasta(lineas: list[str], largo: int) -> str:
     """Las primeras `lineas` que caben en `largo` caracteres."""
-    caben, usado = [], 0
+    caben: list[str] = []
+    usado = 0
     for linea in lineas:
         usado += len(linea) + 1
         if usado > largo:
+            while caben and _sangria(caben[-1]) < _sangria(linea):
+                caben.pop()  # un día o un ámbito sin nada debajo se leería como vacío
             break
         caben.append(linea)
     return "\n".join(caben).strip()
@@ -249,36 +306,16 @@ def _entry_day(vault: Path, dia_obj: date, hoy: date) -> str:
     return _compactar_enlaces(salida)
 
 
-_AMBITO_CITADO = re.compile(r"\[ambito: ([^\]/]+)\]")
-
-
-def _scope(
-    vault: Path, mostrados: frozenset[str] = frozenset(), *, keywords: bool = True
-) -> str:
-    """El árbol de ámbitos con sus keywords, sin los `mostrados` en los registros.
-
-    Un ámbito mostrado se omite; si tiene hijos que no, queda solo con su nombre, para
-    que el árbol se entienda.
-    """
+def _scope(vault: Path, *, keywords: bool = True) -> str:
+    """El árbol de ámbitos con sus keywords."""
     from tuku import scope_tree
 
-    todos = scope_tree.leer(vault)
-    raiz = vault / "ambitos"
-    rutas = [(a, a.directorio.relative_to(raiz).parts) for a in todos]
     lineas = []
-    for a, partes in rutas:
-        propio = a.nombre not in mostrados
-        con_hijos = any(
-            q.nombre not in mostrados and p[: len(partes)] == partes and len(p) > len(partes)
-            for q, p in rutas
-        )
-        if not propio and not con_hijos:
-            continue
-        palabras = f": {', '.join(a.keywords)}" if keywords and a.keywords and propio else ""
-        lineas.append(f"{'  ' * (len(partes) - 1)}- {a.nombre}{palabras}")
-    if lineas:
-        return "\n".join(lineas)
-    return "todos los ámbitos aparecen en los registros." if todos else "sin ámbitos."
+    for a in scope_tree.leer(vault):
+        nivel = len(a.directorio.relative_to(vault / "ambitos").parts) - 1
+        palabras = f": {', '.join(a.keywords)}" if keywords and a.keywords else ""
+        lineas.append(f"{'  ' * nivel}- {a.nombre}{palabras}")
+    return "\n".join(lineas) or "sin ámbitos."
 
 
 def _todo(vault: Path, hoy: date, late: bool = False) -> str:
@@ -422,7 +459,6 @@ def del_vault(
     late: bool = False,
     chapter: str | None = None,
     day: str | None = None,
-    omit_cited: bool = False,
 ) -> Resultado:
     """El contexto del `tema`, o de todos, como texto para leer de una vez.
 
@@ -466,15 +502,9 @@ def del_vault(
         temas.remove("user")
     if len(temas) == 1:
         return Resultado.hecho(secciones[temas[0]][1]())
-    if tema is None and omit_cited:
-        registros = _entry(vault, inicio, hoy)
-        mostrados = frozenset(_AMBITO_CITADO.findall(registros))
-        secciones["entry"] = (secciones["entry"][0], lambda: registros)
-        secciones["scope"] = (
-            "Otros ámbitos",
-            lambda: _scope(vault, mostrados),
-        )
-    partes = {t: secciones[t][1]() for t in temas}
+    partes = {t: "" if t == "entry" else secciones[t][1]() for t in temas}
+    partes = {t: link.sin_formato(texto) for t, texto in partes.items()}
+    partes["entry"] = _entry_sin_tema(vault, inicio, hoy)
 
     def armar() -> str:
         return "\n\n".join(f"# {secciones[t][0]}\n\n{texto}" for t, texto in partes.items())
@@ -485,7 +515,7 @@ def del_vault(
         despues = _RECORTADO + despues
         sala = LIMITE - len(antes) - len(despues)
         partes |= {"scope": _scope(vault, keywords=False), "entry": ""}
-        partes["entry"] = _entry_corta(vault, inicio, hoy, max(0, sala - len(armar())))
+        partes["entry"] = _entry_sin_tema(vault, inicio, hoy, max(0, sala - len(armar())))
         return Resultado.hecho(antes + armar()[:sala] + despues)
     return Resultado.hecho(antes + armar() + despues)
 

@@ -144,6 +144,25 @@ def sin_links(texto: str) -> str:
     return _WIKI.sub(wiki, _MD.sub(visible, texto))
 
 
+_FORMATO = re.compile(
+    r"(?P<cerca>`+)(?P<codigo>[^`\n]+)(?P=cerca)"
+    r"|\*\*(?=\S)(?P<negrita>[^\n]+?)(?<=\S)\*\*"
+    r"|(?<![\w*])\*(?=[^\s*])(?P<cursiva>[^*\n]+?)(?<=\S)\*(?![\w*])"
+    r"|(?<!\w)_(?=[^\s_])(?P<baja>[^_\n]+?)(?<=\S)_(?!\w)"
+)
+
+
+def sin_formato(texto: str) -> str:
+    """El texto sin las marcas de negrita, cursiva y código; lo que va en código no cambia."""
+
+    def visible(m: re.Match[str]) -> str:
+        if (codigo := m["codigo"]) is not None:
+            return str(codigo)
+        return sin_formato(m["negrita"] or m["cursiva"] or m["baja"])
+
+    return _FORMATO.sub(visible, texto)
+
+
 def nombres_enlazados(linea: str) -> list[str]:
     """Los nombres a los que apunta una línea, en orden, en cualquier formato."""
     return [n for m in _LECTOR.finditer(linea) if (n := nombre_de(m.group())) is not None]

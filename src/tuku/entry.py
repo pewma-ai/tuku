@@ -652,8 +652,10 @@ def registros(texto: str) -> list[Registro]:
 
 
 def _comparable(texto: str) -> str:
-    """Sin links, sin tildes, sin mayúsculas y con los espacios justos."""
-    plano = unicodedata.normalize("NFKD", link.sin_links(texto).casefold())
+    """Sin links, formato, tildes ni mayúsculas y con los espacios justos."""
+    # Un fragmento puede partir en medio de una negrita: las marcas sueltas también se van.
+    sin_marcas = re.sub(r"[*`]", "", link.sin_formato(link.sin_links(texto)))
+    plano = unicodedata.normalize("NFKD", sin_marcas.casefold())
     return " ".join("".join(c for c in plano if not unicodedata.combining(c)).split())
 
 
