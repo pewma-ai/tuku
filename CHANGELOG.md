@@ -7,6 +7,7 @@ Los cambios de cada versión de Tuku. El formato sigue [Keep a Changelog](https:
 ### Corregido
 
 - **Ejemplos:** los del conserje y los de `tuku scope create` usan el mismo negocio inventado del tutorial.
+- **Entrevista:** tu agente escribe la primera nota al primer intento y crea tus ámbitos sin hacerte preguntas de más.
 
 ## [0.3.2] - 2026-12-30
 
