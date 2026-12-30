@@ -57,10 +57,10 @@ def test_vistas_en_ahora_pone_callouts_de_periodo_y_atrasados() -> None:
     assert "x-tuku-priorities: [tuku, personal, externo]" in nuevo
     assert "x-tuku-focus-scopes" not in nuevo
     esperado_periodo = (
-        "> [!attention] Estoy en turno. El foco de mis prioridades:\n"
+        "> [!attention] Estoy en turno. Mis prioridades son:\n"
         "> <!-- Autogenerado desde el foco de cada ámbito priorizado -->\n"
         "> - [tuku](ambitos/tuku/tuku.md): cerrar v0.2\n"
-        "> - [personal](ambitos/personal/personal.md)\n"
+        "> - [personal](ambitos/personal/personal.md): (falta escribir el foco)\n"
         "> - externo"
     )
     assert esperado_periodo in nuevo
@@ -142,7 +142,7 @@ def test_el_plan_del_periodo_es_el_primer_callout_y_va_plegado() -> None:
         "> <!-- Autogenerado desde "
         "reportes/periodos/2026-08-10_2026-08-16_semana-laboral.md -->\n"
         "> ![[reportes/periodos/2026-08-10_2026-08-16_semana-laboral#Plan]]\n\n"
-        "> [!attention] Estoy en semana laboral"
+        "> [!attention] Estoy en semana laboral (falta establecer las prioridades)"
     )
     assert callout in nuevo
     assert vistas_en_ahora(nuevo, pendientes, hoy=hoy, reportes=reportes) == nuevo

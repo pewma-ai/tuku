@@ -147,7 +147,7 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
             'foco propio del ámbito: escribe `x-tuku-focus: "frase"` en el frontmatter de su '
             "página y rehace el resumen de ámbitos y `AHORA.md` (sin agregar ni quitar el "
             "ámbito de `x-tuku-priorities`). La frase es de una línea y de 30 palabras "
-            'como máximo; `--focus ""` borra el foco del ámbito. '
+            'como máximo; `--focus ""` lo borra y deja «(falta escribir el foco)». '
             "Repetirlo con la misma frase no escribe nada. Hace falta `--keyword`, "
             "`--focus` o ambos."
         ),

@@ -13,7 +13,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from tuku import archivo
-from tuku.scope_tree import ARCHIVED
+from tuku.scope_tree import ARCHIVED, NO_FOCUS
 
 _IGNORED_NOTE_FILES = frozenset({"index.md", "AGENTS.md"})
 _DAILY_FILES = ("AHORA.md", "PENDIENTES.md", "ambitos/RESUMEN-AMBITOS.md")
@@ -115,7 +115,9 @@ def _scope_tree(vault: Path, folder: Path) -> list[str]:
             if meta.get("x-tuku-status") == "pausado":
                 continue
             focus = meta.get("x-tuku-focus")
-            description = meta.get("description") or (f"Foco: {focus}" if focus else None)
+            description = meta.get("description") or (
+                f"Foco: {focus}" if focus and focus != NO_FOCUS else None
+            )
             line = _entry(name, page.relative_to(vault).as_posix(), description)
             children = _scope_tree(vault, sub)
         else:

@@ -462,7 +462,7 @@ def _period_focus_lines(
         if rutas and name in rutas:
             label = link.enlace_ambito(name, "AHORA.md", rutas)
             focus = meta_map.get(name, ScopeMeta()).focus
-            lines.append(f"- {label}: {focus}" if focus else f"- {label}")
+            lines.append(f"- {label}: {focus or scope_tree.NO_FOCUS}")
         else:
             lines.append(f"- {name}")
     return lines
@@ -489,13 +489,13 @@ def _con_el_modo(
         del pre[k:j]
     if modo:
         if focus_lines:
-            header = f"> [!attention] Estoy en {modo}. El foco de mis prioridades:"
+            header = f"> [!attention] Estoy en {modo}. Mis prioridades son:"
             extras = [
                 "> <!-- Autogenerado desde el foco de cada ámbito priorizado -->",
                 *(f"> {line}" for line in focus_lines),
             ]
         else:
-            header = f"> [!attention] Estoy en {modo}"
+            header = f"> [!attention] Estoy en {modo} (falta establecer las prioridades)"
             extras = []
         bloque = [header, *extras]
     else:
@@ -701,9 +701,10 @@ def scope_meta(page_text: str | None) -> ScopeMeta:
         return ScopeMeta()
     if not isinstance(parsed, dict):
         return ScopeMeta()
+    focus = _scalar_value(parsed, "x-tuku-focus")
     return ScopeMeta(
         status=_scalar_value(parsed, "x-tuku-status"),
-        focus=_scalar_value(parsed, "x-tuku-focus"),
+        focus="" if focus == scope_tree.NO_FOCUS else focus,
         rule=_scalar_value(parsed, "x-tuku-rule"),
     )
 

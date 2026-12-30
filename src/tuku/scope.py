@@ -45,6 +45,7 @@ from tuku.resultado import Resultado
 from tuku.scope_tree import (
     ARCHIVED,
     KEYWORDS_LINE,
+    NO_FOCUS,
     is_archived,
 )
 from tuku.scope_tree import (
@@ -215,7 +216,8 @@ def crear(
             if agent:
                 authorship += f'x-tuku-authors: ["agent:{agent}"]\n'
         base = (
-            f'---\ntype: Scope\nkeywords: [{lista}]\nx-tuku-status: "activo"\n{authorship}---\n'
+            f'---\ntype: Scope\nkeywords: [{lista}]\nx-tuku-status: "activo"\n'
+            f'{FOCUS_KEY}: "{NO_FOCUS}"\n{authorship}---\n'
             f"# {valor}\n\n![[{rel}#^{valor}]]\n"
         )
         ahora_file = vault / "AHORA.md"
@@ -811,7 +813,7 @@ def update_pages(vault: Path, routes: Mapping[str, str], hoy: date | None = None
             seccion_reciente = "## Actividad reciente"
 
         seccion_semana = _format_latest_activities(latest_items).strip()
-        nuevo = f"{base}\n\n{seccion_semana}\n\n{seccion_reciente}\n"
+        nuevo = with_some_focus(f"{base}\n\n{seccion_semana}\n\n{seccion_reciente}\n")
         if nuevo != actual:
             archivo.escribir(pagina, nuevo, conservar_fecha=True)
             changed.append(pagina)
@@ -844,6 +846,7 @@ def actualizar_pagina(vault: Path, nombre: str, hoy: date | None = None) -> Path
         hoy=hoy,
         dias=dias_de_ambito(vault),
     )
+    nuevo = with_some_focus(nuevo)
     if nuevo != actual:
         archivo.escribir(pagina, nuevo, conservar_fecha=True)
         return pagina
@@ -1315,7 +1318,7 @@ def reject_bad_focus(foco: str) -> Resultado | None:
 
 
 def with_focus(pagina: str, foco: str) -> str:
-    """`pagina` with `x-tuku-focus` set to `foco`, or the key removed when `foco` is empty.
+    """`pagina` with `x-tuku-focus` set to `foco`, or to `NO_FOCUS` when `foco` is empty.
 
     The value is a double-quoted YAML scalar on one line. A previous value, even a
     multi-line one, is replaced in the place it had; the rest of the frontmatter stays.
@@ -1326,7 +1329,7 @@ def with_focus(pagina: str, foco: str) -> str:
     if fin == -1:
         return pagina
     lineas = pagina[4:fin].split("\n")
-    nueva = f"{FOCUS_KEY}: {json.dumps(foco, ensure_ascii=False)}" if foco else None
+    nueva = f"{FOCUS_KEY}: {json.dumps(foco or NO_FOCUS, ensure_ascii=False)}"
     salida: list[str] = []
     puesta = False
     i = 0
@@ -1335,15 +1338,25 @@ def with_focus(pagina: str, foco: str) -> str:
             i += 1
             while i < len(lineas) and lineas[i][:1] in (" ", "\t"):
                 i += 1
-            if nueva is not None:
-                salida.append(nueva)
+            salida.append(nueva)
             puesta = True
             continue
         salida.append(lineas[i])
         i += 1
-    if not puesta and nueva is not None:
+    if not puesta:
         salida.append(nueva)
     return "---\n" + "\n".join(salida) + pagina[fin:]
+
+
+_EMPTY_FOCUS = re.compile(rf"""^{FOCUS_KEY}:[ \t]*(?:""|'')?[ \t]*$(?!\n[ \t])""", re.MULTILINE)
+
+
+def with_some_focus(pagina: str) -> str:
+    """`pagina` with `NO_FOCUS` where a focus is missing or empty; a written one stays."""
+    front = pagina[: max(pagina.find("\n---", 3), 0)]
+    if f"\n{FOCUS_KEY}:" in front and not _EMPTY_FOCUS.search(front):
+        return pagina
+    return with_focus(pagina, "")
 
 
 def _actualizar_foco(

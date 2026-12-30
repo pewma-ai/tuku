@@ -11,7 +11,7 @@ El lunes siguiente, supongamos que ya tienes esto:
 > - *(Sep/10)* personal: pagar el arriendo de la bodega
 > - *(Sep/11)* colegio-los-robles: cobrar la factura a Colegio Los Robles
 >
-> **Estoy en semana laboral**
+> **Estoy en semana laboral (falta establecer las prioridades)**
 >
 > **Miércoles 2 de septiembre**
 >

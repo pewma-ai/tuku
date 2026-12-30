@@ -8,6 +8,7 @@ Los cambios de cada versión de Tuku. El formato sigue [Keep a Changelog](https:
 
 - **Equipo de agentes:** el trabajo automático gasta menos y te avisa si le falta una herramienta o un permiso. Los mensajes entre agentes se atienden mientras conversas, y al final te cuentan solo el resultado.
 - **Instalar y actualizar:** la entrevista escribe tu primera nota al primer intento y crea tus ámbitos sin preguntas de más. Al actualizar, tu agente comprueba que Tuku sigue corriendo con tus mensajes y relee el vault.
+- **Prioridades:** arriba de `AHORA.md`, un período sin prioridades dice «(falta establecer las prioridades)»; un ámbito priorizado sin foco dice «(falta escribir el foco)», y lo mismo lleva el frontmatter de su página.
 - **Textos:** `tuku context` separa los registros por día con subtítulos, y los ejemplos usan el mismo negocio inventado del tutorial.
 
 ## [0.3.2] - 2026-12-30

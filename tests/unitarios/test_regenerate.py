@@ -184,7 +184,7 @@ def test_the_index_lists_active_scopes_and_links_as_okf(tmp_path: Path) -> None:
         page = v / "ambitos" / scope / f"{scope}.md"
         text = page.read_text("utf-8").replace('status: "activo"', f'status: "{status}"')
         if scope == "obra":
-            text = text.replace("---\n", '---\nx-tuku-focus: "techar"\n', 1)
+            text = text.replace("(falta escribir el foco)", "techar")
         page.write_text(text, "utf-8")
     (v / "notas").mkdir(exist_ok=True)
     (v / "notas" / "a b.md").write_text("---\ntype: Note\n---\n", "utf-8")

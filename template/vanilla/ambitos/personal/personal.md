@@ -3,6 +3,7 @@ type: Scope
 description: "El ámbito por defecto, donde cae todo hasta que se definan otros."
 keywords: []
 x-tuku-status: "permanente"
+x-tuku-focus: "(falta escribir el foco)"
 ---
 # Personal
 

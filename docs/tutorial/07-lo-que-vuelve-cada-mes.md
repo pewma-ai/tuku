@@ -6,7 +6,7 @@ En la tercera semana, supongamos que ya tienes esto:
 
 > [!example] AHORA.md de Andrea, el viernes 4 de septiembre
 >
-> **Estoy en semana laboral**
+> **Estoy en semana laboral (falta establecer las prioridades)**
 >
 > **Miércoles 2 de septiembre**
 >

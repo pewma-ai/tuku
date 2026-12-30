@@ -18,6 +18,9 @@ from tuku.resultado import Resultado
 KEYWORDS_LINE = re.compile(r"^keywords:\s*\[(?P<lista>[^\]]*)\]\s*$", re.M)
 ARCHIVED = "ARCHIVADOS"
 
+#: What `x-tuku-focus` says while nobody has written the focus. It is not a focus.
+NO_FOCUS = "(falta escribir el foco)"
+
 
 def is_archived(path: Path, root: Path) -> bool:
     """Whether `path` lives inside `ambitos/ARCHIVADOS/` (or is that directory itself)."""

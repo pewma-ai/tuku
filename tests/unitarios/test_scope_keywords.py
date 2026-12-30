@@ -178,7 +178,7 @@ def test_scope_update_rechaza_keywords_y_foco_que_no_caben_o_no_existen(
     assert cli(vault, "scope", "update", "papeleria", "--focus", "a\nb") == RECHAZO
     assert cli(vault, "scope", "update", "papeleria") == RECHAZO
     assert cli(vault, "scope", "update", "no-existe", "--focus", "x") == RECHAZO
-    assert "x-tuku-focus" not in read(vault, "ambitos", "papeleria", "papeleria.md")
+    assert "(falta escribir el foco)" in read(vault, "ambitos", "papeleria", "papeleria.md")
 
 
 def test_scope_update_fija_el_foco_sin_tocar_prioridades_de_ahora(vault: Path) -> None:
@@ -209,9 +209,9 @@ def test_scope_update_fija_el_foco_sin_tocar_prioridades_de_ahora(vault: Path) -
         cli(vault, "scope", "update", "papeleria", "--focus", "cerrar pedido de resmas")
         == EXITO
     )
-    assert "El foco de mis prioridades:" in _ahora(
+    assert "Mis prioridades son:" in _ahora(vault) and "cerrar pedido de resmas" in _ahora(
         vault
-    ) and "cerrar pedido de resmas" in _ahora(vault)
+    )
 
     antes = (pagina.read_text(encoding="utf-8"), _ahora(vault))
     assert (
@@ -223,6 +223,28 @@ def test_scope_update_fija_el_foco_sin_tocar_prioridades_de_ahora(vault: Path) -
     )
 
     assert cli(vault, "scope", "update", "papeleria", "--focus", "") == EXITO
-    assert "x-tuku-focus" not in pagina.read_text(encoding="utf-8")
+    assert 'x-tuku-focus: "(falta escribir el foco)"' in pagina.read_text(encoding="utf-8")
+    assert ": (falta escribir el foco)" in _ahora(vault)
     assert 'x-tuku-priorities: ["papeleria"]' in _ahora(vault), "no quita de prioridades"
     assert _keywords(vault, "papeleria", "papeleria.md") == ["resmas"], "las keywords quedan"
+
+
+def test_una_pagina_sin_foco_lo_dice_en_su_frontmatter_y_nada_mas(vault: Path) -> None:
+    """La frase va al crear y al regenerar; el foco escrito queda y las vistas no la repiten."""
+    falta = 'x-tuku-focus: "(falta escribir el foco)"\n'
+    assert _crear(vault, "papeleria", "--keyword", "resmas") == EXITO
+    pagina = vault / "ambitos" / "papeleria" / "papeleria.md"
+    nueva = pagina.read_text(encoding="utf-8")
+    assert nueva.count(falta) == 1
+    for antes in ("", "x-tuku-focus:\n", 'x-tuku-focus: ""\n'):
+        pagina.write_text(nueva.replace(falta, antes), encoding="utf-8")
+        assert cli(vault, "regenerate") == EXITO
+        assert pagina.read_text(encoding="utf-8").count(falta) == 1, repr(antes)
+    for escrito in ("x-tuku-focus: vender resmas\n", "x-tuku-focus:\n  vender resmas\n"):
+        pagina.write_text(nueva.replace(falta, escrito), encoding="utf-8")
+        assert cli(vault, "regenerate") == EXITO
+        assert escrito in pagina.read_text(encoding="utf-8")
+    pagina.write_text(nueva, encoding="utf-8")
+    assert cli(vault, "regenerate") == EXITO
+    for vista in ("index.md", "ambitos/RESUMEN-AMBITOS.md"):
+        assert "falta escribir" not in (vault / vista).read_text(encoding="utf-8")
