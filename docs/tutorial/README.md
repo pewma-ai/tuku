@@ -34,6 +34,6 @@ Andrea vende material escolar a colegios, trabaja sola y tiene dos hijos. El tut
 | 5 | [Separa por ámbitos](05-separa-por-ambitos.md) | Juntar todo lo de un cliente en un solo lugar |
 | 6 | [Guarda lo que sabes](06-guarda-lo-que-sabes.md) | Prepararte en un minuto antes de llamar a alguien |
 | 7 | [Lo que vuelve cada mes](07-lo-que-vuelve-cada-mes.md) | Dictar una sola vez el pago que se repite |
-| 8 | [Cierra la semana](08-cierra-la-semana.md) | Ver qué avanzó y elegir qué sigue |
+| 8 | [Planifica y cierra la semana](08-cierra-la-semana.md) | Ver qué avanzó, elegir tus prioridades y comparar con el plan |
 
 Si algo no resulta como dice el capítulo, cuéntalo en [GitHub](https://github.com/pewma-ai/tuku/issues) con la frase que dijiste y lo que pasó.
