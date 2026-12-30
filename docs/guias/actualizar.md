@@ -35,7 +35,7 @@ uv run --project tuku-instalador python -m tuku.update RUTA-DEL-VAULT
 
 ## 2. Pedir permiso
 
-Dile en pocas líneas qué cambia. `reemplaza`, `agrega` y `retira` se aplican solos; `conserva` queda como está; `fusionar` es lo que cambiaron Tuku y la persona, y lo resuelves tú. Pregunta solo si hay algo de la persona que decidir.
+Dile en pocas líneas qué cambia. `reemplaza`, `agrega` y `retira` se aplican solos; `conserva` queda como está; `fusionar` es lo que cambiaron Tuku y la persona, y lo resuelves tú. Agrega que al final se abre una sesión breve del arnés para probar el pulse, que gasta un poco de su cuota. Pregunta solo si hay algo de la persona que decidir.
 
 ## 3. Aplicar
 
@@ -60,5 +60,19 @@ tuku doctor
 ```
 
 Corrige los errores nuevos; si no puedes, muéstralo y ofrece volver atrás copiando `antes/` sobre el vault. El `tuku/src/` del vault queda como lo entrega Tuku.
+
+Comprueba que el pulse sigue funcionando con la versión nueva, salvo que `tuku/agents/auto.toml` diga `hook = false`:
+
+```bash
+tuku agents pulse --check
+```
+
+Abre una sesión breve del `runner` de ese archivo, que tiene que ser tu arnés. Si falla, arréglalo como dice «Configurar tu arnés» de la [guía de instalar](instalar.md#configurar-tu-arnés) y repite hasta que pase.
+
+Al final vuelve a leer el vault, para seguir con lo que la versión nueva escribe:
+
+```bash
+tuku context
+```
 
 Informa en tres líneas: versión anterior y nueva, qué fusionaste y dónde quedó el respaldo. Borra la carpeta temporal si la creaste, y pide abrir una sesión nueva en el vault.

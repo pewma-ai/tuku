@@ -52,6 +52,10 @@ def test_update_runs_the_downloaded_code_and_apply_reuses_it(
     assert not download.exists()
     assert str(tmp_path / "tuku" / latest.GUIDE) in applied.mensaje
     assert "sesión nueva" in applied.mensaje
+    pulse, context = (
+        applied.mensaje.index(f"`tuku {c}`") for c in ("agents pulse --check", "context")
+    )
+    assert pulse < context
     assert str(download / latest.GUIDE) in compared.mensaje
     assert "tuku update --apply" in compared.mensaje
     (first, env), (second, _) = runs

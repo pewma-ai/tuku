@@ -120,7 +120,9 @@ def update(vault: Path, *, apply: bool, source: str | None = None) -> Resultado:
         repeat = f" --from {package}" if local is not None and local.is_dir() else ""
         step = (
             "sigue desde «Fusionar»: resuelve lo que diga `fusionar`, deja `tuku doctor` sin "
-            "errores nuevos, informa en tres líneas y pide abrir una sesión nueva."
+            "errores nuevos, comprueba con `tuku agents pulse --check` que el pulse sigue "
+            "funcionando, corre `tuku context` otra vez, informa en tres líneas y pide abrir "
+            "una sesión nueva."
             if apply
             else "dile al usuario en pocas líneas qué cambia y espera su sí antes de "
             f"`tuku update --apply{repeat}`."
