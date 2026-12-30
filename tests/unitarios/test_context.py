@@ -86,9 +86,9 @@ def test_entry_lee_los_dias_desde_since_tambien_en_un_ciclo_cerrado(vault: Path)
         "## Miércoles 12 de agosto"
     )
     assert "## Domingo 9 de agosto" in salida
-    assert "- (personal): (18:00) revisé las cuentas en [nota: balance.md]" in salida
-    assert "[nota: minuta.md]" in salida
-    assert "[nota: ARCHIVADOS/vieja.md]" in salida
+    assert '- (personal): (18:00) revisé las cuentas en "balance.md"' in salida
+    assert '"minuta.md"' in salida
+    assert '"ARCHIVADOS/vieja.md"' in salida
     assert "(ARCHIVADOS/antiguo)" in salida
     assert "[web](https://example.com)" in salida
     assert "llamé a don Rodolfo" in salida

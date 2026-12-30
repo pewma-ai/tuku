@@ -6,13 +6,10 @@ Los cambios de cada versión de Tuku. El formato sigue [Keep a Changelog](https:
 
 ### Corregido
 
-- El hook corre con cada mensaje, en cualquier arnés: antes podía quedar mal conectado sin que nada lo dijera. Ahora `tuku agents pulse` muestra cuándo corrió por última vez, `tuku agents pulse --check` falla si no corre, y Tuku le encarga a tu agente arreglarlo.
-- Tu agente ya no contesta con datos viejos en una conversación larga: si pasó una hora y el vault cambió, Tuku le pide releerlo antes de responderte.
-- `tuku context` es más compacto: agrupa pendientes y registros por día y ámbito, sin marcas de formato.
-- Al terminar de instalar, tu agente presume que se equivocó, revisa de nuevo todo el proceso, prueba el hook de punta a punta y corrige lo que encuentre sin molestarte.
-- Los ejemplos y tu agente ya no te piden saber quién hace qué: pides las cosas con tus palabras y Tuku se las pasa al agente que corresponde.
-- `tuku update` pide lo mismo que la guía de actualizar, un solo permiso, y ya no un plan escrito ni un revisor.
-- La entrevista, la documentación y la ayuda hablan solo de ámbitos, explicados la primera vez, y ya no de frentes.
+- **Hook:** Tuku detecta si no corre con tus mensajes y le encarga a tu agente arreglarlo. `tuku agents pulse` dice cuándo corrió por última vez y `--check` lo prueba.
+- **Contexto:** `tuku context` es más compacto y, si pasó una hora y el vault cambió, tu agente lo relee antes de responderte.
+- **Instalar y actualizar:** al terminar de instalar, tu agente presume que se equivocó, revisa todo de nuevo y corrige lo que encuentre. Actualizar pide un solo permiso, sin plan ni revisor.
+- **Lenguaje:** pides las cosas con tus palabras, sin saber qué agente hace qué, y Tuku habla solo de ámbitos, ya no de frentes.
 
 ## [0.3.1] - 2026-12-29
 

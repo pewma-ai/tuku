@@ -169,7 +169,7 @@ def _compactar_enlaces(texto: str) -> str:
                 return f"({nombre})"
             return match.group(0)
         if rel.startswith("notas/"):
-            return f"[nota: {rel.removeprefix('notas/')}]"
+            return f'"{rel.removeprefix("notas/")}"'
         return match.group(0)
 
     return _ENLACE_MD.sub(_reemplazar, texto)
