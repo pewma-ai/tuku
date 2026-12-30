@@ -5,8 +5,10 @@ from __future__ import annotations
 import contextlib
 import io
 import json
+import os
 import subprocess
 import sys
+import tempfile
 import traceback
 import warnings
 from datetime import datetime, time, timedelta
@@ -50,10 +52,11 @@ ALL = T + (NEXT + DONE) * 4
 
 
 @pytest.fixture(autouse=True)
-def outside_a_session(monkeypatch: pytest.MonkeyPatch) -> None:
+def outside_a_session(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.delenv(auto.RUN_VAR, raising=False)
     monkeypatch.setenv("TUKU_NOW", "2026-08-12 09:00")
     monkeypatch.setenv(auto.HOOK_VAR, "1")  # the hook, and not an agent by hand
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
 
 
 @pytest.fixture
@@ -638,7 +641,7 @@ def test_shifts_without_fixed_days_ask_what_follows(installed: Path) -> None:
 
 
 def test_an_agent_that_finds_the_hook_down_is_told_to_fix_it(
-    vault: Path, monkeypatch: pytest.MonkeyPatch
+    vault: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     def status() -> str:
         return auto.status_in_vault(vault, now=NOW).mensaje
@@ -651,11 +654,13 @@ def test_an_agent_that_finds_the_hook_down_is_told_to_fix_it(
 
     monkeypatch.setenv(auto.HOOK_VAR, "1")
     assert pulse(vault, "claude")[0] == ""
-    assert "hook: corrió por última vez el 2026-08-12 09:00, con claude" in status()
+    assert "hook: corrió por última vez el" in status()
 
     monkeypatch.delenv(auto.HOOK_VAR)
     assert pulse(vault, "claude")[0] == ""
-    (vault / "tuku/.runs/hook").write_text("2026-08-12 08:40 claude\n", "utf-8")
+    mark = tmp_path / f"{vault.name}_hook"
+    old = int(datetime.now().timestamp()) - 20 * 60
+    os.utime(mark, (old, old))
     assert "no corrió con este mensaje" in pulse(vault, "claude")[0]
     (vault / "tuku/agents/auto.toml").write_text("hook = false\n" + CONFIG, "utf-8")
     assert pulse(vault, "claude")[0] == ""
@@ -672,4 +677,15 @@ def test_the_check_passes_only_if_the_session_ran_the_hook(
     result = auto.check_in_vault(vault)
     assert result.ok is hooked, result.mensaje
     assert hooked or "no corrió el hook" in result.mensaje
-    assert not (vault / "tuku/.runs/hook").exists()
+
+
+@pytest.mark.parametrize(("minutes", "touched"), [(3, False), (6, True)])
+def test_the_hook_touches_its_mark_only_when_it_is_old(
+    vault: Path, tmp_path: Path, minutes: int, touched: bool
+) -> None:
+    mark = tmp_path / f"{vault.name}_hook"
+    mark.touch()
+    old = int(datetime.now().timestamp()) - minutes * 60
+    os.utime(mark, (old, old))
+    pulse(vault, "claude")
+    assert (mark.stat().st_mtime != old) is touched

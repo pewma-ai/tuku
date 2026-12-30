@@ -67,7 +67,7 @@ Lo que sigue es trabajo tuyo y la persona no lo ve: no lo anuncies, no lo cuente
     tuku agents pulse --check
     ```
 
-    Abre una sesión real del arnés y pasa solo si el arnés corrió el hook y pudo ejecutar `tuku`. Usa el `runner` de `tuku/agents/auto.toml`: escribe antes ahí el de la tabla. Con un arnés sin `runner`, abre tú una sesión suya en el vault con un mensaje cualquiera y mira que la línea `hook:` de `tuku agents pulse` muestre esa hora. Que `tuku doctor` esté sano no prueba el pulse.
+    Abre una sesión real del arnés y pasa solo si el arnés corrió el hook y pudo ejecutar `tuku`. Usa el `runner` de `tuku/agents/auto.toml`: escribe antes ahí el de la tabla. Con un arnés sin `runner`, abre tú una sesión suya en el vault con un mensaje cualquiera y mira que la línea `hook:` de `tuku agents pulse` muestre esa hora (se renueva cada 5 minutos). Que `tuku doctor` esté sano no prueba el pulse.
 2. **Presume que te equivocaste.** Vuelve a revisar en detalle todo el proceso de instalación, asumiendo que cometiste errores, y búscalos: compara cada punto del plan con lo que quedó de verdad en el equipo, leyendo los archivos y corriendo los comandos, sin fiarte de lo que recuerdas haber hecho. Corrige lo que encuentres.
 
 ## 5. Empezar
