@@ -4,16 +4,12 @@ Los cambios de cada versión de Tuku. El formato sigue [Keep a Changelog](https:
 
 ## [0.3.2] - sin publicar
 
-### Agregado
+### Corregido
 
-- `tuku agents pulse` dice cuándo corrió el hook por última vez. Si no corrió con tu mensaje, en cualquier arnés, Tuku le encarga a tu agente arreglarlo.
-- Al terminar de instalar, tu agente presume que se equivocó: revisa de nuevo todo el proceso, prueba el hook de punta a punta y corrige lo que encuentre sin molestarte.
-
-### Cambiado
-
-- Pides las cosas con tus palabras y Tuku se las pasa al agente que corresponde: ya no necesitas saber quién hace qué.
+- El hook corre con cada mensaje, en cualquier arnés: antes podía quedar mal conectado sin que nada lo dijera. Ahora `tuku agents pulse` muestra cuándo corrió por última vez, `tuku agents pulse --check` falla si no corre, y Tuku le encarga a tu agente arreglarlo.
+- La instalación termina bien a la primera: tu agente presume que se equivocó, revisa de nuevo todo el proceso, prueba el hook de punta a punta y corrige lo que encuentre sin molestarte.
+- Los ejemplos y tu agente ya no te piden saber quién hace qué: pides las cosas con tus palabras y Tuku se las pasa al agente que corresponde.
 - La entrevista, la documentación y la ayuda hablan solo de ámbitos, explicados la primera vez, y ya no de frentes.
-- `tuku agents pulse --check` falla si el arnés abre sesiones pero no corre el hook.
 
 ## [0.3.1] - 2026-12-29
 
