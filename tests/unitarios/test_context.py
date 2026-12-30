@@ -188,13 +188,13 @@ def test_sin_tema_trae_todos_sin_hook_cierra_con_hora_y_since_malo_rechaza(
 ) -> None:
     sin_tema = context.del_vault(vault, now=AHORA).mensaje
     for titulo in (
-        "# AHORA.md hasta el 2026-08-10 (inclusive)",
+        "# AHORA.md, con registros desde el 2026-08-10",
         "# Ámbitos y sus keywords",
         "# El autor",
     ):
         assert titulo in sin_tema
     assert "# Pendientes" not in sin_tema
-    assert "INSTRUCCIÓN AL AGENTE" not in sin_tema, "con hook, lo recarga el pulse"
+    assert "INSTRUCCIÓN AL AGENTE" not in sin_tema, "con hook, lo pide el pulse"
     config = vault / "tuku/agents/auto.toml"
     config.parent.mkdir(parents=True, exist_ok=True)
     config.write_text('hook = false\n[models.claude]\nmodel = "sonnet"\n', "utf-8")
@@ -262,27 +262,6 @@ def test_user_model_is_part_of_the_context_once_written(vault: Path) -> None:
     sin_tema = context.del_vault(vault, now=AHORA).mensaje
     assert "# Modelo del usuario\n\nRol: vende insumos escolares." in sin_tema
     assert "Cómo regenerar" not in sin_tema
-
-
-def test_el_contexto_cabe_en_un_hook_y_deja_lo_nuevo_y_lo_proximo(tmp_path: Path) -> None:
-    vault = tmp_path
-    propio = "Soy profesora y atiendo la librería. " * 38
-    (vault / "LIBRO-DE-ESTILO.md").write_text(f"# Libro\n\n## El autor\n\n{propio}\n", "utf-8")
-    pendientes = "\n".join(f"> - pagar la cuenta número {n} del local" for n in range(200))
-    registros = "\n".join(
-        f"- 10:{n:02} registro {n} " + "muy largo " * 40 for n in range(59, 9, -1)
-    )
-    (vault / "AHORA.md").write_text(
-        "# Actividad diaria\n\n> [!todo]- Pendientes\n> <!-- Autogenerado -->\n"
-        f"{pendientes}\n\n## Miércoles 12 de agosto\n\n{registros}\n",
-        "utf-8",
-    )
-    texto = context.del_vault(vault, now=AHORA).mensaje
-    assert 8500 < len(texto) <= context.LIMITE
-    assert propio.strip() in texto and "Autogenerado" not in texto
-    assert "registro 59 " in texto and "registro 10 " not in texto
-    assert "número 0 " in texto and "número 199 " not in texto
-    assert texto.endswith("`tuku context scope`.")
 
 
 def test_sin_tema_agrupa_por_dia_y_ambito_sin_formato_ni_hora_de_registros(

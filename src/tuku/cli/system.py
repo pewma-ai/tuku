@@ -41,10 +41,10 @@ def _crear_cmd_context(parser: argparse.ArgumentParser) -> Handler:
             chapter=args.chapter,
             day=args.day,
         )
-        if result.ok and args.tema is None:
+        if result.ok and args.tema is None and args.since is None:
             from tuku import auto
 
-            auto.context_shown(args.vault)
+            auto.context_shown(args.vault, result.mensaje)
         return traducir(result, "tuku context")
 
     return _cmd_context

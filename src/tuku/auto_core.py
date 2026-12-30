@@ -334,9 +334,10 @@ háblale de esto solo si necesitas su permiso. Busca la causa y conecta \
 Terminaste cuando la línea `hook:` de `tuku agents pulse` muestra la hora de un mensaje \
 posterior al arreglo."""
 
-CONTEXT_NEW = """\
-Salida de `tuku context`, que el hook de Tuku recarga cada hora de conversación. Reemplaza la \
-que tenías y no hace falta correrlo de nuevo."""
+CONTEXT_OLD = """\
+`tuku context` lleva más de una hora sin leerse y el vault cambió desde entonces: puede haber \
+registros, pendientes o fechas que no conoces. Córrelo antes de responder, para no contestar \
+con datos viejos."""
 
 
 def hook_output(harness: str, text: str) -> str:

@@ -17,10 +17,7 @@ Sin tema, mientras `Quién soy`, `Mi ritmo` o `Cuánto intervienen` sigan como `
 en el libro, el contexto parte con un aviso que lleva a la skill `entrevista`.
 
 Sin tema va compacto: los pendientes y los registros se agrupan por día y ámbito, los
-registros sin la hora, y no hay negritas, cursivas ni backticks. Tampoco pasa de `LIMITE`
-caracteres: si no cabe, se van las keywords de los ámbitos, cada registro se corta y salen
-los registros más antiguos y los pendientes más lejanos; los capítulos del libro y el modelo
-de usuario quedan enteros.
+registros sin la hora, y no hay negritas, cursivas ni backticks.
 
 `--since` es un número de días o una fecha (`AAAA-MM-DD`); sin él, los
 `context_since_days` de `Valores` (2 por defecto).
@@ -51,17 +48,6 @@ USER_MODEL_FILE = "tuku/agents/MODELO-DE-USUARIO.md"
 
 #: Días hacia atrás que lee `entry` sin `--since` ni `context_since_days` en el libro.
 DESDE_POR_DEFECTO = 2
-
-#: Lo entrega el hook, y Claude Code corta lo que un hook dice a los 10.000 caracteres.
-LIMITE = 9000
-
-#: Largo de cada registro cuando el contexto no cabe.
-REGISTRO_CORTO = 160
-
-_RECORTADO = (
-    "\n\nRecortado para que quepa. Lo que falta: `tuku context entry`, `tuku context todo` y "
-    "`tuku context scope`."
-)
 
 
 def desde(valor: str | None, hoy: date, por_defecto: int = DESDE_POR_DEFECTO) -> date:
@@ -271,40 +257,9 @@ def _por_dia(vault: Path, inicio: date, hoy: date) -> tuple[list[str], list[str]
     return cabecera, registros or [f"sin registros desde el {inicio.isoformat()}."]
 
 
-def _entry_sin_tema(vault: Path, inicio: date, hoy: date, sala: int | None = None) -> str:
-    """Los pendientes y los registros por día; con `sala`, los que caben en ese largo.
-
-    Quedan los registros más nuevos y los pendientes más próximos. Se reparten el espacio
-    por mitades, y a cada uno le toca además lo que al otro le sobra.
-    """
+def _entry_sin_tema(vault: Path, inicio: date, hoy: date) -> str:
     cabecera, registros = _por_dia(vault, inicio, hoy)
-    pendientes, dias = "\n".join(cabecera), "\n".join(registros)
-    if sala is not None and len(pendientes) + len(dias) + 2 > sala:
-        cortos = [
-            f"{r[: REGISTRO_CORTO - 1]}…" if len(r) > REGISTRO_CORTO else r for r in registros
-        ]
-        dias = _hasta(cortos, max(sala // 2, sala - len(pendientes) - 2))
-        pendientes = _hasta(cabecera, sala - len(dias) - 2)
-    return f"{pendientes}\n\n{dias}".strip()
-
-
-def _sangria(linea: str) -> int:
-    sin_cita = linea.removeprefix("> ")
-    return len(sin_cita) - len(sin_cita.lstrip())
-
-
-def _hasta(lineas: list[str], largo: int) -> str:
-    """Las primeras `lineas` que caben en `largo` caracteres."""
-    caben: list[str] = []
-    usado = 0
-    for linea in lineas:
-        usado += len(linea) + 1
-        if usado > largo:
-            while caben and _sangria(caben[-1]) < _sangria(linea):
-                caben.pop()  # un día o un ámbito sin nada debajo se leería como vacío
-            break
-        caben.append(linea)
-    return "\n".join(caben).strip()
+    return "\n".join([*cabecera, "", *registros]).strip()
 
 
 def _entry_day(vault: Path, dia_obj: date, hoy: date) -> str:
@@ -315,14 +270,14 @@ def _entry_day(vault: Path, dia_obj: date, hoy: date) -> str:
     return _compactar_enlaces(salida)
 
 
-def _scope(vault: Path, *, keywords: bool = True) -> str:
+def _scope(vault: Path) -> str:
     """El árbol de ámbitos con sus keywords."""
     from tuku import scope_tree
 
     lineas = []
     for a in scope_tree.leer(vault):
         nivel = len(a.directorio.relative_to(vault / "ambitos").parts) - 1
-        palabras = f": {', '.join(a.keywords)}" if keywords and a.keywords else ""
+        palabras = f": {', '.join(a.keywords)}" if a.keywords else ""
         lineas.append(f"{'  ' * nivel}- {a.nombre}{palabras}")
     return "\n".join(lineas) or "sin ámbitos."
 
@@ -490,7 +445,7 @@ def del_vault(
         return Resultado.rechazo(str(e))
     secciones: dict[str, tuple[str, Callable[[], str]]] = {
         "entry": (
-            f"AHORA.md hasta el {inicio.isoformat()} (inclusive)",
+            f"AHORA.md, con registros desde el {inicio.isoformat()}",
             lambda: _entry(vault, inicio, hoy),
         ),
         "scope": ("Ámbitos y sus keywords", lambda: _scope(vault)),
@@ -511,26 +466,15 @@ def del_vault(
         temas.remove("user")
     if len(temas) == 1:
         return Resultado.hecho(secciones[temas[0]][1]())
-    partes = {t: "" if t == "entry" else secciones[t][1]() for t in temas}
-    partes = {t: link.sin_formato(texto) for t, texto in partes.items()}
+    partes = {t: "" if t == "entry" else link.sin_formato(secciones[t][1]()) for t in temas}
     partes["entry"] = _entry_sin_tema(vault, inicio, hoy)
-
-    def armar() -> str:
-        return "\n\n".join(f"# {secciones[t][0]}\n\n{texto}" for t, texto in partes.items())
-
+    cuerpo = "\n\n".join(f"# {secciones[t][0]}\n\n{texto}" for t, texto in partes.items())
     antes = f"{interview}\n\n" if (interview := _interview(vault)) is not None else ""
-    despues = _volver(vault, now)
-    if len(antes) + len(armar()) + len(despues) > LIMITE:
-        despues = _RECORTADO + despues
-        sala = LIMITE - len(antes) - len(despues)
-        partes |= {"scope": _scope(vault, keywords=False), "entry": ""}
-        partes["entry"] = _entry_sin_tema(vault, inicio, hoy, max(0, sala - len(armar())))
-        return Resultado.hecho(antes + armar()[:sala] + despues)
-    return Resultado.hecho(antes + armar() + despues)
+    return Resultado.hecho(antes + cuerpo + _volver(vault, now))
 
 
 def _volver(vault: Path, now: datetime) -> str:
-    """Sin hook, la instrucción de volver a correrlo: con hook lo recarga `pulse`."""
+    """Sin hook, la instrucción de volver a correrlo: con hook lo pide `pulse`."""
     from tuku.auto import load_config
 
     try:

@@ -13,7 +13,7 @@ it was doing.
 and `tuku/.runs/`: the lock, the state, one log per session, kept 7 days, the tokens of each
 one in `usage.jsonl`, kept for good, and in `day` the last day started. The hook touches
 `<vault>_hook` in the temporary folder of the system, at most every five minutes; inside, it
-says when the chat last read `tuku context`. What
+says when the chat last read `tuku context` and the hash of what it said. What
 `start_day` does is written by `agentic.tick_in_vault` and `emission_in_vault`. The lock is
 held by the operating system for the life of the process, so a dead worker never leaves it.
 
@@ -72,10 +72,8 @@ HOOK_RENEW = timedelta(minutes=5)
 #: Older than this, the hook is down. It leaves an agent, which calls `pulse --hook` when it
 #: starts, at least five minutes since the message that woke it.
 HOOK_FRESH = timedelta(minutes=10)
-#: The chat reads `tuku context` again after this long.
+#: The chat reads `tuku context` again after this long, if it changed.
 CONTEXT_FRESH = timedelta(hours=1)
-#: Claude Code cuts what a hook says beyond this many characters.
-HOOK_FITS = 10_000
 RUNS = "tuku/.runs"
 KEEP_DAYS = 7
 #: Minutes before trying again a session that did not open; after the last one, it pauses.
@@ -443,33 +441,40 @@ def _hook_down(vault: Path) -> bool:
     return _hook_older(vault, HOOK_FRESH)
 
 
-def context_shown(vault: Path) -> None:
-    """Notes that the chat read `tuku context`, without passing for a run of the hook."""
-    if in_session():
-        return
+def _context_print(text: str) -> str:
+    return hashlib.sha256(text.encode()).hexdigest()[:16]
+
+
+def context_shown(vault: Path, text: str) -> None:
+    """Notes that the chat read `text`, without passing for a run of the hook."""
+    if not in_session():
+        _note_context(vault, _context_print(text))
+
+
+def _note_context(vault: Path, print_: str) -> None:
     mark = _hook_mark(vault)
     with suppress(OSError):
         ran = mark.stat().st_mtime_ns if mark.exists() else 0
-        mark.write_text(datetime.now().isoformat(timespec="seconds"), encoding="utf-8")
+        at = datetime.now().isoformat(timespec="seconds")
+        mark.write_text(f"{at} {print_}", encoding="utf-8")
         os.utime(mark, ns=(ran, ran))
 
 
-def _context_again(vault: Path, now: datetime, room: int) -> str:
-    """`tuku context` for the chat, if it has not read it in the last hour.
+def _context_old(vault: Path, now: datetime) -> bool:
+    """Whether the chat has not read `tuku context` in an hour, and it says something else.
 
-    With news so long that it leaves no `room`, it waits for the next message.
+    It compares the text and not the dates of the files: `tuku` keeps the date of what it
+    derives, and a new day moves the pendings with no file touched.
     """
-    try:
-        shown = datetime.fromisoformat(_hook_mark(vault).read_text(encoding="utf-8"))
-        if datetime.now() - shown <= CONTEXT_FRESH:
-            return ""
-    except OSError, ValueError:
-        pass
-    text = f"{auto_core.CONTEXT_NEW}\n\n{context.del_vault(vault, now=now).mensaje}"
-    if len(text) > room:
-        return ""
-    context_shown(vault)
-    return text
+    print_ = ""
+    with suppress(OSError, ValueError):
+        at, print_ = _hook_mark(vault).read_text(encoding="utf-8").split()
+        if datetime.now() - datetime.fromisoformat(at) <= CONTEXT_FRESH:
+            return False
+    if print_ != _context_print(context.del_vault(vault, now=now).mensaje):
+        return True
+    _note_context(vault, print_)
+    return False
 
 
 def hook(vault: Path, *, harness: str, payload: str, now: datetime) -> str:
@@ -495,8 +500,8 @@ def hook(vault: Path, *, harness: str, payload: str, now: datetime) -> str:
     said = [pulse(vault, now=now, chat=True)]
     if _hook_down(vault):
         said.append(auto_core.HOOK_DOWN)
-    if by_harness and not in_session():  # after `pulse`, which may open pendings
-        said.append(_context_again(vault, now, HOOK_FITS - len(said[0]) - 2))
+    if by_harness and not in_session() and _context_old(vault, now):
+        said.append(auto_core.CONTEXT_OLD)  # after `pulse`, which may open pendings
     return auto_core.hook_output(harness, "\n\n".join(filter(None, said)))
 
 

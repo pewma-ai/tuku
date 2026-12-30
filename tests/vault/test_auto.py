@@ -18,7 +18,7 @@ from typing import Any
 
 import pytest
 
-from tuku import agentic_core, auto, auto_core, cadence, period, todo
+from tuku import agentic_core, auto, auto_core, cadence, context, period, todo
 from tuku.cli import main
 from tuku.init import init
 
@@ -59,6 +59,10 @@ def outside_a_session(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
 
 
+def _read_context(vault: Path) -> None:
+    auto.context_shown(vault, context.del_vault(vault, now=NOW).mensaje)
+
+
 @pytest.fixture
 def vault(tmp_path: Path) -> Path:
     agents = tmp_path / "tuku" / "agents"
@@ -68,7 +72,7 @@ def vault(tmp_path: Path) -> Path:
     (agents / "TAREAS.md").write_text(agentic_core.EMPTY_TASKS + ROW + "\n", encoding="utf-8")
     (agents / "PIZARRA.md").write_text(BOARD, encoding="utf-8")
     (agents / "auto.toml").write_text(CONFIG, encoding="utf-8")
-    auto.context_shown(tmp_path)
+    _read_context(tmp_path)
     return tmp_path
 
 
@@ -517,7 +521,7 @@ def installed(tmp_path: Path) -> Path:
         now=datetime(2026, 9, 4, 9),
     )
     assert created.ok, created.mensaje
-    auto.context_shown(vault)
+    _read_context(vault)
     return vault
 
 
@@ -693,35 +697,38 @@ def test_the_hook_touches_its_mark_only_when_it_is_old(
     assert (mark.stat().st_mtime != old) is touched
 
 
-def test_the_hook_reloads_the_context_every_hour(
+def test_the_hook_asks_for_the_context_again_if_an_hour_later_it_changed(
     vault: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     mark = tmp_path / f"{vault.name}_hook"
+    asks = "Córrelo antes de responder"
 
     def an_hour_later() -> None:
-        mark.write_text((datetime.now() - timedelta(minutes=61)).isoformat(), "utf-8")
+        _, print_ = mark.read_text("utf-8").split()
+        mark.write_text(f"{datetime.now() - timedelta(minutes=61):%Y-%m-%dT%H:%M:%S} {print_}")
 
-    mark.unlink()
-    assert "# Ámbitos y sus keywords" in pulse(vault, "claude")[0], "nobody had read it"
-    assert pulse(vault, "claude")[0] == ""
+    def write(text: str) -> None:
+        (vault / "AHORA.md").write_text(f"# Actividad diaria\n\n{text}\n", "utf-8")
 
     an_hour_later()
+    assert pulse(vault, "claude")[0] == "", "nothing changed"
+    write("Empezó el turno.")
+    assert pulse(vault, "claude")[0] == "", "and the hour starts again"
+
+    an_hour_later()
+    for _ in range(2):
+        assert asks in pulse(vault, "claude")[0], "until the agent runs it"
     assert _cli(vault, NOW, "context", "todo") == 0
-    assert "no hace falta correrlo de nuevo" in pulse(vault, "claude")[0], "one topic is not it"
+    assert asks in pulse(vault, "claude")[0], "one topic is not it"
+    with monkeypatch.context() as m:
+        m.setenv(auto.RUN_VAR, str(tmp_path / "run"))
+        assert _cli(vault, NOW, "context") == 0
+    assert asks in pulse(vault, "claude")[0], "a background session is not the chat"
 
-    an_hour_later()
     hooked = mark.stat().st_mtime
     assert _cli(vault, NOW, "context") == 0
     assert mark.stat().st_mtime == hooked, "reading it is not a run of the hook"
     assert pulse(vault, "claude")[0] == ""
 
-    an_hour_later()
-    monkeypatch.setenv(auto.RUN_VAR, str(tmp_path / "run"))
-    assert _cli(vault, NOW, "context") == 0
-    monkeypatch.delenv(auto.RUN_VAR)
-    with monkeypatch.context() as m:
-        m.setattr(auto, "HOOK_FITS", 100)
-        assert pulse(vault, "claude")[0] == "", "it waits for a message with room"
-    assert "no hace falta correrlo de nuevo" in pulse(vault, "claude")[0], (
-        "that was not the chat"
-    )
+    mark.unlink()
+    assert asks in pulse(vault, "claude")[0], "nobody knows when it was read"
