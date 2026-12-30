@@ -6,12 +6,9 @@ Los cambios de cada versión de Tuku. El formato sigue [Keep a Changelog](https:
 
 ### Corregido
 
-- **Ejemplos:** los del conserje y los de `tuku scope create` usan el mismo negocio inventado del tutorial.
-- **Entrevista:** tu agente escribe la primera nota al primer intento y crea tus ámbitos sin hacerte preguntas de más.
-- **Actualizar:** al terminar, tu agente comprueba que el pulse sigue funcionando y vuelve a leer el vault con la versión nueva.
-- **Contexto:** en `tuku context`, cada día de registros es un subtítulo.
-- **Trabajo automático:** gasta menos, porque cada sesión parte solo con las herramientas que usa, y un mensaje entre agentes que puede esperar ya no abre una para él. Si falta una herramienta o un permiso, te avisa.
-- **Mensajes entre agentes:** se atienden mientras conversas, aunque el equipo esté esperando otra tarea, y al final te cuentan solo el resultado.
+- **Equipo de agentes:** el trabajo automático gasta menos y te avisa si le falta una herramienta o un permiso. Los mensajes entre agentes se atienden mientras conversas, y al final te cuentan solo el resultado.
+- **Instalar y actualizar:** la entrevista escribe tu primera nota al primer intento y crea tus ámbitos sin preguntas de más. Al actualizar, tu agente comprueba que Tuku sigue corriendo con tus mensajes y relee el vault.
+- **Textos:** `tuku context` separa los registros por día con subtítulos, y los ejemplos usan el mismo negocio inventado del tutorial.
 
 ## [0.3.2] - 2026-12-30
 
