@@ -32,18 +32,20 @@ def _crear_cmd_context(parser: argparse.ArgumentParser) -> Handler:
             )
         if args.day and args.since:
             parser.error("--day no se combina con --since")
-        return traducir(
-            context.del_vault(
-                args.vault,
-                args.tema,
-                args.since,
-                now=args.now,
-                late=args.late,
-                chapter=args.chapter,
-                day=args.day,
-            ),
-            "tuku context",
+        result = context.del_vault(
+            args.vault,
+            args.tema,
+            args.since,
+            now=args.now,
+            late=args.late,
+            chapter=args.chapter,
+            day=args.day,
         )
+        if result.ok and args.tema is None:
+            from tuku import auto
+
+            auto.context_shown(args.vault)
+        return traducir(result, "tuku context")
 
     return _cmd_context
 

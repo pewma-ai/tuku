@@ -12,7 +12,8 @@ it was doing.
 **What it reads and writes:** `tuku/agents/auto.toml` (reads), `TAREAS.md`, `PIZARRA.md`,
 and `tuku/.runs/`: the lock, the state, one log per session, kept 7 days, the tokens of each
 one in `usage.jsonl`, kept for good, and in `day` the last day started. The hook touches
-`<vault>_hook` in the temporary folder of the system, at most every five minutes. What
+`<vault>_hook` in the temporary folder of the system, at most every five minutes; inside, it
+says when the chat last read `tuku context`. What
 `start_day` does is written by `agentic.tick_in_vault` and `emission_in_vault`. The lock is
 held by the operating system for the life of the process, so a dead worker never leaves it.
 
@@ -47,7 +48,16 @@ from typing import Any
 
 import yaml
 
-from tuku import agent_schedule, agentic, agentic_core, archivo, auto_core, cadence, period
+from tuku import (
+    agent_schedule,
+    agentic,
+    agentic_core,
+    archivo,
+    auto_core,
+    cadence,
+    context,
+    period,
+)
 from tuku.agentic_core import BOARD_FILE, MAX_ATTEMPTS, TASKS_FILE, Task
 from tuku.auto_core import FRONT, Config, Job, Key, Usage
 from tuku.cadence import ASSISTANT_FILE
@@ -62,6 +72,10 @@ HOOK_RENEW = timedelta(minutes=5)
 #: Older than this, the hook is down. It leaves an agent, which calls `pulse --hook` when it
 #: starts, at least five minutes since the message that woke it.
 HOOK_FRESH = timedelta(minutes=10)
+#: The chat reads `tuku context` again after this long.
+CONTEXT_FRESH = timedelta(hours=1)
+#: Claude Code cuts what a hook says beyond this many characters.
+HOOK_FITS = 10_000
 RUNS = "tuku/.runs"
 KEEP_DAYS = 7
 #: Minutes before trying again a session that did not open; after the last one, it pauses.
@@ -411,9 +425,10 @@ def _hook_mark(vault: Path) -> Path:
 def _hook_ran(vault: Path) -> datetime | None:
     """When the harness last ran the hook, by the clock and not by `TUKU_NOW`."""
     try:
-        return datetime.fromtimestamp(_hook_mark(vault).stat().st_mtime)
+        at = _hook_mark(vault).stat().st_mtime
     except FileNotFoundError:
         return None
+    return datetime.fromtimestamp(at) if at else None  # 0: only `context_shown` wrote it
 
 
 def _hook_older(vault: Path, age: timedelta) -> bool:
@@ -426,6 +441,35 @@ def _hook_down(vault: Path) -> bool:
     if os.environ.get(HOOK_VAR) or in_session() or not load_config(vault).hook:
         return False
     return _hook_older(vault, HOOK_FRESH)
+
+
+def context_shown(vault: Path) -> None:
+    """Notes that the chat read `tuku context`, without passing for a run of the hook."""
+    if in_session():
+        return
+    mark = _hook_mark(vault)
+    with suppress(OSError):
+        ran = mark.stat().st_mtime_ns if mark.exists() else 0
+        mark.write_text(datetime.now().isoformat(timespec="seconds"), encoding="utf-8")
+        os.utime(mark, ns=(ran, ran))
+
+
+def _context_again(vault: Path, now: datetime, room: int) -> str:
+    """`tuku context` for the chat, if it has not read it in the last hour.
+
+    With news so long that it leaves no `room`, it waits for the next message.
+    """
+    try:
+        shown = datetime.fromisoformat(_hook_mark(vault).read_text(encoding="utf-8"))
+        if datetime.now() - shown <= CONTEXT_FRESH:
+            return ""
+    except OSError, ValueError:
+        pass
+    text = f"{auto_core.CONTEXT_NEW}\n\n{context.del_vault(vault, now=now).mensaje}"
+    if len(text) > room:
+        return ""
+    context_shown(vault)
+    return text
 
 
 def hook(vault: Path, *, harness: str, payload: str, now: datetime) -> str:
@@ -444,13 +488,16 @@ def hook(vault: Path, *, harness: str, payload: str, now: datetime) -> str:
         and not Path(cwd).resolve().is_relative_to(vault.resolve())
     ):
         return auto_core.hook_output(harness, "")
-    if os.environ.get(HOOK_VAR) and _hook_older(vault, HOOK_RENEW):
+    by_harness = bool(os.environ.get(HOOK_VAR))
+    if by_harness and _hook_older(vault, HOOK_RENEW):
         with suppress(OSError):  # without the mark, the message still gets its pulse
             _hook_mark(vault).touch()
-    text = pulse(vault, now=now, chat=True)
+    said = [pulse(vault, now=now, chat=True)]
     if _hook_down(vault):
-        text = "\n\n".join(filter(None, (text, auto_core.HOOK_DOWN)))
-    return auto_core.hook_output(harness, text)
+        said.append(auto_core.HOOK_DOWN)
+    if by_harness and not in_session():  # after `pulse`, which may open pendings
+        said.append(_context_again(vault, now, HOOK_FITS - len(said[0]) - 2))
+    return auto_core.hook_output(harness, "\n\n".join(filter(None, said)))
 
 
 # ------------------------------------------------------------------ opening a session
@@ -1037,7 +1084,8 @@ def check_in_vault(vault: Path) -> Resultado:
     config = load_config(vault)
     text = "Ejecuta `tuku agents due` una vez, sin nada más, y responde solo: listo."
     argv = command(vault, config, text, [])
-    _hook_mark(vault).unlink(missing_ok=True)  # only this session may leave it again
+    if (mark := _hook_mark(vault)).exists():
+        os.utime(mark, (0, 0))  # only this session may date it again
     session = open_session(argv, vault, name="check", minutes=3)
     if session.code == 0 and session.opened:
         if _hook_ran(vault):

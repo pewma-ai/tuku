@@ -68,6 +68,7 @@ def vault(tmp_path: Path) -> Path:
     (agents / "TAREAS.md").write_text(agentic_core.EMPTY_TASKS + ROW + "\n", encoding="utf-8")
     (agents / "PIZARRA.md").write_text(BOARD, encoding="utf-8")
     (agents / "auto.toml").write_text(CONFIG, encoding="utf-8")
+    auto.context_shown(tmp_path)
     return tmp_path
 
 
@@ -516,6 +517,7 @@ def installed(tmp_path: Path) -> Path:
         now=datetime(2026, 9, 4, 9),
     )
     assert created.ok, created.mensaje
+    auto.context_shown(vault)
     return vault
 
 
@@ -689,3 +691,37 @@ def test_the_hook_touches_its_mark_only_when_it_is_old(
     os.utime(mark, (old, old))
     pulse(vault, "claude")
     assert (mark.stat().st_mtime != old) is touched
+
+
+def test_the_hook_reloads_the_context_every_hour(
+    vault: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mark = tmp_path / f"{vault.name}_hook"
+
+    def an_hour_later() -> None:
+        mark.write_text((datetime.now() - timedelta(minutes=61)).isoformat(), "utf-8")
+
+    mark.unlink()
+    assert "# Ámbitos y sus keywords" in pulse(vault, "claude")[0], "nobody had read it"
+    assert pulse(vault, "claude")[0] == ""
+
+    an_hour_later()
+    assert _cli(vault, NOW, "context", "todo") == 0
+    assert "no hace falta correrlo de nuevo" in pulse(vault, "claude")[0], "one topic is not it"
+
+    an_hour_later()
+    hooked = mark.stat().st_mtime
+    assert _cli(vault, NOW, "context") == 0
+    assert mark.stat().st_mtime == hooked, "reading it is not a run of the hook"
+    assert pulse(vault, "claude")[0] == ""
+
+    an_hour_later()
+    monkeypatch.setenv(auto.RUN_VAR, str(tmp_path / "run"))
+    assert _cli(vault, NOW, "context") == 0
+    monkeypatch.delenv(auto.RUN_VAR)
+    with monkeypatch.context() as m:
+        m.setattr(auto, "HOOK_FITS", 100)
+        assert pulse(vault, "claude")[0] == "", "it waits for a message with room"
+    assert "no hace falta correrlo de nuevo" in pulse(vault, "claude")[0], (
+        "that was not the chat"
+    )

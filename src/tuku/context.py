@@ -16,6 +16,10 @@ Solo lee. Sin tema van `style`, `user`, `entry` y `scope`, en ese orden:
 Sin tema, mientras `Quién soy`, `Mi ritmo` o `Cuánto intervienen` sigan como `(falta: …)`
 en el libro, el contexto parte con un aviso que lleva a la skill `entrevista`.
 
+Sin tema nunca pasa de `LIMITE` caracteres. Si no cabe, se van las keywords de los ámbitos,
+cada registro se corta y salen los registros más antiguos y los pendientes más lejanos; los
+capítulos del libro y el modelo de usuario quedan enteros.
+
 `--since` es un número de días o una fecha (`AAAA-MM-DD`); sin él, los
 `context_since_days` de `Valores` (2 por defecto).
 
@@ -44,6 +48,17 @@ USER_MODEL_FILE = "tuku/agents/MODELO-DE-USUARIO.md"
 
 #: Días hacia atrás que lee `entry` sin `--since` ni `context_since_days` en el libro.
 DESDE_POR_DEFECTO = 2
+
+#: Lo entrega el hook, y Claude Code corta lo que un hook dice a los 10.000 caracteres.
+LIMITE = 9000
+
+#: Largo de cada registro cuando el contexto no cabe.
+REGISTRO_CORTO = 160
+
+_RECORTADO = (
+    "\n\nRecortado para que quepa. Lo que falta: `tuku context entry`, `tuku context todo` y "
+    "`tuku context scope`."
+)
 
 
 def desde(valor: str | None, hoy: date, por_defecto: int = DESDE_POR_DEFECTO) -> date:
@@ -136,9 +151,11 @@ def _ahora_header(vault: Path) -> str:
         (i for i in range(start, len(lines)) if lines[i].startswith("## ")),
         len(lines),
     )
-    return "\n".join(lines[start:end]).strip()
+    utiles = [line for line in lines[start:end] if not _COMENTARIO.fullmatch(line)]
+    return "\n".join(utiles).strip()
 
 
+_COMENTARIO = re.compile(r">?\s*<!--.*-->\s*")
 _ENLACE_MD = re.compile(r"(?<!!)\[[^\]]+\]\(([^)]+)\)")
 
 
@@ -195,6 +212,35 @@ def _entry(vault: Path, inicio: date, hoy: date) -> str:
     return _compactar_enlaces(salida)
 
 
+def _entry_corta(vault: Path, inicio: date, hoy: date, sala: int) -> str:
+    """`_entry` en `sala` caracteres: los registros más nuevos y los pendientes más próximos.
+
+    Se reparten el espacio por mitades, y a cada uno le toca además lo que al otro le sobra.
+    """
+    if len(entera := _entry(vault, inicio, hoy)) <= sala:
+        return entera
+    header = _compactar_enlaces(_ahora_header(vault))
+    lineas = []
+    for _, dia, registros in registros_desde(vault, inicio, hoy):
+        lineas.append(f"## {dia}")
+        for registro in map(_compactar_enlaces, registros):
+            largo = len(registro) > REGISTRO_CORTO
+            lineas.append(f"{registro[: REGISTRO_CORTO - 1]}…" if largo else registro)
+    dias = _hasta(lineas, max(sala // 2, sala - len(header) - 2))
+    return f"{_hasta(header.splitlines(), sala - len(dias) - 2)}\n\n{dias}"
+
+
+def _hasta(lineas: list[str], largo: int) -> str:
+    """Las primeras `lineas` que caben en `largo` caracteres."""
+    caben, usado = [], 0
+    for linea in lineas:
+        usado += len(linea) + 1
+        if usado > largo:
+            break
+        caben.append(linea)
+    return "\n".join(caben).strip()
+
+
 def _entry_day(vault: Path, dia_obj: date, hoy: date) -> str:
     dias = [d for d in registros_desde(vault, dia_obj, hoy) if d[0] == dia_obj]
     if not dias:
@@ -206,7 +252,9 @@ def _entry_day(vault: Path, dia_obj: date, hoy: date) -> str:
 _AMBITO_CITADO = re.compile(r"\[ambito: ([^\]/]+)\]")
 
 
-def _scope(vault: Path, mostrados: frozenset[str] = frozenset()) -> str:
+def _scope(
+    vault: Path, mostrados: frozenset[str] = frozenset(), *, keywords: bool = True
+) -> str:
     """El árbol de ámbitos con sus keywords, sin los `mostrados` en los registros.
 
     Un ámbito mostrado se omite; si tiene hijos que no, queda solo con su nombre, para
@@ -226,7 +274,7 @@ def _scope(vault: Path, mostrados: frozenset[str] = frozenset()) -> str:
         )
         if not propio and not con_hijos:
             continue
-        palabras = f": {', '.join(a.keywords)}" if a.keywords and propio else ""
+        palabras = f": {', '.join(a.keywords)}" if keywords and a.keywords and propio else ""
         lineas.append(f"{'  ' * (len(partes) - 1)}- {a.nombre}{palabras}")
     if lineas:
         return "\n".join(lineas)
@@ -426,15 +474,33 @@ def del_vault(
             "Otros ámbitos",
             lambda: _scope(vault, mostrados),
         )
-    cuerpo = "\n\n".join(
-        f"# {titulo}\n\n{hacer()}" for titulo, hacer in (secciones[t] for t in temas)
+    partes = {t: secciones[t][1]() for t in temas}
+
+    def armar() -> str:
+        return "\n\n".join(f"# {secciones[t][0]}\n\n{texto}" for t, texto in partes.items())
+
+    antes = f"{interview}\n\n" if (interview := _interview(vault)) is not None else ""
+    despues = _volver(vault, now)
+    if len(antes) + len(armar()) + len(despues) > LIMITE:
+        despues = _RECORTADO + despues
+        sala = LIMITE - len(antes) - len(despues)
+        partes |= {"scope": _scope(vault, keywords=False), "entry": ""}
+        partes["entry"] = _entry_corta(vault, inicio, hoy, max(0, sala - len(armar())))
+        return Resultado.hecho(antes + armar()[:sala] + despues)
+    return Resultado.hecho(antes + armar() + despues)
+
+
+def _volver(vault: Path, now: datetime) -> str:
+    """Sin hook, la instrucción de volver a correrlo: con hook lo recarga `pulse`."""
+    from tuku.auto import load_config
+
+    try:
+        if load_config(vault).hook:
+            return ""
+    except ValueError:
+        pass  # un `auto.toml` mal escrito tampoco deja correr el hook
+    vuelta = (now + timedelta(hours=1)).strftime("%H:%M")
+    return (
+        f"\n\nINSTRUCCIÓN AL AGENTE: si la sesión sigue activa pasadas las {vuelta}, "
+        "vuelve a ejecutar tuku context antes de responder"
     )
-    if tema is None:
-        if (interview := _interview(vault)) is not None:
-            cuerpo = f"{interview}\n\n{cuerpo}"
-        vuelta = (now + timedelta(hours=1)).strftime("%H:%M")
-        cuerpo += (
-            f"\n\nINSTRUCCIÓN AL AGENTE: si la sesión sigue activa pasadas las {vuelta}, "
-            "vuelve a ejecutar tuku context antes de responder"
-        )
-    return Resultado.hecho(cuerpo)

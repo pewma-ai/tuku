@@ -183,7 +183,7 @@ def test_late_y_chapter_piden_su_tema_y_style_entrega_el_capitulo(
     assert not r.ok and "Registro" in r.mensaje, "el rechazo lista los capítulos que hay"
 
 
-def test_sin_tema_trae_todos_omite_ambitos_mostrados_cierra_con_hora_y_since_malo_rechaza(
+def test_sin_tema_trae_todos_omite_mostrados_sin_hook_cierra_con_hora_y_since_malo_rechaza(
     vault: Path,
 ) -> None:
     sin_tema = context.del_vault(vault, now=AHORA).mensaje
@@ -194,7 +194,11 @@ def test_sin_tema_trae_todos_omite_ambitos_mostrados_cierra_con_hora_y_since_mal
     ):
         assert titulo in sin_tema
     assert "# Pendientes" not in sin_tema
-    assert sin_tema.endswith(
+    assert "INSTRUCCIÓN AL AGENTE" not in sin_tema, "con hook, lo recarga el pulse"
+    config = vault / "tuku/agents/auto.toml"
+    config.parent.mkdir(parents=True, exist_ok=True)
+    config.write_text('hook = false\n[models.claude]\nmodel = "sonnet"\n', "utf-8")
+    assert context.del_vault(vault, now=AHORA).mensaje.endswith(
         "INSTRUCCIÓN AL AGENTE: si la sesión sigue activa pasadas las 10:00, "
         "vuelve a ejecutar tuku context antes de responder"
     ), "la hora de ahora más una"
@@ -262,3 +266,24 @@ def test_user_model_is_part_of_the_context_once_written(vault: Path) -> None:
     sin_tema = context.del_vault(vault, now=AHORA).mensaje
     assert "# Modelo del usuario\n\n**Rol:** vende insumos escolares." in sin_tema
     assert "Cómo regenerar" not in sin_tema
+
+
+def test_el_contexto_cabe_en_un_hook_y_deja_lo_nuevo_y_lo_proximo(tmp_path: Path) -> None:
+    vault = tmp_path
+    propio = "Soy profesora y atiendo la librería. " * 38
+    (vault / "LIBRO-DE-ESTILO.md").write_text(f"# Libro\n\n## El autor\n\n{propio}\n", "utf-8")
+    pendientes = "\n".join(f"> - pagar la cuenta número {n} del local" for n in range(200))
+    registros = "\n".join(
+        f"- 10:{n:02} registro {n} " + "muy largo " * 40 for n in range(59, 9, -1)
+    )
+    (vault / "AHORA.md").write_text(
+        "# Actividad diaria\n\n> [!todo]- Pendientes\n> <!-- Autogenerado -->\n"
+        f"{pendientes}\n\n## Miércoles 12 de agosto\n\n{registros}\n",
+        "utf-8",
+    )
+    texto = context.del_vault(vault, now=AHORA).mensaje
+    assert 8500 < len(texto) <= context.LIMITE
+    assert propio.strip() in texto and "Autogenerado" not in texto
+    assert "registro 59 " in texto and "registro 10 " not in texto
+    assert "número 0 " in texto and "número 199 " not in texto
+    assert texto.endswith("`tuku context scope`.")

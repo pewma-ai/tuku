@@ -335,6 +335,11 @@ causa y conecta `tuku/hooks/pulse.sh` como dice \
 `tuku agents pulse` muestra la hora de un mensaje posterior al arreglo."""
 
 
+CONTEXT_NEW = """\
+Salida de `tuku context`, que el hook de Tuku recarga cada hora de conversación. Reemplaza la \
+que tenías y no hace falta correrlo de nuevo."""
+
+
 def hook_output(harness: str, text: str) -> str:
     """What the hook of `harness` prints so `text` reaches the model; without text, nothing."""
     if harness == "antigravity":
