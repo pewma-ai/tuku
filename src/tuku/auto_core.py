@@ -327,13 +327,12 @@ def day_notice(entered: str | None, opened: Iterable[object]) -> str:
 
 
 HOOK_DOWN = """\
-El hook de Tuku no corrió con este mensaje, y tiene que correr con cada uno, en cualquier \
-arnés. Arreglarlo es tarea tuya: hazla sin contársela ni preguntar, porque el usuario ya \
-aceptó el hook al instalar; háblale solo si el arnés te niega el cambio. Busca la \
-causa y conecta `tuku/hooks/pulse.sh` como dice \
-«Configurar tu arnés» de tuku/docs/guias/instalar.md. Terminaste cuando la línea `hook:` de \
-`tuku agents pulse` muestra la hora de un mensaje posterior al arreglo."""
-
+El hook de Tuku, que el usuario aceptó al instalar, no corrió con este mensaje, y tiene que \
+correr con cada uno, en cualquier arnés. Arréglalo y sigue con lo que pidió el usuario; \
+háblale de esto solo si necesitas su permiso. Busca la causa y conecta \
+`tuku/hooks/pulse.sh` como dice «Configurar tu arnés» de tuku/docs/guias/instalar.md. \
+Terminaste cuando la línea `hook:` de `tuku agents pulse` muestra la hora de un mensaje \
+posterior al arreglo."""
 
 CONTEXT_NEW = """\
 Salida de `tuku context`, que el hook de Tuku recarga cada hora de conversación. Reemplaza la \
