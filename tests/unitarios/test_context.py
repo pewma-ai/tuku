@@ -285,13 +285,15 @@ def test_el_contexto_cabe_en_un_hook_y_deja_lo_nuevo_y_lo_proximo(tmp_path: Path
     assert texto.endswith("`tuku context scope`.")
 
 
-def test_sin_tema_agrupa_por_dia_y_ambito_sin_hora_ni_formato(tmp_path: Path) -> None:
+def test_sin_tema_agrupa_por_dia_y_ambito_sin_formato_ni_hora_de_registros(
+    tmp_path: Path,
+) -> None:
     salud = "[salud](ambitos/salud/salud.md)"
     (tmp_path / "AHORA.md").write_text(
         "# Actividad diaria\n\n> [!todo]- Pendientes de los próximos 7 días\n"
         f"> - *(Ago/13 10:00)* {salud}: ir al *dentista*\n"
         f"> - *(Ago/13)* {salud}: comprar `ibuprofeno`\n"
-        f"> - *(Ago/14)* {salud}: caminar\n\n"
+        f"> - *(Ago/14)* {salud}: caminar\n> - *(Ago/14 09:00)* llamar a Carmen\n\n"
         "## Miércoles 12 de agosto\n\n"
         f"- {salud}: (10:20-11:05) **Señal:** corrí con _Emilia_ en `**/snake_case_x`\n"
         "- (tarde) dormí 5 * 2 horas\n"
@@ -301,8 +303,9 @@ def test_sin_tema_agrupa_por_dia_y_ambito_sin_hora_ni_formato(tmp_path: Path) ->
     )
     texto = context.del_vault(tmp_path, now=AHORA).mensaje
     assert (
-        "> - Ago/13\n>   - (salud)\n>     - ir al dentista\n>     - comprar ibuprofeno\n"
-        "> - Ago/14\n>   - (salud): caminar\n"
+        "> - Ago/13\n>   - (salud)\n"
+        ">     - (10:00) ir al dentista\n>     - comprar ibuprofeno\n"
+        "> - Ago/14\n>   - (salud): caminar\n>   - (09:00) llamar a Carmen\n"
     ) in texto
     assert (
         "- Miércoles 12 de agosto\n"

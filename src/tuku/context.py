@@ -16,11 +16,11 @@ Solo lee. Sin tema van `style`, `user`, `entry` y `scope`, en ese orden:
 Sin tema, mientras `Quién soy`, `Mi ritmo` o `Cuánto intervienen` sigan como `(falta: …)`
 en el libro, el contexto parte con un aviso que lleva a la skill `entrevista`.
 
-Sin tema va compacto: los pendientes y los registros se agrupan por día y ámbito, sin la
-hora, y no hay negritas, cursivas ni backticks. Tampoco pasa de `LIMITE` caracteres: si no
-cabe, se van las keywords de los ámbitos, cada registro se corta y salen los registros más
-antiguos y los pendientes más lejanos; los capítulos del libro y el modelo de usuario quedan
-enteros.
+Sin tema va compacto: los pendientes y los registros se agrupan por día y ámbito, los
+registros sin la hora, y no hay negritas, cursivas ni backticks. Tampoco pasa de `LIMITE`
+caracteres: si no cabe, se van las keywords de los ámbitos, cada registro se corta y salen
+los registros más antiguos y los pendientes más lejanos; los capítulos del libro y el modelo
+de usuario quedan enteros.
 
 `--since` es un número de días o una fecha (`AAAA-MM-DD`); sin él, los
 `context_since_days` de `Valores` (2 por defecto).
@@ -215,7 +215,7 @@ def _entry(vault: Path, inicio: date, hoy: date) -> str:
     return _compactar_enlaces(salida)
 
 
-_CON_FECHA = re.compile(r"> - \*\((?P<dia>[^)]*?)(?: \d{2}:\d{2})?\)\* (?P<resto>.*)")
+_CON_FECHA = re.compile(r"> - \*\((?P<dia>[^)]*?)(?: (?P<hora>\d{2}:\d{2}))?\)\* (?P<resto>.*)")
 
 
 _CON_AMBITO = re.compile(r"(?P<ambito>\([^()]+\)): (?P<cuerpo>.*)")
@@ -240,12 +240,21 @@ def _por_ambito(textos: list[str]) -> list[str]:
     return lineas
 
 
+def _hora_adentro(m: re.Match[str]) -> str:
+    """`(salud): (10:00) ir al dentista`: la hora del pendiente, como la de un registro."""
+    if not m["hora"]:
+        return str(m["resto"])
+    if con := _CON_AMBITO.fullmatch(m["resto"]):
+        return f"{con['ambito']}: ({m['hora']}) {con['cuerpo']}"
+    return f"({m['hora']}) {m['resto']}"
+
+
 def _por_dia(vault: Path, inicio: date, hoy: date) -> tuple[list[str], list[str]]:
-    """La cabecera y los registros, anidados por día y ámbito y sin la hora."""
+    """La cabecera y los registros, anidados por día y ámbito; los registros, sin la hora."""
     cabecera = []
     lineas = _compactar_enlaces(_ahora_header(vault)).splitlines()
     for dia, grupo in groupby(lineas, lambda x: (m := _CON_FECHA.match(x)) and m["dia"]):
-        textos = [link.sin_formato(_CON_FECHA.sub(r"\g<resto>", x)) for x in grupo]
+        textos = [link.sin_formato(_CON_FECHA.sub(_hora_adentro, x)) for x in grupo]
         if dia is None:
             cabecera += textos
         else:
