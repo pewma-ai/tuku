@@ -4,7 +4,7 @@ Lo que hay que hacer y lo que falta decidir, que va marcado **Decidir:**. Se lee
 
 ## Instalación y entorno
 
-- **Probar la instalación y la actualización en Linux y Windows,** con las guías de [instalar](docs/guias/instalar.md) y [actualizar](docs/guias/actualizar.md) seguidas por un agente nuevo. Hoy están probadas solo en macOS.
+- **Probar la instalación y la actualización en Linux y Windows,** con las guías de [instalar](docs/guias/instalar.md) y [actualizar](docs/guias/actualizar.md) seguidas por un agente nuevo. Hoy están probadas en macOS; una instalación real en Linux terminó bien, con correcciones en el camino. Falta Windows, y actualizar en Linux.
 - **Decidir:** cuándo se borran los originales de `~/.tuku/originales/` que ningún vault usa. `tuku update` ya borra los respaldos antiguos y los entornos de vaults que no existen.
 
 ## Código

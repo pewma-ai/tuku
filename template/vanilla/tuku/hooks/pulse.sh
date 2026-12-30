@@ -7,7 +7,9 @@ vault=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd) || exit 0
 home="${TUKU_HOME:-$HOME/.tuku}"
 # Una app abierta desde el escritorio no trae el PATH de la terminal.
 PATH="$home/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
-export PATH
+# Distingue esta corrida de `tuku agents pulse --hook` escrito a mano.
+TUKU_HOOK=1
+export PATH TUKU_HOOK
 
 if output=$("$home/bin/tuku" agents pulse --hook "$harness" --vault "$vault" 2>/dev/null); then
   printf '%s\n' "$output"

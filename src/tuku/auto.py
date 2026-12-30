@@ -11,7 +11,8 @@ it was doing.
 
 **What it reads and writes:** `tuku/agents/auto.toml` (reads), `TAREAS.md`, `PIZARRA.md`,
 and `tuku/.runs/`: the lock, the state, one log per session, kept 7 days, the tokens of each
-one in `usage.jsonl`, kept for good, and in `day` the last day started. What
+one in `usage.jsonl`, kept for good, in `day` the last day started and in `hook` the last time
+the harness itself ran the hook. What
 `start_day` does is written by `agentic.tick_in_vault` and `emission_in_vault`. The lock is
 held by the operating system for the life of the process, so a dead worker never leaves it.
 
@@ -53,6 +54,10 @@ from tuku.config import inicio_del_dia, periodos, ritmo
 from tuku.resultado import Resultado
 
 RUN_VAR = "TUKU_RUN"
+#: Set by `tuku/hooks/pulse.sh`: the harness ran it, and not an agent by hand.
+HOOK_VAR = "TUKU_HOOK"
+#: An agent calls `pulse --hook` when it starts, a while after the message that woke it.
+HOOK_FRESH = timedelta(minutes=10)
 RUNS = "tuku/.runs"
 KEEP_DAYS = 7
 #: Minutes before trying again a session that did not open; after the last one, it pauses.
@@ -395,6 +400,36 @@ def pulse(
     return "\n\n".join(filter(None, (news_of_day, text)))
 
 
+def _note_hook(vault: Path, harness: str, now: datetime) -> None:
+    """Leaves proof that the harness ran the hook: agents also call `pulse --hook` by hand."""
+    if not os.environ.get(HOOK_VAR):
+        return
+    if (run := _run_data()) is not None:
+        _save_run({**run, "hook": True})
+    elif not in_session():
+        archivo.escribir(_runs(vault) / "hook", f"{now:%Y-%m-%d %H:%M} {harness}\n")
+
+
+def _hook_down(vault: Path, now: datetime) -> bool:
+    """Whether an agent called `pulse --hook` by hand and the harness had not just done it."""
+    if os.environ.get(HOOK_VAR) or in_session() or not load_config(vault).hook:
+        return False
+    try:
+        at = (_runs(vault) / "hook").read_text(encoding="utf-8")[:16]
+        return now - datetime.strptime(at, "%Y-%m-%d %H:%M") > HOOK_FRESH
+    except FileNotFoundError, ValueError:
+        return True
+
+
+def _hook_line(vault: Path) -> str:
+    """When the hook last ran with a message of the user."""
+    mark = _runs(vault) / "hook"
+    if not mark.is_file():
+        return "hook: todavía no corre con un mensaje del usuario"
+    at, _, harness = mark.read_text(encoding="utf-8").strip().rpartition(" ")
+    return f"hook: corrió por última vez el {at}, con {harness}"
+
+
 def hook(vault: Path, *, harness: str, payload: str, now: datetime) -> str:
     """`pulse` as the hook of `harness`: reads its JSON and answers in its format."""
     try:
@@ -411,7 +446,11 @@ def hook(vault: Path, *, harness: str, payload: str, now: datetime) -> str:
         and not Path(cwd).resolve().is_relative_to(vault.resolve())
     ):
         return auto_core.hook_output(harness, "")
-    return auto_core.hook_output(harness, pulse(vault, now=now, chat=True))
+    _note_hook(vault, harness, now)
+    text = pulse(vault, now=now, chat=True)
+    if _hook_down(vault, now):
+        text = "\n\n".join(filter(None, (text, auto_core.HOOK_DOWN)))
+    return auto_core.hook_output(harness, text)
 
 
 # ------------------------------------------------------------------ opening a session
@@ -975,6 +1014,7 @@ def status_in_vault(vault: Path, *, now: datetime) -> Resultado:
     lines = [
         "activado" if config.enabled else f"desactivado (`enabled` en {auto_core.CONFIG_FILE})",
         f"ejecuta: {config.runner}",
+        _hook_line(vault),
         f"sesión en curso: {'no' if free else 'sí'}",
         f"en pausa: {paused or 'no'}",
         f"sesiones de hoy: {state.get('runs', {}).get(now.date().isoformat(), 0)}"
@@ -991,12 +1031,19 @@ def status_in_vault(vault: Path, *, now: datetime) -> Resultado:
 
 
 def check_in_vault(vault: Path) -> Resultado:
-    """Opens a tiny session: does the harness start, and may it run `tuku`?"""
+    """Opens a tiny session: does the harness start, run the hook, and may it run `tuku`?"""
     config = load_config(vault)
     text = "Ejecuta `tuku agents due` una vez, sin nada más, y responde solo: listo."
     argv = command(vault, config, text, [])
     session = open_session(argv, vault, name="check", minutes=3)
     if session.code == 0 and session.opened:
-        return Resultado.hecho(f"{config.runner} abre sesiones y puede ejecutar `tuku`.")
+        if session.run.get("hook"):
+            return Resultado.hecho(
+                f"{config.runner} abre sesiones, corre el hook y puede ejecutar `tuku`."
+            )
+        return Resultado.rechazo(
+            f"{config.runner} abre sesiones y ejecuta `tuku`, pero no corrió el hook. Revisa "
+            "«Configurar tu arnés» en tuku/docs/guias/instalar.md."
+        )
     why = session.error or "abrió, pero no pudo ejecutar `tuku`"
     return Resultado.rechazo(f"{config.runner}: {why}. La salida está en {RUNS}/check.log.")

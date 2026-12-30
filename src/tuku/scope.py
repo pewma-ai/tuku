@@ -1006,7 +1006,7 @@ def crear_con_constancia(
 ) -> Resultado:
     """Crea el ámbito y deja constancia. No modifica nada de lo ya escrito.
 
-    Lo que el autor ya había escrito sobre el frente queda como estaba: ningún
+    Lo que el autor ya había escrito sobre el ámbito queda como estaba: ningún
     comando enlaza ni cambia un body por su cuenta.
 
     Crear un ámbito es una decisión del autor sobre su estructura, así que deja
@@ -1024,7 +1024,7 @@ def crear_con_constancia(
 
     Las `palabras` son las `keywords` con que el autor nombra el ámbito sin decir
     su nombre. Si no vienen, la salida le pide al agente que las pregunte: el
-    agente las lee de la página para saber de qué frente es algo que no lo nombra.
+    agente las lee de la página para saber de qué ámbito es algo que no lo nombra.
 
     La salida lista, desde `since` (7 días si falta), los registros de otros ámbitos
     que nombran al nuevo (`registros_que_nombran`), para moverlos con `tuku entry move`.

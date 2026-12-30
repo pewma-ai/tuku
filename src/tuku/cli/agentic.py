@@ -347,9 +347,11 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         "pulse",
         help="trabajo automático de los agentes: estado, prueba y hook",
         description=(
-            "Sin opciones muestra si el trabajo automático está activado y qué espera, sin "
-            "escribir nada. Con `--hook ARNÉS` es lo que corre en cada mensaje del usuario, "
-            "sin LLM. El primero de cada día cambia el período si toca y abre lo que traen "
+            "Sin opciones muestra si el trabajo automático está activado, cuándo corrió "
+            "el hook por última vez y qué espera, sin escribir nada. Con `--hook ARNÉS` es "
+            "lo que corre en cada mensaje del usuario, sin LLM; si un agente lo corre a mano "
+            "y el arnés no lo había hecho, le encarga arreglar el hook. "
+            "El primero de cada día cambia el período si toca y abre lo que traen "
             "los `CADENCIAS.md`, como `tuku agents day` y `tuku agents cadences`, aunque el "
             "trabajo automático esté desactivado. Si está activado, busca "
             "tareas vencidas en `tuku/agents/TAREAS.md` y mensajes nuevos en "
@@ -370,7 +372,7 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
     pulse_mode.add_argument(
         "--check",
         action="store_true",
-        help="abre una sesión mínima (usa LLM) para comprobar que el arnés funciona",
+        help="abre una sesión mínima (usa LLM) para comprobar el arnés y su hook",
     )
     pulse_mode.add_argument(
         "--resume", action="store_true", help="quita la pausa que dejó un error al abrir"

@@ -122,7 +122,7 @@ Una idea o un dato que vale más allá de un día, en su propio archivo de `nota
 
 ## Ámbito
 
-Un frente con identidad propia: una carpeta en `ambitos/` con su página, como `ambitos/personal/personal.md`. Todo cae en `personal` hasta que existan otros; los ámbitos nacen de forma orgánica a medida que un tema o proyecto se repite, por lo que tanto tú como el asistente están atentos para crear uno nuevo cuando hace falta. La página tiene arriba tu texto y resúmenes cerrados (`## Resumen reciente`, `## Histórico`), y abajo las secciones que se actualizan solas: `## Últimas 20 actividades` (las más recientes de `AHORA.md` y del histórico) y `## Actividad reciente` (el resto de los últimos días del histórico).
+Una parte de tu vida o de tu trabajo que quieres seguir por separado, como un cliente, un proyecto o la casa: una carpeta en `ambitos/` con su página, como `ambitos/personal/personal.md`. Todo cae en `personal` hasta que existan otros; los ámbitos nacen de forma orgánica a medida que un tema o proyecto se repite, por lo que tanto tú como el asistente están atentos para crear uno nuevo cuando hace falta. La página tiene arriba tu texto y resúmenes cerrados (`## Resumen reciente`, `## Histórico`), y abajo las secciones que se actualizan solas: `## Últimas 20 actividades` (las más recientes de `AHORA.md` y del histórico) y `## Actividad reciente` (el resto de los últimos días del histórico).
 
 En su frontmatter, cada ámbito puede llevar su **foco** (meta actual propia, en una frase breve; cambiarlo no altera las prioridades de [AHORA](#ahora)) y su **estado** (vacío, `permanente`, `activo` o `pausado`; `permanente` es para temas siempre prendidos, como salud o hijos). Ambos se reflejan en `RESUMEN-AMBITOS.md`.
 

@@ -4,6 +4,10 @@
 # Con false, los hooks solo abren las cadencias del usuario, sin LLM. Cambia a true tras probar `tuku agents pulse --check`.
 enabled = false
 
+# El hook corre con cada mensaje; si no corrió, `tuku` le encarga al agente arreglarlo.
+# false solo si el arnés no tiene cómo correr un comando con cada mensaje.
+hook = true
+
 # Quién hace el trabajo de fondo, sin importar desde dónde se converse:
 # "claude", "antigravity" o "hermes".
 runner = "claude"

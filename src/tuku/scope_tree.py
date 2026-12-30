@@ -39,7 +39,7 @@ def normalizar(nombre: str) -> str:
     """El nombre de un ámbito tal como va en disco y en los enlaces: kebab-case.
 
     En minúsculas y con los espacios en guion: el autor dicta "Depto Centro" y el
-    ámbito es `depto-centro`. Sin esto, cada agente elige su forma y el mismo frente
+    ámbito es `depto-centro`. Sin esto, cada agente elige su forma y el mismo ámbito
     termina con dos nombres.
     """
     return re.sub(r"\s+", "-", nombre.strip().strip("[]").strip()).lower()

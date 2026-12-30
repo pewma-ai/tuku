@@ -1,4 +1,4 @@
-# 5. Separa tus frentes
+# 5. Separa por ámbitos
 
 > Todo lo de un cliente, junto en una página.
 

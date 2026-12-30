@@ -53,6 +53,7 @@ ALL = T + (NEXT + DONE) * 4
 def outside_a_session(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv(auto.RUN_VAR, raising=False)
     monkeypatch.setenv("TUKU_NOW", "2026-08-12 09:00")
+    monkeypatch.setenv(auto.HOOK_VAR, "1")  # the hook, and not an agent by hand
 
 
 @pytest.fixture
@@ -412,7 +413,7 @@ def test_the_hook_does_nothing_off_paused_or_inside_a_session(
     auto.save_state(vault, {"paused": "x"})
     assert pulse(vault, "claude") == ("", 0)
     auto.save_state(vault, {})
-    monkeypatch.setenv(auto.RUN_VAR, "x")
+    monkeypatch.setenv(auto.RUN_VAR, str(vault / "x"))
     assert pulse(vault, "claude") == ("", 0)
     monkeypatch.delenv(auto.RUN_VAR)
     (vault / "tuku/agents/auto.toml").write_text(CONFIG.replace("true", "false"), "utf-8")
@@ -634,3 +635,41 @@ def test_shifts_without_fixed_days_ask_what_follows(installed: Path) -> None:
     assert _period(installed) == "descanso"
     _hook(installed, datetime(2026, 9, 30, 9))
     assert _period(installed) == "descanso"
+
+
+def test_an_agent_that_finds_the_hook_down_is_told_to_fix_it(
+    vault: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def status() -> str:
+        return auto.status_in_vault(vault, now=NOW).mensaje
+
+    pulse(vault, "hermes", json.dumps({"cwd": "/"}))
+    monkeypatch.delenv(auto.HOOK_VAR)
+    for harness in auto_core.HARNESSES:
+        assert "no corrió con este mensaje" in pulse(vault, harness)[0]
+    assert "hook: todavía no corre" in status()
+
+    monkeypatch.setenv(auto.HOOK_VAR, "1")
+    assert pulse(vault, "claude")[0] == ""
+    assert "hook: corrió por última vez el 2026-08-12 09:00, con claude" in status()
+
+    monkeypatch.delenv(auto.HOOK_VAR)
+    assert pulse(vault, "claude")[0] == ""
+    (vault / "tuku/.runs/hook").write_text("2026-08-12 08:40 claude\n", "utf-8")
+    assert "no corrió con este mensaje" in pulse(vault, "claude")[0]
+    (vault / "tuku/agents/auto.toml").write_text("hook = false\n" + CONFIG, "utf-8")
+    assert pulse(vault, "claude")[0] == ""
+
+
+@pytest.mark.parametrize("hooked", [True, False])
+def test_the_check_passes_only_if_the_session_ran_the_hook(
+    vault: Path, monkeypatch: pytest.MonkeyPatch, hooked: bool
+) -> None:
+    script = T + ("t('pulse','--hook','claude');" if hooked else "") + "t('due')"
+    argv = [sys.executable, "-c", f"V={str(vault)!r};{script}"]
+    monkeypatch.setattr(auto, "command", lambda *_: argv)
+    monkeypatch.setattr(auto, "subprocess", IN_PROCESS)
+    result = auto.check_in_vault(vault)
+    assert result.ok is hooked, result.mensaje
+    assert hooked or "no corrió el hook" in result.mensaje
+    assert not (vault / "tuku/.runs/hook").exists()

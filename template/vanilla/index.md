@@ -24,5 +24,5 @@ description: "Bitácora, pendientes y ámbitos de quien lo usa. Úsalo para sabe
   * [Registro](LIBRO-DE-ESTILO.md#registro) - lo que se escribe día a día en `AHORA.md`
   * [Pendientes](LIBRO-DE-ESTILO.md#pendientes) - los compromisos abiertos: abrir, cerrar y plazos
   * [Cadencias](LIBRO-DE-ESTILO.md#cadencias) - lo que vuelve cada cierto tiempo y abre un pendiente con fecha
-  * [Ámbito](LIBRO-DE-ESTILO.md#ámbito) - un frente con identidad propia
+  * [Ámbito](LIBRO-DE-ESTILO.md#ámbito) - una parte de tu vida o de tu trabajo que se sigue por separado
   * [Valores](LIBRO-DE-ESTILO.md#valores) - los valores que usan `tuku` y el agente, en YAML

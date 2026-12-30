@@ -2,7 +2,7 @@
 
 Tuku es un sistema de gestión personal hecho de archivos Markdown. Le hablas a tu agente y él registra lo que hiciste, lleva tus pendientes y te trae lo que olvidaste.
 
-Llevar varios frentes a la vez ocurre casi entero en la cabeza: recordar, comparar y decidir qué toca ahora es trabajo caro (el Sistema 2 de Kahneman). Tuku baja esa carga a disco. La promesa es que **lo que entró vuelve solo cuando corresponde**.
+Llevar el trabajo, la casa y varios proyectos a la vez ocurre casi entero en la cabeza: recordar, comparar y decidir qué toca ahora es trabajo caro (el Sistema 2 de Kahneman). Tuku baja esa carga a disco. La promesa es que **lo que entró vuelve solo cuando corresponde**.
 
 El nombre viene de *tukulpan*, que en mapudungun significa recordar, traer a la memoria. Es un proyecto de [PEWMA.AI](https://pewma.ai) y la variante personal de su metodología, MaC (Management as Code).
 
@@ -22,8 +22,8 @@ El [tutorial](tutorial/README.md) muestra más de sus días.
 
 Cada hecho queda indexado por **cuándo** pasó, **sobre qué** es y **qué concluiste**. Un gestor de tareas no sabe por qué decidiste algo, y las notas enlazadas no tienen tiempo ni compromiso. El valor está en los cruces:
 
-- **Tiempo y ámbito:** qué toca ahora en este frente.
-- **Ámbito y deliberación:** un frente sin conclusiones nuevas en meses pide bajar de prioridad o archivarse.
+- **Tiempo y ámbito:** qué toca ahora en este ámbito.
+- **Ámbito y deliberación:** un ámbito sin conclusiones nuevas en meses pide bajar de prioridad o archivarse.
 - **Tiempo y deliberación:** por qué decidiste así.
 - **Los tres:** un pendiente arrastrado cuatro semanas, en un ámbito sin notas hace dos meses, dice que ese proyecto terminó y nadie lo declaró.
 
@@ -43,7 +43,7 @@ Cada hecho queda indexado por **cuándo** pasó, **sobre qué** es y **qué conc
 | --- | --- |
 | `AHORA.md` | Lo que pasó, día a día, con lo que vence pronto arriba |
 | `PENDIENTES.md` | Lo que sigue abierto |
-| `ambitos/` | Tus frentes. Parte con `personal`; los demás nacen con el uso |
+| `ambitos/` | Tus ámbitos: las partes de tu vida o de tu trabajo que sigues por separado. Parte con `personal`; los demás nacen con el uso |
 | `notas/` | Lo que vale más allá de un día |
 | `LIBRO-DE-ESTILO.md` | Quién eres y cómo se escribe, con ejemplos |
 | `AGENTS.md` | Cómo trabajan los agentes y qué no pueden hacer |
@@ -54,7 +54,7 @@ El vault recién instalado se puede ver en [GitHub](https://github.com/pewma-ai/
 
 ## El equipo de agentes
 
-Por defecto te habla el asistente. A los demás los llamas por su nombre, como explica la [guía de agentes](https://tuku.pewma.ai/vault/guia-de-agentes/).
+Pides las cosas con tus palabras y Tuku se las pasa a quien corresponde: no necesitas saber quién hace qué. Si quieres hablar directamente con uno, la [guía de agentes](https://tuku.pewma.ai/vault/guia-de-agentes/) explica cómo.
 
 | Agente | Qué hace |
 | --- | --- |

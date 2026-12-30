@@ -1,4 +1,4 @@
-"""Comandos del sustantivo `scope`: los frentes de actividad del autor."""
+"""Comandos del sustantivo `scope`: lo que el autor sigue por separado."""
 
 from __future__ import annotations
 
@@ -68,9 +68,10 @@ def registrar(sub: Subparsers) -> dict[tuple[str, str | None], Handler]:
         "scope",
         help="árbol de ámbitos y categorías",
         description=(
-            "Un ámbito es un frente de actividad del autor con identidad propia (un "
-            "trabajo, una casa, un proyecto): una carpeta de `ambitos/` con su página. Una "
-            "carpeta sin página es una categoría y solo agrupa. Un ámbito puede ir dentro "
+            "Un ámbito es una parte de la vida o del trabajo del autor que se sigue por "
+            "separado (un cliente, un proyecto, la casa): una carpeta de `ambitos/` "
+            "con su página. Una carpeta sin página es una categoría y solo agrupa. Un "
+            "ámbito puede ir dentro "
             "de otro. Estos comandos crean, mueven, renombran y archivan ámbitos sin "
             "romper sus links y rehacen `index.md`. El árbol lo revisa `tuku doctor scope`."
         ),

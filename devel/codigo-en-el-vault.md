@@ -28,7 +28,7 @@ Se invirtió por tres razones del autor: respaldar una sola carpeta se lleva dat
 
 ## Instalar y actualizar
 
-**Estado: implementado.** Sin probar con un agente en Linux ni Windows.
+**Estado: implementado.** Una instalación real en Linux con un agente terminó bien, con correcciones en el camino; en Windows sigue sin probar.
 
 Se probaron cuatro formas. Un comando que copiaba la plantilla, porque lo que se instalaba era Markdown; un paquete instalable; un gestor que traía su propio Python; y la actual, un instalador que sigue un agente, pide un solo permiso y después actualiza desde GitHub. El primer diseño descartaba ejecutar directo desde internet, porque lo correcto era descargar, inspeccionar y ejecutar.
 
@@ -68,3 +68,4 @@ El trabajo automático del equipo rompió la forma absoluta: ahora `tuku` puede 
 - **2026-12-27 (autor).** Trabajo automático: una sola sesión hace en orden lo de todos los agentes.
 - **2026-12-28 (autor).** Un solo permiso para instalar y actualizar; la guía no fija comandos. Se instala en la carpeta abierta.
 - **2026-12-29 (autor).** Cada vault elige su canal, `main` o `devel`. El número de versión sale de las secciones del CHANGELOG.
+- **2026-12-29 (autor).** Después de una instalación real en Linux: el agente termina presumiendo que se equivocó y revisa de nuevo, sin mostrarlo. El hook corre con cada mensaje en cualquier arnés, y si no corrió, Tuku le encarga al agente arreglarlo.

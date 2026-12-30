@@ -19,7 +19,7 @@ Los términos de Tuku, con una línea para cada uno. El formato de cada cosa est
 | `AHORA.md` | Lo reciente: arriba los pendientes próximos, debajo los días, del más nuevo al más viejo. |
 | `reportes/bitacoras/` | El histórico, un archivo por año. Lo escribe solo `tuku`. |
 | `PENDIENTES.md` | Los compromisos abiertos. |
-| `ambitos/` | Los frentes de la vida del autor; `ARCHIVADOS/` guarda los cerrados. |
+| `ambitos/` | Los ámbitos del autor; `ARCHIVADOS/` guarda los cerrados. |
 | `notas/` | Ideas y datos que valen más allá de un día. |
 | `reportes/` | Los reportes, cada tipo en su carpeta: `bitacoras/`, `periodos/`. |
 | `tuku/` | Los agentes (`agents/`), el código (`src/`), los docs y los tests. |
@@ -64,7 +64,7 @@ Los términos de Tuku, con una línea para cada uno. El formato de cada cosa est
 
 | Término | Qué es |
 |---|---|
-| **Ámbito** | Un frente con identidad propia: una carpeta con su página. |
+| **Ámbito** | Una parte de la vida o del trabajo del autor que se sigue por separado, como un cliente, un proyecto o la casa: una carpeta con su página. |
 | **Categoría** | Una carpeta sin página, que solo agrupa. |
 | **Actividad** | Un `.md` en minúsculas dentro de un ámbito, al que un registro puede apuntar. |
 | **Regla más cercana** | Entre dos reglas gana la de la carpeta más profunda. |

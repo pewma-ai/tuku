@@ -30,6 +30,7 @@ Un mensaje con dos partes y una pregunta al final:
     - la carpeta del vault, con su ruta completa, si se crea y qué archivos hay ya en ella, que pasan a ser del vault y se adaptan a sus reglas sin perder contenido;
     - lo que se instala o actualiza y lo que se descarga de internet, con el comando;
     - lo que se escribe fuera del vault: `~/.tuku/` (el lanzador, la copia original y los entornos de Python) y cada archivo de configuración, con la línea exacta que se agrega;
+    - la prueba final: una sesión breve del arnés, que gasta un poco de su cuota;
     - el hook: con cada mensaje, el arnés corre `tuku/hooks/pulse.sh` del vault, que cambia el período y abre lo que se repite, sin gastar modelo;
     - lo que se borra: `tuku-instalador/`, al terminar;
     - cómo se deshace todo: se quita solo lo que Tuku crea, archivo por archivo, y de los de configuración solo la línea agregada. La carpeta y lo que ya tenía no se borran.
@@ -58,6 +59,17 @@ Si hay un error en lo que instaló Tuku, muéstralo tal cual y detente. Lo que l
 
 Comprueba además que `tuku` y `uv` se encuentran en un proceso limpio, como el que abre una app de escritorio, sin heredar el PATH de tu sesión. Si `tuku` apunta a otra instalación, muéstrala y ofrece quitarla.
 
+Lo que sigue es trabajo tuyo y la persona no lo ve: no lo anuncies, no lo cuentes ni preguntes. Si algo falla, encuentra la causa, arréglalo y repite la prueba hasta que pase. Háblale solo si el arreglo se sale del plan o si no lo logras.
+
+1. **Pulse, de punta a punta.** Tiene que correr con cada mensaje, sea cual sea el arnés. Conecta el hook como dice la [tabla](#configurar-tu-arnés) y pruébalo desde la carpeta del vault:
+
+    ```bash
+    tuku agents pulse --check
+    ```
+
+    Abre una sesión real del arnés y pasa solo si el arnés corrió el hook y pudo ejecutar `tuku`. Usa el `runner` de `tuku/agents/auto.toml`: escribe antes ahí el de la tabla. Con un arnés sin `runner`, abre tú una sesión suya en el vault con un mensaje cualquiera y mira que la línea `hook:` de `tuku agents pulse` muestre esa hora. Que `tuku doctor` esté sano no prueba el pulse.
+2. **Presume que te equivocaste.** Vuelve a revisar en detalle todo el proceso de instalación, asumiendo que cometiste errores, y búscalos: compara cada punto del plan con lo que quedó de verdad en el equipo, leyendo los archivos y corriendo los comandos, sin fiarte de lo que recuerdas haber hecho. Corrige lo que encuentres.
+
 ## 5. Empezar
 
 Borra `tuku-instalador/`: el vault ya trae su copia del código y de esta guía.
@@ -66,14 +78,14 @@ Sigue de inmediato en esta misma conversación, sin informe de instalación: tra
 
 ## Configurar tu arnés
 
-El arnés es el programa en que corre el agente. Cada mensaje corre un hook que cambia el período y abre lo que se repite, sin gastar modelo. Sin hook, el asistente lo hace al iniciar cada sesión.
+El arnés es el programa en que corre el agente. Cada mensaje corre un hook que cambia el período y abre lo que se repite, sin gastar modelo. Tiene que correr con cada mensaje en cualquier arnés: si no corrió, el asistente lo nota al iniciar la sesión, hace esa vez su trabajo y lo arregla.
 
 | Arnés | Qué hacer con el hook | `runner` |
 | --- | --- | --- |
 | Claude Code | Nada: viene en `.claude/settings.json`. La primera vez pide confiar en la carpeta. | `claude` |
 | Antigravity | Nada: viene en `.agents/hooks.json`. | `antigravity` |
 | Hermes | No lee hooks del vault: copia el bloque de `.hermes/hooks.yaml` en `~/.hermes/profiles/NOMBRE/config.yaml`, con la ruta completa del vault. `NOMBRE` es la carpeta del vault, en minúsculas y con `-` en vez de espacios. La primera vez pide aprobar el comando. | `hermes` |
-| Otro, como Codex | No hay hook: basta con el inicio de sesión del asistente. | sin trabajo automático |
+| Otro, como Codex | Investiga en su documentación vigente cómo corre un comando con cada mensaje de la persona y conecta ahí `tuku/hooks/pulse.sh claude`, con la ruta completa. Si no tiene cómo, escribe `hook = false` en `tuku/agents/auto.toml`: basta con el inicio de sesión del asistente. | sin trabajo automático |
 
 ### Trabajo automático del equipo
 
@@ -82,7 +94,7 @@ El ASISTENTE lo ofrece al tercer día, con una tarea que deja la entrevista, cua
 Con él, el equipo hace sus rondas en sesiones aparte del mismo arnés mientras la persona conversa. Cada sesión gasta su cuota o se cobra, así que viene apagado. Explícalo y pregunta si lo quiere. Con su sí, desde la carpeta del vault:
 
 1. Escribe en `tuku/agents/auto.toml` el `runner` de la tabla.
-2. Comprueba que el arnés abre sesiones. Esto ya usa modelo:
+2. Comprueba que el arnés abre sesiones y corre el hook. Esto ya usa modelo:
 
     ```bash
     tuku agents pulse --check
@@ -96,3 +108,4 @@ Con él, el equipo hace sus rondas en sesiones aparte del mismo arnés mientras 
     ```
 
 5. Verifica que `tuku/agents/TAREAS.md` tenga filas y que `tuku agents pulse` diga `activado`. La primera sesión corre con el primer mensaje desde que venza una fila, en general al día siguiente. Su gasto se ve con `tuku agents usage`.
+6. Prueba la cadena completa, sin contárselo a la persona: abre una sesión del arnés en el vault con un mensaje cualquiera, que da por leído lo que ya está en la pizarra. Pasado un minuto, deja un mensaje al conserje con `tuku agents message`, que pida solo responder «hecho», y abre otra sesión igual. En unos minutos `tuku agents pulse` cuenta una sesión de hoy y la respuesta está en la pizarra. Si no ocurre, la causa está en `tuku/.runs/`: arréglala y repite.

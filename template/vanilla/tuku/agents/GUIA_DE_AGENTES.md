@@ -5,9 +5,9 @@ description: "Quiénes atienden este vault, qué hace cada uno y cómo hablar co
 
 # Guía de agentes
 
-Este vault lo atiende un equipo de seis agentes. Con uno conversas, el ASISTENTE; los demás trabajan detrás, cada uno en lo suyo, y le dejan escrito lo que encuentran. Esta guía sirve para dos cosas: que sepas a quién pedirle qué, y que el ASISTENTE sepa a quién pasarle cada encargo.
+Este vault lo atiende un equipo de seis agentes. Con uno conversas, el ASISTENTE; los demás trabajan detrás, cada uno en lo suyo, y le dejan escrito lo que encuentran. No necesitas saber quién hace qué: pides con tus palabras y el ASISTENTE se lo pasa a quien corresponde. Esta guía es para cuando quieras saber qué pasa por detrás o hablar directamente con uno.
 
-| | Agente | Le pides |
+| | Agente | Se encarga de |
 | --- | --- | --- |
 | ⚡️ | ASISTENTE | anotar lo que pasó, llevar tus pendientes, saber cómo vas |
 | 🧹 | CONSERJE | que todo esté en orden: lo que se repite, lo atrasado, lo desordenado |
@@ -18,15 +18,15 @@ Este vault lo atiende un equipo de seis agentes. Con uno conversas, el ASISTENTE
 
 ## Cómo hablar con ellos
 
-**Por defecto te atiende el ASISTENTE.** No tienes que hacer nada: abres la conversación y habla él.
+**Por defecto te atiende el ASISTENTE.** No tienes que hacer nada: abres la conversación, habla él y encarga lo que pidas. Con «ayúdame a planear la semana», por detrás se lo pide al ESTRATEGA; con «¿cómo me fue este mes?», al REPORTERO.
 
-**Para hablar con otro, lo pides con tus palabras:** «quiero hablar con el ESTRATEGA», «pásame al ESCRIBIENTE», «¿qué opina el REPORTERO?». El agente se presenta en una línea («🔭 Habla el ESTRATEGA.») y sigue contigo con su manera de hablar. Puedes saltar de uno a otro sin volver al ASISTENTE.
+**Si quieres hablar con otro, lo pides con tus palabras:** «quiero hablar con el ESTRATEGA», «pásame al ESCRIBIENTE», «¿qué opina el REPORTERO?». El agente se presenta en una línea («🔭 Habla el ESTRATEGA.») y sigue contigo con su manera de hablar. Puedes saltar de uno a otro sin volver al ASISTENTE.
 
 **Para volver:** «volvamos al ASISTENTE», o simplemente «gracias, ESTRATEGA». El ASISTENTE lo dice («⚡️ De vuelta con el ASISTENTE.») y sigue donde quedaron.
 
 **Para empezar directo con uno**, nómbralo en tu primer mensaje: «ESTRATEGA: ¿qué ves este mes?».
 
-**Para pedirle algo puntual**, díselo al ASISTENTE («que el ESCRIBIENTE me busque qué dice la nueva ley de cotizaciones»): él se lo encarga y te trae el resultado.
+**Para pedirle algo puntual**, díselo al ASISTENTE («búscame qué dice la nueva ley de cotizaciones»): por detrás se lo encarga al ESCRIBIENTE y te trae el resultado.
 
 **Para saber qué hizo y por qué**, pregúntaselo a él: «CONSERJE, ¿qué hiciste ayer y por qué así?». Cada uno lleva su propia bitácora con lo que hizo, cómo lo hizo, y qué errores encontró, y te responde desde ahí. Lo que ve de paso lo deja en la pizarra, dirigido a alguien. Si algo no quedó anotado, te lo dice.
 

@@ -7,7 +7,7 @@ x-tuku-origin: "tuku"
 
 # Radar
 
-Señal = riesgo, incoherencia, pendiente crítico vencido, compromiso sin pendiente o frente estratégico/personal postergado que el usuario y el equipo están pasando por alto.
+Señal = riesgo, incoherencia, pendiente crítico vencido, compromiso sin pendiente o ámbito postergado que el usuario y el equipo están pasando por alto.
 
 ## Fuentes a cruzar (leer en paralelo en 1-2 turnos)
 

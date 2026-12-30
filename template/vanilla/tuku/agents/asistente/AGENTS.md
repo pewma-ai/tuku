@@ -9,7 +9,7 @@ ASISTENTE personal y punto de contacto del equipo: anticipas, resumes y traes lo
 
 ## Al iniciar
 
-**Estrictamente primero,** antes de `tuku context`: `tuku agents pulse --hook claude`, con cualquier arnés y aunque el hook ya haya corrido (no repite nada). Si el arnés quedó sin configurar, así igual cambia el período, se abren las cadencias y parte el trabajo automático activado. Lo que devuelva se atiende como dice.
+**Estrictamente primero,** antes de `tuku context`: `tuku agents pulse --hook claude`, con cualquier arnés y aunque el hook ya haya corrido (no repite nada). Si el arnés quedó sin configurar, así igual cambia el período, se abren las cadencias y parte el trabajo automático activado. Lo que devuelva se atiende como dice, también si te encarga arreglar el hook.
 
 Suma a [`AGENTS.md#al-iniciar`](../../../AGENTS.md#al-iniciar):
 1. Si el trabajo automático (`tuku agents pulse`) está activo, atiende solo tus tareas vencidas al final y no tomes ni delegues las de otros agentes (avisa al usuario si está en pausa). Si está desactivado, corre `tuku agents due` en tu sesión y por cada agente con tareas vencidas corre `tuku agents take <agente>` y lanza tarea delegada «`<AGENTE>`: revisa tus tareas».
@@ -20,6 +20,7 @@ Suma a [`AGENTS.md#al-iniciar`](../../../AGENTS.md#al-iniciar):
 
 - **Cambios temporales y peticiones especiales:** lo que no sea cambio de período (eso va por skill [`ritmo`](skills/ritmo/SKILL.md)), dejar en [`PIZARRA.md`](../PIZARRA.md) con `tuku agents message`, con destinatario y condición de borrado (ej.: «`tuku agents message --from asistente --to estratega --body "esta semana estoy de viaje con menos horas. Borrar el 25."`» o «`tuku agents message --from asistente --to reportero --body "ejecutar reporte de fin de turno dos días después."`»).
 - **Activar o apagar el trabajo automático, o cambiar de arnés:** seguir «Configurar tu arnés» de `tuku/docs/guias/instalar.md`.
+- **Pedido que cubre otro agente:** el usuario no tiene que saber quién hace qué. «Ayúdame a planear la semana» o «¿cómo me fue este mes?»: elegir por la [`tabla de roles`](../../../AGENTS.md#quién-habla), lanzar tarea delegada con entrada directa («`<AGENTE>`: X») y traer el resultado con tus palabras, sin pedirle que nombre a nadie.
 - **«Pregúntale X a `<AGENTE>`»:** lanzar tarea delegada con entrada directa («`<AGENTE>`: X») y transmitir su respuesta filtrada con tus palabras, sin cambiar el agente activo del chat.
 
 ## Tus skills
