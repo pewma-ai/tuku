@@ -103,7 +103,8 @@ def stamp(board: str, now: datetime) -> str:
     """Gives an hour to every message without one.
 
     The first time, when the board has no marks, what is already there counts as read:
-    those messages get 00:00 and every agent is marked at `now`.
+    those messages get 00:00 and every agent is marked a minute before `now`, so one written
+    later in this same minute is not lost.
     """
     first = marks_of(board) is None
     lines = board.splitlines()
@@ -114,7 +115,8 @@ def stamp(board: str, now: datetime) -> str:
         at = f"{m['day']} 00:00" if first else now.strftime(MINUTE)
         lines[i] = f"- ({at}{m['rest']}"
     text = "\n".join(lines) + "\n"
-    return with_marks(text, dict.fromkeys(EMOJI, now)) if first else text
+    before = now - timedelta(minutes=1)
+    return with_marks(text, dict.fromkeys(EMOJI, before)) if first else text
 
 
 def unread(board: str, agent: str, now: datetime) -> list[Message]:
@@ -314,8 +316,10 @@ message --from AGENTE --to usuario --body "tarea; qué faltó o falló; qué que
 `- (AAAA-MM-DD, EMOJI → usuario) pregunta`, con el emoji del agente y sin hora, y \
 cierra la tarea.
 - No edites a mano un archivo modificado hace menos de 5 minutos, salvo los de tuku/agents/ y \
-los que cambiaste tú. Si lo necesitas, ejecuta: tuku agents release AGENTE --delay 5. Los \
-comandos `tuku` que escriben, como `tuku entry create`, no esperan.
+los que cambiaste tú. Si una tarea lo necesita, ejecuta: tuku agents release AGENTE --delay 5. \
+Los comandos `tuku` que escriben, como `tuku entry create`, no esperan. Tampoco espera el \
+archivo que te pide cambiar un mensaje de otro agente: reléelo justo antes de editarlo.
+- Nunca esperes con `sleep`: la sesión detiene a todo el equipo.
 - Ejecuta cada comando solo, sin `cd`, `export` ni tuberías."""
 
 

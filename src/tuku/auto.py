@@ -743,6 +743,10 @@ def _name_of(task: Task) -> str:
     return json.dumps([task.level, task.skill, task.detail], ensure_ascii=False)
 
 
+#: Every how many seconds a waiting worker looks whether something arrived.
+NAP = 5.0
+
+
 class Worker:
     """Does the work of the vault, one session at a time, until there is none."""
 
@@ -755,6 +759,7 @@ class Worker:
         build: Callable[..., list[str]] = command,
     ) -> None:
         self.vault, self.clock, self.sleep, self.build = vault, clock, sleep, build
+        self.nap = self._nap if sleep is time.sleep else sleep
         self.state = load_state(vault)
 
     def run(self) -> None:
@@ -853,8 +858,19 @@ class Worker:
                 times.append(at + timedelta(seconds=1))
         if not times or min(times) - now > timedelta(minutes=config.wait_minutes):
             return False
-        self.sleep((min(times) - now).total_seconds())
+        self.nap((min(times) - now).total_seconds())
         return True
+
+    def _nap(self, seconds: float) -> None:
+        """Sleeps, but wakes up if a message or a task arrives: nobody else can take it."""
+        files = [self.vault / BOARD_FILE, self.vault / TASKS_FILE]
+
+        def seen() -> list[int]:
+            return [f.stat().st_mtime_ns if f.is_file() else 0 for f in files]
+
+        before, until = seen(), time.monotonic() + seconds
+        while (left := until - time.monotonic()) > 0 and seen() == before:
+            time.sleep(min(left, NAP))
 
     # -- the gates, without a model
 
@@ -932,6 +948,9 @@ class Worker:
             f"{job.agent.upper()}: mensajes nuevos en tuku/agents/PIZARRA.md.",
             f"Lee: tuku/agents/{job.agent}/AGENTS.md y las reglas de la pizarra.",
             *(m.text for m in job.messages),
+            "Haz lo que piden y responde a quien escribió, como dicen esas reglas. Si cambió "
+            "algo que el usuario ve, o el pedido venía de él, déjale además una línea con el "
+            f"resultado: tuku agents message --from {job.agent} --to usuario.",
         ]
         until = max(m.at for m in job.messages if m.at)
         return {

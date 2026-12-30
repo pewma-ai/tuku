@@ -370,6 +370,12 @@ def test_the_first_time_everything_on_the_board_counts_as_read() -> None:
     assert auto_core.stamp(text, NOW) == text
 
 
+def test_a_message_written_in_the_minute_of_the_first_stamp_is_not_lost() -> None:
+    first = auto_core.stamp("---\ntype: Board\n---\n", NOW)
+    text = auto_core.message(first, "escribiente", "reportero", "suma las ventas", NOW)
+    assert auto_core.unread(text, "reportero", NOW + timedelta(minutes=1))
+
+
 def test_a_note_to_oneself_and_a_message_for_the_user_wake_nobody() -> None:
     text = BOARD + (
         "- (2026-08-12 08:10, 🧹 → 🧹) nota\n- (2026-08-12 08:20, 🧹 → usuario) aviso\n"
@@ -406,6 +412,21 @@ def test_what_can_wait_goes_only_with_a_task_that_needs_a_model(
     skill(vault, "conserje", "una", f'x-tuku-gate: "{gate}"')
     write_tasks(vault, "| abierta | 2026-08-12 06:00 | conserje | 0 | `una` |  |")
     assert work(vault, ALL)[1] == opened
+
+
+def test_a_waiting_worker_wakes_up_when_a_message_arrives(
+    vault: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    worker, naps = auto.Worker(vault, Clock()), []
+
+    def sleep(seconds: float) -> None:
+        naps.append(seconds)
+        if len(naps) == 2:
+            post(vault, "- (2026-08-12 08:59, 🪶 → 📊) rehaz el reporte")
+
+    monkeypatch.setattr("tuku.auto.time.sleep", sleep)
+    worker.nap(1800)
+    assert naps == [auto.NAP] * 2
 
 
 def test_a_denied_permission_reaches_the_user_even_if_the_task_was_closed(

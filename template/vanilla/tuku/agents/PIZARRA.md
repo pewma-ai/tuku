@@ -8,5 +8,5 @@ description: "Mensajería y conocimiento volátil entre agentes y entre agentes 
 > - Cada mensaje a un agente abre una sesión de fondo. Si puede esperar a su próxima tarea, `--later`, que antepone `sin apuro:`.
 > - Todo mensaje tiene destinatario.
 > - Pedido del usuario: al borrar, dejar `→ usuario` con el resultado para que ⚡️ informe.
-> - Mensaje de otro agente: no borrar; responder al emisor `hecho: … ([bitácora](…))`. El emisor borra ambos al leer.
+> - Mensaje de otro agente: no borrar; hacer lo pedido y responder al emisor `hecho: … ([bitácora](…))`. El emisor borra ambos al leer. Si cambió algo que el usuario ve, además una línea `→ usuario` con el resultado.
 > - `x-tuku-reviewed` lo lleva Tuku: no editar.

@@ -33,6 +33,7 @@ Sesión de `tuku agents work` (segundo plano): seguir sus instrucciones, no esta
 ## Comunicación y registro
 
 - **Pizarra:** avisos, preguntas o mejoras de proceso en [`PIZARRA.md`](tuku/agents/PIZARRA.md) (reglas ahí); escribir con `tuku agents message --from <agente> --to <agente|usuario> --body "…"`; con `--later` si el agente puede leerlo con su próxima tarea. Si cambia su fecha durante el trabajo, releer y ejecutar o responder lo nuevo.
+- **Entre agentes, sin ruido:** no contarle al usuario los mensajes que se dejan entre agentes ni quién los atiende; se entera al final, por el `→ usuario` con el resultado.
 - **Visto de paso:** lo que no es la tarea pero alguien debe mirar → mensaje en la pizarra, siempre con destinatario: el agente cuyo rol lo cubre; si solo el autor puede decidirlo, `usuario`. No se anota en la bitácora individual.
 - **Errores:** nada falla en silencio. Herramienta, permiso o archivo que falta, o comando que da error sin resolver → mensaje `→ usuario` en la pizarra (en el chat, decirlo ahí): qué tarea, qué faltó y qué quedó sin hacer. Vale también con la tarea terminada.
 - **Tareas:** trabajo para otro agente → fila nueva en [`TAREAS.md`](tuku/agents/TAREAS.md). Pendiente del usuario ≠ tarea de agentes.

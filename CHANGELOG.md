@@ -11,6 +11,7 @@ Los cambios de cada versión de Tuku. El formato sigue [Keep a Changelog](https:
 - **Actualizar:** al terminar, tu agente comprueba que el pulse sigue funcionando y vuelve a leer el vault con la versión nueva.
 - **Contexto:** en `tuku context`, cada día de registros es un subtítulo.
 - **Trabajo automático:** gasta menos, porque cada sesión parte solo con las herramientas que usa, y un mensaje entre agentes que puede esperar ya no abre una para él. Si falta una herramienta o un permiso, te avisa.
+- **Mensajes entre agentes:** se atienden mientras conversas, aunque el equipo esté esperando otra tarea, y al final te cuentan solo el resultado.
 
 ## [0.3.2] - 2026-12-30
 
