@@ -1285,8 +1285,8 @@ def _pedir_keywords(nombre: str) -> str:
     """Lo que la salida de `scope create` le pide al agente que haga con el autor."""
     return (
         f"Pregunta al autor qué palabras, cuando las mencione, indican que algo es de "
-        f"{nombre!r}: siglas, sistemas, personas, proyectos (para `paranal`: vlti, gravity, "
-        f"LCU, TCS, VLT). No son otros nombres del ámbito, son lo que lo delata. "
+        f"{nombre!r}: personas, productos, siglas, proyectos (para `colegio-los-robles`: "
+        f"rodolfo, cuadernos, resmas). No son otros nombres del ámbito, son lo que lo delata. "
         f"No las inventes. Regístralas con `tuku scope update {nombre} --keyword PALABRA`, "
         f"repetible o separadas por coma: quedan en el frontmatter de la página y sirven "
         f"para elegir este ámbito cuando el autor las mencione, sin modificar lo que dice."

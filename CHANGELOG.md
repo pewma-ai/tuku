@@ -4,6 +4,10 @@ Los cambios de cada versión de Tuku. El formato sigue [Keep a Changelog](https:
 
 ## [0.3.3] - sin publicar
 
+### Corregido
+
+- **Ejemplos:** los del conserje y los de `tuku scope create` usan el mismo negocio inventado del tutorial.
+
 ## [0.3.2] - 2026-12-30
 
 ### Corregido

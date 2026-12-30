@@ -23,7 +23,7 @@ tuku context entry --day ayer
 Solo dejas la sugerencia: no consolidas ni editas registros. Si detectas candidatos, anotas el detalle en tu bitácora y dejas el aviso en [`PIZARRA.md`](../../../PIZARRA.md) como `🧹 → usuario`:
 
 ```markdown
-- (2026-12-15, 🧹 → usuario) ayer quedaron 4 registros sobre Paranal que podrían consolidarse en uno ([bitácora](conserje/bitacora/2026-12-15-consolidar.md))
+- (2026-12-15, 🧹 → usuario) ayer quedaron 4 registros sobre Colegio Los Robles que podrían consolidarse en uno ([bitácora](conserje/bitacora/2026-12-15-consolidar.md))
 ```
 
 Si ayer no hay entradas candidatas, cierras sin dejar nada en `PIZARRA.md`.

@@ -88,7 +88,7 @@ def test_scope_rename_arrastra_carpeta_links_y_ancla(
     vault: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     crear = ("scope", "create", "depto-centro", "--at", f"{HOY} 18:45")
-    assert cli(vault, *crear, "--keyword", "gastos", "--keyword", "LCU") == EXITO
+    assert cli(vault, *crear, "--keyword", "gastos", "--keyword", "SII") == EXITO
     argv = ("todo", "open", "--at", f"{HOY} 19:00", "--scope", "depto-centro")
     assert cli(vault, *argv, "--body", "pagar los gastos comunes") == EXITO
     assert cli(vault, "scope", "rename", "depto-centro", "depto-playa") == EXITO
@@ -107,7 +107,7 @@ def test_scope_rename_arrastra_carpeta_links_y_ancla(
     assert "#^depto-playa" in read(vault, "ambitos", "depto-playa", "depto-playa.md")
     assert scope.keywords(read(vault, "ambitos", "depto-playa", "depto-playa.md")) == [
         "gastos",
-        "lcu",
+        "sii",
     ]
     assert "^depto-playa" in read(vault, "ambitos", "RESUMEN-AMBITOS.md")
     capsys.readouterr()
