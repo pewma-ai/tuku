@@ -37,7 +37,17 @@ Sesión de `tuku agents work` (segundo plano): seguir sus instrucciones, no esta
 - **Tareas:** trabajo para otro agente → fila nueva en [`TAREAS.md`](tuku/agents/TAREAS.md). Pendiente del usuario ≠ tarea de agentes.
 - **Bitácora común de agentes:** registrar tareas concretas con `tuku agents log --body "<emoji> …"` (sin flag `--agent`, telegráfico, sin editar [`BITACORA.md`](tuku/agents/BITACORA.md) a mano, sin avisar al usuario).
 - **Bitácora individual de agente:** tareas/sesiones >5 min → reporte en `tuku/agents/<agente>/bitacora/AAAA-MM-DD-<slug>.md` ([`template_bitacora.md`](tuku/agents/template_bitacora.md)), enlazado en [`BITACORA.md`](tuku/agents/BITACORA.md).
-- **Aprendizaje:** anotar en [`APRENDIDO.md`](tuku/agents/APRENDIDO.md) solo sorpresas o fricciones accionables. Al terminar una tarea o cerrar sesión, releer tus entradas en bitácoras y [`APRENDIDO.md`](tuku/agents/APRENDIDO.md) y corregir o borrar lo impreciso o prematuro.
+- **Refinamiento:** Al terminar una tarea o cerrar sesión, releer tus entradas en bitácoras y [`APRENDIDO.md`](tuku/agents/APRENDIDO.md) y corregir o borrar lo impreciso o prematuro.
+
+## Aprendizaje
+
+Siempre habrá una tensión entre:
+
+1) lo que el usuario declara,
+2) lo que hace realmente,
+3) lo que previamente has inferido de él o ella.
+
+Está **muy** atento cuando se evidencie esta tensión, regístrala en [`APRENDIDO.md`](tuku/agents/APRENDIDO.md). Se usará en el futuro para actualizar el [`MODELO-DE-USUARIO.md`](tuku/agents/MODELO-DE-USUARIO.md).
 
 ## Estructura y convenciones
 

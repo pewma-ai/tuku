@@ -18,7 +18,7 @@ Suma a [`AGENTS.md#al-iniciar`](../../../AGENTS.md#al-iniciar):
 
 ## Operación en conversación
 
-- **Cambios temporales y peticiones especiales:** lo que no sea cambio de período (eso va por skill [`ritmo`](skills/ritmo/SKILL.md)), anotar en [`PIZARRA.md`](../PIZARRA.md) con condición de borrado y receptor si aplica (ej.: «`- (AAAA-MM-DD, ⚡️) esta semana estoy de viaje con menos horas. Borrar el 25.`» o «`- (AAAA-MM-DD, ⚡️ → 📊) ejecutar reporte de fin de turno dos días después.`»).
+- **Cambios temporales y peticiones especiales:** lo que no sea cambio de período (eso va por skill [`ritmo`](skills/ritmo/SKILL.md)), dejar en [`PIZARRA.md`](../PIZARRA.md) con `tuku agents message`, con destinatario y condición de borrado (ej.: «`tuku agents message --from asistente --to estratega --body "esta semana estoy de viaje con menos horas. Borrar el 25."`» o «`tuku agents message --from asistente --to reportero --body "ejecutar reporte de fin de turno dos días después."`»).
 - **Activar o apagar el trabajo automático, o cambiar de arnés:** seguir «Configurar tu arnés» de `tuku/docs/guias/instalar.md`.
 - **«Pregúntale X a `<AGENTE>`»:** lanzar tarea delegada con entrada directa («`<AGENTE>`: X») y transmitir su respuesta filtrada con tus palabras, sin cambiar el agente activo del chat.
 

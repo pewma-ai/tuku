@@ -133,5 +133,5 @@ Todo queda en esta carpeta, a la vista:
 - **La pizarra** (`PIZARRA.md`): mensajería entre agentes y entre agentes y tú (avisos, preguntas que necesitan tu respuesta y señales). Se borran cuando se resuelven.
 - **Las tareas** (`TAREAS.md`): el trabajo del equipo, con quién lo hace y para cuándo. No son tus pendientes.
 - **La bitácora del equipo** (`BITACORA.md`): registro técnico con una línea por cada corrida o acción del equipo; conserva los últimos 30 días.
-- **Lo aprendido** (`APRENDIDO.md`): lo que el ESTRATEGA infiere de ti, con lo que lo sostiene.
+- **Lo aprendido** (`APRENDIDO.md`): lo que cada agente infiere de ti, con lo que lo sostiene.
 - **La bitácora de cada uno** (`<agente>/bitacora/`): el detalle de cada trabajo, para cuando quieras preguntarle por qué.

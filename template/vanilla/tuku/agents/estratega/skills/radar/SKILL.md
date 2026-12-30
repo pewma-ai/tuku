@@ -14,7 +14,7 @@ Señal = riesgo, incoherencia, pendiente crítico vencido, compromiso sin pendie
 1. **Contexto base:** `tuku context`, si no está ya cargado (trae prioridades, pendientes atrasados y próximos días) + `tuku context entry --since 7` para actividad reciente y compromisos sin pendiente.
 2. **Reportes y equipo:** solo el período en curso y el último cerrado en `reportes/periodos/` (buscar `Por redactar.` o señales a vigilar); [`TAREAS.md`](../../../TAREAS.md) y [`PIZARRA.md`](../../../PIZARRA.md).
 3. **Sin repeticiones:** solo los **últimos 2** archivos de `reportes/radar/`.
-- **No leer:** [`AHORA.md`](../../../../../AHORA.md), [`RESUMEN-AMBITOS.md`](../../../../../ambitos/RESUMEN-AMBITOS.md), `tuku context todo`, [`BITACORA.md`](../../../BITACORA.md) ni [`APRENDIDO.md`](../../../APRENDIDO.md).
+- **No leer:** [`AHORA.md`](../../../../../AHORA.md), [`RESUMEN-AMBITOS.md`](../../../../../ambitos/RESUMEN-AMBITOS.md), `tuku context todo`, [`BITACORA.md`](../../../BITACORA.md) ni [`APRENDIDO.md`](../../../APRENDIDO.md) (solo abrir `APRENDIDO.md` si detectas una tensión nueva para anotar).
 
 ## Reglas
 
