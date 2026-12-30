@@ -464,7 +464,7 @@ def _context_old(vault: Path, now: datetime) -> bool:
     """Whether the chat has not read `tuku context` in an hour, and it says something else.
 
     It compares the text and not the dates of the files: `tuku` keeps the date of what it
-    derives, and a new day moves the pendings with no file touched.
+    derives, and a new day moves the window of records with no file touched.
     """
     print_ = ""
     with suppress(OSError, ValueError):

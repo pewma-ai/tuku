@@ -188,7 +188,7 @@ def test_sin_tema_trae_todos_sin_hook_cierra_con_hora_y_since_malo_rechaza(
 ) -> None:
     sin_tema = context.del_vault(vault, now=AHORA).mensaje
     for titulo in (
-        "# AHORA.md, con registros desde el 2026-08-10",
+        "# AHORA\n",
         "# Ámbitos y sus keywords",
         "# El autor",
     ):
@@ -221,7 +221,7 @@ def test_a_new_vault_announces_what_is_missing_until_answered_or_postponed(
     text = context.del_vault(v, now=AHORA).mensaje
     assert text.startswith("# Primera conversación")
     assert "Quién soy, Cuánto intervienen, Mi ritmo" in text
-    assert "## Capacidad y restricciones" in text and "# AHORA.md" in text
+    assert "## Capacidad y restricciones" in text and "# AHORA\n" in text
     assert (v / context.INTERVIEW_SKILL).is_file()
 
     book = v / "LIBRO-DE-ESTILO.md"

@@ -445,7 +445,7 @@ def del_vault(
         return Resultado.rechazo(str(e))
     secciones: dict[str, tuple[str, Callable[[], str]]] = {
         "entry": (
-            f"AHORA.md, con registros desde el {inicio.isoformat()}",
+            "AHORA",
             lambda: _entry(vault, inicio, hoy),
         ),
         "scope": ("Ámbitos y sus keywords", lambda: _scope(vault)),
