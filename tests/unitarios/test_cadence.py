@@ -193,20 +193,20 @@ def test_non_deterministic_cadences_output_prompt_and_hasta_ends_temporary(vault
             "**Texto:** pagar los gastos comunes",
             "**Texto:** pagar los gastos comunes\n**Hasta:** 2026-09-01",
         )
-        + "\n## Viaje a Garching\n\n**Cuándo:** si alguna vez voy a Garching, Múnich\n"
-        "**Emite:** pendiente con fecha\n**Texto:** llevar adaptador europeo\n",
+        + "\n## Viaje a Iquique\n\n**Cuándo:** si alguna vez voy a Iquique, al norte\n"
+        "**Emite:** pendiente con fecha\n**Texto:** llevar la lista de precios\n",
         encoding="utf-8",
     )
     result = cadence.emit_in_vault(vault, now=datetime(2026, 9, 5, 6, 0))
     assert result.ok and not result.avisos
     assert pending_bodies(vault) == []
     assert "Cadencias para evaluar con criterio" in result.mensaje
-    assert "Viaje a Garching" in result.mensaje
-    assert "si alguna vez voy a Garching, Múnich" in result.mensaje
+    assert "Viaje a Iquique" in result.mensaje
+    assert "si alguna vez voy a Iquique, al norte" in result.mensaje
     # Without **Hasta:** calendar cadences emit while non-deterministic ones stay in the prompt.
     cadences_file.write_text(
-        CADENCES + "\n## Viaje a Garching\n\n**Cuándo:** si alguna vez voy a Garching, Múnich\n"
-        "**Emite:** pendiente con fecha\n**Texto:** llevar adaptador europeo\n",
+        CADENCES + "\n## Viaje a Iquique\n\n**Cuándo:** si alguna vez voy a Iquique, al norte\n"
+        "**Emite:** pendiente con fecha\n**Texto:** llevar la lista de precios\n",
         encoding="utf-8",
     )
     result = cadence.emit_in_vault(vault, now=datetime(2026, 9, 5, 6, 0))

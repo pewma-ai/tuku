@@ -7,7 +7,7 @@ Los cambios de cada versión de Tuku. El formato sigue [Keep a Changelog](https:
 ### Corregido
 
 - **Pendientes:** los horizontes sin fecha más allá del tercer escalón (como «más adelante») ya no aparecen como atrasados a fin de mes.
-- **Equipo de agentes:** el trabajo automático gasta menos y avisa si le falta una herramienta o permiso; los mensajes entre agentes se atienden mientras conversas y muestran solo el resultado.
+- **Equipo de agentes:** el trabajo automático gasta menos y avisa si le falta una herramienta o permiso; los mensajes entre agentes se atienden mientras conversas y muestran solo el resultado. Con Claude Code, puede usar la web para atender esos mensajes y las tareas que la necesitan.
 - **Instalar y actualizar:** la entrevista crea tu primera nota y ámbitos al primer intento; al actualizar se comprueba que Tuku siga corriendo con tus mensajes y se relee el vault.
 - **Prioridades:** `AHORA.md` y la página de cada ámbito avisan cuando falta definir prioridades o foco.
 - **Textos:** `tuku context` separa registros por día con subtítulos y los ejemplos usan el negocio del tutorial.
