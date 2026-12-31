@@ -177,11 +177,11 @@ def plazo(fila: Fila, hoy: date, escalera: tuple[str, ...] = ESCALERA) -> date |
 
     Con `Vence`, es esa fecha. Sin ella, el plazo sale del escalón de la fila
     contado desde `Creado`. El escalón se reconoce por su posición en la escalera
-    del autor y no por su texto: el primero cuenta 7 días, el segundo 14 y
-    cualquier otro (el tercero, o el de una escalera de otro largo) llega al día
-    anterior al último de ese mes, nunca antes de `Creado`. `con fecha` y un
-    horizonte que no está en la escalera no tienen plazo sin `Vence`. Una fila sin
-    `Creado` se toma como creada `hoy`.
+    del autor y no por su texto: el primero cuenta 7 días, el segundo 14, el
+    tercero llega al día anterior al último de ese mes (nunca antes de `Creado`)
+    y cualquier escalón posterior (como `más adelante`) no tiene plazo sin
+    `Vence`. `con fecha` y un horizonte que no está en la escalera tampoco
+    tienen plazo sin `Vence`. Una fila sin `Creado` se toma como creada `hoy`.
     """
     if (vence := fila.dia) is not None:
         return vence
@@ -195,7 +195,9 @@ def plazo(fila: Fila, hoy: date, escalera: tuple[str, ...] = ESCALERA) -> date |
         return creado + timedelta(days=DIAS_PRIMER_ESCALON)
     if posicion == 1:
         return creado + timedelta(days=DIAS_SEGUNDO_ESCALON)
-    return max(creado, _fin_de_mes(creado))
+    if posicion == 2:
+        return max(creado, _fin_de_mes(creado))
+    return None
 
 
 def atrasada(fila: Fila, hoy: date, escalera: tuple[str, ...] = ESCALERA) -> bool:

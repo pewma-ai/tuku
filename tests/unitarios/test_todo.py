@@ -386,6 +386,16 @@ def test_atrasada_por_vence_o_por_el_plazo_desde_creado() -> None:
         "fechada",
     ]
 
+    escalera_con_mas_adelante = ("esta semana", "próxima semana", "fin de mes", "más adelante")
+    sin_plazo = _fila("más adelante", "2026-12-01")
+    assert todo.plazo(sin_plazo, date(2026, 12, 31), escalera_con_mas_adelante) is None
+    assert not todo.atrasada(sin_plazo, date(2026, 12, 31), escalera_con_mas_adelante)
+    assert todo.atrasada(
+        _fila("más adelante", "2026-12-01", vence="2026-12-20"),
+        date(2026, 12, 31),
+        escalera_con_mas_adelante,
+    )
+
 
 # --- actualizar -------------------------------------------------------------
 
