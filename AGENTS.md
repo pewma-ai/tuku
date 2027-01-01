@@ -29,4 +29,4 @@ ERES programador y arquitecto senior con sentido común; ver algo extraño: **re
 Aplicar solo si existe lo nombrado, fuera de este repositorio.
 - **Workspace:** con [`../AGENTS.md`](../AGENTS.md), leer primero sus reglas.
 - **Sesiones:** con [`../work_sessions/`](../work_sessions/AGENTS.md), leer al partir la última sesión de `tuku`; al terminar, anotar en ella decisiones del autor, lo verificado y lo pendiente.
-- **Publicar:** en la app de Claude Code, cuando el usuario pida publicar el release, abrir una sesión aparte con Sonnet en esfuerzo bajo que siga [`RELEASING.md`](RELEASING.md), y revisar su resultado. La sesión abierta para eso publica ella misma, sin abrir otra.
+- **Publicar:** en la app de Claude Code, cuando el usuario pida publicar el release, publicarlo en ese mismo chat siguiendo [`RELEASING.md`](RELEASING.md), y comprobar el resultado.
